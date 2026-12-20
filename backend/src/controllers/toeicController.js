@@ -1,0 +1,80 @@
+import { pgRepository } from '../repositories/pgRepository.js';
+
+export const toeicController = {
+  async getSummary(_req, res, next) {
+    try {
+      res.json(await pgRepository.getToeicSummary());
+    } catch (e) { next(e); }
+  },
+
+  async listDecks(req, res, next) {
+    try {
+      const { level, q, page, limit } = req.query;
+      res.json(await pgRepository.listToeicDecks({ level, q, page, limit }));
+    } catch (e) { next(e); }
+  },
+
+  async listVocab(req, res, next) {
+    try {
+      const { level, deckId, q, filter, page, limit } = req.query;
+      res.json(await pgRepository.listToeicVocab({ level, deckId, q, filter, page, limit }));
+    } catch (e) { next(e); }
+  },
+
+  async rateVocab(req, res, next) {
+    try {
+      const q = Number(req.body?.q);
+      if (![1, 3, 4, 5].includes(q)) {
+        return res.status(400).json({ error: 'Giá trị đánh giá SM-2 (q) phải là 1, 3, 4 hoặc 5.' });
+      }
+      res.json(await pgRepository.rateVocabSM2(req.params.id, q));
+    } catch (e) { next(e); }
+  },
+
+  async toggleSaveVocab(req, res, next) {
+    try {
+      res.json(await pgRepository.toggleSaveVocab(req.params.id));
+    } catch (e) { next(e); }
+  },
+
+  // Admin PostgreSQL CRUD + 6s Soft-Delete + Audit Log
+  async adminListVocab(req, res, next) {
+    try {
+      const { level, deckId, q, page, limit } = req.query;
+      res.json(
+        await pgRepository.listToeicVocab({
+          level,
+          deckId,
+          q,
+          page,
+          limit: limit || 25,
+          includeDrafts: true,
+        })
+      );
+    } catch (e) { next(e); }
+  },
+
+  async adminUpsertVocab(req, res, next) {
+    try {
+      res.json(await pgRepository.adminUpsertVocab(req.body || {}));
+    } catch (e) { next(e); }
+  },
+
+  async adminSoftDeleteVocab(req, res, next) {
+    try {
+      res.json(await pgRepository.adminSoftDeleteVocab(req.params.id));
+    } catch (e) { next(e); }
+  },
+
+  async adminUndoSoftDeleteVocab(req, res, next) {
+    try {
+      res.json(await pgRepository.adminUndoSoftDeleteVocab(req.params.id));
+    } catch (e) { next(e); }
+  },
+
+  async adminAuditLogs(req, res, next) {
+    try {
+      res.json({ items: await pgRepository.listAuditLogs(req.query.limit) });
+    } catch (e) { next(e); }
+  },
+};

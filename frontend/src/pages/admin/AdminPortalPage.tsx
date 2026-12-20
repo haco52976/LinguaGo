@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
 import { linguagoApi } from '@/services/linguagoApi';
+import { AdminPgToeicPanel } from '@/features/admin/AdminPgToeicPanel';
 import type { CEFRLevel, LearningUnit, LessonNode, QuestionItem, VocabCard } from '@/types/linguago';
 import { getSpace } from '@/utils/learningUtils';
 
-type AdminTab = 'vocab' | 'lessons' | 'questions' | 'courses' | 'units' | 'grammar' | 'audit';
+type AdminTab = 'vocab' | 'pg-toeic' | 'lessons' | 'questions' | 'courses' | 'units' | 'grammar' | 'audit';
 
 export function AdminPortalPage() {
   const { state, setState, openModal, closeModal, showToast } = useApp();
@@ -304,6 +305,7 @@ export function AdminPortalPage() {
 
   const tabs: Array<[AdminTab, string]> = [
     ['vocab', `Từ vựng (${sp.vocab.length})`],
+    ['pg-toeic', 'Kho TOEIC DB (3.563)'],
     ['lessons', `Bài học (${allLessonsFlat.length})`],
     ['questions', `Câu hỏi (${sp.questions.length})`],
     ['courses', `Khóa học (${sp.courses.length})`],
@@ -402,7 +404,7 @@ export function AdminPortalPage() {
           </div>
         </div>
 
-        {adminTab !== 'audit' && (
+        {adminTab !== 'audit' && adminTab !== 'pg-toeic' && (
           <div className="row between">
             <input
               className="input"
@@ -613,6 +615,8 @@ export function AdminPortalPage() {
               </table>
             </div>
           )}
+
+          {adminTab === 'pg-toeic' && <AdminPgToeicPanel />}
 
           {adminTab === 'audit' && (
             <div className="col" style={{ gap: 8 }}>

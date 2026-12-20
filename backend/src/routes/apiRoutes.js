@@ -1,13 +1,22 @@
 import { Router } from 'express';
+import { checkDbHealth } from '../db/pool.js';
 import { authController } from '../controllers/authController.js';
 import { stateController } from '../controllers/stateController.js';
 import { learningController } from '../controllers/learningController.js';
 import { adminController } from '../controllers/adminController.js';
+import { toeicController } from '../controllers/toeicController.js';
 
 const router = Router();
 
 // Health & Bootstrap
-router.get('/health', (_req, res) => res.json({ status: 'ok', service: 'linguago-backend-mock' }));
+router.get('/health', async (_req, res) => {
+  try {
+    const db = await checkDbHealth();
+    res.json({ status: 'ok', service: 'linguago-backend', database: db });
+  } catch (err) {
+    res.status(503).json({ status: 'degraded', error: err.message });
+  }
+});
 router.get('/state/bootstrap', stateController.getBootstrap);
 router.post('/state/reset', stateController.resetState);
 
@@ -51,5 +60,18 @@ router.post('/admin/soft-delete', adminController.softDelete);
 router.post('/admin/soft-delete/:deleteId/undo', adminController.undoSoftDelete);
 router.post('/admin/soft-delete/:deleteId/commit', adminController.commitSoftDelete);
 router.post('/admin/toggle-status', adminController.toggleStatus);
+
+// PostgreSQL 22-Table Paginated TOEIC & Admin Endpoints
+router.get('/toeic/summary', toeicController.getSummary);
+router.get('/toeic/decks', toeicController.listDecks);
+router.get('/toeic/vocab', toeicController.listVocab);
+router.post('/toeic/vocab/:id/rate', toeicController.rateVocab);
+router.post('/toeic/vocab/:id/save', toeicController.toggleSaveVocab);
+
+router.get('/admin/pg/vocab', toeicController.adminListVocab);
+router.post('/admin/pg/vocab', toeicController.adminUpsertVocab);
+router.delete('/admin/pg/vocab/:id', toeicController.adminSoftDeleteVocab);
+router.post('/admin/pg/vocab/:id/undo', toeicController.adminUndoSoftDeleteVocab);
+router.get('/admin/pg/audit', toeicController.adminAuditLogs);
 
 export default router;

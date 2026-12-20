@@ -1,7 +1,9 @@
 import express from 'express';
 import cors from 'cors';
 import apiRoutes from './routes/apiRoutes.js';
+import { checkDbHealth } from './db/pool.js';
 import { memoryRepository } from './repositories/memoryRepository.js';
+import { pgRepository } from './repositories/pgRepository.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -17,11 +19,17 @@ app.use((err, _req, res, _next) => {
   res.status(status).json({ error: err.message || 'Internal Server Error' });
 });
 
-// Background scheduler: reconcile 6s soft-delete queue every 2 seconds (BR-06)
+// Background scheduler: reconcile 6s soft-delete queue in both Memory & PostgreSQL (BR-06)
 setInterval(() => {
   memoryRepository.reconcileExpiredDeletes();
+  pgRepository.purgeExpiredSoftDeletes().catch(() => {});
 }, 2000);
 
-app.listen(PORT, () => {
-  console.log(`LinguaGo Mock Backend (3-Tier In-Memory) running on http://localhost:${PORT}`);
+app.listen(PORT, async () => {
+  try {
+    const db = await checkDbHealth();
+    console.log(`LinguaGo Backend running on http://localhost:${PORT} | PostgreSQL connected (${db.tableCount} tables)`);
+  } catch (err) {
+    console.log(`LinguaGo Backend running on http://localhost:${PORT} | PostgreSQL unavailable: ${err.message}`);
+  }
 });

@@ -189,4 +189,125 @@ export const linguagoApi = {
     const { data } = await apiClient.post('/admin/toggle-status', payload);
     return data;
   },
+
+  // PostgreSQL 22-Table Paginated TOEIC Bank APIs
+  async getToeicSummary(): Promise<{
+    totals: { decks: number; words: number; mastered: number; saved: number; due: number };
+    byLevel: Array<{ level: string; decks: number; words: number; mastered: number; saved: number; due: number }>;
+  }> {
+    const { data } = await apiClient.get('/toeic/summary');
+    return data;
+  },
+
+  async listToeicDecks(params: { level?: string; q?: string; page?: number; limit?: number }): Promise<{
+    items: Array<{
+      id: number;
+      title: string;
+      level: string;
+      topic: string;
+      word_count: number;
+      mastered_count: number;
+      due_count: number;
+    }>;
+    pagination: { page: number; limit: number; total: number; totalPages: number };
+  }> {
+    const { data } = await apiClient.get('/toeic/decks', { params });
+    return data;
+  },
+
+  async listToeicVocab(params: {
+    level?: string;
+    deckId?: number | null;
+    q?: string;
+    filter?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<{
+    items: Array<{
+      id: number;
+      deck_id: number;
+      deck_title: string;
+      level: string;
+      topic: string;
+      word: string;
+      ipa: string;
+      meaning: string;
+      example: string;
+      ef: number;
+      n: number;
+      iv: number;
+      saved: boolean;
+      due: boolean;
+      mastered: boolean;
+    }>;
+    pagination: { page: number; limit: number; total: number; totalPages: number };
+  }> {
+    const { data } = await apiClient.get('/toeic/vocab', { params });
+    return data;
+  },
+
+  async rateToeicVocab(id: number, q: 1 | 3 | 4 | 5) {
+    const { data } = await apiClient.post(`/toeic/vocab/${id}/rate`, { q });
+    return data;
+  },
+
+  async toggleSaveToeicVocab(id: number): Promise<{ id: number; saved: boolean }> {
+    const { data } = await apiClient.post(`/toeic/vocab/${id}/save`);
+    return data;
+  },
+
+  // Admin PostgreSQL 22-Table CRUD & Audit Log
+  async adminPgListVocab(params: { level?: string; q?: string; page?: number; limit?: number }) {
+    const { data } = await apiClient.get('/admin/pg/vocab', { params });
+    return data as {
+      items: Array<{
+        id: number;
+        deck_id: number;
+        deck_title: string;
+        level: string;
+        word: string;
+        ipa: string;
+        meaning: string;
+        example: string;
+      }>;
+      pagination: { page: number; limit: number; total: number; totalPages: number };
+    };
+  },
+
+  async adminPgUpsertVocab(payload: {
+    id?: number;
+    deckId?: number;
+    word: string;
+    ipa?: string;
+    meaning: string;
+    example?: string;
+  }) {
+    const { data } = await apiClient.post('/admin/pg/vocab', payload);
+    return data;
+  },
+
+  async adminPgSoftDeleteVocab(id: number) {
+    const { data } = await apiClient.delete(`/admin/pg/vocab/${id}`);
+    return data as { id: number; word: string };
+  },
+
+  async adminPgUndoSoftDeleteVocab(id: number) {
+    const { data } = await apiClient.post(`/admin/pg/vocab/${id}/undo`);
+    return data as { restored: boolean; item?: { id: number; word: string } };
+  },
+
+  async adminPgAuditLogs(limit = 30) {
+    const { data } = await apiClient.get('/admin/pg/audit', { params: { limit } });
+    return data as {
+      items: Array<{
+        id: number;
+        actor: string;
+        target_type: string;
+        target_id: number;
+        action_type: string;
+        action: string;
+        time: string;
+      }>;
+    };
+  },
 };

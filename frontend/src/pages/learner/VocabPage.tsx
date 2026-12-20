@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
 import { TopicIllustration } from '@/components/common/Illustrations';
+import { ToeicBankPanel } from '@/features/vocab-sm2/ToeicBankPanel';
 import { linguagoApi } from '@/services/linguagoApi';
 import {
   findLessonById,
@@ -18,7 +19,7 @@ export function VocabPage() {
   const { mode, id } = useParams();
   const [searchParams] = useSearchParams();
 
-  const [hubTab, setHubTab] = useState<'topics' | 'due' | 'saved'>('topics');
+  const [hubTab, setHubTab] = useState<'topics' | 'toeic' | 'due' | 'saved'>('topics');
   const [levelFilter, setLevelFilter] = useState('ALL');
   const [dueLevel, setDueLevel] = useState('');
   const [search, setSearch] = useState('');
@@ -603,6 +604,9 @@ export function VocabPage() {
             <button className={`tab-btn ${hubTab === 'topics' ? 'active' : ''}`} onClick={() => setHubTab('topics')}>
               Chủ đề CEFR
             </button>
+            <button className={`tab-btn ${hubTab === 'toeic' ? 'active' : ''}`} onClick={() => setHubTab('toeic')}>
+              Bộ TOEIC (3.563 từ)
+            </button>
             <button className={`tab-btn ${hubTab === 'due' ? 'active' : ''}`} onClick={() => setHubTab('due')}>
               Cần ôn hôm nay ({pub.vocab.filter(v => v.due).length})
             </button>
@@ -613,7 +617,9 @@ export function VocabPage() {
         </div>
       </div>
 
-      {hubTab === 'topics' && !q ? (
+      {hubTab === 'toeic' ? (
+        <ToeicBankPanel />
+      ) : hubTab === 'topics' && !q ? (
         <div className="col" style={{ gap: 14 }}>
           <div className="row between">
             <div className="sec-heading">
