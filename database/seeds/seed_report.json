@@ -1,0 +1,31 @@
+{
+  "total_decks": 159,
+  "total_words": 3563,
+  "toeic_questions": 10,
+  "by_level": {
+    "A1": {
+      "decks": 19,
+      "words": 521,
+      "with_ipa": 518,
+      "with_example": 518
+    },
+    "A2": {
+      "decks": 33,
+      "words": 795,
+      "with_ipa": 792,
+      "with_example": 794
+    },
+    "B1": {
+      "decks": 65,
+      "words": 1061,
+      "with_ipa": 995,
+      "with_example": 1059
+    },
+    "B2": {
+      "decks": 42,
+      "words": 1186,
+      "with_ipa": 1137,
+      "with_example": 1184
+    }
+  }
+}
