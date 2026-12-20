@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
 import { GrammarBookIllustration } from '@/components/common/Illustrations';
+import { PgGrammarPanel } from '@/features/grammar/PgGrammarPanel';
 import { linguagoApi } from '@/services/linguagoApi';
 import { findLessonById, getPublishedSpace, getSpace, playSfx, speakText } from '@/utils/learningUtils';
 
@@ -626,6 +627,8 @@ export function GrammarPage() {
           </div>
         </div>
       )}
+
+      <PgGrammarPanel />
     </div>
   );
 }

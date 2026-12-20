@@ -136,6 +136,7 @@ export const pgRepository = {
     params.push(safeLimit, offset);
     const { rows } = await pool.query(
       `SELECT b.MaBo AS id, b.TenBo AS title, b.CapDo AS level, b.ChuDe AS topic, b.TrangThai AS status,
+              b.AnhBiaURL AS cover_url,
               COUNT(t.MaTV)::int AS word_count,
               COUNT(CASE WHEN sm.KhoangCachNgay >= 3 THEN 1 END)::int AS mastered_count,
               COUNT(CASE WHEN sm.MaTV IS NULL OR sm.ThoiDiemOnKe <= CURRENT_TIMESTAMP THEN 1 END)::int AS due_count
@@ -217,6 +218,7 @@ export const pgRepository = {
       `SELECT t.MaTV AS id, t.MaBo AS deck_id, b.TenBo AS deck_title, b.CapDo AS level, b.ChuDe AS topic,
               b.TrangThai AS status, t.TuGoc AS word, COALESCE(t.PhienAmIPA, '') AS ipa,
               t.Nghia AS meaning, COALESCE(t.ViDu, '') AS example,
+              t.AudioURL AS audio_url, t.HinhAnhURL AS image_url,
               COALESCE(sm.HeSoEF, 2.50)::float AS ef,
               COALESCE(sm.SoLanLap, 0)::int AS n,
               COALESCE(sm.KhoangCachNgay, 0)::int AS iv,
@@ -401,5 +403,280 @@ export const pgRepository = {
       [Math.min(100, Number(limit) || 30)]
     );
     return rows;
+  },
+
+  // =========================================================================
+  // GRAMMAR LESSONS (BAI_HOC LoaiKyNang = 'NguPhap' + TIEN_DO_BAI_HOC)
+  // =========================================================================
+  async getGrammarSummary(learnerEmail = 'minhanh@gmail.com') {
+    const learner = await this.getLearnerAccount(learnerEmail);
+    const maND = learner ? learner.mand : 0;
+
+    const { rows } = await pool.query(
+      `SELECT k.CapDo AS level,
+              k.TenKH AS course_title,
+              COUNT(b.MaBH)::int AS lessons,
+              COUNT(td.MaBH) FILTER (WHERE td.TrangThai = 'HoanThanh')::int AS completed
+       FROM KHOA_HOC k
+       LEFT JOIN BAI_HOC b ON b.MaKH = k.MaKH AND b.LoaiKyNang = 'NguPhap' AND b.TrangThai = 'DaXuatBan'
+       LEFT JOIN TIEN_DO_BAI_HOC td ON td.MaBH = b.MaBH AND td.MaND = $1
+       GROUP BY k.CapDo, k.TenKH
+       ORDER BY k.CapDo`,
+      [maND]
+    );
+
+    const totals = rows.reduce(
+      (acc, r) => ({
+        lessons: acc.lessons + r.lessons,
+        completed: acc.completed + r.completed,
+      }),
+      { lessons: 0, completed: 0 }
+    );
+
+    return { totals, byLevel: rows };
+  },
+
+  async listGrammarLessons({ level = 'ALL', q = '', learnerEmail = 'minhanh@gmail.com' } = {}) {
+    const learner = await this.getLearnerAccount(learnerEmail);
+    const maND = learner ? learner.mand : 0;
+
+    const where = [`b.LoaiKyNang = 'NguPhap'`, `b.TrangThai = 'DaXuatBan'`];
+    const params = [maND];
+
+    if (level && level !== 'ALL') {
+      params.push(level.toUpperCase());
+      where.push(`k.CapDo = $${params.length}`);
+    }
+    if (q && q.trim()) {
+      params.push(`%${q.trim()}%`);
+      where.push(`(b.TieuDe ILIKE $${params.length} OR b.NoiDung ILIKE $${params.length})`);
+    }
+
+    const { rows } = await pool.query(
+      `SELECT b.MaBH AS id, k.CapDo AS level, k.TenKH AS course_title,
+              b.TieuDe AS title, b.NoiDung AS raw_content, b.ThuTu AS sort_order,
+              b.AudioURL AS audio_url, b.HinhAnhURL AS image_url,
+              COALESCE(td.TrangThai, 'ChuaHoc') AS progress_status,
+              (td.TrangThai = 'HoanThanh') AS completed
+       FROM BAI_HOC b
+       JOIN KHOA_HOC k ON k.MaKH = b.MaKH
+       LEFT JOIN TIEN_DO_BAI_HOC td ON td.MaBH = b.MaBH AND td.MaND = $1
+       WHERE ${where.join(' AND ')}
+       ORDER BY k.CapDo, b.ThuTu, b.MaBH`,
+      params
+    );
+
+    const items = rows.map((r) => {
+      let parsed = null;
+      try {
+        parsed = JSON.parse(r.raw_content);
+      } catch {
+        parsed = { formula: '', summary: r.raw_content, usage: [], signalWords: [], examples: [] };
+      }
+      return {
+        id: r.id,
+        level: r.level,
+        course_title: r.course_title,
+        title: r.title,
+        sort_order: r.sort_order,
+        audio_url: r.audio_url,
+        image_url: r.image_url,
+        completed: Boolean(r.completed),
+        content: parsed,
+      };
+    });
+
+    return { items, total: items.length };
+  },
+
+  async toggleGrammarComplete(maBH, learnerEmail = 'minhanh@gmail.com') {
+    const learner = await this.getLearnerAccount(learnerEmail);
+    if (!learner) throw Object.assign(new Error('Không tìm thấy học viên.'), { status: 404 });
+
+    const { rows: exists } = await pool.query(
+      `SELECT MaBH FROM BAI_HOC WHERE MaBH = $1 AND LoaiKyNang = 'NguPhap'`,
+      [Number(maBH)]
+    );
+    if (!exists.length) throw Object.assign(new Error('Không tìm thấy bài ngữ pháp.'), { status: 404 });
+
+    const { rows } = await pool.query(
+      `INSERT INTO TIEN_DO_BAI_HOC (MaND, MaBH, TrangThai, DiemCaoNhat, CapNhatCuoi)
+       VALUES ($1, $2, 'HoanThanh', 100, CURRENT_TIMESTAMP)
+       ON CONFLICT (MaND, MaBH) DO UPDATE SET
+         TrangThai = CASE WHEN TIEN_DO_BAI_HOC.TrangThai = 'HoanThanh' THEN 'DangHoc' ELSE 'HoanThanh' END,
+         CapNhatCuoi = CURRENT_TIMESTAMP
+       RETURNING MaBH AS id, (TrangThai = 'HoanThanh') AS completed, TrangThai AS status`,
+      [learner.mand, Number(maBH)]
+    );
+
+    if (rows[0]?.completed) {
+      await pool.query(
+        `INSERT INTO HOAT_DONG_NGAY (MaND, NgayHoc, SoPhutHoc, SoTheDaOn, DatMucTieu)
+         VALUES ($1, CURRENT_DATE, 5, 0, (5 >= $2))
+         ON CONFLICT (MaND, NgayHoc) DO UPDATE SET
+           SoPhutHoc = HOAT_DONG_NGAY.SoPhutHoc + 5,
+           DatMucTieu = ((HOAT_DONG_NGAY.SoPhutHoc + 5) >= $2)`,
+        [learner.mand, learner.muctieuphut]
+      );
+    }
+
+    return rows[0];
+  },
+
+  // =========================================================================
+  // ASSESSMENTS (BAI_KIEM_TRA, CAU_HOI, PHUONG_AN, LUOT_LAM_BAI, CHI_TIET_TRA_LOI)
+  // =========================================================================
+  async listAssessments(learnerEmail = 'minhanh@gmail.com') {
+    const learner = await this.getLearnerAccount(learnerEmail);
+    const maND = learner ? learner.mand : 0;
+
+    const { rows } = await pool.query(
+      `SELECT bkt.MaBKT AS id, bkt.TieuDe AS title, bkt.CapDo AS level,
+              bkt.LoaiKiemTra AS test_type, bkt.ThoiGianPhut AS duration_mins,
+              COUNT(DISTINCT bc.MaCH)::int AS question_count,
+              (SELECT COUNT(*)::int FROM LUOT_LAM_BAI l WHERE l.MaBKT = bkt.MaBKT AND l.MaND = $1) AS attempts_count,
+              (SELECT MAX(l.DiemSo)::float FROM LUOT_LAM_BAI l WHERE l.MaBKT = bkt.MaBKT AND l.MaND = $1) AS best_score
+       FROM BAI_KIEM_TRA bkt
+       LEFT JOIN BAI_KIEM_TRA_CAU_HOI bc ON bc.MaBKT = bkt.MaBKT
+       WHERE bkt.TrangThai = 'DaXuatBan'
+       GROUP BY bkt.MaBKT
+       ORDER BY bkt.CapDo, bkt.MaBKT`,
+      [maND]
+    );
+
+    const { rows: history } = await pool.query(
+      `SELECT l.MaLuot AS attempt_id, l.MaBKT AS test_id, bkt.TieuDe AS test_title,
+              bkt.CapDo AS level, l.SoCauDung AS correct_count,
+              l.DiemSo::float AS score10, l.XepLoai AS grade,
+              TO_CHAR(l.ThoiDiemNop, 'DD/MM/YYYY HH24:MI') AS submitted_at
+       FROM LUOT_LAM_BAI l
+       JOIN BAI_KIEM_TRA bkt ON bkt.MaBKT = l.MaBKT
+       WHERE l.MaND = $1 AND l.ThoiDiemNop IS NOT NULL
+       ORDER BY l.MaLuot DESC
+       LIMIT 15`,
+      [maND]
+    );
+
+    return { items: rows, history };
+  },
+
+  async getAssessmentQuestions(maBKT) {
+    const { rows: tests } = await pool.query(
+      `SELECT MaBKT AS id, TieuDe AS title, CapDo AS level, LoaiKiemTra AS test_type, ThoiGianPhut AS duration_mins
+       FROM BAI_KIEM_TRA WHERE MaBKT = $1 AND TrangThai = 'DaXuatBan'`,
+      [Number(maBKT)]
+    );
+    if (!tests.length) throw Object.assign(new Error('Không tìm thấy đề kiểm tra.'), { status: 404 });
+
+    const { rows: qRows } = await pool.query(
+      `SELECT ch.MaCH AS id, bc.ThuTu AS sort_order, ch.CapDo AS level,
+              ch.NoiDungCH AS stem, ch.GiaiThich AS explanation,
+              ch.AudioURL AS audio_url, ch.HinhAnhURL AS image_url,
+              json_agg(
+                json_build_object(
+                  'id', pa.MaPA,
+                  'order', pa.ThuTu,
+                  'text', pa.NoiDungPA
+                ) ORDER BY pa.ThuTu
+              ) AS options
+       FROM BAI_KIEM_TRA_CAU_HOI bc
+       JOIN CAU_HOI ch ON ch.MaCH = bc.MaCH
+       JOIN PHUONG_AN pa ON pa.MaCH = ch.MaCH
+       WHERE bc.MaBKT = $1
+       GROUP BY ch.MaCH, bc.ThuTu
+       ORDER BY bc.ThuTu`,
+      [Number(maBKT)]
+    );
+
+    return { test: tests[0], questions: qRows };
+  },
+
+  async submitAssessmentAttempt(maBKT, answersMap = {}, learnerEmail = 'minhanh@gmail.com') {
+    const learner = await this.getLearnerAccount(learnerEmail);
+    if (!learner) throw Object.assign(new Error('Không tìm thấy học viên.'), { status: 404 });
+
+    const { rows: tests } = await pool.query(
+      `SELECT MaBKT AS id, TieuDe AS title, CapDo AS level FROM BAI_KIEM_TRA WHERE MaBKT = $1`,
+      [Number(maBKT)]
+    );
+    if (!tests.length) throw Object.assign(new Error('Không tìm thấy đề kiểm tra.'), { status: 404 });
+
+    const { rows: qRows } = await pool.query(
+      `SELECT ch.MaCH AS id, ch.NoiDungCH AS stem, ch.GiaiThich AS explanation,
+              pa.MaPA AS correct_option_id, pa.NoiDungPA AS correct_text
+       FROM BAI_KIEM_TRA_CAU_HOI bc
+       JOIN CAU_HOI ch ON ch.MaCH = bc.MaCH
+       JOIN PHUONG_AN pa ON pa.MaCH = ch.MaCH AND pa.LaDapAnDung = TRUE
+       WHERE bc.MaBKT = $1
+       ORDER BY bc.ThuTu`,
+      [Number(maBKT)]
+    );
+
+    const total = qRows.length;
+    if (total === 0) throw Object.assign(new Error('Đề kiểm tra chưa có câu hỏi.'), { status: 400 });
+
+    let correctCount = 0;
+    const details = qRows.map((q) => {
+      const pickedRaw = answersMap[String(q.id)] ?? answersMap[q.id] ?? null;
+      const pickedId = pickedRaw ? Number(pickedRaw) : null;
+      const isCorrect = pickedId !== null && pickedId === Number(q.correct_option_id);
+      if (isCorrect) correctCount += 1;
+      return {
+        question_id: q.id,
+        picked_option_id: pickedId,
+        correct_option_id: q.correct_option_id,
+        correct_text: q.correct_text,
+        explanation: q.explanation,
+        is_correct: isCorrect,
+      };
+    });
+
+    const score10 = Number(((correctCount / total) * 10).toFixed(2));
+    const grade = score10 >= 8.5 ? 'Gioi' : score10 >= 7.0 ? 'Kha' : score10 >= 5.0 ? 'TrungBinh' : 'CanOn';
+
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const { rows: attemptRows } = await client.query(
+        `INSERT INTO LUOT_LAM_BAI (MaND, MaBKT, ThoiDiemBatDau, ThoiDiemNop, SoCauDung, DiemSo, XepLoai)
+         VALUES ($1, $2, CURRENT_TIMESTAMP - INTERVAL '3 minutes', CURRENT_TIMESTAMP, $3, $4, $5)
+         RETURNING MaLuot AS attempt_id, SoCauDung AS correct_count, DiemSo::float AS score10, XepLoai AS grade`,
+        [learner.mand, Number(maBKT), correctCount, score10, grade]
+      );
+      const attemptId = attemptRows[0].attempt_id;
+
+      for (const d of details) {
+        await client.query(
+          `INSERT INTO CHI_TIET_TRA_LOI (MaLuot, MaCH, MaPAChon, DungSai)
+           VALUES ($1, $2, $3, $4)`,
+          [attemptId, d.question_id, d.picked_option_id, d.is_correct]
+        );
+      }
+
+      await client.query(
+        `INSERT INTO HOAT_DONG_NGAY (MaND, NgayHoc, SoPhutHoc, SoTheDaOn, DatMucTieu)
+         VALUES ($1, CURRENT_DATE, 5, 0, (5 >= $2))
+         ON CONFLICT (MaND, NgayHoc) DO UPDATE SET
+           SoPhutHoc = HOAT_DONG_NGAY.SoPhutHoc + 5,
+           DatMucTieu = ((HOAT_DONG_NGAY.SoPhutHoc + 5) >= $2)`,
+        [learner.mand, learner.muctieuphut]
+      );
+      await client.query('COMMIT');
+
+      return {
+        attempt_id: attemptId,
+        test: tests[0],
+        total,
+        correct_count: correctCount,
+        score10,
+        grade,
+        details,
+      };
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
   },
 };

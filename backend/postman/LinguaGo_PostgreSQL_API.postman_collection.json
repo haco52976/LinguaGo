@@ -395,6 +395,167 @@
           "request": { "method": "DELETE", "url": "{{baseUrl}}/admin/pg/vocab/99999999" }
         }
       ]
+    },
+    {
+      "name": "5. TOEIC Grammar Bank & Media URLs (BAI_HOC NguPhap)",
+      "item": [
+        {
+          "name": "GET /api/grammar/summary (25 lessons across A1-B2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Total grammar lessons >= 24', () => pm.expect(j.totals.lessons).to.be.at.least(24));",
+                  "pm.test('All 4 CEFR levels A1-B2 have >= 6 lessons', () => {",
+                  "  pm.expect(j.byLevel.length).to.eql(4);",
+                  "  pm.expect(j.byLevel.every(x => x.lessons >= 6)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/grammar/summary" }
+        },
+        {
+          "name": "GET /api/grammar/lessons?level=B2 (Structured formula + miniQuiz + media fields)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Returns 6 B2 grammar lessons', () => pm.expect(j.items.length).to.eql(6));",
+                  "pm.test('Contains parsed formula, examples, miniQuiz & media URL keys', () => {",
+                  "  const first = j.items[0];",
+                  "  pm.expect(first).to.have.property('audio_url');",
+                  "  pm.expect(first).to.have.property('image_url');",
+                  "  pm.expect(first.content.formula).to.be.a('string').and.not.empty;",
+                  "  pm.expect(first.content.examples.length).to.be.at.least(2);",
+                  "  pm.expect(first.content.miniQuiz.opts.length).to.eql(4);",
+                  "});",
+                  "pm.environment.set('testGrammarId', j.items[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/grammar/lessons?level=B2" }
+        },
+        {
+          "name": "POST /api/grammar/lessons/:id/complete (Toggle 1 -> TIEN_DO_BAI_HOC)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns completed boolean', () => pm.expect(pm.response.json().completed).to.be.a('boolean'));"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "POST", "url": "{{baseUrl}}/grammar/lessons/{{testGrammarId}}/complete" }
+        },
+        {
+          "name": "POST /api/grammar/lessons/:id/complete (Toggle 2 restores)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "POST", "url": "{{baseUrl}}/grammar/lessons/{{testGrammarId}}/complete" }
+        }
+      ]
+    },
+    {
+      "name": "6. TOEIC Assessments & Grading (BAI_KIEM_TRA -> LUOT_LAM_BAI)",
+      "item": [
+        {
+          "name": "GET /api/pg-assessments (6 exams, 58 questions total)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Returns 6 published assessments', () => pm.expect(j.items.length).to.eql(6));",
+                  "const b1 = j.items.find(x => x.level === 'B1') || j.items[0];",
+                  "pm.environment.set('testAssessmentId', b1.id);"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/pg-assessments" }
+        },
+        {
+          "name": "GET /api/pg-assessments/:id/questions (12 MCQs x 4 options + media URLs)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Returns 12 questions with 4 options each', () => {",
+                  "  pm.expect(j.questions.length).to.eql(12);",
+                  "  pm.expect(j.questions.every(q => q.options.length === 4)).to.eql(true);",
+                  "  pm.expect(j.questions[0]).to.have.property('audio_url');",
+                  "  pm.expect(j.questions[0]).to.have.property('image_url');",
+                  "});",
+                  "pm.environment.set('firstQuestionId', j.questions[0].id);",
+                  "pm.environment.set('firstOptionId', j.questions[0].options[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/pg-assessments/{{testAssessmentId}}/questions" }
+        },
+        {
+          "name": "POST /api/pg-assessments/:id/submit (Persist LUOT_LAM_BAI + CHI_TIET_TRA_LOI)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Attempt saved with score10 between 0 and 10 (BR-02)', () => {",
+                  "  pm.expect(j.attempt_id).to.be.a('number');",
+                  "  pm.expect(j.score10).to.be.at.least(0).and.at.most(10);",
+                  "  pm.expect(['Gioi', 'Kha', 'TrungBinh', 'CanOn']).to.include(j.grade);",
+                  "  pm.expect(j.details.length).to.eql(12);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"answers\": {\"{{firstQuestionId}}\": {{firstOptionId}}}}"
+            },
+            "url": "{{baseUrl}}/pg-assessments/{{testAssessmentId}}/submit"
+          }
+        }
+      ]
     }
   ]
 }

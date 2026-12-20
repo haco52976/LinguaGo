@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
+import { PgAssessmentPanel } from '@/features/assessment/PgAssessmentPanel';
 import { linguagoApi } from '@/services/linguagoApi';
 import type { LanguageSpace, LearningUnit, QuestionItem } from '@/types/linguago';
 import {
@@ -427,6 +428,9 @@ export function AssessmentPage() {
           </div>
         )}
       </div>
+
+      {/* SECTION 0: PostgreSQL TOEIC Part 5-6 Assessment Bank */}
+      <PgAssessmentPanel />
 
       {/* SECTION 1: Unit Checkpoints */}
       <section className="col" style={{ gap: 12 }}>

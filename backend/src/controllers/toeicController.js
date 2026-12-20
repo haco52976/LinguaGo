@@ -77,4 +77,43 @@ export const toeicController = {
       res.json({ items: await pgRepository.listAuditLogs(req.query.limit) });
     } catch (e) { next(e); }
   },
+
+  // Grammar PostgreSQL APIs
+  async getGrammarSummary(_req, res, next) {
+    try {
+      res.json(await pgRepository.getGrammarSummary());
+    } catch (e) { next(e); }
+  },
+
+  async listGrammarLessons(req, res, next) {
+    try {
+      const { level, q } = req.query;
+      res.json(await pgRepository.listGrammarLessons({ level, q }));
+    } catch (e) { next(e); }
+  },
+
+  async toggleGrammarComplete(req, res, next) {
+    try {
+      res.json(await pgRepository.toggleGrammarComplete(req.params.id));
+    } catch (e) { next(e); }
+  },
+
+  // Assessment PostgreSQL APIs
+  async listAssessments(_req, res, next) {
+    try {
+      res.json(await pgRepository.listAssessments());
+    } catch (e) { next(e); }
+  },
+
+  async getAssessmentQuestions(req, res, next) {
+    try {
+      res.json(await pgRepository.getAssessmentQuestions(req.params.id));
+    } catch (e) { next(e); }
+  },
+
+  async submitAssessmentAttempt(req, res, next) {
+    try {
+      res.json(await pgRepository.submitAssessmentAttempt(req.params.id, req.body?.answers || {}));
+    } catch (e) { next(e); }
+  },
 };

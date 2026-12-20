@@ -310,4 +310,108 @@ export const linguagoApi = {
       }>;
     };
   },
+
+  // PostgreSQL Grammar Bank (BAI_HOC NguPhap + TIEN_DO_BAI_HOC)
+  async getGrammarSummary() {
+    const { data } = await apiClient.get('/grammar/summary');
+    return data as {
+      totals: { lessons: number; completed: number };
+      byLevel: Array<{ level: string; course_title: string; lessons: number; completed: number }>;
+    };
+  },
+
+  async listGrammarLessons(params: { level?: string; q?: string } = {}) {
+    const { data } = await apiClient.get('/grammar/lessons', { params });
+    return data as {
+      items: Array<{
+        id: number;
+        level: string;
+        course_title: string;
+        title: string;
+        sort_order: number;
+        audio_url: string | null;
+        image_url: string | null;
+        completed: boolean;
+        content: {
+          formula?: string;
+          summary?: string;
+          usage?: string[];
+          signalWords?: string[];
+          commonMistake?: string;
+          examples?: Array<{ en: string; vi: string }>;
+          miniQuiz?: { q: string; opts: string[]; ans: number; exp: string };
+        };
+      }>;
+      total: number;
+    };
+  },
+
+  async toggleGrammarComplete(id: number) {
+    const { data } = await apiClient.post(`/grammar/lessons/${id}/complete`);
+    return data as { id: number; completed: boolean; status: string };
+  },
+
+  // PostgreSQL Assessments (BAI_KIEM_TRA, CAU_HOI, PHUONG_AN, LUOT_LAM_BAI)
+  async listPgAssessments() {
+    const { data } = await apiClient.get('/pg-assessments');
+    return data as {
+      items: Array<{
+        id: number;
+        title: string;
+        level: string;
+        test_type: string;
+        duration_mins: number;
+        question_count: number;
+        attempts_count: number;
+        best_score: number | null;
+      }>;
+      history: Array<{
+        attempt_id: number;
+        test_id: number;
+        test_title: string;
+        level: string;
+        correct_count: number;
+        score10: number;
+        grade: string;
+        submitted_at: string;
+      }>;
+    };
+  },
+
+  async getPgAssessmentQuestions(id: number) {
+    const { data } = await apiClient.get(`/pg-assessments/${id}/questions`);
+    return data as {
+      test: { id: number; title: string; level: string; test_type: string; duration_mins: number };
+      questions: Array<{
+        id: number;
+        sort_order: number;
+        level: string;
+        stem: string;
+        explanation: string | null;
+        audio_url: string | null;
+        image_url: string | null;
+        options: Array<{ id: number; order: number; text: string }>;
+      }>;
+    };
+  },
+
+  async submitPgAssessment(id: number, answers: Record<number, number>) {
+    const { data } = await apiClient.post(`/pg-assessments/${id}/submit`, { answers });
+    return data as {
+      attempt_id: number;
+      test: { id: number; title: string; level: string };
+      total: number;
+      correct_count: number;
+      score10: number;
+      grade: string;
+      details: Array<{
+        question_id: number;
+        picked_option_id: number | null;
+        correct_option_id: number;
+        correct_text: string;
+        explanation: string | null;
+        is_correct: boolean;
+      }>;
+    };
+  },
 };
