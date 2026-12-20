@@ -653,6 +653,9 @@ def main():
         "-- ============================================================================",
         "BEGIN;",
         "",
+        "-- Clean legacy plain-text grammar stub so all 24 lessons use structured JSON",
+        "DELETE FROM BAI_HOC WHERE LoaiKyNang = 'NguPhap' AND NoiDung NOT LIKE '{%';",
+        "",
         "-- 1. Insert 24 Grammar Lessons into BAI_HOC (6 per CEFR level A1-B2)",
     ]
 

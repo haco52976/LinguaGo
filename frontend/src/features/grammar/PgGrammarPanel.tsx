@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
+import { GrammarBookIllustration } from '@/components/common/Illustrations';
 import { linguagoApi } from '@/services/linguagoApi';
 import { speakText } from '@/utils/learningUtils';
 
-interface PgGrammarLesson {
+export interface PgGrammarSummaryData {
+  totals: { lessons: number; completed: number };
+  byLevel: Array<{ level: string; course_title: string; lessons: number; completed: number }>;
+}
+
+export interface PgGrammarLesson {
   id: number;
   level: string;
   course_title: string;
@@ -24,270 +31,295 @@ interface PgGrammarLesson {
   };
 }
 
-export function PgGrammarPanel() {
+const CHIP_PALETTE: Array<[string, string]> = [
+  ['#DBEAFE', '#1D4ED8'],
+  ['#CCFBF1', '#0F766E'],
+  ['#E0E7FF', '#4338CA'],
+  ['#FEF3C7', '#B45309'],
+  ['#F3E8FF', '#7E22CE'],
+];
+
+export function PgGrammarPanel({
+  searchQuery,
+  selectedLevel,
+  onSelectLevel,
+  onSummaryLoaded,
+  onFirstUncompleted,
+}: {
+  searchQuery: string;
+  selectedLevel: string;
+  onSelectLevel: (lv: string) => void;
+  onSummaryLoaded?: (data: PgGrammarSummaryData) => void;
+  onFirstUncompleted?: (lesson: PgGrammarLesson | null) => void;
+}) {
   const { state, showToast } = useApp();
-  const [summary, setSummary] = useState<{
-    totals: { lessons: number; completed: number };
-    byLevel: Array<{ level: string; course_title: string; lessons: number; completed: number }>;
-  } | null>(null);
-  const [level, setLevel] = useState('ALL');
-  const [search, setSearch] = useState('');
+  const navigate = useNavigate();
+
+  const [summary, setSummary] = useState<PgGrammarSummaryData | null>(null);
   const [lessons, setLessons] = useState<PgGrammarLesson[]>([]);
-  const [activeLesson, setActiveLesson] = useState<PgGrammarLesson | null>(null);
-  const [quizChoice, setQuizChoice] = useState<Record<number, number>>({});
+  const [flippedMap, setFlippedMap] = useState<Record<number, boolean>>({});
   const [loading, setLoading] = useState(true);
 
-  const loadAll = async (lv = level, q = search) => {
-    setLoading(true);
-    try {
-      const [sRes, lRes] = await Promise.all([
-        linguagoApi.getGrammarSummary(),
-        linguagoApi.listGrammarLessons({ level: lv, q: q.trim() }),
-      ]);
-      setSummary(sRes);
-      setLessons(lRes.items);
-      if (activeLesson) {
-        const updated = lRes.items.find((x) => x.id === activeLesson.id);
-        if (updated) setActiveLesson(updated);
-      }
-    } catch {
-      showToast('Không thể tải dữ liệu Ngữ pháp từ PostgreSQL.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const trimmedSearch = searchQuery.trim();
+
+  useEffect(() => {
+    linguagoApi
+      .getGrammarSummary()
+      .then((res) => {
+        setSummary(res);
+        onSummaryLoaded?.(res);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => {
-      loadAll(level, search);
-    }, 200);
+      setLoading(true);
+      linguagoApi
+        .listGrammarLessons({
+          level: trimmedSearch ? 'ALL' : selectedLevel,
+          q: trimmedSearch,
+        })
+        .then((res) => {
+          setLessons(res.items);
+          if (!trimmedSearch) {
+            const next = res.items.find((x) => !x.completed) || res.items[0] || null;
+            onFirstUncompleted?.(next);
+          }
+        })
+        .catch(() => showToast('Không thể tải chuyên đề Ngữ pháp từ PostgreSQL.'))
+        .finally(() => setLoading(false));
+    }, 180);
     return () => clearTimeout(t);
-  }, [level, search]);
+  }, [selectedLevel, trimmedSearch]);
 
-  const handleToggleComplete = async (lesson: PgGrammarLesson) => {
-    try {
-      const res = await linguagoApi.toggleGrammarComplete(lesson.id);
-      setLessons((prev) => prev.map((x) => (x.id === lesson.id ? { ...x, completed: res.completed } : x)));
-      setActiveLesson((prev) => (prev && prev.id === lesson.id ? { ...prev, completed: res.completed } : prev));
-      const sRes = await linguagoApi.getGrammarSummary();
-      setSummary(sRes);
-      showToast(res.completed ? `Đã lưu hoàn thành "${lesson.title}" vào PostgreSQL!` : 'Đã bỏ đánh dấu hoàn thành.');
-    } catch {
-      showToast('Không thể cập nhật tiến độ ngữ pháp.');
-    }
-  };
-
-  if (activeLesson) {
-    const c = activeLesson.content;
-    const picked = quizChoice[activeLesson.id];
-    const mq = c.miniQuiz;
-    return (
-      <div className="col" style={{ gap: 16 }}>
-        <div className="row between wrap" style={{ gap: 10 }}>
-          <button className="btn btn-secondary btn-sm" onClick={() => setActiveLesson(null)}>
-            <Icon name="arrowLeft" size={14} /> Quay lại danh sách Ngữ pháp TOEIC (PostgreSQL)
-          </button>
-          <button
-            className={`btn btn-sm ${activeLesson.completed ? 'btn-secondary' : 'btn-primary'}`}
-            onClick={() => handleToggleComplete(activeLesson)}
-          >
-            {activeLesson.completed ? '✓ Đã thuộc (Lưu DB)' : 'Đánh dấu đã thuộc'}
-          </button>
-        </div>
-
-        <div className="hero-card col" style={{ padding: 22, gap: 10 }}>
-          <div className="row" style={{ gap: 8 }}>
-            <span className="badge primary">CEFR {activeLesson.level}</span>
-            <span className="badge neutral">{activeLesson.course_title}</span>
-          </div>
-          <h2 style={{ fontSize: '1.35rem' }}>{activeLesson.title}</h2>
-          {c.formula && (
-            <div className="card subtle mono" style={{ padding: '10px 14px', fontWeight: 700, fontSize: '0.96rem' }}>
-              {c.formula}
-            </div>
-          )}
-          {c.summary && <p className="muted">{c.summary}</p>}
-        </div>
-
-        <div className="grid-2">
-          <div className="card col" style={{ gap: 8 }}>
-            <strong>Cách dùng trọng tâm TOEIC</strong>
-            <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {(c.usage || []).map((u, idx) => (
-                <li key={idx} style={{ fontSize: '0.9rem' }}>{u}</li>
-              ))}
-            </ul>
-            {c.signalWords && c.signalWords.length > 0 && (
-              <div className="row wrap" style={{ gap: 6, marginTop: 6 }}>
-                {c.signalWords.map((sw, i) => (
-                  <span key={i} className="pill">{sw}</span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="card col" style={{ gap: 8 }}>
-            <strong>Lỗi sai thường gặp cần tránh</strong>
-            <p style={{ fontSize: '0.9rem', color: 'var(--color-danger, #dc2626)', margin: 0 }}>
-              {c.commonMistake || 'Chú ý chia đúng thì và xác định đúng loại từ trong câu.'}
-            </p>
-          </div>
-        </div>
-
-        {c.examples && c.examples.length > 0 && (
-          <div className="card col" style={{ gap: 10 }}>
-            <strong>Ví dụ ngữ cảnh công sở TOEIC</strong>
-            {c.examples.map((ex, idx) => (
-              <div key={idx} className="card subtle row between" style={{ padding: '10px 14px', gap: 10 }}>
-                <div>
-                  <div style={{ fontWeight: 600 }}>{ex.en}</div>
-                  <div className="muted" style={{ fontSize: '0.84rem' }}>{ex.vi}</div>
-                </div>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => speakText(ex.en, state?.settings)}
-                  title="Nghe phát âm"
-                >
-                  <Icon name="volume" size={15} />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {mq && (
-          <div className="card col" style={{ gap: 10 }}>
-            <strong>Bài tập áp dụng nhanh (TOEIC Part 5)</strong>
-            <div style={{ fontWeight: 600 }}>{mq.q}</div>
-            <div className="grid-2">
-              {mq.opts.map((opt, idx) => {
-                const isPicked = picked === idx;
-                const isRight = idx === mq.ans;
-                let border = '1px solid var(--color-border-default)';
-                if (picked !== undefined) {
-                  if (isRight) border = '2px solid #16a34a';
-                  else if (isPicked) border = '2px solid #dc2626';
-                }
-                return (
-                  <button
-                    key={idx}
-                    className="btn btn-ghost"
-                    style={{ justifyContent: 'flex-start', border, padding: '10px 14px' }}
-                    onClick={() => setQuizChoice((prev) => ({ ...prev, [activeLesson.id]: idx }))}
-                  >
-                    <strong style={{ marginRight: 8 }}>{String.fromCharCode(65 + idx)}.</strong> {opt}
-                  </button>
-                );
-              })}
-            </div>
-            {picked !== undefined && (
-              <div className="card subtle" style={{ padding: '10px 14px', fontSize: '0.88rem' }}>
-                <strong>{picked === mq.ans ? '✓ Chính xác! ' : '✗ Chưa đúng. '}</strong>
-                {mq.exp}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    );
-  }
+  const totalCompleted = summary?.totals.completed ?? 0;
+  const totalLessons = summary?.totals.lessons ?? 24;
+  const overallPct = totalLessons ? Math.round((totalCompleted / totalLessons) * 100) : 0;
 
   return (
-    <section className="col" style={{ gap: 14 }}>
-      <div className="row between wrap" style={{ gap: 10 }}>
-        <div>
-          <div className="sec-heading">
-            Ngân hàng Ngữ pháp TOEIC A1–B2 (PostgreSQL · {summary?.totals.lessons ?? lessons.length} bài)
-          </div>
-          <div className="muted" style={{ fontSize: '0.84rem' }}>
-            Đã hoàn thành {summary?.totals.completed ?? 0}/{summary?.totals.lessons ?? lessons.length} chuyên đề · Lưu trực tiếp vào bảng TIEN_DO_BAI_HOC.
-          </div>
+    <div className="col" style={{ gap: 18 }}>
+      {/* Overall PostgreSQL Grammar Progress */}
+      <div className="card col" style={{ gap: 8 }}>
+        <div className="row between">
+          <strong>Tiến độ tổng Ngữ pháp TOEIC (PostgreSQL)</strong>
+          <span>
+            {totalCompleted}/{totalLessons} chuyên đề · <strong>{overallPct}%</strong>
+          </span>
         </div>
-        <div className="row wrap" style={{ gap: 8 }}>
-          <input
-            className="input"
-            style={{ width: 240 }}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm chuyên đề ngữ pháp..."
-          />
-          <div className="pill-group">
-            {['ALL', 'A1', 'A2', 'B1', 'B2'].map((lv) => (
-              <button
-                key={lv}
-                className={`pill-opt ${level === lv ? 'active' : ''}`}
-                onClick={() => setLevel(lv)}
-              >
-                {lv === 'ALL' ? 'Tất cả' : lv}
-              </button>
-            ))}
-          </div>
+        <div className="prog-track">
+          <div className={`prog-fill ${overallPct === 100 ? 'success' : ''}`} style={{ width: `${overallPct}%` }} />
         </div>
       </div>
 
+      {/* 4 CEFR Book Cover Selector Cards (Matching Sky Notebook Screenshot) */}
       {summary && (
-        <div className="grid-4">
-          {summary.byLevel.map((row) => {
-            const pct = row.lessons ? Math.round((row.completed / row.lessons) * 100) : 0;
-            return (
-              <button
-                key={row.level}
-                className="card col"
-                style={{
-                  gap: 6,
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  borderColor: level === row.level ? 'var(--color-brand-primary)' : undefined,
-                }}
-                onClick={() => setLevel(level === row.level ? 'ALL' : row.level)}
-              >
-                <div className="row between" style={{ width: '100%' }}>
-                  <span className="badge primary">TOEIC {row.level}</span>
-                  <span className="muted" style={{ fontSize: '0.8rem' }}>{pct}%</span>
-                </div>
-                <strong>{row.lessons} bài ngữ pháp</strong>
-                <div className="muted" style={{ fontSize: '0.8rem' }}>
-                  {row.completed}/{row.lessons} đã thuộc
-                </div>
-                <div className="prog-track" style={{ width: '100%' }}>
-                  <div className="prog-fill" style={{ width: `${pct}%` }} />
-                </div>
-              </button>
-            );
-          })}
+        <div className="col" style={{ gap: 12 }}>
+          <div className="row between wrap" style={{ gap: 8 }}>
+            <div className="sec-heading">Chọn cuốn Sổ tay Ngữ pháp TOEIC (CEFR A1–B2)</div>
+            <span className="muted" style={{ fontSize: '0.84rem' }}>
+              Mỗi cấp gồm <strong>6 chuyên đề trọng tâm</strong> · Chạm thẻ để lật 3D hoặc mở <strong>4 ô Bento &amp; Mindmap</strong>
+            </span>
+          </div>
+          <div className="grid-4">
+            {summary.byLevel.map((row) => {
+              const lpct = row.lessons ? Math.round((row.completed / row.lessons) * 100) : 0;
+              const active = !trimmedSearch && selectedLevel === row.level;
+              return (
+                <button
+                  key={row.level}
+                  type="button"
+                  className={`book-cover-card ${active ? 'active-lv' : ''}`}
+                  onClick={() => onSelectLevel(row.level)}
+                >
+                  <GrammarBookIllustration level={row.level} />
+                  <div className="book-cover-meta">
+                    <div className="row between">
+                      <strong>Ngữ pháp {row.level}</strong>
+                      <span className="badge primary">{lpct}%</span>
+                    </div>
+                    <div className="muted" style={{ fontSize: '0.8rem' }}>
+                      {row.lessons} chuyên đề · {row.completed}/{row.lessons} đã thuộc
+                    </div>
+                    <div className="prog-track">
+                      <div className={`prog-fill ${lpct === 100 ? 'success' : ''}`} style={{ width: `${lpct}%` }} />
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
-      {loading ? (
-        <div className="card muted" style={{ textAlign: 'center', padding: 20 }}>
-          Đang tải chuyên đề ngữ pháp từ PostgreSQL...
+      {/* 3D Flip Grammar Cards Grid */}
+      <div className="col" style={{ gap: 12 }}>
+        <div className="row between wrap" style={{ gap: 8 }}>
+          <div className="sec-heading">
+            {trimmedSearch
+              ? `Kết quả tìm kiếm "${trimmedSearch}" (${lessons.length} chuyên đề)`
+              : `Chuyên đề Ngữ pháp cấp độ ${selectedLevel} (${lessons.length} bài)`}
+          </div>
+          <span className="badge primary">Chạm thẻ để lật 3D xem ví dụ &amp; lỗi hay sai</span>
         </div>
-      ) : (
-        <div className="grid-2">
-          {lessons.map((l) => (
-            <div
-              key={l.id}
-              className="card col"
-              style={{ gap: 8, cursor: 'pointer' }}
-              onClick={() => setActiveLesson(l)}
-            >
-              <div className="row between">
-                <span className="badge primary">CEFR {l.level}</span>
-                {l.completed ? (
-                  <span className="badge success">✓ Đã thuộc</span>
-                ) : (
-                  <span className="badge neutral">Chưa học</span>
-                )}
-              </div>
-              <strong style={{ fontSize: '0.98rem' }}>{l.title}</strong>
-              {l.content.formula && (
-                <div className="mono muted" style={{ fontSize: '0.82rem' }}>{l.content.formula}</div>
-              )}
-              <div className="muted" style={{ fontSize: '0.84rem' }}>{l.content.summary}</div>
-            </div>
-          ))}
-        </div>
-      )}
-    </section>
+
+        {loading ? (
+          <div className="card muted" style={{ padding: 28, textAlign: 'center' }}>
+            Đang tải chuyên đề ngữ pháp từ PostgreSQL...
+          </div>
+        ) : lessons.length === 0 ? (
+          <div className="card muted" style={{ padding: 28, textAlign: 'center' }}>
+            Không tìm thấy chuyên đề ngữ pháp phù hợp.
+          </div>
+        ) : (
+          <div className="grid-2" style={{ gap: 16 }}>
+            {lessons.map((lesson, idx) => {
+              const c = lesson.content;
+              const ex0 = c.examples?.[0] || { en: '', vi: '' };
+              const isFlipped = Boolean(flippedMap[lesson.id]);
+              const numStr = String(idx + 1).padStart(2, '0');
+              return (
+                <div key={lesson.id} className="flip3d-scene flip3d-gram">
+                  <div
+                    className={`flip3d-card ${isFlipped ? 'is-flipped' : ''}`}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setFlippedMap((prev) => ({ ...prev, [lesson.id]: !prev[lesson.id] }))}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setFlippedMap((prev) => ({ ...prev, [lesson.id]: !prev[lesson.id] }));
+                      }
+                    }}
+                  >
+                    {/* FRONT FACE */}
+                    <div className="flip3d-face flip3d-front">
+                      <div className="row between" style={{ width: '100%' }}>
+                        <span className="badge primary">
+                          Chuyên đề {numStr}
+                          {trimmedSearch ? ` · ${lesson.level}` : ''}
+                        </span>
+                        {lesson.completed ? (
+                          <span className="badge success">Đã thuộc ✓</span>
+                        ) : (
+                          <span className="badge neutral">Chạm để lật ↻</span>
+                        )}
+                      </div>
+
+                      <div
+                        style={{
+                          fontSize: '1.08rem',
+                          fontWeight: 800,
+                          color: 'var(--color-brand-primary)',
+                          marginTop: 10,
+                          lineHeight: 1.35,
+                        }}
+                      >
+                        {c.formula || lesson.title}
+                      </div>
+
+                      <div style={{ fontWeight: 700, fontSize: '0.94rem', marginTop: 6 }}>{lesson.title}</div>
+
+                      {c.signalWords && c.signalWords.length > 0 && (
+                        <div className="row wrap" style={{ gap: 6, marginTop: 8 }}>
+                          {c.signalWords.slice(0, 4).map((sw, ci) => {
+                            const [bg, fg] = CHIP_PALETTE[ci % CHIP_PALETTE.length];
+                            return (
+                              <span
+                                key={ci}
+                                className="f-chip"
+                                style={{ background: bg, color: fg, fontSize: '0.74rem' }}
+                              >
+                                {sw}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      <div className="row between" style={{ width: '100%', marginTop: 'auto', paddingTop: 10, gap: 10 }}>
+                        <span
+                          className="muted"
+                          style={{
+                            fontSize: '0.78rem',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {c.summary}
+                        </span>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          style={{ flexShrink: 0 }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/app/grammar/pg/${lesson.id}`);
+                          }}
+                        >
+                          4 ô Bento →
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* BACK FACE */}
+                    <div className="flip3d-face flip3d-back">
+                      <div className="row between" style={{ width: '100%' }}>
+                        <span className="badge accent">Ví dụ &amp; Bẫy TOEIC hay sai</span>
+                        {ex0.en && (
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-icon"
+                            title="Nghe câu ví dụ"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              speakText(ex0.en, state?.settings);
+                            }}
+                          >
+                            <Icon name="volume" size={16} />
+                          </button>
+                        )}
+                      </div>
+
+                      {ex0.en && (
+                        <div style={{ fontWeight: 700, fontSize: '0.95rem', marginTop: 10, lineHeight: 1.4 }}>
+                          {ex0.en}
+                        </div>
+                      )}
+                      {ex0.vi && (
+                        <div className="muted" style={{ fontSize: '0.84rem', marginTop: 4 }}>
+                          → {ex0.vi}
+                        </div>
+                      )}
+
+                      {c.commonMistake && (
+                        <div className="card subtle" style={{ padding: '8px 10px', fontSize: '0.8rem', marginTop: 10 }}>
+                          ⚠️ {c.commonMistake}
+                        </div>
+                      )}
+
+                      <div className="row between" style={{ width: '100%', marginTop: 'auto', paddingTop: 10 }}>
+                        <span className="muted" style={{ fontSize: '0.76rem' }}>Chạm để lật lại ↺</span>
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/app/grammar/pg/${lesson.id}`);
+                          }}
+                        >
+                          Chi tiết &amp; Bài tập →
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

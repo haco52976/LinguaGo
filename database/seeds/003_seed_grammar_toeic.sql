@@ -4,6 +4,9 @@
 -- ============================================================================
 BEGIN;
 
+-- Clean legacy plain-text grammar stub so all 24 lessons use structured JSON
+DELETE FROM BAI_HOC WHERE LoaiKyNang = 'NguPhap' AND NoiDung NOT LIKE '{%';
+
 -- 1. Insert 24 Grammar Lessons into BAI_HOC (6 per CEFR level A1-B2)
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
 SELECT MaKH, 'Thì Hiện tại đơn (Present Simple) trong lịch trình & quy định', 'NguPhap', '{"formula": "S + V(s/es) / S + do(es) not + V0", "summary": "Diễn tả thói quen, lịch trình cố định, sự thật hiển nhiên và quy định công ty.", "usage": ["Lịch tàu xe, giờ làm việc cố định (The office opens at 8:30 AM).", "Sự thật chung và quy trình vận hành chuẩn trong doanh nghiệp."], "signalWords": ["always", "usually", "every day", "often", "quarterly", "regularly"], "commonMistake": "Quên thêm -s/-es với chủ ngữ ngôi thứ 3 số ít (he/she/it/the company).", "examples": [{"en": "Our department holds a briefing every Monday morning.", "vi": "Phòng ban chúng tôi tổ chức họp giao ban vào mỗi sáng thứ Hai."}, {"en": "The shuttle bus departs from the main gate at 7:45 AM.", "vi": "Xe buýt đưa đón khởi hành từ cổng chính lúc 7:45 sáng."}], "miniQuiz": {"q": "The customer service desk _____ at 6:00 PM on weekdays.", "opts": ["close", "closes", "closing", "closed"], "ans": 1, "exp": "Chủ ngữ số ít ''The customer service desk'' + lịch trình cố định -> dùng Hiện tại đơn ''closes''."}}', 101, 'DaXuatBan'

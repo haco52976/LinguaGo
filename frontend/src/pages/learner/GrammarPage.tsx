@@ -3,7 +3,12 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
 import { GrammarBookIllustration } from '@/components/common/Illustrations';
-import { PgGrammarPanel } from '@/features/grammar/PgGrammarPanel';
+import { PgGrammarDetailView } from '@/features/grammar/PgGrammarDetailView';
+import {
+  PgGrammarPanel,
+  type PgGrammarLesson,
+  type PgGrammarSummaryData,
+} from '@/features/grammar/PgGrammarPanel';
 import { linguagoApi } from '@/services/linguagoApi';
 import { findLessonById, getPublishedSpace, getSpace, playSfx, speakText } from '@/utils/learningUtils';
 
@@ -13,6 +18,10 @@ export function GrammarPage() {
   const { mode, id } = useParams();
   const [searchParams] = useSearchParams();
 
+  const [gramTab, setGramTab] = useState<'toeic' | 'mock'>('toeic');
+  const [pgLevel, setPgLevel] = useState('A2');
+  const [pgSummary, setPgSummary] = useState<PgGrammarSummaryData | null>(null);
+  const [nextPgLesson, setNextPgLesson] = useState<PgGrammarLesson | null>(null);
   const [gramSearch, setGramSearch] = useState('');
   const [detailView, setDetailView] = useState<'bento' | 'mindmap'>('bento');
   const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>({});
@@ -48,6 +57,11 @@ export function GrammarPage() {
       </div>
     );
   };
+
+  // TIER 4-PG: POSTGRESQL GRAMMAR DETAIL (4-Bento ⇄ Mindmap + Mini-Quiz)
+  if (mode === 'pg' && id) {
+    return <PgGrammarDetailView lessonId={Number(id)} />;
+  }
 
   // TIER 4: PATTERN DETAIL — 2x2 Bento ⇄ Mindmap + Numbered Examples + Mini-Quiz
   if (mode === 'detail') {
@@ -547,88 +561,116 @@ export function GrammarPage() {
               Mỗi bài gồm các mẫu câu lật thẻ 3D trực quan, chi tiết 4 ô Bento, sơ đồ nhánh Mindmap và bài tập củng cố.
             </p>
           </div>
-          {lastLesson && (
+          {gramTab === 'toeic' && nextPgLesson ? (
+            <button className="btn btn-primary" onClick={() => navigate(`/app/grammar/pg/${nextPgLesson.id}`)}>
+              Học tiếp: {nextPgLesson.level} · {nextPgLesson.title.split('(')[0].trim()} →
+            </button>
+          ) : gramTab === 'mock' && lastLesson ? (
             <button className="btn btn-primary" onClick={() => navigate(`/app/grammar/lesson/${lastLesson.id}`)}>
               Tiếp tục: {lastLesson.level} · Bài {lastLesson.order || 1} →
             </button>
-          )}
+          ) : null}
         </div>
-        <input
-          className="input"
-          style={{ maxWidth: 480, background: 'var(--color-bg-surface)' }}
-          value={gramSearch}
-          onChange={e => setGramSearch(e.target.value)}
-          placeholder="Tìm mẫu ngữ pháp (vd: to be, have/has, since, if, bị động)..."
-        />
-      </div>
-
-      <div className="card col" style={{ gap: 8 }}>
-        <div className="row between">
-          <strong>Tiến độ tổng Ngữ pháp</strong>
-          <span>
-            {mastered}/{patterns.length} mẫu · <strong>{pct}%</strong>
-          </span>
-        </div>
-        <div className="prog-track">
-          <div className="prog-fill" style={{ width: `${pct}%` }} />
-        </div>
-      </div>
-
-      {q ? (
-        <div className="grid-2">
-          {patterns
-            .filter(p => p.formula.toLowerCase().includes(q) || p.title.toLowerCase().includes(q))
-            .map(p => (
-              <div
-                key={p.id}
-                className="card row between"
-                style={{ cursor: 'pointer' }}
-                onClick={() => navigate(`/app/grammar/detail/${p.id}`)}
-              >
-                <div>
-                  <strong>{p.formula}</strong>
-                  <div className="muted" style={{ fontSize: '0.84rem' }}>{p.title}</div>
-                </div>
-                <span className="badge primary">{p.level} →</span>
-              </div>
-            ))}
-        </div>
-      ) : (
-        <div className="col" style={{ gap: 14 }}>
-          <div className="sec-heading">Chọn cuốn Sổ tay Ngữ pháp (CEFR A1–B2)</div>
-          <div className="grid-4">
-            {['A1', 'A2', 'B1', 'B2'].map(lv => {
-              const lsList = pub.grammarLessons.filter(l => l.level === lv);
-              const items = patterns.filter(p => p.level === lv);
-              const done = items.filter(p => p.mastered).length;
-              const lpct = items.length ? Math.round((done / items.length) * 100) : 0;
-              return (
-                <button
-                  key={lv}
-                  className={`book-cover-card ${lv === s.user.level ? 'active-lv' : ''}`}
-                  onClick={() => navigate(`/app/grammar/level/${lv}`)}
-                >
-                  <GrammarBookIllustration level={lv} />
-                  <div className="book-cover-meta">
-                    <div className="row between">
-                      <strong>Ngữ pháp {lv}</strong>
-                      <span className="badge primary">{lpct}%</span>
-                    </div>
-                    <div className="muted" style={{ fontSize: '0.8rem' }}>
-                      {lsList.length} bài · {done}/{items.length} mẫu thuộc
-                    </div>
-                    <div className="prog-track">
-                      <div className={`prog-fill ${lpct === 100 ? 'success' : ''}`} style={{ width: `${lpct}%` }} />
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
+        <div className="row between wrap" style={{ gap: 10 }}>
+          <input
+            className="input"
+            style={{ maxWidth: 460, background: 'var(--color-bg-surface)' }}
+            value={gramSearch}
+            onChange={e => setGramSearch(e.target.value)}
+            placeholder={
+              gramTab === 'toeic'
+                ? 'Tìm chuyên đề Ngữ pháp TOEIC (vd: bị động, đảo ngữ, giả định, if)...'
+                : 'Tìm mẫu ngữ pháp (vd: to be, have/has, since, if, bị động)...'
+            }
+          />
+          <div className="tabs" style={{ border: 0, padding: 0 }}>
+            <button className={`tab-btn ${gramTab === 'toeic' ? 'active' : ''}`} onClick={() => setGramTab('toeic')}>
+              Bộ TOEIC ({pgSummary?.totals.lessons ?? 24} chuyên đề · DB)
+            </button>
+            <button className={`tab-btn ${gramTab === 'mock' ? 'active' : ''}`} onClick={() => setGramTab('mock')}>
+              Sổ tay mẫu ({patterns.length} mẫu)
+            </button>
           </div>
         </div>
-      )}
+      </div>
 
-      <PgGrammarPanel />
+      {gramTab === 'toeic' ? (
+        <PgGrammarPanel
+          searchQuery={gramSearch}
+          selectedLevel={pgLevel}
+          onSelectLevel={setPgLevel}
+          onSummaryLoaded={setPgSummary}
+          onFirstUncompleted={setNextPgLesson}
+        />
+      ) : (
+        <>
+          <div className="card col" style={{ gap: 8 }}>
+            <div className="row between">
+              <strong>Tiến độ tổng Ngữ pháp</strong>
+              <span>
+                {mastered}/{patterns.length} mẫu · <strong>{pct}%</strong>
+              </span>
+            </div>
+            <div className="prog-track">
+              <div className="prog-fill" style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+
+          {q ? (
+            <div className="grid-2">
+              {patterns
+                .filter(p => p.formula.toLowerCase().includes(q) || p.title.toLowerCase().includes(q))
+                .map(p => (
+                  <div
+                    key={p.id}
+                    className="card row between"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => navigate(`/app/grammar/detail/${p.id}`)}
+                  >
+                    <div>
+                      <strong>{p.formula}</strong>
+                      <div className="muted" style={{ fontSize: '0.84rem' }}>{p.title}</div>
+                    </div>
+                    <span className="badge primary">{p.level} →</span>
+                  </div>
+                ))}
+            </div>
+          ) : (
+            <div className="col" style={{ gap: 14 }}>
+              <div className="sec-heading">Chọn cuốn Sổ tay Ngữ pháp (CEFR A1–B2)</div>
+              <div className="grid-4">
+                {['A1', 'A2', 'B1', 'B2'].map(lv => {
+                  const lsList = pub.grammarLessons.filter(l => l.level === lv);
+                  const items = patterns.filter(p => p.level === lv);
+                  const done = items.filter(p => p.mastered).length;
+                  const lpct = items.length ? Math.round((done / items.length) * 100) : 0;
+                  return (
+                    <button
+                      key={lv}
+                      className={`book-cover-card ${lv === s.user.level ? 'active-lv' : ''}`}
+                      onClick={() => navigate(`/app/grammar/level/${lv}`)}
+                    >
+                      <GrammarBookIllustration level={lv} />
+                      <div className="book-cover-meta">
+                        <div className="row between">
+                          <strong>Ngữ pháp {lv}</strong>
+                          <span className="badge primary">{lpct}%</span>
+                        </div>
+                        <div className="muted" style={{ fontSize: '0.8rem' }}>
+                          {lsList.length} bài · {done}/{items.length} mẫu thuộc
+                        </div>
+                        <div className="prog-track">
+                          <div className={`prog-fill ${lpct === 100 ? 'success' : ''}`} style={{ width: `${lpct}%` }} />
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
