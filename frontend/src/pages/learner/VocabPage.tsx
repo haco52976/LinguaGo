@@ -19,7 +19,7 @@ export function VocabPage() {
   const { mode, id } = useParams();
   const [searchParams] = useSearchParams();
 
-  const [hubTab, setHubTab] = useState<'topics' | 'toeic' | 'due' | 'saved'>('topics');
+  const [hubTab, setHubTab] = useState<'toeic' | 'topics' | 'due' | 'saved'>('toeic');
   const [levelFilter, setLevelFilter] = useState('ALL');
   const [dueLevel, setDueLevel] = useState('');
   const [search, setSearch] = useState('');
@@ -601,11 +601,11 @@ export function VocabPage() {
             placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..."
           />
           <div className="tabs" style={{ border: 0, padding: 0 }}>
-            <button className={`tab-btn ${hubTab === 'topics' ? 'active' : ''}`} onClick={() => setHubTab('topics')}>
-              Chủ đề CEFR
-            </button>
             <button className={`tab-btn ${hubTab === 'toeic' ? 'active' : ''}`} onClick={() => setHubTab('toeic')}>
-              Bộ TOEIC (3.563 từ)
+              Bộ TOEIC (3.563 từ · DB)
+            </button>
+            <button className={`tab-btn ${hubTab === 'topics' ? 'active' : ''}`} onClick={() => setHubTab('topics')}>
+              Chủ đề mẫu (Flashcard 3D)
             </button>
             <button className={`tab-btn ${hubTab === 'due' ? 'active' : ''}`} onClick={() => setHubTab('due')}>
               Cần ôn hôm nay ({pub.vocab.filter(v => v.due).length})
