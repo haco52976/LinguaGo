@@ -1,125 +1,80 @@
 -- ============================================================================
--- LinguaGo Seed 002: Bộ Từ vựng TOEIC & CEFR A1-B2 + Ngân hàng Câu hỏi TOEIC
+-- LinguaGo Seed 002: Bộ Từ vựng TOEIC & CEFR A1-B2 cân đối (30-55 từ/chủ đề)
 -- Sinh tự động bởi database/scripts/build_toeic_seed.py
 -- ============================================================================
 BEGIN;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A1 · Events', 'A1', 'Events', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Từ vựng Công sở & Giao tiếp · Bài 01', 'A1', 'Công sở', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'TOEIC A1 · Events' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('event', '/ɪˈvent/', 'Sự kiện', 'What is the event in the Sports programme today? — Sự kiện trong chương trình thể thao hôm nay là gì?'),
-  ('plan', '/plæn/', 'Kế hoạch, dự án', 'Do you have any plans for the summer? — Bạn có kế hoạch nào cho mùa hè không?'),
-  ('site', '/saɪt/', 'Địa điểm', 'This is one of the historic and cultural sites of Vietnam. — Đây là một trong những địa điểm văn hóa và lịch sử của Việt Nam.'),
-  ('stage', '/steɪdʒ/', 'Trình diễn, dàn cảnh; sắp xếp, tổ chức', 'A historic house can be the perfect site to stage a small reception. — Một ngôi nhà lịch sử có thể là một nơi lý tưởng để tổ chức một cuộc chiêu đãi nhỏ.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A1 · Hospitals', 'A1', 'Hospitals', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'TOEIC A1 · Hospitals' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('hospital', '/ˈhɒspɪt(ə)l/', 'Bệnh viện', 'This hospital is very large. — Bệnh viện này là rất lớn.'),
-  ('result', '/ri''zʌlt/', 'Kết quả, đáp số', 'The scientific results prove that the new procedure is not significantly safer than the traditional one. — Các kết quả khoa học đã chứng minh rằng thủ tục mới không an toàn hơn đáng kể so với thủ tục truyền thống.'),
-  ('usually', '/''ju:ʒuəli/', 'Thường thường, thường xuyên', 'I''m usually home by 6 o''clock. — Tôi thường về nhà lúc 6 giờ.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A1 · Shopping', 'A1', 'Shopping', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'TOEIC A1 · Shopping' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('shopping', '/ˈʃɒpɪŋ/', 'Mua sắm', 'Let''s go shopping. — Nào cùng nhau đi mua sắm.'),
-  ('bear', '/beə/', 'Chịu đựng, cam chịu', 'Moya doesn''t like crowds so she cannot bear shopping during the holiday rush. — Moya không thích đám đông vì thế cô không chịu đi mua sắm trong kỳ đổ xô đi sắm dịp lễ.'),
-  ('item', '/''aitem/', 'Khoản, món, mục, mặt hàng', 'Do you think I can get all these items into one bag? — Cô có nghĩ rằng tôi có thể để tất cả món đồ này vào một cái túi không?')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A1 · Theater', 'A1', 'Theater', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'TOEIC A1 · Theater' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('action', '/ˈækʃn/', 'Hành động, hoạt động', 'I like action films. — Tôi thích phim hành động.'),
-  ('dialogue', '/''daiəlɔg/', 'Cuộc đối thoại', 'The actors performed the dialogue without using scripts. — Các diễn viên trình diễn cuộc đối thoại mà không dùng kịch bản.'),
-  ('review', '/rɪˈvjuː/', 'Bài đánh giá, lời đánh giá', 'The film received generally positive reviews. — Bộ phim nhìn chung đã nhận được nhiều lời đánh giá tích cực.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A1 · Từ vựng mở rộng', 'A1', 'Tổng hợp TOEIC', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'TOEIC A1 · Từ vựng mở rộng' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng Công sở & Giao tiếp · Bài 01' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
   ('health', '/hɛlθ/', 'Sức khỏe', 'Exhaust fumes are bad for your health. — Khí thải có hại cho sức khỏe của bạn.'),
+  ('collection', '/kəˈlekʃn/', 'Sự sưu tầm, bộ sưu tập', 'He won the fashion award for the best collection. — Ông ấy đã giành giải thưởng thời trang cho bộ sưu tập tốt nhất.'),
+  ('movie', '/''mu:vi/', 'Phim, điện ảnh', 'I like watching movies very much. — Tôi thích xem phim rất nhiều.'),
+  ('choose', '/tʃuːz/', 'Chọn, chọn lựa', 'It took her a long time to choose a hat. — Cô ấy phải mất một thời gian dài để chọn một cái mũ.'),
+  ('hospital', '/ˈhɒspɪt(ə)l/', 'Bệnh viện', 'This hospital is very large. — Bệnh viện này là rất lớn.'),
+  ('result', '/ri''zʌlt/', 'Kết quả, đáp số', 'The scientific results prove that the new procedure is not significantly safer than the traditional one. — Các kết quả khoa học đã chứng minh rằng thủ tục mới không an toàn hơn đáng kể so với thủ tục truyền thống.'),
+  ('usually', '/''ju:ʒuəli/', 'Thường thường, thường xuyên', 'I''m usually home by 6 o''clock. — Tôi thường về nhà lúc 6 giờ.'),
+  ('event', '/ɪˈvent/', 'Sự kiện', 'What is the event in the Sports programme today? — Sự kiện trong chương trình thể thao hôm nay là gì?'),
+  ('plan', '/plæn/', 'Kế hoạch, dự án', 'Do you have any plans for the summer? — Bạn có kế hoạch nào cho mùa hè không?'),
+  ('site', '/saɪt/', 'Địa điểm', 'This is one of the historic and cultural sites of Vietnam. — Đây là một trong những địa điểm văn hóa và lịch sử của Việt Nam.'),
+  ('stage', '/steɪdʒ/', 'Trình diễn, dàn cảnh; sắp xếp, tổ chức', 'A historic house can be the perfect site to stage a small reception. — Một ngôi nhà lịch sử có thể là một nơi lý tưởng để tổ chức một cuộc chiêu đãi nhỏ.'),
+  ('shopping', '/ˈʃɒpɪŋ/', 'Mua sắm', 'Let''s go shopping. — Nào cùng nhau đi mua sắm.'),
+  ('bear', '/beə/', 'Chịu đựng, cam chịu', 'Moya doesn''t like crowds so she cannot bear shopping during the holiday rush. — Moya không thích đám đông vì thế cô không chịu đi mua sắm trong kỳ đổ xô đi sắm dịp lễ.'),
+  ('item', '/''aitem/', 'Khoản, món, mục, mặt hàng', 'Do you think I can get all these items into one bag? — Cô có nghĩ rằng tôi có thể để tất cả món đồ này vào một cái túi không?'),
+  ('music', '/ˈmjuːzɪk/', 'Âm nhạc', 'The poem has been set to music. — Bài thơ đã được phổ nhạc.'),
+  ('reason', '/''ri:zn/', 'Lý do', 'Give me one good reason why I should help you. — Cho tôi một lí do tại sao tôi nên giúp bạn.'),
   ('everyday', '/''evridei/', 'Hàng ngày, thường ngày, thông thường', 'This everyday routine of having to check inventory is boring. — Công việc thường ngày phải kiểm tra hàng tồn kho thì thật chán.'),
   ('file', '/fail/', 'Sắp xếp, sắp đặt', 'to file a claim / complaint / petition / lawsuit (How to File a Lawsuit) — nộp đơn yêu cầu / khiếu nại / kiến nghị / kiện (Cách Nộp một vụ kiện)'),
-  ('collection', '/kəˈlekʃn/', 'Sự sưu tầm, bộ sưu tập', 'He won the fashion award for the best collection. — Ông ấy đã giành giải thưởng thời trang cho bộ sưu tập tốt nhất.'),
-  ('busy', '/ˈbɪzi/', 'Bận rộn', 'I’m very busy now. — Hiện tôi rất bận.'),
-  ('forget', '/fərˈɡet/', 'Quên', 'The waiter forgets bringing the rolls, annoying the customer. — Anh nhân viên phục vụ quên mang các ổ bánh mì, gây bực mình cho người khách.'),
-  ('code', '/koud/', 'Quy tắc, luật lệ', 'Even the most traditional companies are changing their dress code to something less formal. — Thậm chí hầu hết các công ty theo lối cổ cũng đang thay đổi quy tắc ăn mặc của họ sao cho bớt trịnh trọng đi.'),
-  ('practice', '/''præktis/', 'Thực hành, rèn luyện', 'Bill practiced answering the telephone until he was satisfied. — Bill thực tập trả lời điện thoại cho đến khi anh ta cảm thấy hài lòng.'),
-  ('movie', '/''mu:vi/', 'Phim, điện ảnh', 'I like watching movies very much. — Tôi thích xem phim rất nhiều.'),
-  ('hold', '/hould/', 'Chứa, đựng, tổ chức', 'This meeting room holds at least 80 people comfortably. — Phòng họp này chứa được thoải mái ít nhất 80 người.'),
-  ('cover', '/''kʌvə/', 'Che, phủ, trùm, bọc; bao gồm', 'The passport is covered with leather. — Quyển hộ chiếu được bọc bằng da.'),
-  ('solve', '/sɔlv/', 'Giải quyết, tìm giải pháp', 'You can''t solve anything by just running away. — Cậu không thể giải quyết vấn đề bằng cách bỏ chạy được.'),
-  ('habit', '/ˈhæbɪt/', 'Thói quen', 'Negative thinking can become a habit. — Suy nghĩ tiêu cực có thể trở thành một thói quen.'),
-  ('goal', '/goul/', 'Mục đích, mục tiêu', 'Employees are expected to analyze and evaluate their annual goals. — Các nhân viên được yêu cầu phân tích và đánh giá các mục tiêu hàng năm của họ.'),
-  ('matter', '/''mætə/', 'Chủ đề, vấn đề, việc, chuyện', 'What''s the matter with you? — Có chuyện gì với bạn vậy?'),
-  ('choose', '/tʃuːz/', 'Chọn, chọn lựa', 'It took her a long time to choose a hat. — Cô ấy phải mất một thời gian dài để chọn một cái mũ.'),
   ('list', '/list/', 'Danh sách', 'I have to buy the food on the list. — Tôi phải mua thực phẩm trong danh sách.'),
   ('remember', '/ri''membə/', 'Nhớ, ghi nhớ', 'Please remember to turn off the light before you go home. — Hãy nhớ tắt đèn trước khi bạn về nhà.'),
   ('ship', '/ʃip/', 'Vận chuyển', 'Eva shipped the package carefully, since she knew the contents were made of glass. — Eva đã chuyển hàng một cách cẩn thận, bởi vì cô biết bên trong được làm bằng thủy tinh.'),
-  ('match', '/mætʃ/', 'Người ngang tài ngang sức', 'It is difficult to make a decision when both candidates seem to be a perfect match. — Thật là khó đưa ra quyết định khi mà cả 2 ứng viên dường như ngang sức ngang tài.'),
-  ('board', '/bɔ:d/', 'Lên tàu / máy bay / xe lửa', 'Passengers are waiting to board. — Các hành khách đang chờ để lên máy bay.'),
   ('order', '/''ɔ:də/', 'Đơn đặt hàng', 'The customer placed an order for ten new chairs. — Người khách hàng đưa đơn đặt hàng 10 cái ghế mới.'),
-  ('music', '/ˈmjuːzɪk/', 'Âm nhạc', 'The poem has been set to music. — Bài thơ đã được phổ nhạc.'),
-  ('reason', '/''ri:zn/', 'Lý do', 'Give me one good reason why I should help you. — Cho tôi một lí do tại sao tôi nên giúp bạn.'),
+  ('borrow', '/''bɔrou/', 'Mượn, vay', 'Can I borrow your mobile phone for a while? I have lost mine on the train. — Bạn có thể cho tôi mượn điện thoại một chút được không? Tôi vừa đánh mất điện thoại trên tàu.'),
+  ('run', '/rʌn/', 'Chạy, vận hành', 'As long as the computer is running, you can keep adding new data. — Trong khi máy tính đang chạy, bạn có thể thực hiện việc bổ sung thêm dữ liệu mới.'),
+  ('busy', '/ˈbɪzi/', 'Bận rộn', 'I’m very busy now. — Hiện tôi rất bận.'),
+  ('forget', '/fərˈɡet/', 'Quên', 'The waiter forgets bringing the rolls, annoying the customer. — Anh nhân viên phục vụ quên mang các ổ bánh mì, gây bực mình cho người khách.'),
+  ('action', '/ˈækʃn/', 'Hành động, hoạt động', 'I like action films. — Tôi thích phim hành động.'),
+  ('dialogue', '/''daiəlɔg/', 'Cuộc đối thoại', 'The actors performed the dialogue without using scripts. — Các diễn viên trình diễn cuộc đối thoại mà không dùng kịch bản.'),
+  ('review', '/rɪˈvjuː/', 'Bài đánh giá, lời đánh giá', 'The film received generally positive reviews. — Bộ phim nhìn chung đã nhận được nhiều lời đánh giá tích cực.'),
+  ('board', '/bɔ:d/', 'Lên tàu / máy bay / xe lửa', 'Passengers are waiting to board. — Các hành khách đang chờ để lên máy bay.'),
+  ('hotel', '/həʊˈtel/', 'Khách sạn', 'I live near Horison hotel. — Tôi sống gần khách sạn Horison.'),
+  ('code', '/koud/', 'Quy tắc, luật lệ', 'Even the most traditional companies are changing their dress code to something less formal. — Thậm chí hầu hết các công ty theo lối cổ cũng đang thay đổi quy tắc ăn mặc của họ sao cho bớt trịnh trọng đi.'),
+  ('practice', '/''præktis/', 'Thực hành, rèn luyện', 'Bill practiced answering the telephone until he was satisfied. — Bill thực tập trả lời điện thoại cho đến khi anh ta cảm thấy hài lòng.'),
+  ('habit', '/ˈhæbɪt/', 'Thói quen', 'Negative thinking can become a habit. — Suy nghĩ tiêu cực có thể trở thành một thói quen.'),
+  ('goal', '/goul/', 'Mục đích, mục tiêu', 'Employees are expected to analyze and evaluate their annual goals. — Các nhân viên được yêu cầu phân tích và đánh giá các mục tiêu hàng năm của họ.'),
+  ('matter', '/''mætə/', 'Chủ đề, vấn đề, việc, chuyện', 'What''s the matter with you? — Có chuyện gì với bạn vậy?'),
+  ('match', '/mætʃ/', 'Người ngang tài ngang sức', 'It is difficult to make a decision when both candidates seem to be a perfect match. — Thật là khó đưa ra quyết định khi mà cả 2 ứng viên dường như ngang sức ngang tài.'),
   ('train', '/treɪn/', 'Tàu hỏa', 'We love travelling by train. — Chúng tôi thích đi du lịch bằng tàu hỏa.'),
   ('skill', '/skil/', 'Kỹ năng, kỹ xảo', 'The software developer has excellent technical skills and would be an asset to our software programming team. — Người phát triển phần mềm có những kỹ năng chuyên môn xuất săc và là một vốn quý đối với đội ngũ lập trình phần mềm của chúng tôi.'),
   ('store', '/stɔ:/', 'Lưu giữ, tích trữ', 'You can store more data on a zip drive. — Anh có thể lưu trữ dữ liệu nhiều hơn trên ổ đĩa nén.'),
-  ('hotel', '/həʊˈtel/', 'Khách sạn', 'I live near Horison hotel. — Tôi sống gần khách sạn Horison.'),
-  ('borrow', '/''bɔrou/', 'Mượn, vay', 'Can I borrow your mobile phone for a while? I have lost mine on the train. — Bạn có thể cho tôi mượn điện thoại một chút được không? Tôi vừa đánh mất điện thoại trên tàu.'),
+  ('hold', '/hould/', 'Chứa, đựng, tổ chức', 'This meeting room holds at least 80 people comfortably. — Phòng họp này chứa được thoải mái ít nhất 80 người.'),
+  ('cover', '/''kʌvə/', 'Che, phủ, trùm, bọc; bao gồm', 'The passport is covered with leather. — Quyển hộ chiếu được bọc bằng da.'),
+  ('solve', '/sɔlv/', 'Giải quyết, tìm giải pháp', 'You can''t solve anything by just running away. — Cậu không thể giải quyết vấn đề bằng cách bỏ chạy được.'),
   ('party', '/''pɑ:ti/', 'Đảng, phái, nhóm', 'The parties agreed to settlement in their contract dispute. — Các bên đã nhất trí đi đến một thỏa thuận trong hợp đồng gây tranh cãi của họ.'),
-  ('arrive', '/ə''raiv/', 'Đến', 'What time do you arrive at the airport? — Khi nào bạn đến sân bay?'),
-  ('suggestion', '/səˈdʒestʃən/', 'Lời đề nghị, sự gợi ý', 'Thank you so much for your suggestion. — Cảm ơn bạn rất nhiều về đề nghị của bạn.'),
-  ('run', '/rʌn/', 'Chạy, vận hành', 'As long as the computer is running, you can keep adding new data. — Trong khi máy tính đang chạy, bạn có thể thực hiện việc bổ sung thêm dữ liệu mới.'),
   ('address', '/ə''dres/', 'Nhằm vào, trình bày', 'Marco''s business plan addresses the needs of small business owners. — Kế hoạch kinh doanh của Marco nhằm vào nhu cầu của những chủ doanh nghiệp nhỏ.'),
   ('strong', '/strɔɳ/', 'Khỏe, mạnh, tốt, bền, kiên cố; đanh thép, kiên quyết; sôi nổi, nhiệt tình...', 'That boy is very strong. — Cậu bé đó là rất mạnh mẽ.'),
-  ('medicine', '/ˈmedɪsn/', 'Thuốc', 'Did you take your medicine? — Bạn đã uống thuốc chưa?')
+  ('arrive', '/ə''raiv/', 'Đến', 'What time do you arrive at the airport? — Khi nào bạn đến sân bay?'),
+  ('suggestion', '/səˈdʒestʃən/', 'Lời đề nghị, sự gợi ý', 'Thank you so much for your suggestion. — Cảm ơn bạn rất nhiều về đề nghị của bạn.'),
+  ('Sign', '/sʌɪn/', '(n) Ký hiệu (v) Ký tên', 'Flowers are often given as a sign of — affection — Hoa thường được tặng như là một dấu hiệu — của lòng yêu mến'),
+  ('Light', '/lait/', '(n) Ánh sáng (v) Thắp sáng', 'The light of the sun — Ánh sáng mặt trời — She lights the room with a candle — Cô ấy thắp sáng phòng bằng một cây nến'),
+  ('Row', '/rəʊ/', 'Hàng', 'The chairs were set in a row — Những cái ghế dài được xếp thành hàng'),
+  ('Shelf', '/ʃɛlf/', 'Kệ, giá', 'A shelf along one wall provides extra space — for smaller plants — Cái kệ treo dọc tường tạo thêm không gian — cho các cây cảnh nhỏ')
 ) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 1 · Mô tả tranh (A1)', 'A1', 'TOEIC Part 1 · Mô tả tranh', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Từ vựng Công sở & Giao tiếp · Bài 02', 'A1', 'Công sở', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'TOEIC Part 1 · Mô tả tranh (A1)' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng Công sở & Giao tiếp · Bài 02' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
-  ('Sign', '/sʌɪn/', '(n) Ký hiệu (v) Ký tên', 'Flowers are often given as a sign of — affection — Hoa thường được tặng như là một dấu hiệu — của lòng yêu mến'),
-  ('Light', '/lait/', '(n) Ánh sáng (v) Thắp sáng', 'The light of the sun — Ánh sáng mặt trời — She lights the room with a candle — Cô ấy thắp sáng phòng bằng một cây nến'),
-  ('Row', '/rəʊ/', 'Hàng', 'The chairs were set in a row — Những cái ghế dài được xếp thành hàng'),
-  ('Shelf', '/ʃɛlf/', 'Kệ, giá', 'A shelf along one wall provides extra space — for smaller plants — Cái kệ treo dọc tường tạo thêm không gian — cho các cây cảnh nhỏ'),
   ('Carry', '/ˈkæri/', 'Mang, vác, chở, khuân', 'She''s carrying a H&M''s bag — Cô ấy đang mang một cái túi của H&M'),
   ('Post', '/poʊst/', 'Thư, bưu kiện', 'She''s sending me a letter by post — Cô ấy gửi tôi một lá thư qua bưu điện'),
   ('Apron', '/´eiprən/', 'Tạp dề', 'Put on the apron before cooking to keep — your clothes clean — Đeo tạp dề trước khi nấu ăn giúp quần áo — bạn sạch sẽ'),
@@ -131,18 +86,7 @@ FROM bo CROSS JOIN (VALUES
   ('Park', '/pa:k/', '(n) công viên (v) đậu xe', 'No parking here — Không đậu xe ở đây'),
   ('Umbrella', '/ʌm''brelə/', 'Cây dù', 'Remember to bring along a umbrella, it''s — going to rain — Nhớ mang theo một cây dù nhé, trời sắp — mưa rồi'),
   ('Water', '/''wɔ:tə/', 'Nước', 'You should drink at least 2 liters of water — everyday — Bạn nên uống ít nhất 2 lít nước mỗi ngày'),
-  ('Wheel', '/wil/', 'Bánh xe', 'The back wheel seems to have a problem — Bánh xe sau hình như có vấn đề rồi')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 2 · Hỏi & Đáp (A1)', 'A1', 'TOEIC Part 2 · Hỏi & Đáp', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'TOEIC Part 2 · Hỏi & Đáp (A1)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('Wheel', '/wil/', 'Bánh xe', 'The back wheel seems to have a problem — Bánh xe sau hình như có vấn đề rồi'),
   ('Article', '/ˈɑrtɪkəl/', 'Bài báo', 'I''ve been writing magazine articles for over — 40 years — Tôi đã viết báo cho tạp chí được 40 năm'),
   ('Fly', '/flaɪ/', 'Đi máy bay', 'I''m flying home — Tôi đang đi máy bay về nhà'),
   ('Free', '/fri:/', 'Tự do Miễn phí', 'Free admission for everybody — Miễn phí cho mọi người'),
@@ -168,49 +112,17 @@ FROM bo CROSS JOIN (VALUES
   ('Factory', '/''fæktəri/', 'Nhà máy', 'Our factory is located in Nghe An — Nhà máy của chúng tôi được đặt ở Nghệ — An'),
   ('Full', '/ful/', 'Toàn bộ', 'Please write your name in full here — Hãy viết họ tên đầy đủ của bạn ở đây'),
   ('Library', '/''laibrəri/', 'Thư viện', 'Library of Congress is the largest library in — the world — Thư viện quốc hội Mỹ là thư viện lớn nhất — thế giới'),
-  ('Musician', '/mju:''ziʃn/', 'Nhạc sĩ', '‘She is a talented singer and musician and — she works very hard at it. — Cô ấy là một ca nhạc sĩ tài năng và cô ấy — đã nỗ lực rất nhiều để làm điều đó')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 4 · Bài nói ngắn (A1)', 'A1', 'TOEIC Part 4 · Bài nói ngắn', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'TOEIC Part 4 · Bài nói ngắn (A1)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('Musician', '/mju:''ziʃn/', 'Nhạc sĩ', '‘She is a talented singer and musician and — she works very hard at it. — Cô ấy là một ca nhạc sĩ tài năng và cô ấy — đã nỗ lực rất nhiều để làm điều đó'),
+  ('medicine', '/ˈmedɪsn/', 'Thuốc', 'Did you take your medicine? — Bạn đã uống thuốc chưa?'),
   ('Describe', '/dɪˈskraɪb/', 'Diễn tả, mô tả, miêu tả', 'He described the painting in detail. — Anh ấy mô tả bức tranh 1 cách chi tiết.'),
   ('Fill', '/fɪl/', 'Đổ vào, điền vào', 'Please fill out this form — Vui lòng điền vào form này'),
   ('Celebration', '/ sel.əˈbreɪ.ʃən/', 'Hoạt động nhân dịp lễ kỷ niệm', 'Let''s buy some champagne in celebration of — her safe arrival. — Hãy mua một ít champagne để mừng cho — chuyến trở về an toàn của cô ấy.'),
-  ('Vote', '/voʊt/', 'Bầu, bỏ phiếu, biểu quyết', 'She was too young to vote in the election. — Cô ấy còn quá nhỏ để có thể bỏ phiếu trong — cuộc bầu cử.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 5 · Hoàn thành câu (A1)', 'A1', 'TOEIC Part 5 · Hoàn thành câu', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'TOEIC Part 5 · Hoàn thành câu (A1)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('Vote', '/voʊt/', 'Bầu, bỏ phiếu, biểu quyết', 'She was too young to vote in the election. — Cô ấy còn quá nhỏ để có thể bỏ phiếu trong — cuộc bầu cử.'),
   ('Form', '/fɔːrm/', 'Mẫu (đơn...) có chỗ trống (để điền vào)', 'When you have completed the form, hand it — in at the desk. — Khi bạn đã hoàn thành mẫu đơn, hãy để nó — ở bàn làm việc.'),
   ('Late', '/leɪt/', 'Muộn', 'I''m so sorry for arriving late — Tôi rất xin lỗi vì đến muộn'),
   ('Survey', '/ˈsɝː.veɪ/', 'Sự khảo sát; sự điều tra', 'The survey is only concerned with women of — childbearing age — Cuộc khảo sát chỉ liên quan đến phụ nữ — trong độ tuổi sinh đẻ.'),
   ('Ideal', '/aɪˈdiː.əl/', 'Lý tưởng', 'It''s the ideal opportunity to meet people. — Đó là cơ hội lý tưởng để gặp gỡ mọi người.'),
-  ('Message', '/ˈmes.ɪdʒ/', 'Thư tín, điện, thông báo', 'I got a message that she''ll come late. — Tôi nhận được một tin nhắn rằng cô ấy sẽ — đến trễ.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 6 · Hoàn thành đoạn văn (A1)', 'A1', 'TOEIC Part 6 · Hoàn thành đoạn văn', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'TOEIC Part 6 · Hoàn thành đoạn văn (A1)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('Message', '/ˈmes.ɪdʒ/', 'Thư tín, điện, thông báo', 'I got a message that she''ll come late. — Tôi nhận được một tin nhắn rằng cô ấy sẽ — đến trễ.'),
   ('Head', '/hed/', 'Rẽ', 'He was heading for exit — Anh ấy đã rẽ sang lối thoát hiểm'),
   ('Window', '/ˈwɪn.dəʊ/', 'Cửa sổ', 'Is it all right if I open the window? — Tôi mở cửa sổ được không?'),
   ('Social', '/ˈsəʊ.ʃəl/', 'Thuộc xã hội', 'Most schools organize social events for the — students — Phần lớn các trường học tổ chức các hoạt — động cộng đồng cho học sinh'),
@@ -219,10 +131,10 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A1 · Bộ 01', 'A1', 'Nền tảng A1', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 01', 'A1', 'Từ vựng Cốt lõi', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng cốt lõi CEFR A1 · Bộ 01' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 01' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -272,24 +184,24 @@ FROM bo CROSS JOIN (VALUES
   ('boy', '/bɔɪ/', 'Con trai, thiếu niên; con trai (con đẻ ra).', 'The boy carried his bag home.'),
   ('boyfriend', '/ˈbɔɪfrend/', 'Bạn trai (đi lại thường xuyên với một cô gái, một chị phụ nữ).', 'Her boyfriend brought flowers after work.'),
   ('bread', '/bred/', 'Đâm thủng.', 'The spear bread through the target.'),
-  ('breakfast', '/ˈbrekfəst/', 'Bữa ăn sáng, bữa điểm tâm.', 'We ate breakfast early today.'),
+  ('breakfast', '/ˈbrekfəst/', 'Bữa ăn sáng, bữa điểm tâm.', 'We ate breakfast early today.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 02', 'A1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 02' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('brother', '/ˈbrʌðə(r)/', 'Anh; em trai.', 'My brother is taller than me by two inches.'),
   ('build', '/bɪld/', 'Sự xây dựng.', 'The build of the house looks strong.'),
   ('building', '/ˈbɪldɪŋ/', 'Kiến trúc; sự xây dựng.', 'The building took two years to finish.'),
   ('bus', '/bʌs/', 'Xe buýt.', 'We should go by bus to the city center.'),
   ('business', '/ˈbɪznəs/', 'Việc buôn bán, việc kinh doanh, việc thương mại.', 'They want to do business with your company.'),
-  ('butter', '/ˈbʌtə(r)/', 'Bơ.', 'She saw the butter yesterday.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A1 · Bộ 02', 'A1', 'Nền tảng A1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng cốt lõi CEFR A1 · Bộ 02' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('butter', '/ˈbʌtə(r)/', 'Bơ.', 'She saw the butter yesterday.'),
   ('buy', '/baɪ/', 'Mua.', 'I really want to buy a new car.'),
   ('cafe', '/ˈkæfeɪ/', 'Xem café', 'The entry cafe points to café.'),
   ('cake', '/keɪk/', 'Bánh ngọt, bánh ga tô, bánh kem.', 'She baked a cake for the class party.'),
@@ -330,7 +242,18 @@ FROM bo CROSS JOIN (VALUES
   ('country', '/ˈkʌntri/', 'Nước, quốc gia.', 'Our country has many beautiful lakes.'),
   ('course', '/kɔːs/', 'Tiến trình, dòng; quá trình diễn biến.', 'The river follows a very winding course.'),
   ('cousin', '/ˈkʌzn/', 'Anh (em họ); anh con bác, em con chú; anh (em) con cô con cậu; anh (em) con dì; anh cháu bác, em cháu chú.', 'My cousin visited us last weekend.'),
-  ('cow', '/kaʊ/', 'Bò cái.', 'The farmer went out to milk the cow early today.'),
+  ('cow', '/kaʊ/', 'Bò cái.', 'The farmer went out to milk the cow early today.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 03', 'A1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 03' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('create', '/kriˈeɪt/', 'Tạo, tạo nên, tạo ra, tạo thành, sáng tạo.', 'Children can create art from simple paper.'),
   ('culture', '/ˈkʌltʃə(r)/', 'Sự mở mang, sự tu dưỡng, sự trao đổi.', 'Education is essential for the culture of mind.'),
   ('cup', '/kʌp/', 'Tách, chén.', 'Please pass me a cup of tea.'),
@@ -343,18 +266,7 @@ FROM bo CROSS JOIN (VALUES
   ('day', '/deɪ/', 'Ban ngày.', 'We should go for a walk during the day.'),
   ('decide', '/dɪˈsaɪd/', 'Giải quyết, phân xử.', 'The judge will decide the legal question.'),
   ('design', '/dɪˈzaɪn/', 'Đề cương, bản phác thảo, phác hoạ, đồ án.', 'I really like the design of this new chair.'),
-  ('desk', '/desk/', 'Một cái bàn, cái khung, hoặc cái hộp, thường có mặt trên cùng phẳng và hơi nghiêng, dùng vào mục đích ban đầu là để đọc sách và viết. Chúng thường có ngăn kéo ở dưới.', 'The desk was useful in class.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A1 · Bộ 03', 'A1', 'Nền tảng A1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng cốt lõi CEFR A1 · Bộ 03' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('desk', '/desk/', 'Một cái bàn, cái khung, hoặc cái hộp, thường có mặt trên cùng phẳng và hơi nghiêng, dùng vào mục đích ban đầu là để đọc sách và viết. Chúng thường có ngăn kéo ở dưới.', 'The desk was useful in class.'),
   ('dictionary', '/ˈdɪkʃənəri/', 'Từ điển.', 'I need a dictionary to check words.'),
   ('die', '/daɪ/', 'Con súc sắc.', 'He tossed the die onto the table.'),
   ('diet', '/ˈdaɪət/', 'Nghị viên (ở các nước khác nước Anh).', 'His diet was debated in the old council.'),
@@ -388,7 +300,18 @@ FROM bo CROSS JOIN (VALUES
   ('fact', '/fækt/', 'Việc, sự việc.', 'You must confess the fact to your parents.'),
   ('farm', '/fɑːm/', 'Trại, trang trại, đồn điền.', 'The family works on a small farm.'),
   ('farmer', '/ˈfɑːmə(r)/', 'Người tá điền; người nông dân.', 'The farmer rose early to feed the animals.'),
-  ('father', '/ˈfɑːðə(r)/', 'Cha, bố.', 'My father cooks on Sundays.'),
+  ('father', '/ˈfɑːðə(r)/', 'Cha, bố.', 'My father cooks on Sundays.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 04', 'A1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 04' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('feeling', '/ˈfiːlɪŋ/', 'Sự sờ mó, sự bắt mạch.', 'The doctor was feeling his pulse carefully.'),
   ('festival', '/ˈfestɪvl/', 'Thuộc ngày hội.', 'The festival hall was full of music.'),
   ('film', '/fɪlm/', 'Màng; mảng thuốc (trên phim ảnh, trên giấy ảnh...).', 'She saw the film near the door.'),
@@ -407,18 +330,7 @@ FROM bo CROSS JOIN (VALUES
   ('game', '/ɡeɪm/', 'Trò chơi (như bóng đá, quần vợt, bài lá... ).', 'We played a game after dinner.'),
   ('garden', '/ˈɡɑːdn/', 'Vườn.', 'They planted many vegetables in the small garden.'),
   ('geography', '/dʒiˈɒɡrəfi/', 'địa lý học; địa lý', 'I know the geography of the area because I once lived there.'),
-  ('get', '/ɡet/', 'Được, có được, kiếm được, lấy được.', 'You need to get a job to support yourself.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A1 · Bộ 04', 'A1', 'Nền tảng A1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng cốt lõi CEFR A1 · Bộ 04' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('get', '/ɡet/', 'Được, có được, kiếm được, lấy được.', 'You need to get a job to support yourself.'),
   ('girl', '/ɡɜːl/', 'Con gái.', 'The girl laughed with her friends.'),
   ('girlfriend', NULL, 'bạn gái', NULL),
   ('give', '/ɡɪv/', 'Cho, biếu, tặng, ban.', 'They will give you a very handsome present today.'),
@@ -445,7 +357,18 @@ FROM bo CROSS JOIN (VALUES
   ('hour', '/ˈaʊə(r)/', 'Giờ, tiếng (đồng hồ).', 'I will be ready in half an hour.'),
   ('house', '/haʊs/', 'Nhà ở, căn nhà, tòa nhà.', 'Their house was small but bright.'),
   ('husband', '/ˈhʌzbənd/', 'Người chồng.', 'Her husband cooks dinner on weekends.'),
-  ('ice', '/aɪs/', 'Băng nước đá.', 'Ice covered the road after the cold night.'),
+  ('ice', '/aɪs/', 'Băng nước đá.', 'Ice covered the road after the cold night.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 05', 'A1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 05' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('ice cream', '/ˌaɪsˈkriːm/', 'Kem, cà rem.', 'The ice cream was useful in class.'),
   ('idea', '/aɪˈdɪə/', 'Quan niệm, tư tưởng, ý tưởng, ý nghĩ, ý kiến.', 'I have a fixed idea about this project.'),
   ('imagine', '/ɪˈmædʒɪn/', 'Tưởng tượng, hình dung.', 'Try to imagine a house made of glass.'),
@@ -471,18 +394,7 @@ FROM bo CROSS JOIN (VALUES
   ('learn', '/lɜːn/', 'Học, học tập, nghiên cứu, tìm hiểu.', 'I want to learn more about history.'),
   ('leg', '/leɡ/', 'Chân, cẳng (người, thú... ).', 'My leg hurt after the long walk.'),
   ('lesson', '/ˈlesn/', 'Bài học.', 'I learned my lesson by heart yesterday.'),
-  ('let', '/let/', 'Để cho, cho phép.', 'Please let me know your decision soon.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A1 · Bộ 05', 'A1', 'Nền tảng A1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng cốt lõi CEFR A1 · Bộ 05' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('let', '/let/', 'Để cho, cho phép.', 'Please let me know your decision soon.'),
   ('letter', '/ˈlɛtə(r)/', 'Chữ cái, chữ.', 'Which letter of the alphabet comes first?'),
   ('life', '/laɪf/', 'Sự sống.', 'Fresh water is essential for life on earth.'),
   ('lion', '/ˈlaɪən/', 'Con sư tử.', 'The lion slept in the shade.'),
@@ -502,7 +414,18 @@ FROM bo CROSS JOIN (VALUES
   ('menu', '/ˈmenjuː/', 'Thực đơn.', 'I want to see the dinner menu.'),
   ('metre', '/ˈmiːtə(r)/', 'Vận luật (trong thơ).', 'The poet kept a clear metre in every line.'),
   ('midnight', '/ˈmɪdnaɪt/', 'Nửa đêm, mười hai giờ đêm.', 'Midnight arrived before the train did.'),
-  ('mile', '/maɪl/', 'Dặm, lý.', 'The ship traveled one nautical mile per hour.'),
+  ('mile', '/maɪl/', 'Dặm, lý.', 'The ship traveled one nautical mile per hour.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 06', 'A1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 06' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('milk', '/mɪlk/', 'Sữa.', 'Would you like some milk in your coffee?'),
   ('miss', '/mɪs/', 'Cô.', 'Miss Mary is our new English teacher.'),
   ('model', '/ˈmɒdl/', 'Kiểu, mẫu, mô hình.', 'The drag model can predict a skydiver''s speed, and we checked its prediction against the data.'),
@@ -528,18 +451,7 @@ FROM bo CROSS JOIN (VALUES
   ('onion', '/ˈʌnjən/', 'Củ hành.', 'I cut an onion for the soup.'),
   ('opinion', '/əˈpɪnjən/', 'Ý kiến, quan điểm.', 'What is your opinion on this new plan?'),
   ('page', '/peɪdʒ/', 'Trang (sách... ); (nghĩa bóng) trang sử.', 'Please turn to the next page.'),
-  ('paint', '/peɪnt/', 'Sơn.', 'I need to buy some blue paint for the wall.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A1 · Bộ 06', 'A1', 'Nền tảng A1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng cốt lõi CEFR A1 · Bộ 06' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('paint', '/peɪnt/', 'Sơn.', 'I need to buy some blue paint for the wall.'),
   ('painting', '/ˈpeɪntɪŋ/', 'Dạng phân từ hiện tại và danh động từ (gerund) của paint.', 'He was painting the door a bright blue.'),
   ('pair', '/peə(r)/', 'Đôi, cặp.', 'She bought a new pair of leather gloves.'),
   ('paper', '/ˈpeɪpə(r)/', 'Giấy.', 'Please write your name on this paper.'),
@@ -559,7 +471,18 @@ FROM bo CROSS JOIN (VALUES
   ('piano', '/piˈænəʊ/', 'Pianô.', 'She plays the piano beautifully every evening.'),
   ('picture', '/ˈpɪktʃə(r)/', 'Bức tranh, bức ảnh, bức vẽ.', 'I hung a beautiful picture on the living room wall.'),
   ('piece', '/piːs/', 'Mảnh, mẩu, miếng, viên, cục, khúc...', 'She ate a delicious piece of cake.'),
-  ('pig', '/pɪɡ/', 'Lợn, heo.', 'The pig slept in the mud.'),
+  ('pig', '/pɪɡ/', 'Lợn, heo.', 'The pig slept in the mud.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 07', 'A1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 07' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('plane', '/pleɪn/', 'Cây tiêu huyền ((cũng) plane-tree, platan).', 'A large plane tree stands in our backyard.'),
   ('play', '/pleɪ/', 'Sự vui chơi, sự nô đùa, sự đùa giỡn; trò chơi, trò đùa.', 'The children enjoy their daily play in the garden.'),
   ('player', '/ˈpleɪə(r)/', 'Cầu thủ, đấu thủ.', 'Each player warmed up before the match.'),
@@ -582,18 +505,7 @@ FROM bo CROSS JOIN (VALUES
   ('reading', '/ˈriːdɪŋ/', 'Sự đọc, sự xem (sách, báo... ).', 'She spent the whole afternoon fond of reading books.'),
   ('relax', '/rɪˈlæks/', 'Nới lỏng, lơi ra.', 'Please relax your grip on the handle.'),
   ('report', '/rɪˈpɔrt/', 'Bản báo cáo; biên bản.', 'to give a report on...'),
-  ('restaurant', '/ˈrestrɒnt/', 'Quán ăn, tiệm ăn.', 'The restaurant was useful in class.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A1 · Bộ 07', 'A1', 'Nền tảng A1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng cốt lõi CEFR A1 · Bộ 07' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('restaurant', '/ˈrestrɒnt/', 'Quán ăn, tiệm ăn.', 'The restaurant was useful in class.'),
   ('river', '/ˈrɪvə(r)/', 'Dòng sông.', 'We can sail up the river by boat.'),
   ('road', '/rəʊd/', 'Con đường.', 'Walking on the high road is safer.'),
   ('room', '/ruːm/', 'Buồng, phòng.', 'Please do your room before dinner.'),
@@ -616,7 +528,18 @@ FROM bo CROSS JOIN (VALUES
   ('show', '/ʃəʊ/', 'Sự bày tỏ.', 'They voted by show of hands in class.'),
   ('shower', '/ˈʃaʊə(r)/', 'Người chỉ, người cho xem, người dẫn; người trưng bày.', 'The guide was a helpful shower at the gallery.'),
   ('sing', '/sɪŋ/', 'Hát, ca hát.', 'I love to sing a song in the morning.'),
-  ('singer', '/ˈsɪŋə(r)/', 'Người hát, ca sĩ.', 'The singer wowed the crowd with one song.'),
+  ('singer', '/ˈsɪŋə(r)/', 'Người hát, ca sĩ.', 'The singer wowed the crowd with one song.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 08', 'A1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 08' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('sister', '/ˈsɪstə(r)/', 'Chị, em gái.', 'My sister lives in a small house near the park.'),
   ('sit', '/sɪt/', 'Ngồi.', 'We like to sit round the fire at night.'),
   ('skirt', '/skɜːt/', 'Vạt áo.', 'The skirt was useful in class.'),
@@ -645,18 +568,7 @@ FROM bo CROSS JOIN (VALUES
   ('supermarket', '/ˈsuːpəmɑːkɪt/', 'Cửa hàng tự động lớn (bán đồ ăn và đồ dùng trong nhà).', 'We bought milk at the supermarket.'),
   ('sweater', '/ˈswetə(r)/', 'Người ra nhiều mồ hôi.', 'He was a sweater after the long run.'),
   ('swimming', '/ˈswɪmɪŋ/', 'Sự bơi.', 'Swimming is good exercise for children.'),
-  ('table', '/ˈteɪbl/', 'cái bàn; bảng biểu', 'He sat at the table to eat.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A1 · Bộ 08', 'A1', 'Nền tảng A1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng cốt lõi CEFR A1 · Bộ 08' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('table', '/ˈteɪbl/', 'cái bàn; bảng biểu', 'He sat at the table to eat.'),
   ('take', '/teɪk/', 'Sự cầm, sự nắm, sự lấy.', 'His quick take surprised everyone.'),
   ('taxi', '/ˈtæksi/', 'Xe tắc xi.', 'I took a taxi home after dark.'),
   ('tea', '/tiː/', 'Cây chè.', 'Tea grows well in warm, wet places.'),
@@ -673,7 +585,18 @@ FROM bo CROSS JOIN (VALUES
   ('thank', '/θæŋk/', 'Cám ơn, biết ơn.', 'Please thank him for his help today.'),
   ('theatre', '/ˈθɪətə(r)/', 'Rạp hát, nhà hát.', 'We decided to go to the theatre tonight.'),
   ('thing', '/θɪŋ/', 'Cái, đồ, vật, thứ, thức, điều, sự, việc, món.', 'That thing on the shelf is mine.'),
-  ('think', '/θɪŋk/', 'Nghĩ, suy nghĩ, ngẫm nghĩ.', 'You should think twice before making a choice.'),
+  ('think', '/θɪŋk/', 'Nghĩ, suy nghĩ, ngẫm nghĩ.', 'You should think twice before making a choice.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 09', 'A1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 09' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('ticket', '/ˈtɪkɪt/', 'Vé.', 'I bought a ticket to see the new movie.'),
   ('time', '/taɪm/', 'Thời gian, thì giờ.', 'At the instant the switch closed, we set the time to zero and then measured the time interval before the current levelled off.'),
   ('title', '/ˈtaɪtl/', 'Tựa đề, tiêu đề.', 'The title is printed in bold letters.'),
@@ -711,18 +634,7 @@ FROM bo CROSS JOIN (VALUES
   ('weekend', '/ˌwiːkˈend/', 'Cuối tuần (thứ bảy và chủ nhật).', 'We spent the weekend at home.'),
   ('wife', '/waɪf/', 'Vợ.', 'She is a very kind and loving wife to him.'),
   ('wine', '/ˈwɑɪn/', 'Rượu vang; rượu.', 'She poured a glass of red wine for dinner.'),
-  ('winter', '/ˈwɪntə(r)/', 'Mùa đông.', 'The lake is very beautiful in winter.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A1 · Bộ 09', 'A1', 'Nền tảng A1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A1' AND TenBo = 'Từ vựng cốt lõi CEFR A1 · Bộ 09' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('winter', '/ˈwɪntə(r)/', 'Mùa đông.', 'The lake is very beautiful in winter.'),
   ('woman', '/ˈwʊmən/', 'Đàn bà, phụ nữ.', 'She is a single woman living alone.'),
   ('word', '/ˈwɜːd/', 'Từ.', 'Do not translate every sentence word for word.'),
   ('worker', '/ˈwɜːkə(r)/', 'người lao động, người làm việc.', 'Each worker wore a bright safety vest.'),
@@ -735,302 +647,53 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Apply and Interviewing', 'A2', 'Apply and Interviewing', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Hội thoại & Bài nói (Part 3–4)', 'A2', 'Nghe Part 3-4', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Apply and Interviewing' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Hội thoại & Bài nói (Part 3–4)' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
-  ('ability', '/ə''biliti/', 'Năng lực, khả năng, tài năng', 'The designer''s ability was obvious from her porfolio. — Năng lực của người thiết kế đã rõ ràng từ cặp hồ sơ (thiết kế) của cô ta.'),
-  ('apply', '/ə''plai/', 'Nộp, ứng tuyển', 'The college graduate applied for three jobs and received three offers. — Người tốt nghiệp cao đẳng đã xin việc ở 3 nơi và nhận được 3 lời mời chào.'),
-  ('background', '/''bækgraund/', 'Kiến thức, kinh nghiệm', 'Your background in the publishing industry is a definite asset for this job. — Kiến thức của anh trong công nghiệp xuất bản là một vốn quý rõ ràng cho công việc này.')
+  ('advertisement', '/ ædvərˈtaɪzmə ˌ nt/', 'Sự quảng cáo, tờ quảng cáo', 'Put an advertisement in the local paper — to sell your car. — Đặt 1 bài quảng cáo trên báo địa — phương để bán được xe'),
+  ('issue', '/ˈɪʃuː/', 'Số báo(in ra),số phát hành', 'The article appeared in issue 25 — Bài báo xuất hiện trên số 25'),
+  ('drop', '/drɑːp/', 'Giảm, rơi', 'Be careful not to drop that plate. — Cẩn thận đừng đánh rơi chiếc đĩa'),
+  ('suitable', '/ˈsuːtəbl/', 'Phù hợp', 'This programme is not suitable for — children. — Chương trình không phù hợp cho trẻ em'),
+  ('handle', '/ˈhændl/', 'Xử lý', 'A new man was appointed to handle the — crisis. — Một người mới được bổ nhiệm để xử lý — khủng hoảng'),
+  ('split', '/splɪt/', 'Tách ra', 'She split the class into groups of four. — Cô ấy tách lớp học thành các nhóm 4 — người'),
+  ('appropriate', '/əˈproʊpriət/', 'Thích hợp', 'Is now an appropriate time to make a — speech? — Bây giờ có phải là thời gian thích hợp để — phát biểu?'),
+  ('average', '/ˈævərɪdʒ/', 'Trung bình', '40 hours is a fairly average working — week for most people. — 40 giờ là thời gian lao động trung bình — của phần lớn mọi người'),
+  ('episode', '/ˈep.ə.soʊd/', 'Tập phim, từng phần', 'One of the funniest episodes in the book — occurs in Chapter 6. — Một trong những phần vui nhất của — cuốn sách xảy ra ở Chương 6'),
+  ('encourage', '/ɪnˈkɜːrɪdʒ/', 'Khuyến khích', 'My parents have always encouraged me — in my choice of — Gia đình luôn động viên sự lựa chọn về — nghề nghiệp của tôi'),
+  ('frame', '/freɪm/', 'Cái khung', 'I''m going to paint the door frame white. — Tôi định sơn khung cửa màu trắng'),
+  ('passenger', '/ˈpæsɪndʒər/', 'Hành khách', 'All passengers for flight LH103 please — proceed to gate 16. — Tất cả hành khách chuyến bay LH103 — vui lòng tới cửa 16'),
+  ('Achieve', '/əˈtʃiːv/', 'Đạt được, giành được (do nỗ lực, khéo léo, dũng cảm...)', 'She finally achieved her ambition to visit — America. — Cuối cùng cô ấy đã đạt được tham vọng là — đến thăm nước Mỹ.'),
+  ('Apparently', '/əˈper.ənt.li/', 'Nhìn bên ngoài, hình như', 'Apparently it''s going to rain. — Hình như trời sắp mưa'),
+  ('Bake', '/beɪk/', 'Bỏ lò, nướng bằng lò', 'I baked a huge cake this morning, and the — kids scoffed the lot. — Tôi nướng một chiếc bánh khổng lồ sáng — nay, và bọn trẻ đã chế nhạo — rất nhiều.'),
+  ('Complaint', '/kəmˈpleɪnt/', 'Sự khiếu nại, sự phàn nàn, sự kêu ca', 'The company has new procedures for — dealing with complaints. — Công ty có các thủ tục mới để giải quyết — khiếu nại.'),
+  ('Director', '/daɪˈrek.tɚ/', 'Giám đốc', 'Has the director given you permission to do — that? — Giám đốc đã cho phép bạn làm điều đó — chưa?'),
+  ('Disappointing', '/ dɪs.əˈpɔɪn.tɪŋ/', 'Thất vọng', 'What a disappointing result! — Thật là một kết quả đáng thất vọng!'),
+  ('Especially', '/ɪˈspeʃ.əl.i/', 'Đặc biệt là, nhất là', 'The car is quite small, especially if you have — children. — Chiếc xe này là khá nhỏ, đặc biệt nếu bạn có — con.'),
+  ('Explanation', '/ ek.spləˈneɪ.ʃən/', 'Sự thanh minh, lời giải thích', 'What was her explanation for why she was — late? — Lời giải thích cho lý do tại sao đến trễ của cô — ấy là gì?'),
+  ('Extremely', '/ɪkˈstriːm.li/', 'Vô cùng, cực độ, cực kỳ', 'Looking after the kids is extremely tiring. — Chăm sóc những đứa trẻ cực kỳ mệt mỏi.'),
+  ('Rating', '/ˈreɪ.tɪŋ/', 'Sự hâm mộ của công chúng (đối với một chương trình, đĩa hát...) thể hiện bằng số lượng người xem, người mua..', 'Our show has gone up in the ratings — Số người đến xem cuộc trình diễn của chúng — tôi đã tăng lên'),
+  ('Anniversary', '/ æn.əˈvɝː.sɚ.i/', 'Ngày kỷ niệm; lễ kỷ niệm', 'We are planning a dinner to celebrate the — 50th anniversary of the founding — of the company. — Chúng tôi đang lên kế hoạch cho bữa tối để — kỷ niệm 50 năm ngày thành lập — công ty.'),
+  ('Envelope', '/ˈɑːn.və.loʊp/', 'Phong bì', 'An envelope was waiting for me when I got — home. — Tôi có một chiếc phong bì đang đợi khi tôi về — nhà.'),
+  ('Extra', '/ˈek.strə/', 'Cái thêm vào; khoản phải bổ sung', 'A sunroof is an optional extra on this model — of the car. — Một cửa mái là khoản có thể bổ sung vào mô — hình này của chiếc xe.'),
+  ('Fully', '/ˈfʊl.i/', 'Đầy đủ, hoàn toàn', 'Have you fully recovered from your illness? — Bạn đã khỏi bệnh hoàn toàn chưa?'),
+  ('Local', '/ˈloʊ.kəl/', 'Thuộc về địa phương, trong vùng', 'Our children all go to the local school. — Những đứa con của chúng tôi đều đến — trường trong vùng.'),
+  ('Mark', '/mɑːrk/', 'Thể hiện sự tôn trọng bằng cách đánh dấu (kỷ niệm...)', 'Tomorrow''s parade will mark the 50th — anniversary of the battle. — Cuộc diễu hành ngày mai sẽ đánh dấu kỷ — niệm 50 năm của trận đánh.'),
+  ('Original', '/əˈrɪdʒ.ən.əl/', 'Nguyên bản, bản gốc', 'Can you give me the original of your report? I — can''t read this copy. — Bạn có thể cho tôi bản gốc của báo cáo? Tôi — không thể đọc bản sao này.'),
+  ('Plastic', '/ˈplæs.tɪk/', 'Chất dẻo; chất làm bằng chất dẻo', 'Those flowers aren''t real - they''re made of — plastic. — Những bông hoa này không phải hoa thật - — chúng được làm bằng nhựa.'),
+  ('Recognize', '/ˈrek.əɡ.naɪz/', 'Công nhận, thừa nhận', 'I hadn''t seen her for 20 years, but I — recognized her immediately. — Tôi đã không gặp cô ấy trong 20 năm, nhưng — tôi đã nhận ra cô ấy ngay lập tức'),
+  ('Square', '/skwer/', 'Hình vuông', 'Her face is square which is easy to — recognize her — Mặt cô ấy hình vuông và đó là điều khiến dễ — nhận ra cô ấy')
 ) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Business Planning', 'A2', 'Business Planning', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Luyện nghe Part 1 · Mô tả tranh · Bài 01', 'A2', 'Nghe Part 1-2', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Business Planning' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('avoid', '/ə''vɔid/', 'Tránh, tránh khỏi; hủy bỏ, bác bỏ', 'To avoid going out of business, owners should prepare a proper business plan. — Nhằm tránh lụn bại việc làm ăn, những người chủ nên chuẩn bị một kế hoạch kinh doanh phù hợp.'),
-  ('develop', '/di''veləp/', 'Phát triển', 'This job can give you an opportunity to develop new skills. — Công việc này có thể cho bạn cơ hội phát triển các kỹ năng mới.'),
-  ('gather', '/''gæðə/', 'Tập hợp, tụ thập, thu thập; kết luận, suy ra', 'We gathered information for our plan from many sources. — Chúng tôi thu thập thông tin cho bản kế hoạch của mình từ nhiều nguồn.'),
-  ('offer', '/''ɔfə/', 'Đề xuất, đề nghị, chào mời, chào hàng', 'Devon accepted our offer to write the business plan. — Devon đã chuấp thuận đề nghị của chúng tôi để viết một bản kế hoạch kinh doanh.'),
-  ('strategy', '/ˈstrætədʒi/', 'Chiến lược, sự vạch kế hoạch hành động', 'A business plan is a strategy for running a business and avoiding problems. — Một kế hoạch kinh doanh là một chiến lược để vận hành công việc và tránh các rắc rối.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Doctor''s Office', 'A2', 'Doctor''s Office', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Doctor''s Office' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('appointment', '/ə''pɔintmənt/', 'Cuộc hẹn, sự hẹn gặp', 'I''ve got a dentist appointment at 3 o''clock. — Tôi đã có một cuộc hẹn với nha sĩ lúc 03:00.'),
-  ('instrument', '/''instrumənt/', 'Dụng cụ, công cụ', 'The senior physician carried his instruments in a black leather bag. — Người thầy thuốc thâm niên mang những dụng cụ của mình trong một cái túi da màu đen.'),
-  ('manage', '/''mænidʤ/', 'Quán lý, điều hành', 'I managed to pass the exams. — Tôi đã xoay sở vượt qua được các kỳ thi.'),
-  ('prevent', '/prɪˈvent/', 'Ngăn ngừa, phòng ngừa', 'This vaccine can prevent having some common childhood diseases. — Loại vắc-xin này có thể phòng ngừa một số loại bệnh thường gặp ở trẻ nhỏ.'),
-  ('refer', '/ri''fə:/', 'Quy vào, nói đến', 'As soon as Agnes referred to the failed treatment, everyone''s mood soured. — Ngay khi Agnes quy cho việc thất bại là do điều trị, tâm trạng của mọi người đã tỏ ra cáu kỉnh.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Eating Out', 'A2', 'Eating Out', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Eating Out' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('complete', '/kəmˈpliːt/', 'Hoàn thành', 'We ordered some dessert to complete our meal. — Chúng tôi gọi một ít món tráng miệng để trọn vẹn bữa ăn của mình.'),
-  ('predict', '/prɪˈdɪkt/', 'Dự báo, dự đoán trước', 'He predicts that the trend will continue. — Anh ta dự đoán rằng xu hướng này sẽ tiếp tục.'),
-  ('remind', '/rɪˈmaɪnd/', 'Nhắc nhở', 'He is so hard-working that he has never been reminded of homework. — Anh ấy chăm chỉ đến nỗi anh ấy không bao giờ bị nhắc nhở về việc làm bài tập về nhà.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · General Travel', 'A2', 'General Travel', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · General Travel' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('agent', '/ˈeɪdʒənt/', 'Đại lý', 'A travel agent can usually find you the best deals on tickets and hotels. — Đại lý du lịch thường có thể tìm cho bạn những giao dịch tốt nhất vè vé và khách sạn.'),
-  ('blanket', '/ˈblæŋkɪt/', 'Phủ lên', 'The snow blanketed the windshield making it difficult to see the roads. — Tuyết bao phủ kính chắn gió, khiến cho việc nhìn thấy đường sá rất khó.'),
-  ('delay', '/di''lei/', 'Trì hoãn, hoãn lại', 'He delayed telling her the news, waiting for the right moment. — Anh trì hoãn nói cho cô ấy tin, chờ đợi đúng thời điểm.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Health', 'A2', 'Health', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Health' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('allow', '/ə''lau/', 'Cho phép, chấp nhận', 'My insurance does not allow choosing my own hospital. — Hợp đồng bảo hiểm của tôi không cho lựa chọn bệnh viện theo ý riêng của tôi.'),
-  ('concern', '/kənˈsɜːn/', 'Mối quan tâm, lo lắng', 'Whenever I have health concerns, I call my doctor. — Hễ khi nào tôi có lo ngại về sức khỏe, tôi gọi cho bác sĩ của mình.'),
-  ('suit', '/sju:t/', 'Phù hợp với, thích hợp với', 'I have finally found a health plan that suits my needs. — Rốt cuộc thì tôi đã tìm ra một dự án chăm sóc sức khỏe (mà) phù hợp với nhu cầu của tôi.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Hotels', 'A2', 'Hotels', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Hotels' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('advanced', '/ədˈvɑːnst/', 'Tiên tiến', 'Since the hotel installed an advanced computer system, all operations have been functioning more smoothly. — Bởi vì khách sạn đã lắp đặt một hệ thống máy tính tiên tiến, mọi hoạt động đang được vận hành trơn tru.'),
-  ('chain', '/tʃein/', 'Dây xích, chuỗi', 'Budget-priced hotel chains have made a huge impact in the industry. — Chuỗi khách sạn giá rẻ đã tạo ra một tác động to lớn cho nền công nghiệp.'),
-  ('expect', '/ɪkˈspekt/', 'Mong đợi', 'She expects to see her new baby girl. — Cô ấy mong đợi được gặp con gái bé nhỏ của cô.'),
-  ('rate', '/reɪt/', 'Mức giá, tỉ lệ', 'The sign in the lobby lists the seasonal rates. — Biển hiệu ở trong hành lang liệt kê các mức giá theo từng mùa.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Marketing', 'A2', 'Marketing', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Marketing' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('compare', '/kəm''peə/', 'So sánh', 'Some parents want to compare their children with others’. — Nhiều bậc cha mẹ thích so sánh con của họ với con của người khác.'),
-  ('competition', '/,kɔmpi''tiʃn/', 'Cuộc thi', 'Which team do you think will win that tug of war competition? — Bạn nghĩ đội nào sẽ thắng cuộc thi kéo co đó?'),
-  ('inspiration', '/,inspə''reiʃn/', 'Cảm hứng', 'Nature is a source of inspiration for inventors. — Thiên nhiên là nguồn cảm hứng cho các nhà phát minh.'),
-  ('market', '/''mɑ:kit/', 'Thị trường, chợ, nơi mua bán sản phẩm...', 'My mother goes to the market every morning. — Mẹ tôi đi vào chợ mỗi buổi sáng.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Movies', 'A2', 'Movies', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Movies' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('continue', '/kənˈtɪnjuː/', 'Tiếp tục, duy trì', 'He continued to ignore everything I was saying. — Anh ta tiếp tục bỏ qua tất cả những gì tôi nói.'),
-  ('description', '/dis''kripʃn/', '‹sự› diễn tả, mô tả; diện mạo, hình dạng', 'This is the description of our new house. — Đây là mô tả của ngôi nhà mới của chúng tôi.'),
-  ('entertainment', '/,entə''teinmənt/', '‹sự› giải trí, tiêu khiển', 'There was not entertainment for children of guests at the hotel. — Không có trò giải trí nào cho những vị khách trẻ em ở khách sạn.'),
-  ('influence', '/ˈɪnfluəns/', 'Ảnh hưởng', 'My father was the biggest influence on my character. — Bố tôi là người ảnh hưởng lớn nhất tới tính cách tôi.'),
-  ('range', '/reɪndʒ/', 'Phạm vi', 'The range of the director''s vision is impressive. — Tầm nhìn của đạo diễn là đầy ấn tượng.'),
-  ('release', '/rɪˈliːs/', 'Phát hành', 'She is trying to release her album as planned. — Cô ấy đang cố gắng để phát hành đĩa nhạc của mình như đã dự định.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Museums', 'A2', 'Museums', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Museums' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('museum', '/mju:''ziːəm/', 'Viện bảo tàng', 'We can walk to the museum. It’s not far from here. — Chúng ta có thể đi bộ tới viện bảo tàng, nó cách đây không xa lắm.'),
-  ('admire', '/ədˈmaɪə(r)/', 'Ngưỡng mộ', 'What she did makes me admire her greatly. — Những gì cô ấy làm khiến tôi rất ngưỡng mộ cô ấy.'),
-  ('express', '/iks''pres/', 'Biểu lộ, diễn đạt', 'The photograph expresses a range of emotions. — Bức ảnh biểu lộ đủ loại cảm xúc.'),
-  ('fashion', '/ˈfæʃn/', 'Thời trang, mốt', 'The museum''s classical architecture has never gone out of fashion. — Kiến trúc cổ điển của viện bảo tàng không bao giờ lỗi thời.'),
-  ('leisure', '/ˈliːʒər/', 'Thời gian nhàn rỗi', 'We can go to the permanent collection at our leisure. — Chúng tôi có thể đi góp nhặt/sưu tập thường xuyên vào lúc chúng tôi rảnh rỗi.'),
-  ('schedule', '/ˈskedʒuːl/', 'Chương trình, lịch trình', 'The TV schedules are filled with interesting films. — Lịch trình trên TV toàn là những phim hấp dẫn.'),
-  ('significant', '/sig''nifikənt/', 'Có tầm quan trọng, đáng kể', 'There has been a significant increase in the number of women students in recent years. — Số lượng sinh viên nữ đã tăng đáng kể trong những năm gần đây.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Pharmacy', 'A2', 'Pharmacy', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Pharmacy' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('control', '/kən''troul/', 'Điều khiển, chỉ đạo', 'His every action is controlled by the manager. — Mọi hành động của anh ta đều do giám đốc chỉ đạo.'),
-  ('convenient', '/kənˈviːniənt/', 'Thuận tiện', 'Living here is so convenient – everything I need is just 5 minutes away. — Sống ở đây thật thuận tiện – mọi thứ mình cần chỉ cách 5 phút.'),
-  ('sample', '/ˈsæmpl/', 'Mẫu, mẫu vật', 'It is necessary to give the students some samples. — Việc cung cấp cho sinh viên một số mẫu là cần thiết.'),
-  ('sense', '/sens/', 'Giác quan, tri giác, cảm giác', 'How many senses do you have? — Bạn có bao nhiêu giác quan?')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Product Development', 'A2', 'Product Development', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Product Development' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('anxious', '/''æɳkʃəs/', 'Lo lắng, băn khoăn', 'He seemed anxious about the meeting. — Anh ta có vẻ lo lắng về cuộc họp.'),
-  ('logical', '/ˈlɒdʒɪk(ə)l/', 'Có lô-gic, hợp lý', 'Your argument is not logical at all. — Lập luận của bạn là không hợp lý ở tất cả.'),
-  ('research', '/ri''sə:tʃ/', 'Nghiên cứu', 'They''re researching into ways of improving people''s diet. — Họ đang nghiên cứu về cách cải thiện chế độ ăn uống của người dân.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Shopping', 'A2', 'Shopping', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Shopping' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('bargain', '/bɑːɡən/', 'Món hời, cơ hội tốt (buôn bán)', 'Lois compared the sweaters carefully to determine which was a better bargain. — Lois so sánh cẩn thận những chiếc áo len để xác định cái nào là món hời hơn.'),
-  ('behaviour', '/bi''heivjə/', 'Thái độ, hành vi, cách cư xử, cách đối xử, cách ăn ở', 'Suspicious behaviour in a department store will draw the attention of the security guards. — Thái độ khả nghi ở trong cửa hàng bách hóa sẽ thu hút sự chú ý của nhân viên an ninh.'),
-  ('explore', '/iks''plɔ:/', 'Khảo sát, thăm dò, khám phá', 'Reading history books is like exploring the past. — Đọc cuốn sách lịch sử là như khám phá quá khứ.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Theater', 'A2', 'Theater', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Theater' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('audience', '/ˈɔːdiəns/', 'Khán giả', 'Millions of audiences all over the world enjoy this programme. — Hàng triệu khán giả trên toàn thế giới yêu thích chương trình này.'),
-  ('creative', '/kriˈeɪtɪv/', 'Sáng tạo', 'You are so creative! I have never seen any pictures like this before. — Cậu thật là sáng tạo! Tớ chưa bao giờ nhìn thấy bức tranh nào như này trước đây cả.'),
-  ('experience', '/ɪkˈspɪriəns/', 'Kinh nghiệm', 'Do you have any experience in teaching children? — Bạn có kinh nghiệm dạy trẻ con không?'),
-  ('perform', '/pəˈfɔːm/', 'Biểu diễn, trình diễn', 'A water puppet show is performed in a pool. — Chương trình múa rối nước được biểu diễn trong một cái bể nước.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Trains', 'A2', 'Trains', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Trains' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('fare', '/feə/', 'Tiền vé', 'Pay your fare at the ticket office and you will get a ticket to board the train. — Thanh toán cước phí của anh tại phòng vé và anh sẽ nhận được một vé lên tàu.'),
-  ('operate', '/''ɔpəreit/', 'Vận hành, làm cho hoạt động', 'The train only operates in this area at the height of the tourist season. — Xe lửa chỉ chạy trong khu vực này vào lúc cao điểm của mùa du lịch.'),
-  ('remote', '/rɪˈməʊt/', 'Xa xôi, hẻo lánh', 'We took the train out of the city and found a remote hotel in the country for the weekend. — Chúng tôi đón xe lửa ra khỏi thành phố và tìm một khách sạn cách biệt ở miền quê vào dịp cuối tuần.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Từ vựng mở rộng', 'A2', 'Tổng hợp TOEIC', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Từ vựng mở rộng' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('retire', '/ri''taiə/', 'Nghỉ hưu', 'She was forced to retire early from teaching because of ill health. — Cô bị buộc phải nghỉ hưu sớm trong việc giảng dạy vì lý do sức khỏe.'),
-  ('raise', '/reiz/', 'Nâng lên, đưa lên', 'The government plans to raise taxes. — Chính phủ đang có kế hoạch tăng mức thuế.'),
-  ('condition', '/kənˈdɪʃən/', 'Điều kiện, tình trạng', 'Except for some minor repairs, the building is in very good condition. — Trừ một vài tu chữa nhỏ, tòa nhà đang ở trong tình trạng rất tốt.'),
-  ('brand', '/brænd/', 'Nhãn hiệu, nhãn hàng, chi nhánh', 'All brands of aspirin are the same. — Mọi nhãn hiệu về thuốc giảm đau aspirin là như nhau.'),
-  ('physically', '/ˈfɪzɪkli /', 'Về thân thể, thể chất', 'The computer screen is making her physically sick. — Màn hình máy tính khiến cho cô ta khó chịu về mặt thể chất.'),
-  ('success', '/sək''ses/', '‹sự/người› thành công, thành đạt, thắng lợi', 'The director''s success came after years of hiring the right people at the right time. — Thành công của giám đốc đã đến sau hàng năm trời thuê đúng người vào đúng thời điểm.'),
-  ('training', '/''treiniɳ/', '‹sự› rèn luyện, tập luyện, huấn luyện, dạy dỗ, đào tạo', 'The new hire received such good training that, within a week, she was as productive as the other workers. — Người nhân viên mới nhận được sự huấn luyện tốt đến nỗi, trong vòng một tuần, cô đã có năng suất như là các công nhân khác.'),
-  ('smooth', '/smu:ð/', 'Hòa nhã, lễ độ', 'Her smooth manner won her the appreciation of the manager but not her colleagues. — Thái độ hòa nhã của cô ta đã thu được sự đánh giá cao của giám đốc, nhưng không (thu phục) được đồng nghiệp.'),
-  ('source', '/sɔ:s/', 'Nguồn, nguồn gốc', 'He got this information from different sources. — Anh ta nhận được thông tin này từ các nguồn khác nhau.'),
-  ('contact', '/ˈkɒntækt/', 'Tiếp xúc, liên hệ', 'Manuel contacted at least a dozen car rental agencies to get the best deal. — Manuel đã tiếp xúc với ít nhất một tá đại lý đại lý cho thuê xe để được giao dịch tốt nhất.'),
-  ('concentrate', '/''kɔnsentreit/', 'Tập trung', 'I can’t concentrate because it’s very noisy. — Tớ không thể tập trung được vì quá ồn.'),
-  ('out of', '/aʊt əv/', 'Hết, không còn', 'The presenter ran out of time before he reached his conclusion. — Người dẫn chương trình đã hết thời gian trước khi anh ta đi đến kết luận.'),
-  ('method', '/ˈmeθəd/', 'Phương pháp, cách thức', 'Gloria perfected a simple method for making croissants. — Gloria đã hoàn thành một phương pháp đơn giản để làm bánh sừng bò.'),
-  ('draw', '/drɔ:/', 'Thu hút, lôi cuốn', 'Matthew was drawn to a career in cooking. — Matthew đã bị lôi cuốn với công việc nấu ăn.'),
-  ('display', '/dis''plei/', 'Hiển thị, trình bày', 'The accounting program displays a current balance when opened. — Chương trình kế toán hiển thị một con số cân bằng thu chi khi mở (chương trình đó) ra.'),
-  ('search', '/sə:tʃ/', 'Cuộc tìm kiếm, thăm dò', 'Our search of the database produced very little information. — Việc tìm kiếm trong cơ sở dữ liệu của chúng tôi đã đem lại rất ít thông tin.'),
-  ('association', '/ə,sousi''eiʃn/', 'Hội, hiệp hội', 'I know that ASEAN stands for the Association of Southeast Asian Nations. — Tôi biết rằng ASEAN là viết tắt của Hiệp Hội Các Nước Đông Nam Á.'),
-  ('position', '/pəˈzɪʃn/', 'Vị trí', 'I''m writing to apply for the position of a volunteer guide. — Tôi viết thư để ứng tuyển vị trí hướng dẫn viên tình nguyện.'),
-  ('regularly', '/ˈreɡjələli/', 'Thường xuyên', 'Doing physical exercise regularly will make you healthy. — Tập thể dục thường xuyên sẽ làm cho bạn khỏe mạnh.'),
-  ('impact', '/ˈɪmpakt/', 'Sự tác động mạnh, ảnh hưởng mạnh', 'The story of the presidential scandal had a huge impact on the public. — Bài báo về vụ bê bối của tổng thống đã có tác động to lớn đến công chúng.'),
-  ('admit', '/ədˈmɪt/', 'Thừa nhận, cho vào', 'She admits being strict with her children. — Cô ấy thừa nhận đã nghiêm khắc với con cái.'),
-  ('statement', '/''steitmənt/', 'Sự trình bày, bản kê', 'My bank sends me monthly statement. — Ngân hàng gởi cho tôi bản trình bày vào mỗi tháng.'),
-  ('mention', '/''menʃn/', 'Nói đến, đề cập đếm, đề xuất', 'You should mention in the letter that we can arrange for mailing the brochures as well as printing them. — Anh nên đề cập trong thư rằng chúng ta có thể thu xếp gửi (thư) tờ bướm cũng như là in ấn chúng.'),
-  ('impress', '/ɪmˈpres/', 'Gây ấn tượng, để lại ấn tượng', 'She was really impressed by the beauty of the city at night. — Cô ấy đã thực sự bị ấn tượng bởi vẻ đẹp của thành phố về đêm.'),
-  ('situation', '/,sitju''eiʃn/', 'Tình hình, vị thế', 'The airline suggested I check with the State Department regarding the political situation in the country I''m flying to. — Hãng hàng không đã đề nghị tôi kiểm tra với Bộ Ngoại giao Mỹ về tình hình chính trị ở quốc gia mà tôi đang bay đến.'),
-  ('system', '/ˈsɪstəm/', 'Hệ thống, chế độ', 'The airline system covers the entire world with flights. — Hệ thống hàng không trải ra/bao trùm toàn bộ thế giới bằng các chuyến bay.'),
-  ('customer', '/''kʌstəmə/', 'Khách hàng (người mua hàng hóa hoặc dịch vụ)', 'Let''s make sure all invoices sent to customers are kept in alphabetical order. — Chúng ta phải chắc rằng mọi hóa đơn gửi cho khách hàng được giữ theo thứ tự ABC.'),
-  ('mistake', '/mis''teik/', 'Lỗi, sai, nhầm', 'I made a mistake in adding up your bill and we overcharged you twenty dollars. — Tôi đã nhầm lẫn khi tính tổng hóa đơn của anh và chúng tôi đã tính quá của anh 20 đô-la.'),
-  ('prefer', '/prɪˈfɜ:r/', 'Thích hơn', 'I prefer reading a book to watching TV. — Tôi thích đọc sách hơn xem TV.'),
-  ('replace', '/ri''pleis/', 'Thay thế', 'My father replaced the old plug with a new one. — Ba tôi thay thế cái nắp cũ bằng cái mới.'),
-  ('software', '/ˈsɒftweə(r)/', 'Phần mềm, chương trình máy tính', 'Many computers come pre-loaded with software. — Nhiều máy tính đã có sẵn phần mềm.'),
-  ('accept', '/ək''sept/', 'Nhận, chấp nhận', 'She accepts the gift with a big smile, and thanks her boyfriend several times. — Cô ấy chấp nhận món quà với nụ cười lớn và cảm ơn bạn trai nhiều lần.'),
-  ('attitude', '/''ætitju:d/', 'Thái độ', 'Each person has his or her own attitude towards life. — Mỗi người có thái độ sống riêng.'),
-  ('return', '/ri''tə:n/', 'Tiền lãi, tiền lời', 'Some investors are satisfied with a 15 percent return, while others want to see a much larger return. — Một số nhà đầu tư hài lòng với một khoản lãi 15%, trong khi những người khác thì muốn thấy mức lãi nhiều hơn.'),
-  ('establish', '/is''tæbliʃ/', 'Thành lập, thiết lập', 'This company was established in 2010. — Công ty này được thành lập vào năm 2010.'),
-  ('specific', '/spəˈsɪfɪk/', 'Cụ thể, rõ ràng, rành mạch', 'The customer''s specific complaint was not addressed in his e-mail. — Khiếu nại cụ thể của khách hàng đã không được giải quyết trong Email gửi anh ấy.'),
-  ('detail', '/''di:teil/', 'Chi tiết, tỉ mỉ', 'Give me more details of the plan. — Hãy cho tôi biết thêm chi tiết của kế hoạch.'),
-  ('target', '/''tɑ:git/', 'Mục tiêu, mục đích', 'The airport terminal was the target of a bomb. — Trạm đến sân bay là mục tiêu của quả bom.'),
-  ('familiar', '/fə''miljə/', 'Quen thuộc, thông thường', 'It''s nice to see some familiar items on the menu. — Thật là hay khi thấy vài món ăn quen thuộc trong thực đơn.'),
-  ('automatically', '/ˌɔːtəˈmætɪkli/', '‹một cách› tự động', 'The door opens automatically. — Cửa mở một cách tự động.'),
-  ('disturb', '/dis''tə:b/', 'Quấy rầy, làm phiền', 'Let''s see how many products we can count in advance of inventory so we disturb fewer customers. — Hãy xem có bao nhiêu sản phẩm chúng ta có thể đếm trước khi kiểm kê để cho chúng ta làm phiền khách hàng ít hơn.'),
-  ('value', '/''vælju:/', 'Đánh giá, định giá', 'The expert valued the text at $7,000. — Chuyên gia đã định giá nguyên bản/cuốn sách là 7 ngàn đô-la.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC A2 · Warranties', 'A2', 'Warranties', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC A2 · Warranties' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('consequence', '/''kɔnsikwəns/', 'Kết quả, hậu quả, hệ quả; tầm quan trọng, tính trọng đại', 'As a consequence of not having seen a dentist for several years, Lydia had several cavities. — Hậu quả của việc không đi khám nha sĩ trong vài năm, Lydia đã bị vài răng sâu.'),
-  ('consider', '/kən''sidə/', 'Xem như', 'You shouldn''t consider marrying a man for his money. — Bạn không nên nghĩ rằng lấy một người đàn ông vì tiền của anh ta.'),
-  ('promise', '/ˈprɒmɪs/', 'Hứa hẹn', 'Please promise not to tell anyone! — Xin hãy hứa là không nói với ai!')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 1 · Mô tả tranh (A2)', 'A2', 'TOEIC Part 1 · Mô tả tranh', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC Part 1 · Mô tả tranh (A2)' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Luyện nghe Part 1 · Mô tả tranh · Bài 01' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -1071,7 +734,18 @@ FROM bo CROSS JOIN (VALUES
   ('Entrance', '/''entrəns/', 'Cửa đi vào, lối vào', 'I''m standing in front of the North entrance of — the Ben Thanh Market — Tôi đang đứng tại ở vào Bắc của chợ Bến — Thành'),
   ('Flowerpot', '/ˈflaʊəpɒt/', 'Chậu hoa', 'Jane gave me a small beautiful flowerpot — Jane tặng tôi một chậu hoa nhỏ rất xinh — đẹp'),
   ('Hanger', '/´hæηgə/', 'Cái móc', 'Buy some fresh new hangers, and hang all — your skirts and pants — Mua một số cái móc mới và trao hết váy và — quần của bạn lên đi.'),
-  ('Lock out a window', '/luk aut ei ''windəʊ/', 'Nhìn ra cửa sổ', 'He is looking out a window on the 11th floor — of the building — Anh ấy nhìn ra cửa sổ từ tầng 11 của tòa — nhà'),
+  ('Lock out a window', '/luk aut ei ''windəʊ/', 'Nhìn ra cửa sổ', 'He is looking out a window on the 11th floor — of the building — Anh ấy nhìn ra cửa sổ từ tầng 11 của tòa — nhà')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Luyện nghe Part 1 · Mô tả tranh · Bài 02', 'A2', 'Nghe Part 1-2', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Luyện nghe Part 1 · Mô tả tranh · Bài 02' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('Organize', '/´ɔ:gə¸naiz/', 'Tổ chức', 'Social programmes are organized by the — school — Các hoạt động xã hội được tổ chức bởi — trường học'),
   ('Patio', '/´pa:tjou/', 'Hiên nhà, sân nhà', 'The dining room looks out to a small patio — Phòng ăn nhìn ra khoảng sân nhỏ trong — nhà'),
   ('Point at', '/pɔint ət/', 'Chỉ vào', 'Don''t point at me when we are talking — Đừng có chỉ vào tôi khi chúng ta đang nói — chuyện'),
@@ -1113,10 +787,10 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 2 · Hỏi & Đáp (A2)', 'A2', 'TOEIC Part 2 · Hỏi & Đáp', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Luyện nghe Part 2 · Hỏi & Đáp · Bài 01', 'A2', 'Nghe Part 1-2', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC Part 2 · Hỏi & Đáp (A2)' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Luyện nghe Part 2 · Hỏi & Đáp · Bài 01' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -1168,7 +842,18 @@ FROM bo CROSS JOIN (VALUES
   ('Calendar', '/''kælində/', 'Lịch', 'According to the Chinese calendar, the 12 — months are divided into four seasons — Dựa theo lịch Trung Quốc, 12 tháng trong — năm được chia làm 4 mùa'),
   ('Close to', '/klouz tʊ/', 'Gần với', 'He is close to me — Anh ta gần với tôi'),
   ('Conference call', '/ˈkɒnfərəns kɔ:l/', 'Hội nghị qua điện thoại', 'He gathers all the managers to have a — conference call from Japan — Ông ấy tập hợp tất cả quản lý lại để tổ chức — một hội nghị qua điện thoại từ Nhật Bản'),
-  ('Construction firm', '/kən''strʌkʃn ''fɜ:rm/', 'Công ty xây dựng', 'Kiewit is listed in the Top 10 construction — firms in the world — Kiewit được đưa vào danh sách top 10 — công ty xây dựng trên thế giới'),
+  ('Construction firm', '/kən''strʌkʃn ''fɜ:rm/', 'Công ty xây dựng', 'Kiewit is listed in the Top 10 construction — firms in the world — Kiewit được đưa vào danh sách top 10 — công ty xây dựng trên thế giới')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Luyện nghe Part 2 · Hỏi & Đáp · Bài 02', 'A2', 'Nghe Part 1-2', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Luyện nghe Part 2 · Hỏi & Đáp · Bài 02' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('Contact list', '/ /', 'Danh sách liên lạc', 'Add me to your contact list — Thêm tôi vào danh sách liên lạc của bạn'),
   ('Copier', '/´kɔpiə/', 'Máy photocopy', 'As I had limited time to use a copier, I made — a copy of papers that I may want to use, — just in case — Vì thời gian sử dụng máy phô tô có hạn nên — tôi sap chép một vài tài liệu mà tôi muốn sử — dụng, phòng khi cần'),
   ('Corner lot', '/´kɔ:nə lɒt/', 'Phần góc', 'Corner lot is a lot located at the intersection — of two roadways that has frontage on each — roadway. — Phần góc là vùng giao giữa 2 đường có — mặt tiền'),
@@ -1217,7 +902,18 @@ FROM bo CROSS JOIN (VALUES
   ('Historical film', '/his''tɔrikəl film/', 'Phim lịch sử', 'She enjoys watching historical film — Cô ấy thích xem phim nói về lịch sử'),
   ('Medical history', '/''medikəl history/', 'Bệnh án', 'Medical history obtains information useful in — formulating a diagnosis and providing — medical care to the patient — Bệnh án thu thập thông tin hữu ích trong — việc xây dựng chẩn đoán và cung cấp — chăm sóc y tế cho bệnh nhân'),
   ('Mid-january', '/mid ''dʤænjuəri/', 'Giữa tháng 1', 'We are going to visit our grandparents this — mid-January — Chúng tôi sẽ đi thăm ông bà vào giữa tháng — 1 này'),
-  ('Movie theater', '/''mu:vi ''θiətə/', 'Rạp chiếu phim', 'CJ CGV is the largest movie theaterchain in — South Korea — CJ CGV là hệ thống rạp chiếu phim lớn — nhất Hàn Quốc'),
+  ('Movie theater', '/''mu:vi ''θiətə/', 'Rạp chiếu phim', 'CJ CGV is the largest movie theaterchain in — South Korea — CJ CGV là hệ thống rạp chiếu phim lớn — nhất Hàn Quốc')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Luyện nghe Part 2 · Hỏi & Đáp · Bài 03', 'A2', 'Nghe Part 1-2', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Luyện nghe Part 2 · Hỏi & Đáp · Bài 03' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('On sale', '/ɔn seil/', 'Đang bán', 'Products that are on sale can be bought in — every branch — Sản phẩm đang được bán có thể được mua — ở mỗi chi nhánh của chúng tôi'),
   ('On the corner', '/ɔn ði ''kɔ:nə/', 'Trong góc', 'The building is on the corner of the street — Tòa nhà nằm ở góc con phố'),
   ('Packaging', '/''pækidʤ/', 'Bao bì Đóng gói', 'The packaging of this product is attractive — Bao bì của sản phẩm này thật thu hút'),
@@ -1271,64 +967,10 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 3 · Hội thoại ngắn (A2)', 'A2', 'TOEIC Part 3 · Hội thoại ngắn', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Ngữ pháp & Hoàn thành câu (Part 5–6)', 'A2', 'Đọc Part 5-6', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC Part 3 · Hội thoại ngắn (A2)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('advertisement', '/ ædvərˈtaɪzmə ˌ nt/', 'Sự quảng cáo, tờ quảng cáo', 'Put an advertisement in the local paper — to sell your car. — Đặt 1 bài quảng cáo trên báo địa — phương để bán được xe'),
-  ('issue', '/ˈɪʃuː/', 'Số báo(in ra),số phát hành', 'The article appeared in issue 25 — Bài báo xuất hiện trên số 25'),
-  ('drop', '/drɑːp/', 'Giảm, rơi', 'Be careful not to drop that plate. — Cẩn thận đừng đánh rơi chiếc đĩa'),
-  ('suitable', '/ˈsuːtəbl/', 'Phù hợp', 'This programme is not suitable for — children. — Chương trình không phù hợp cho trẻ em'),
-  ('handle', '/ˈhændl/', 'Xử lý', 'A new man was appointed to handle the — crisis. — Một người mới được bổ nhiệm để xử lý — khủng hoảng'),
-  ('split', '/splɪt/', 'Tách ra', 'She split the class into groups of four. — Cô ấy tách lớp học thành các nhóm 4 — người'),
-  ('appropriate', '/əˈproʊpriət/', 'Thích hợp', 'Is now an appropriate time to make a — speech? — Bây giờ có phải là thời gian thích hợp để — phát biểu?'),
-  ('average', '/ˈævərɪdʒ/', 'Trung bình', '40 hours is a fairly average working — week for most people. — 40 giờ là thời gian lao động trung bình — của phần lớn mọi người'),
-  ('episode', '/ˈep.ə.soʊd/', 'Tập phim, từng phần', 'One of the funniest episodes in the book — occurs in Chapter 6. — Một trong những phần vui nhất của — cuốn sách xảy ra ở Chương 6'),
-  ('encourage', '/ɪnˈkɜːrɪdʒ/', 'Khuyến khích', 'My parents have always encouraged me — in my choice of — Gia đình luôn động viên sự lựa chọn về — nghề nghiệp của tôi'),
-  ('frame', '/freɪm/', 'Cái khung', 'I''m going to paint the door frame white. — Tôi định sơn khung cửa màu trắng'),
-  ('passenger', '/ˈpæsɪndʒər/', 'Hành khách', 'All passengers for flight LH103 please — proceed to gate 16. — Tất cả hành khách chuyến bay LH103 — vui lòng tới cửa 16')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 4 · Bài nói ngắn (A2)', 'A2', 'TOEIC Part 4 · Bài nói ngắn', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC Part 4 · Bài nói ngắn (A2)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('Achieve', '/əˈtʃiːv/', 'Đạt được, giành được (do nỗ lực, khéo léo, dũng cảm...)', 'She finally achieved her ambition to visit — America. — Cuối cùng cô ấy đã đạt được tham vọng là — đến thăm nước Mỹ.'),
-  ('Apparently', '/əˈper.ənt.li/', 'Nhìn bên ngoài, hình như', 'Apparently it''s going to rain. — Hình như trời sắp mưa'),
-  ('Bake', '/beɪk/', 'Bỏ lò, nướng bằng lò', 'I baked a huge cake this morning, and the — kids scoffed the lot. — Tôi nướng một chiếc bánh khổng lồ sáng — nay, và bọn trẻ đã chế nhạo — rất nhiều.'),
-  ('Complaint', '/kəmˈpleɪnt/', 'Sự khiếu nại, sự phàn nàn, sự kêu ca', 'The company has new procedures for — dealing with complaints. — Công ty có các thủ tục mới để giải quyết — khiếu nại.'),
-  ('Director', '/daɪˈrek.tɚ/', 'Giám đốc', 'Has the director given you permission to do — that? — Giám đốc đã cho phép bạn làm điều đó — chưa?'),
-  ('Disappointing', '/ dɪs.əˈpɔɪn.tɪŋ/', 'Thất vọng', 'What a disappointing result! — Thật là một kết quả đáng thất vọng!'),
-  ('Especially', '/ɪˈspeʃ.əl.i/', 'Đặc biệt là, nhất là', 'The car is quite small, especially if you have — children. — Chiếc xe này là khá nhỏ, đặc biệt nếu bạn có — con.'),
-  ('Explanation', '/ ek.spləˈneɪ.ʃən/', 'Sự thanh minh, lời giải thích', 'What was her explanation for why she was — late? — Lời giải thích cho lý do tại sao đến trễ của cô — ấy là gì?'),
-  ('Extremely', '/ɪkˈstriːm.li/', 'Vô cùng, cực độ, cực kỳ', 'Looking after the kids is extremely tiring. — Chăm sóc những đứa trẻ cực kỳ mệt mỏi.'),
-  ('Rating', '/ˈreɪ.tɪŋ/', 'Sự hâm mộ của công chúng (đối với một chương trình, đĩa hát...) thể hiện bằng số lượng người xem, người mua..', 'Our show has gone up in the ratings — Số người đến xem cuộc trình diễn của chúng — tôi đã tăng lên'),
-  ('Anniversary', '/ æn.əˈvɝː.sɚ.i/', 'Ngày kỷ niệm; lễ kỷ niệm', 'We are planning a dinner to celebrate the — 50th anniversary of the founding — of the company. — Chúng tôi đang lên kế hoạch cho bữa tối để — kỷ niệm 50 năm ngày thành lập — công ty.'),
-  ('Envelope', '/ˈɑːn.və.loʊp/', 'Phong bì', 'An envelope was waiting for me when I got — home. — Tôi có một chiếc phong bì đang đợi khi tôi về — nhà.'),
-  ('Extra', '/ˈek.strə/', 'Cái thêm vào; khoản phải bổ sung', 'A sunroof is an optional extra on this model — of the car. — Một cửa mái là khoản có thể bổ sung vào mô — hình này của chiếc xe.'),
-  ('Fully', '/ˈfʊl.i/', 'Đầy đủ, hoàn toàn', 'Have you fully recovered from your illness? — Bạn đã khỏi bệnh hoàn toàn chưa?'),
-  ('Local', '/ˈloʊ.kəl/', 'Thuộc về địa phương, trong vùng', 'Our children all go to the local school. — Những đứa con của chúng tôi đều đến — trường trong vùng.'),
-  ('Mark', '/mɑːrk/', 'Thể hiện sự tôn trọng bằng cách đánh dấu (kỷ niệm...)', 'Tomorrow''s parade will mark the 50th — anniversary of the battle. — Cuộc diễu hành ngày mai sẽ đánh dấu kỷ — niệm 50 năm của trận đánh.'),
-  ('Original', '/əˈrɪdʒ.ən.əl/', 'Nguyên bản, bản gốc', 'Can you give me the original of your report? I — can''t read this copy. — Bạn có thể cho tôi bản gốc của báo cáo? Tôi — không thể đọc bản sao này.'),
-  ('Plastic', '/ˈplæs.tɪk/', 'Chất dẻo; chất làm bằng chất dẻo', 'Those flowers aren''t real - they''re made of — plastic. — Những bông hoa này không phải hoa thật - — chúng được làm bằng nhựa.'),
-  ('Recognize', '/ˈrek.əɡ.naɪz/', 'Công nhận, thừa nhận', 'I hadn''t seen her for 20 years, but I — recognized her immediately. — Tôi đã không gặp cô ấy trong 20 năm, nhưng — tôi đã nhận ra cô ấy ngay lập tức'),
-  ('Square', '/skwer/', 'Hình vuông', 'Her face is square which is easy to — recognize her — Mặt cô ấy hình vuông và đó là điều khiến dễ — nhận ra cô ấy')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 5 · Hoàn thành câu (A2)', 'A2', 'TOEIC Part 5 · Hoàn thành câu', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC Part 5 · Hoàn thành câu (A2)' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Ngữ pháp & Hoàn thành câu (Part 5–6)' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -1360,18 +1002,7 @@ FROM bo CROSS JOIN (VALUES
   ('Host', '/hoʊst/', 'Dẫn (chương trình), đăng cai tổ chức', 'Which nation is hosting the Games this year — ? — Nước nào sẽ đăng cai tổ chức hội thi thể — thao năm nay?'),
   ('Instead', '/ɪnˈsted/', 'Để thay thế', 'There''s no coffee - would you like a cup of — tea instead? — Ở đây không có cà phê - bạn có muốn uống — trà thay thế không?'),
   ('Knowledge', '/ˈnɑː.lɪdʒ/', 'Kiến thức; sự giỏi về một lĩnh vực nào đó', 'Her knowledge of English grammar is very — extensive. — Kiến thức về ngữ pháp tiếng Anh của cô ấy — rất rộng.'),
-  ('Nearly', '/ˈnɪr.li/', 'Không hoàn toàn; gần như; rất sát với', 'It''s been nearly three months since my last — haircut. — Đã gần ba tháng kể từ lần cắt tóc cuối cùng — của tôi.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 6 · Hoàn thành đoạn văn (A2)', 'A2', 'TOEIC Part 6 · Hoàn thành đoạn văn', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC Part 6 · Hoàn thành đoạn văn (A2)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('Nearly', '/ˈnɪr.li/', 'Không hoàn toàn; gần như; rất sát với', 'It''s been nearly three months since my last — haircut. — Đã gần ba tháng kể từ lần cắt tóc cuối cùng — của tôi.'),
   ('Response', '/ris''pɔns/', 'Đáp lại, hưởng ứng', 'The appeal meets with a warm response — Lời kêu gọi được hưởng ứng nhiệt liệt'),
   ('Scale', '/skeil/', 'Phạm vi, quy mô', 'They expand their company on a large scale — Họ mở rộng công ty với quy mô to'),
   ('Exhibition', '/,eksi''biʃn/', 'Triển lãm', 'How, he is planning to hold a solo exhibition — of his works — Ông ấy đang lên kế hoạch tổ chức một buổi — triển lãm cá nhân những tác phẩm của ông ấy'),
@@ -1384,13 +1015,129 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 7 · Đọc hiểu văn bản (A2)', 'A2', 'TOEIC Part 7 · Đọc hiểu văn bản', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Từ vựng Công sở & Giao tiếp · Bài 01', 'A2', 'Công sở', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'TOEIC Part 7 · Đọc hiểu văn bản (A2)' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng Công sở & Giao tiếp · Bài 01' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
+  ('retire', '/ri''taiə/', 'Nghỉ hưu', 'She was forced to retire early from teaching because of ill health. — Cô bị buộc phải nghỉ hưu sớm trong việc giảng dạy vì lý do sức khỏe.'),
+  ('raise', '/reiz/', 'Nâng lên, đưa lên', 'The government plans to raise taxes. — Chính phủ đang có kế hoạch tăng mức thuế.'),
+  ('physically', '/ˈfɪzɪkli /', 'Về thân thể, thể chất', 'The computer screen is making her physically sick. — Màn hình máy tính khiến cho cô ta khó chịu về mặt thể chất.'),
+  ('success', '/sək''ses/', '‹sự/người› thành công, thành đạt, thắng lợi', 'The director''s success came after years of hiring the right people at the right time. — Thành công của giám đốc đã đến sau hàng năm trời thuê đúng người vào đúng thời điểm.'),
+  ('training', '/''treiniɳ/', '‹sự› rèn luyện, tập luyện, huấn luyện, dạy dỗ, đào tạo', 'The new hire received such good training that, within a week, she was as productive as the other workers. — Người nhân viên mới nhận được sự huấn luyện tốt đến nỗi, trong vòng một tuần, cô đã có năng suất như là các công nhân khác.'),
+  ('ability', '/ə''biliti/', 'Năng lực, khả năng, tài năng', 'The designer''s ability was obvious from her porfolio. — Năng lực của người thiết kế đã rõ ràng từ cặp hồ sơ (thiết kế) của cô ta.'),
+  ('apply', '/ə''plai/', 'Nộp, ứng tuyển', 'The college graduate applied for three jobs and received three offers. — Người tốt nghiệp cao đẳng đã xin việc ở 3 nơi và nhận được 3 lời mời chào.'),
+  ('background', '/''bækgraund/', 'Kiến thức, kinh nghiệm', 'Your background in the publishing industry is a definite asset for this job. — Kiến thức của anh trong công nghiệp xuất bản là một vốn quý rõ ràng cho công việc này.'),
+  ('concentrate', '/''kɔnsentreit/', 'Tập trung', 'I can’t concentrate because it’s very noisy. — Tớ không thể tập trung được vì quá ồn.'),
+  ('out of', '/aʊt əv/', 'Hết, không còn', 'The presenter ran out of time before he reached his conclusion. — Người dẫn chương trình đã hết thời gian trước khi anh ta đi đến kết luận.'),
+  ('display', '/dis''plei/', 'Hiển thị, trình bày', 'The accounting program displays a current balance when opened. — Chương trình kế toán hiển thị một con số cân bằng thu chi khi mở (chương trình đó) ra.'),
+  ('search', '/sə:tʃ/', 'Cuộc tìm kiếm, thăm dò', 'Our search of the database produced very little information. — Việc tìm kiếm trong cơ sở dữ liệu của chúng tôi đã đem lại rất ít thông tin.'),
+  ('position', '/pəˈzɪʃn/', 'Vị trí', 'I''m writing to apply for the position of a volunteer guide. — Tôi viết thư để ứng tuyển vị trí hướng dẫn viên tình nguyện.'),
+  ('regularly', '/ˈreɡjələli/', 'Thường xuyên', 'Doing physical exercise regularly will make you healthy. — Tập thể dục thường xuyên sẽ làm cho bạn khỏe mạnh.'),
+  ('mention', '/''menʃn/', 'Nói đến, đề cập đếm, đề xuất', 'You should mention in the letter that we can arrange for mailing the brochures as well as printing them. — Anh nên đề cập trong thư rằng chúng ta có thể thu xếp gửi (thư) tờ bướm cũng như là in ấn chúng.'),
+  ('appointment', '/ə''pɔintmənt/', 'Cuộc hẹn, sự hẹn gặp', 'I''ve got a dentist appointment at 3 o''clock. — Tôi đã có một cuộc hẹn với nha sĩ lúc 03:00.'),
+  ('instrument', '/''instrumənt/', 'Dụng cụ, công cụ', 'The senior physician carried his instruments in a black leather bag. — Người thầy thuốc thâm niên mang những dụng cụ của mình trong một cái túi da màu đen.'),
+  ('manage', '/''mænidʤ/', 'Quán lý, điều hành', 'I managed to pass the exams. — Tôi đã xoay sở vượt qua được các kỳ thi.'),
+  ('prevent', '/prɪˈvent/', 'Ngăn ngừa, phòng ngừa', 'This vaccine can prevent having some common childhood diseases. — Loại vắc-xin này có thể phòng ngừa một số loại bệnh thường gặp ở trẻ nhỏ.'),
+  ('refer', '/ri''fə:/', 'Quy vào, nói đến', 'As soon as Agnes referred to the failed treatment, everyone''s mood soured. — Ngay khi Agnes quy cho việc thất bại là do điều trị, tâm trạng của mọi người đã tỏ ra cáu kỉnh.'),
+  ('fare', '/feə/', 'Tiền vé', 'Pay your fare at the ticket office and you will get a ticket to board the train. — Thanh toán cước phí của anh tại phòng vé và anh sẽ nhận được một vé lên tàu.'),
+  ('operate', '/''ɔpəreit/', 'Vận hành, làm cho hoạt động', 'The train only operates in this area at the height of the tourist season. — Xe lửa chỉ chạy trong khu vực này vào lúc cao điểm của mùa du lịch.'),
+  ('remote', '/rɪˈməʊt/', 'Xa xôi, hẻo lánh', 'We took the train out of the city and found a remote hotel in the country for the weekend. — Chúng tôi đón xe lửa ra khỏi thành phố và tìm một khách sạn cách biệt ở miền quê vào dịp cuối tuần.'),
+  ('replace', '/ri''pleis/', 'Thay thế', 'My father replaced the old plug with a new one. — Ba tôi thay thế cái nắp cũ bằng cái mới.'),
+  ('software', '/ˈsɒftweə(r)/', 'Phần mềm, chương trình máy tính', 'Many computers come pre-loaded with software. — Nhiều máy tính đã có sẵn phần mềm.'),
+  ('condition', '/kənˈdɪʃən/', 'Điều kiện, tình trạng', 'Except for some minor repairs, the building is in very good condition. — Trừ một vài tu chữa nhỏ, tòa nhà đang ở trong tình trạng rất tốt.'),
+  ('contact', '/ˈkɒntækt/', 'Tiếp xúc, liên hệ', 'Manuel contacted at least a dozen car rental agencies to get the best deal. — Manuel đã tiếp xúc với ít nhất một tá đại lý đại lý cho thuê xe để được giao dịch tốt nhất.'),
+  ('complete', '/kəmˈpliːt/', 'Hoàn thành', 'We ordered some dessert to complete our meal. — Chúng tôi gọi một ít món tráng miệng để trọn vẹn bữa ăn của mình.'),
+  ('predict', '/prɪˈdɪkt/', 'Dự báo, dự đoán trước', 'He predicts that the trend will continue. — Anh ta dự đoán rằng xu hướng này sẽ tiếp tục.'),
+  ('remind', '/rɪˈmaɪnd/', 'Nhắc nhở', 'He is so hard-working that he has never been reminded of homework. — Anh ấy chăm chỉ đến nỗi anh ấy không bao giờ bị nhắc nhở về việc làm bài tập về nhà.'),
+  ('method', '/ˈmeθəd/', 'Phương pháp, cách thức', 'Gloria perfected a simple method for making croissants. — Gloria đã hoàn thành một phương pháp đơn giản để làm bánh sừng bò.'),
+  ('draw', '/drɔ:/', 'Thu hút, lôi cuốn', 'Matthew was drawn to a career in cooking. — Matthew đã bị lôi cuốn với công việc nấu ăn.'),
+  ('situation', '/,sitju''eiʃn/', 'Tình hình, vị thế', 'The airline suggested I check with the State Department regarding the political situation in the country I''m flying to. — Hãng hàng không đã đề nghị tôi kiểm tra với Bộ Ngoại giao Mỹ về tình hình chính trị ở quốc gia mà tôi đang bay đến.'),
+  ('system', '/ˈsɪstəm/', 'Hệ thống, chế độ', 'The airline system covers the entire world with flights. — Hệ thống hàng không trải ra/bao trùm toàn bộ thế giới bằng các chuyến bay.'),
+  ('audience', '/ˈɔːdiəns/', 'Khán giả', 'Millions of audiences all over the world enjoy this programme. — Hàng triệu khán giả trên toàn thế giới yêu thích chương trình này.'),
+  ('creative', '/kriˈeɪtɪv/', 'Sáng tạo', 'You are so creative! I have never seen any pictures like this before. — Cậu thật là sáng tạo! Tớ chưa bao giờ nhìn thấy bức tranh nào như này trước đây cả.'),
+  ('experience', '/ɪkˈspɪriəns/', 'Kinh nghiệm', 'Do you have any experience in teaching children? — Bạn có kinh nghiệm dạy trẻ con không?'),
+  ('perform', '/pəˈfɔːm/', 'Biểu diễn, trình diễn', 'A water puppet show is performed in a pool. — Chương trình múa rối nước được biểu diễn trong một cái bể nước.'),
+  ('agent', '/ˈeɪdʒənt/', 'Đại lý', 'A travel agent can usually find you the best deals on tickets and hotels. — Đại lý du lịch thường có thể tìm cho bạn những giao dịch tốt nhất vè vé và khách sạn.'),
+  ('blanket', '/ˈblæŋkɪt/', 'Phủ lên', 'The snow blanketed the windshield making it difficult to see the roads. — Tuyết bao phủ kính chắn gió, khiến cho việc nhìn thấy đường sá rất khó.'),
+  ('delay', '/di''lei/', 'Trì hoãn, hoãn lại', 'He delayed telling her the news, waiting for the right moment. — Anh trì hoãn nói cho cô ấy tin, chờ đợi đúng thời điểm.'),
+  ('advanced', '/ədˈvɑːnst/', 'Tiên tiến', 'Since the hotel installed an advanced computer system, all operations have been functioning more smoothly. — Bởi vì khách sạn đã lắp đặt một hệ thống máy tính tiên tiến, mọi hoạt động đang được vận hành trơn tru.'),
+  ('chain', '/tʃein/', 'Dây xích, chuỗi', 'Budget-priced hotel chains have made a huge impact in the industry. — Chuỗi khách sạn giá rẻ đã tạo ra một tác động to lớn cho nền công nghiệp.'),
+  ('expect', '/ɪkˈspekt/', 'Mong đợi', 'She expects to see her new baby girl. — Cô ấy mong đợi được gặp con gái bé nhỏ của cô.'),
+  ('rate', '/reɪt/', 'Mức giá, tỉ lệ', 'The sign in the lobby lists the seasonal rates. — Biển hiệu ở trong hành lang liệt kê các mức giá theo từng mùa.'),
+  ('brand', '/brænd/', 'Nhãn hiệu, nhãn hàng, chi nhánh', 'All brands of aspirin are the same. — Mọi nhãn hiệu về thuốc giảm đau aspirin là như nhau.'),
+  ('familiar', '/fə''miljə/', 'Quen thuộc, thông thường', 'It''s nice to see some familiar items on the menu. — Thật là hay khi thấy vài món ăn quen thuộc trong thực đơn.'),
+  ('allow', '/ə''lau/', 'Cho phép, chấp nhận', 'My insurance does not allow choosing my own hospital. — Hợp đồng bảo hiểm của tôi không cho lựa chọn bệnh viện theo ý riêng của tôi.'),
+  ('concern', '/kənˈsɜːn/', 'Mối quan tâm, lo lắng', 'Whenever I have health concerns, I call my doctor. — Hễ khi nào tôi có lo ngại về sức khỏe, tôi gọi cho bác sĩ của mình.'),
+  ('suit', '/sju:t/', 'Phù hợp với, thích hợp với', 'I have finally found a health plan that suits my needs. — Rốt cuộc thì tôi đã tìm ra một dự án chăm sóc sức khỏe (mà) phù hợp với nhu cầu của tôi.'),
+  ('museum', '/mju:''ziːəm/', 'Viện bảo tàng', 'We can walk to the museum. It’s not far from here. — Chúng ta có thể đi bộ tới viện bảo tàng, nó cách đây không xa lắm.'),
+  ('admire', '/ədˈmaɪə(r)/', 'Ngưỡng mộ', 'What she did makes me admire her greatly. — Những gì cô ấy làm khiến tôi rất ngưỡng mộ cô ấy.'),
+  ('express', '/iks''pres/', 'Biểu lộ, diễn đạt', 'The photograph expresses a range of emotions. — Bức ảnh biểu lộ đủ loại cảm xúc.'),
+  ('fashion', '/ˈfæʃn/', 'Thời trang, mốt', 'The museum''s classical architecture has never gone out of fashion. — Kiến trúc cổ điển của viện bảo tàng không bao giờ lỗi thời.'),
+  ('leisure', '/ˈliːʒər/', 'Thời gian nhàn rỗi', 'We can go to the permanent collection at our leisure. — Chúng tôi có thể đi góp nhặt/sưu tập thường xuyên vào lúc chúng tôi rảnh rỗi.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Công sở & Giao tiếp · Bài 02', 'A2', 'Công sở', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng Công sở & Giao tiếp · Bài 02' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
+  ('schedule', '/ˈskedʒuːl/', 'Chương trình, lịch trình', 'The TV schedules are filled with interesting films. — Lịch trình trên TV toàn là những phim hấp dẫn.'),
+  ('significant', '/sig''nifikənt/', 'Có tầm quan trọng, đáng kể', 'There has been a significant increase in the number of women students in recent years. — Số lượng sinh viên nữ đã tăng đáng kể trong những năm gần đây.'),
+  ('continue', '/kənˈtɪnjuː/', 'Tiếp tục, duy trì', 'He continued to ignore everything I was saying. — Anh ta tiếp tục bỏ qua tất cả những gì tôi nói.'),
+  ('description', '/dis''kripʃn/', '‹sự› diễn tả, mô tả; diện mạo, hình dạng', 'This is the description of our new house. — Đây là mô tả của ngôi nhà mới của chúng tôi.'),
+  ('entertainment', '/,entə''teinmənt/', '‹sự› giải trí, tiêu khiển', 'There was not entertainment for children of guests at the hotel. — Không có trò giải trí nào cho những vị khách trẻ em ở khách sạn.'),
+  ('influence', '/ˈɪnfluəns/', 'Ảnh hưởng', 'My father was the biggest influence on my character. — Bố tôi là người ảnh hưởng lớn nhất tới tính cách tôi.'),
+  ('range', '/reɪndʒ/', 'Phạm vi', 'The range of the director''s vision is impressive. — Tầm nhìn của đạo diễn là đầy ấn tượng.'),
+  ('release', '/rɪˈliːs/', 'Phát hành', 'She is trying to release her album as planned. — Cô ấy đang cố gắng để phát hành đĩa nhạc của mình như đã dự định.'),
+  ('impact', '/ˈɪmpakt/', 'Sự tác động mạnh, ảnh hưởng mạnh', 'The story of the presidential scandal had a huge impact on the public. — Bài báo về vụ bê bối của tổng thống đã có tác động to lớn đến công chúng.'),
+  ('admit', '/ədˈmɪt/', 'Thừa nhận, cho vào', 'She admits being strict with her children. — Cô ấy thừa nhận đã nghiêm khắc với con cái.'),
+  ('statement', '/''steitmənt/', 'Sự trình bày, bản kê', 'My bank sends me monthly statement. — Ngân hàng gởi cho tôi bản trình bày vào mỗi tháng.'),
+  ('bargain', '/bɑːɡən/', 'Món hời, cơ hội tốt (buôn bán)', 'Lois compared the sweaters carefully to determine which was a better bargain. — Lois so sánh cẩn thận những chiếc áo len để xác định cái nào là món hời hơn.'),
+  ('behaviour', '/bi''heivjə/', 'Thái độ, hành vi, cách cư xử, cách đối xử, cách ăn ở', 'Suspicious behaviour in a department store will draw the attention of the security guards. — Thái độ khả nghi ở trong cửa hàng bách hóa sẽ thu hút sự chú ý của nhân viên an ninh.'),
+  ('explore', '/iks''plɔ:/', 'Khảo sát, thăm dò, khám phá', 'Reading history books is like exploring the past. — Đọc cuốn sách lịch sử là như khám phá quá khứ.'),
+  ('prefer', '/prɪˈfɜ:r/', 'Thích hơn', 'I prefer reading a book to watching TV. — Tôi thích đọc sách hơn xem TV.'),
+  ('control', '/kən''troul/', 'Điều khiển, chỉ đạo', 'His every action is controlled by the manager. — Mọi hành động của anh ta đều do giám đốc chỉ đạo.'),
+  ('convenient', '/kənˈviːniənt/', 'Thuận tiện', 'Living here is so convenient – everything I need is just 5 minutes away. — Sống ở đây thật thuận tiện – mọi thứ mình cần chỉ cách 5 phút.'),
+  ('sample', '/ˈsæmpl/', 'Mẫu, mẫu vật', 'It is necessary to give the students some samples. — Việc cung cấp cho sinh viên một số mẫu là cần thiết.'),
+  ('sense', '/sens/', 'Giác quan, tri giác, cảm giác', 'How many senses do you have? — Bạn có bao nhiêu giác quan?'),
+  ('smooth', '/smu:ð/', 'Hòa nhã, lễ độ', 'Her smooth manner won her the appreciation of the manager but not her colleagues. — Thái độ hòa nhã của cô ta đã thu được sự đánh giá cao của giám đốc, nhưng không (thu phục) được đồng nghiệp.'),
+  ('source', '/sɔ:s/', 'Nguồn, nguồn gốc', 'He got this information from different sources. — Anh ta nhận được thông tin này từ các nguồn khác nhau.'),
+  ('impress', '/ɪmˈpres/', 'Gây ấn tượng, để lại ấn tượng', 'She was really impressed by the beauty of the city at night. — Cô ấy đã thực sự bị ấn tượng bởi vẻ đẹp của thành phố về đêm.'),
+  ('customer', '/''kʌstəmə/', 'Khách hàng (người mua hàng hóa hoặc dịch vụ)', 'Let''s make sure all invoices sent to customers are kept in alphabetical order. — Chúng ta phải chắc rằng mọi hóa đơn gửi cho khách hàng được giữ theo thứ tự ABC.'),
+  ('mistake', '/mis''teik/', 'Lỗi, sai, nhầm', 'I made a mistake in adding up your bill and we overcharged you twenty dollars. — Tôi đã nhầm lẫn khi tính tổng hóa đơn của anh và chúng tôi đã tính quá của anh 20 đô-la.'),
+  ('accept', '/ək''sept/', 'Nhận, chấp nhận', 'She accepts the gift with a big smile, and thanks her boyfriend several times. — Cô ấy chấp nhận món quà với nụ cười lớn và cảm ơn bạn trai nhiều lần.'),
+  ('attitude', '/''ætitju:d/', 'Thái độ', 'Each person has his or her own attitude towards life. — Mỗi người có thái độ sống riêng.'),
+  ('return', '/ri''tə:n/', 'Tiền lãi, tiền lời', 'Some investors are satisfied with a 15 percent return, while others want to see a much larger return. — Một số nhà đầu tư hài lòng với một khoản lãi 15%, trong khi những người khác thì muốn thấy mức lãi nhiều hơn.'),
+  ('detail', '/''di:teil/', 'Chi tiết, tỉ mỉ', 'Give me more details of the plan. — Hãy cho tôi biết thêm chi tiết của kế hoạch.'),
+  ('target', '/''tɑ:git/', 'Mục tiêu, mục đích', 'The airport terminal was the target of a bomb. — Trạm đến sân bay là mục tiêu của quả bom.'),
+  ('automatically', '/ˌɔːtəˈmætɪkli/', '‹một cách› tự động', 'The door opens automatically. — Cửa mở một cách tự động.'),
+  ('disturb', '/dis''tə:b/', 'Quấy rầy, làm phiền', 'Let''s see how many products we can count in advance of inventory so we disturb fewer customers. — Hãy xem có bao nhiêu sản phẩm chúng ta có thể đếm trước khi kiểm kê để cho chúng ta làm phiền khách hàng ít hơn.'),
+  ('compare', '/kəm''peə/', 'So sánh', 'Some parents want to compare their children with others’. — Nhiều bậc cha mẹ thích so sánh con của họ với con của người khác.'),
+  ('competition', '/,kɔmpi''tiʃn/', 'Cuộc thi', 'Which team do you think will win that tug of war competition? — Bạn nghĩ đội nào sẽ thắng cuộc thi kéo co đó?'),
+  ('inspiration', '/,inspə''reiʃn/', 'Cảm hứng', 'Nature is a source of inspiration for inventors. — Thiên nhiên là nguồn cảm hứng cho các nhà phát minh.'),
+  ('market', '/''mɑ:kit/', 'Thị trường, chợ, nơi mua bán sản phẩm...', 'My mother goes to the market every morning. — Mẹ tôi đi vào chợ mỗi buổi sáng.'),
+  ('association', '/ə,sousi''eiʃn/', 'Hội, hiệp hội', 'I know that ASEAN stands for the Association of Southeast Asian Nations. — Tôi biết rằng ASEAN là viết tắt của Hiệp Hội Các Nước Đông Nam Á.'),
+  ('consequence', '/''kɔnsikwəns/', 'Kết quả, hậu quả, hệ quả; tầm quan trọng, tính trọng đại', 'As a consequence of not having seen a dentist for several years, Lydia had several cavities. — Hậu quả của việc không đi khám nha sĩ trong vài năm, Lydia đã bị vài răng sâu.'),
+  ('consider', '/kən''sidə/', 'Xem như', 'You shouldn''t consider marrying a man for his money. — Bạn không nên nghĩ rằng lấy một người đàn ông vì tiền của anh ta.'),
+  ('promise', '/ˈprɒmɪs/', 'Hứa hẹn', 'Please promise not to tell anyone! — Xin hãy hứa là không nói với ai!'),
+  ('anxious', '/''æɳkʃəs/', 'Lo lắng, băn khoăn', 'He seemed anxious about the meeting. — Anh ta có vẻ lo lắng về cuộc họp.'),
+  ('logical', '/ˈlɒdʒɪk(ə)l/', 'Có lô-gic, hợp lý', 'Your argument is not logical at all. — Lập luận của bạn là không hợp lý ở tất cả.'),
+  ('research', '/ri''sə:tʃ/', 'Nghiên cứu', 'They''re researching into ways of improving people''s diet. — Họ đang nghiên cứu về cách cải thiện chế độ ăn uống của người dân.'),
+  ('establish', '/is''tæbliʃ/', 'Thành lập, thiết lập', 'This company was established in 2010. — Công ty này được thành lập vào năm 2010.'),
+  ('specific', '/spəˈsɪfɪk/', 'Cụ thể, rõ ràng, rành mạch', 'The customer''s specific complaint was not addressed in his e-mail. — Khiếu nại cụ thể của khách hàng đã không được giải quyết trong Email gửi anh ấy.'),
+  ('avoid', '/ə''vɔid/', 'Tránh, tránh khỏi; hủy bỏ, bác bỏ', 'To avoid going out of business, owners should prepare a proper business plan. — Nhằm tránh lụn bại việc làm ăn, những người chủ nên chuẩn bị một kế hoạch kinh doanh phù hợp.'),
+  ('develop', '/di''veləp/', 'Phát triển', 'This job can give you an opportunity to develop new skills. — Công việc này có thể cho bạn cơ hội phát triển các kỹ năng mới.'),
+  ('gather', '/''gæðə/', 'Tập hợp, tụ thập, thu thập; kết luận, suy ra', 'We gathered information for our plan from many sources. — Chúng tôi thu thập thông tin cho bản kế hoạch của mình từ nhiều nguồn.'),
+  ('offer', '/''ɔfə/', 'Đề xuất, đề nghị, chào mời, chào hàng', 'Devon accepted our offer to write the business plan. — Devon đã chuấp thuận đề nghị của chúng tôi để viết một bản kế hoạch kinh doanh.'),
+  ('strategy', '/ˈstrætədʒi/', 'Chiến lược, sự vạch kế hoạch hành động', 'A business plan is a strategy for running a business and avoiding problems. — Một kế hoạch kinh doanh là một chiến lược để vận hành công việc và tránh các rắc rối.'),
+  ('value', '/''vælju:/', 'Đánh giá, định giá', 'The expert valued the text at $7,000. — Chuyên gia đã định giá nguyên bản/cuốn sách là 7 ngàn đô-la.'),
   ('enormous', '/ɪˈnɔːrməs/', 'To lớn', 'He earns an enormous salary. — Anh ấy đạt được 1 mức lương rất cao'),
   ('roughly', '/ˈrʌfli/', 'Gần chính xác', 'Sales are up by roughly 10%. — Doanh số tăng gần 10%'),
   ('wallet', '/ˈwɑː.lɪt/', 'Cái ví', 'My wallet was stolen this morning and — now I''ve lost my car keys. — Cái ví của tôi vừa bị mất sáng nay và giờ — tôi mất cả chìa khoá xe'),
@@ -1400,10 +1147,10 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A2 · Bộ 01', 'A2', 'Nền tảng A2', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 01', 'A2', 'Từ vựng Cốt lõi', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng cốt lõi CEFR A2 · Bộ 01' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 01' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -1455,10 +1202,10 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A2 · Bộ 02', 'A2', 'Nền tảng A2', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 02', 'A2', 'Từ vựng Cốt lõi', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng cốt lõi CEFR A2 · Bộ 02' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 02' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -1505,19 +1252,19 @@ FROM bo CROSS JOIN (VALUES
   ('designer', '/dɪˈzaɪnə(r)/', 'Người phác hoạ, người vẽ kiểu, người phác thảo cách trình bày (một quyển sách... ), người trang trí (sân khấu... ), người thiết kế (vườn, công viên... ).', 'The designer sketched a bright room.'),
   ('destroy', '/dɪˈstrɔɪ/', 'Phá, phá hoại, phá huỷ, tàn phá, tiêu diệt.', 'Strong wind can destroy a weak roof.'),
   ('detective', '/dɪˈtektɪv/', 'Để dò ra, để tìm ra, để khám phá ra, để phát hiện ra; trinh thám.', 'I enjoyed reading a very exciting detective novel.'),
-  ('device', '/dɪˈvaɪs/', 'Phương sách, phương kế; chước mưu.', 'The teacher used a simple device to open the jar.'),
-  ('diary', '/ˈdaɪəri/', 'Sổ nhật ký.', 'She wrote every day in her diary.')
+  ('device', '/dɪˈvaɪs/', 'Phương sách, phương kế; chước mưu.', 'The teacher used a simple device to open the jar.')
 ) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A2 · Bộ 03', 'A2', 'Nền tảng A2', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 03', 'A2', 'Từ vựng Cốt lõi', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng cốt lõi CEFR A2 · Bộ 03' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 03' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
+  ('diary', '/ˈdaɪəri/', 'Sổ nhật ký.', 'She wrote every day in her diary.'),
   ('direction', '/dəˈrekʃn/', 'Sự điều khiển, sự chỉ huy, sự cai quản.', 'He took over the direction of the company.'),
   ('disagree', '/ˌdɪsəˈɡriː/', 'Khác, không giống, không khớp.', 'Do these two accounts disagree on the price?'),
   ('disappear', '/ˌdɪsəˈpɪə(r)/', 'Biến đi, biến mất.', 'The clouds disappear after sunrise.'),
@@ -1560,20 +1307,20 @@ FROM bo CROSS JOIN (VALUES
   ('field', '/fiːld/', 'Đồng ruộng, cánh đồng.', 'The cows were in the field.'),
   ('fight', '/faɪt/', 'Sự đấu tranh, sự chiến đấu; trận đánh, cuộc chiến đấu.', 'They were ready to give fight against the enemy.'),
   ('figure', '/ˈfɪɡə(r)/', 'Hình dáng.', 'She exercises every day to keep her figure.'),
-  ('finger', '/ˈfɪŋɡə(r)/', 'Ngón tay.', 'She raised one finger to ask a question.'),
-  ('fishing', '/ˈfɪʃɪŋ/', 'Dạng phân từ hiện tại và danh động từ (gerund) của fish.', 'She is fishing near the river bank.'),
-  ('flu', '/fluː/', ', (viết tắt) của influenza, bệnh cúm ((cũng) flue).', 'Many people get the flu during winter.')
+  ('finger', '/ˈfɪŋɡə(r)/', 'Ngón tay.', 'She raised one finger to ask a question.')
 ) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A2 · Bộ 04', 'A2', 'Nền tảng A2', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 04', 'A2', 'Từ vựng Cốt lõi', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng cốt lõi CEFR A2 · Bộ 04' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 04' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
+  ('fishing', '/ˈfɪʃɪŋ/', 'Dạng phân từ hiện tại và danh động từ (gerund) của fish.', 'She is fishing near the river bank.'),
+  ('flu', '/fluː/', ', (viết tắt) của influenza, bệnh cúm ((cũng) flue).', 'Many people get the flu during winter.'),
   ('focus', '/ˈfəʊkəs/', 'Tiêu điểm.', 'The reflected rays meet at a focus just in front of the mirror.'),
   ('forest', '/ˈfɒrɪst/', 'Rừng.', 'We walked deep into the forest.'),
   ('fork', '/fɔːk/', 'Cái nĩa, cái xiên (để xiên thức ăn).', 'I need a fork to eat my salad.'),
@@ -1615,7 +1362,18 @@ FROM bo CROSS JOIN (VALUES
   ('instructor', '/ɪnˈstrʌktə(r)/', 'Người dạy, thầy giáo.', 'Our instructor explained the lesson slowly.'),
   ('introduction', '/ˌɪntrəˈdʌkʃn/', 'Sự giới thiệu, lời giới thiệu.', 'Please give a short introduction first.'),
   ('invent', '/ɪnˈvent/', 'Phát minh, sáng chế.', 'Scientists invent new tools to save time.'),
-  ('invention', '/ɪnˈvenʃn/', 'Sự phát minh, sự sáng chế; vật phát minh, vật sáng chế; sáng kiến.', 'That simple invention saved a lot of time.'),
+  ('invention', '/ɪnˈvenʃn/', 'Sự phát minh, sự sáng chế; vật phát minh, vật sáng chế; sáng kiến.', 'That simple invention saved a lot of time.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 05', 'A2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 05' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('invitation', '/ˌɪnvɪˈteɪʃn/', 'lời mời; giấy mời', 'The wedding invitations were mailed a week ago.'),
   ('invite', '/ɪnˈvaɪt/', 'Mời.', 'I would like to invite you to dinner.'),
   ('involve', '/ɪnˈvɒlv/', 'Gồm, bao hàm.', 'Good training will involve careful practice.'),
@@ -1626,18 +1384,7 @@ FROM bo CROSS JOIN (VALUES
   ('journalist', '/ˈdʒɜːnəlɪst/', 'Nhà báo.', 'The journalist asked many clear questions.'),
   ('jump', '/dʒʌmp/', 'Sự nhảy, bước nhảy.', 'He won a gold medal in the long jump.'),
   ('kid', '/kɪd/', 'Con dê non.', 'The kid ate grass near the barn.'),
-  ('kill', '/kɪl/', 'Giết, giết chết, làm chết, diệt ((nghĩa đen) & (nghĩa bóng)).', 'I need to find something to kill my time.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A2 · Bộ 05', 'A2', 'Nền tảng A2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng cốt lõi CEFR A2 · Bộ 05' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('kill', '/kɪl/', 'Giết, giết chết, làm chết, diệt ((nghĩa đen) & (nghĩa bóng)).', 'I need to find something to kill my time.'),
   ('king', '/kɪŋ/', 'Vua, quốc vương.', 'The king wore a gold crown.'),
   ('knee', '/niː/', 'Đầu gối.', 'The water reached up to my knee in the pool.'),
   ('knife', '/naɪf/', 'Con dao.', 'The knife cut through the apple easily.'),
@@ -1670,7 +1417,18 @@ FROM bo CROSS JOIN (VALUES
   ('memory', '/ˈmeməri/', 'Sự nhớ, trí nhớ, ký ức.', 'I have a very good memory for names.'),
   ('mind', '/maɪnd/', 'Tâm, tâm trí, tinh thần.', 'A healthy body requires a healthy mind.'),
   ('mirror', '/ˈmɪrə(r)/', 'Gương.', 'A plane mirror gives specular reflection, while a rough coating on the mirror produces diffuse reflection.'),
-  ('monkey', '/ˈmʌŋki/', 'Con khỉ.', 'The monkey climbed the tree quickly.'),
+  ('monkey', '/ˈmʌŋki/', 'Con khỉ.', 'The monkey climbed the tree quickly.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 06', 'A2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 06' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('moon', '/muːn/', 'Mặt trăng.', 'The moon looks very bright tonight.'),
   ('movement', '/ˈmuːvmənt/', 'Sự chuyển động, sự vận động, sự cử động, sự hoạt động.', 'The statue remained perfectly still without any movement.'),
   ('nature', '/ˈneɪtʃə(r)/', 'Tự nhiên, thiên nhiên, tạo hóa.', 'We must respect the power of nature around us.'),
@@ -1682,18 +1440,7 @@ FROM bo CROSS JOIN (VALUES
   ('officer', '/ˈɒfɪsə(r)/', 'Sĩ quan.', 'The police officer helped the old lady.'),
   ('oil', '/ɔɪl/', 'Dầu.', 'Oil floats easily on top of water.'),
   ('opportunity', '/ˌɒpəˈtjuːnəti/', 'cơ hội; dịp thuận lợi', 'Sleep provides an opportunity for the body to repair itself.'),
-  ('organization', '/ˌɔrɡənəˈzeɪʃən/', 'Sự tổ chức, sự cấu tạo.', 'The organization helps the poor every year.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A2 · Bộ 06', 'A2', 'Nền tảng A2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng cốt lõi CEFR A2 · Bộ 06' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('organization', '/ˌɔrɡənəˈzeɪʃən/', 'Sự tổ chức, sự cấu tạo.', 'The organization helps the poor every year.'),
   ('oven', '/ˈʌvn/', 'Lò (để hấp bánh, để dùng trong thí nghiệm hoá học).', 'The bread baked slowly in the oven.'),
   ('owner', '/ˈəʊnə(r)/', 'Người chủ, chủ nhân.', 'The owner locked the door at night.'),
   ('pain', '/peɪn/', 'Sự đau đớn, sự đau khổ (thể chất, tinh thần).', 'I feel a sharp pain in my shoulder.'),
@@ -1725,7 +1472,18 @@ FROM bo CROSS JOIN (VALUES
   ('printer', '/ˈprɪntə(r)/', 'Thợ in.', 'The printer fixed the page quickly.'),
   ('prison', '/ˈprɪzn/', 'Nhà tù, nhà lao, nhà giam.', 'The thief was sent to prison for three years.'),
   ('prize', '/praɪz/', 'Giải thưởng, phần thưởng.', 'She won the first prize in the competition.'),
-  ('professor', '/prəˈfesə(r)/', 'Giáo sư (đại học).', 'The professor gave a very long lecture.'),
+  ('professor', '/prəˈfesə(r)/', 'Giáo sư (đại học).', 'The professor gave a very long lecture.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 07', 'A2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 07' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('program', '/ˈprəʊɡræm/', 'Chương trình (công tác, biểu diễn văn nghệ... ).', 'The television program starts at eight o''clock tonight.'),
   ('pronounce', '/prəˈnaʊns/', 'Tuyên bố.', 'The doctor will pronounce a patient out of danger soon.'),
   ('provide', '/prəˈvaɪd/', 'Chuẩn bị đầy đủ, dự phòng.', 'Please provide assistance to the new students.'),
@@ -1737,18 +1495,7 @@ FROM bo CROSS JOIN (VALUES
   ('railway', '/ˈreɪlweɪ/', 'Đường sắt, đường xe lửa, đường ray.', 'The railway runs across the valley.'),
   ('react', '/riˈækt/', 'Tác động trở lại, ảnh hưởng trở lại, phản ứng lại.', 'Hot weather can react quickly to metal tools.'),
   ('receive', '/rɪˈsiːv/', 'Nhận, lĩnh, thu.', 'Did you receive the news about the party?'),
-  ('reception', '/rɪˈsepʃn/', 'Sự nhận, sự thu nhận, sự lĩnh.', 'Their warm reception made us feel welcome.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A2 · Bộ 07', 'A2', 'Nền tảng A2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng cốt lõi CEFR A2 · Bộ 07' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('reception', '/rɪˈsepʃn/', 'Sự nhận, sự thu nhận, sự lĩnh.', 'Their warm reception made us feel welcome.'),
   ('recipe', '/ˈresəpi/', 'Công thức (bánh, món ăn, thuốc pha chế).', 'This recipe uses only five simple ingredients.'),
   ('recommend', '/ˌrekəˈmend/', 'Giới thiệu, tiến cử (người, vật... ).', 'can you recommend me a good English dictionary?'),
   ('recording', '/rɪˈkɔːdɪŋ/', 'hiện tại phân từ của record', 'He is recording the lesson for later.'),
@@ -1780,25 +1527,25 @@ FROM bo CROSS JOIN (VALUES
   ('secretary', '/ˈsekrətri/', 'Thư ký, bí thư.', 'She works as a private secretary for the director.'),
   ('series', '/ˈsɪəriːz/', 'Loạt, dãy, chuỗi, đợt.', 'I bought a series of old books.'),
   ('serve', '/sɜːv/', 'Cú giao bóng; lượt giao bóng (quần vợt... ).', 'Whose serve is it in this tennis match?'),
-  ('shape', '/ʃeɪp/', 'Hình, hình dạng, hình thù.', 'This round table is perfectly spherical in shape.'),
+  ('shape', '/ʃeɪp/', 'Hình, hình dạng, hình thù.', 'This round table is perfectly spherical in shape.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 08', 'A2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 08' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('sheet', '/ʃiːt/', 'Khăn trải giường.', 'He changed the sheet on the bed.'),
   ('shoulder', '/ˈʃəʊldə(r)/', 'Vai.', 'We stood shoulder to shoulder during the storm.'),
   ('shout', '/ʃaʊt/', 'Tiếng kêu; sự la hét, sự hò hét.', 'A loud shout came from the yard.'),
   ('side', '/saɪd/', 'Mặt, bên.', 'The right side of the cloth is very soft.'),
   ('singing', '/ˈsɪŋɪŋ/', 'Dạng phân từ hiện tại và danh động từ (gerund) của sing.', 'She is singing softly in the kitchen.'),
   ('sir', '/sɜː(r)/', 'Thưa ông, thưa ngài, thưa tiên sinh; (quân sự) thưa thủ trưởng.', 'Yes, sir, I can help you now.'),
-  ('size', '/saɪz/', 'Kích thước, độ lớn.', 'What is the size of this large box?')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A2 · Bộ 08', 'A2', 'Nền tảng A2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng cốt lõi CEFR A2 · Bộ 08' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('size', '/saɪz/', 'Kích thước, độ lớn.', 'What is the size of this large box?'),
   ('skiing', '/ˈskiːɪŋ/', 'hiện tại phân từ của ski', 'He is skiing with his friends today.'),
   ('skin', '/skɪn/', 'Da, bì.', 'The snake has smooth skin on its body.'),
   ('sky', '/skaɪ/', 'bầu trời', 'The night sky was full of stars.'),
@@ -1834,7 +1581,18 @@ FROM bo CROSS JOIN (VALUES
   ('surprise', '/səˈpraɪz/', 'Sự ngạc nhiên.', 'His surprise was visible on his face.'),
   ('symbol', '/ˈsɪmbl/', 'Vật tượng trưng.', 'The dove is a common symbol of peace.'),
   ('tablet', '/ˈtæblət/', 'Tấm, bản, thẻ, phiến (bằng gỗ, ngà để viết, khắc).', 'He wrote the date on the tablet.'),
-  ('task', '/tɑːsk/', 'Nhiệm vụ, nghĩa vụ, phận sự.', 'Cleaning the entire house is a difficult task.'),
+  ('task', '/tɑːsk/', 'Nhiệm vụ, nghĩa vụ, phận sự.', 'Cleaning the entire house is a difficult task.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 09', 'A2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 09' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('teaching', '/ˈtiːtʃɪŋ/', 'Sự dạy, sự giảng dạy; sự dạy bảo.', 'Teaching takes patience and clear speech.'),
   ('technology', '/tekˈnɒlədʒi/', 'Kỹ thuật; kỹ thuật học.', 'Technology changes the way we study.'),
   ('temperature', '/ˈtemprətʃə(r)/', 'Nhiệt độ.', 'By the zeroth law of thermodynamics, the thermometer can compare samples in thermal equilibrium with it at the same temperature.'),
@@ -1842,18 +1600,7 @@ FROM bo CROSS JOIN (VALUES
   ('thief', '/θiːf/', 'Kẻ trộm, kẻ cắp.', 'A thief took my bicycle from the yard.'),
   ('thinking', '/ˈθɪŋkɪŋ/', 'Sự suy nghĩ, sự nghĩ ngợi, sự trầm tư.', 'Her thinking was calm and clear during the test.'),
   ('third', '/θɜːd/', 'Thứ ba.', 'We will meet on the third day of next week.'),
-  ('thought', '/θɔːt/', 'ý nghĩ', 'That thought stayed with him all day.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR A2 · Bộ 09', 'A2', 'Nền tảng A2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'A2' AND TenBo = 'Từ vựng cốt lõi CEFR A2 · Bộ 09' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('thought', '/θɔːt/', 'ý nghĩ', 'That thought stayed with him all day.'),
   ('throw', '/θrəʊ/', 'Sự ném, sự vứt, sự quăng, sự liệng.', 'One throw sent the ball over the fence.'),
   ('tie', '/taɪ/', 'Dây buộc, dây cột, dây trói; dây giày.', 'Use a tie to hold the boxes shut.'),
   ('tip', '/tɪp/', 'Tiền boa.', 'He left a small tip on the table.'),
@@ -1893,729 +1640,10 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Accounting', 'B1', 'Accounting', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Du lịch & Ẩm thực', 'B1', 'Du lịch', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Accounting' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('accounting', '/ə''kauntiɳ/', 'Công việc kế toán', 'Good accounting is needed in all businesses. — Việc kế toán tốt là cần thiết cho mọi công việc làm ăn.'),
-  ('accountant', '/əˈkaʊnt(ə)nt/', 'Kế toán viên', 'He is not sure if he owes tax on this, but is meeting his accountant this week to discuss the issue. — Ông ấy không chắc nếu ông nợ thuế về điều này, nhưng sẽ gặp kế toán của mình trong tuần này để thảo luận về vấn đề này.'),
-  ('build up', '/''bildʌp/', 'Xây dựng dần lên', 'The firm has to build up a solid reputation for itself. — Công ty phải xây dựng dần lên danh tiếng vững chắc cho chính mình.'),
-  ('debt', '/det/', 'Nợ, món nợ', 'The banks are worried about your increasing debt. — Các ngân hàng lo lắng về khoản nợ đang gia tăng của anh.'),
-  ('outstanding', '/aut''stændiɳ/', 'Còn tồn tại, chưa giải quyết xong, chưa trả nợ', 'She has outstanding debts of over £500. — Cô ấy còn khoản nợ hơn 500 triệu bảng Anh.'),
-  ('profitably', '/ˌprɒfɪtəˈbɪləti/', 'Có lợi, có ích, sinh lãi, sinh lợi', 'We invested in the stock market profitably. — Công ty đã đầu tư sinh lợi vào thị trường chứng khoán.'),
-  ('reconcile', '/''rekənsail/', 'Chỉnh lý, làm cho phù hợp/nhất trí, hòa giải', 'The accountant found the error when she reconcile the account. — Nhân viên kế toán tìm ra lỗi khi cô ấy chỉnh lý tài khoản (sửa lại tài khoản cho đúng).'),
-  ('turnover', '/ˈtɜːnəʊvə(r)/', 'Doanh số, doanh thu', 'An annual turnover of $75 million. — Doanh thu hàng năm là $ 75.000.000.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Airlines', 'B1', 'Airlines', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Airlines' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('deal with', '/diːl wɪð/', 'Giải quyết, đối phó, xử lý; bàn về cái gì, thỏa thuận về cái gì', 'Ticket agents must courteously deal with irate customers. — Đại lý bán vé phải đối xử nhã nhặn với những khách hàng nổi giận.'),
-  ('destination', '/,desti''neiʃn/', 'Nơi đến, nơi tới, đích đến, mục đích', 'The next destination is Ha Long bay. — Điểm đến tiếp theo là vịnh Hạ Long.'),
-  ('distinguish', '/dis''tiɳgwiʃ/', 'Phân biệt, nhận ra, nhận biết; phân thành, chia thành, xếp thành loại', 'We must distinguish between two kinds of holidays. — Chúng ta phải phân biệt giữa hai loại lễ.'),
-  ('economize', '/i:''kɔnəmaiz/', 'Tiết kiệm, giảm chi', 'My travel agent knows I like to economize and always looks out for the best prices for me. — Người đại lý du lịch của tôi biết tôi thích tiết kiệm và luôn tìm cho tôi giá tốt nhất.'),
-  ('equivalent', '/i''kwivələnt/', 'Tương đương', 'The food the airline serves in business class is equivalent to that served in first class. — Đồ ăn mà hãng hàng không phục vụ cho vé hạng thường thì tương đương với đồ ăn được phục vụ cho vé hạng nhất.'),
-  ('expense', '/iks''pens/', 'Chi phí', 'Buying a new house needs a lot of expense. — Mua một ngôi nhà mới cần rất nhiều chi phí.'),
-  ('extend', '/iks''tend/', 'Gia hạn, kéo dài (thời hạn...)', 'There are plans to extend the subway line in this city. — Có kế hoạch để mở rộng đường tàu điện ngầm trong thành phố này.'),
-  ('prospective', '/prəˈspektɪv/', '(thuộc) tương lai, triển vọng; về sau, sắp tới', 'I narrowed my list of prospective destinations to my three top choices. — Tôi rút gọn danh sách các điểm đến triển vọng đối với tôi xuống còn 3 chọn lựa.'),
-  ('substantially', '/səb''stænʃəli/', 'Về thực chất, về bản chất, về cơ bản; lớn lao, đáng kể', 'The airline I work for had a substantially higher rating for customer satisfaction than our competitors had. — Hãng hàng không mà tôi đang làm việc có thứ hạng về sự hài lòng của khách hàng cao hơn đáng kể thứ hạng mà các đối thủ có.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Apply and Interviewing', 'B1', 'Apply and Interviewing', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Apply and Interviewing' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('be ready for', NULL, 'Sẵn sàng cho', 'Thanks to her careful research, the applicant felt that she was ready for the interview with the director of the program. — Nhờ sự nghiên cứu cẩn thận của mình, người xin việc thấy rằng cô ta đã sẵn sàng cho cuộc phỏng vấn với người giám đốc của chương trình.'),
-  ('call in', '/A/', 'Yêu cầu, mời tới', 'The HR manager called in all the qualified applicants for a 2nd interview. — Giám đốc nhân sự mời tất cả các ứng viên đủ điều kiện cho một cuộc phỏng vấn lần 2.'),
-  ('confidence', '/''kɔnfidəns/', 'Sự tin tưởng, sự tin cậy', 'I have confidence in Mai because she is my close friend. — Tôi tin tưởng Mai vì cô ấy là bạn thân của tôi.'),
-  ('constantly', '/''kɔnstəntli/', 'Luôn luôn, liên tục, liên miên', 'The company is constantly looking for highly trained employees. — Công ty không ngừng tìm kiếm những nhân viên được đào tạo tốt.'),
-  ('follow up', '/fˈɒləʊ ˈʌp/', '(v) theo sau, bám riết', 'Always follow up an interview with a thank-you note — Luôn bám sát một cuộc phỏng vấn với một lá thư cám ơn ngắn.'),
-  ('hesitant', '/''hezitənt/', 'Do dự, lưỡng lự, ngập ngừng', 'Marla was hesitant about negotiating a higher salary. — Marla lưỡng lự về việc thương lượng một mức lương cao hơn.'),
-  ('present', '/pri''zent/', 'Đưa ra, bày tỏ, giới thiệu', 'He presented the report to his colleagues at the meeting. — Anh ta đã trình bày bản báo cáo của mình với đồng nghiệp ở cuộc họp.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Banking', 'B1', 'Banking', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Banking' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('balance', '/''bæləns/', 'Quyết toán', 'It took him over an hour to balance his checkbook. — Nó lấy mất của anh hơn một tiếng đồng hồ để quyết toán tập chi phiếu.'),
-  ('cautiously', '/ˈkɔːʃəsli/', '‹một cách› thận trọng, cẩn thận', 'Act cautiously when signing contracts and read them thoroughly first. — Hành động thận trọng khi ký các hợp đồng và trước hết hãy đọc chúng kỹ lưỡng.'),
-  ('deduct', '/di''dʌkt/', 'Lấy đi, trừ đi, khấu trừ', 'By deducting the monthly fee from her checking account, Yi was able to make her account balance. — Do việc khấu trừ tiền thù lao hàng tháng vào tài khoản vãng lai, Yi đã có thể thực hiện cân bằng thu chi tài khoản của mình.'),
-  ('dividend', '/''dividend/', 'Tiền lãi cổ phần, tiền được cuộc, cái bị chia, số bị chia (toán)', 'The dividend was calculated and distributed to the group. — Cổ tức được tính toán và phân bổ theo nhóm.'),
-  ('down payment', '/daʊn ˈpeɪmənt/', 'Phần tiền trả trước ban đầu', 'By making a large down payment, the couple saved a great deal in mortgage interest. — Bằng việc trả trước một phần lớn, đôi vợ chồng tiết kiệm được một khoản lãi cầm cố cao.'),
-  ('restricted', '/ris''triktid/', 'Bị hạn chế, bị giới hạn', 'Access to the safe deposit box vault is restricted to key holders. — Việc vào hầm két bạc được hạn chế trong những người giữ chìa khóa.'),
-  ('signature', '/''signitʃə/', 'Chữ ký, ký hiệu, dấu hiệu', 'The customer''s signature was kept on file for identification purposes. — Chữ ký của khách hàng được lưu trên file nhằm mục đích nhận dạng.'),
-  ('take out', '/A/', 'Rút (tiền)', 'When can I take money out of bank? — Khi nào tôi có thể rút tiền khỏi ngân hàng'),
-  ('transaction', '/træn''zækʃn/', 'Sự giao dịch, công việc kinh doanh', 'Banking transaction will appear on your monthly statement. — Giao dịch ngân hàng sẽ xuất hiện trong thông báo tài khoản ngân hàng mỗi tháng.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Board Meeting & Committees', 'B1', 'Board Meeting & Committees', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Board Meeting & Committees' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('adhere to', '/ədˈhɪə(r) tə/', 'Tuân thủ, giữ vững', 'The chairman never wants to adhere to his own rules. — Vị chủ tịch chẳng bao giờ muốn giữ vững những quy tắc của riêng ông ta.'),
-  ('agenda', '/ə´dʒendə/', 'Đề tài thảo luận, chương trình nghị sự', 'Newspapers have been accused of trying to set the agenda for the government. — Báo chí đã bị buộc tội cố gắng thiết lập chương trình nghị sự của chính phủ.'),
-  ('bring up', '/brɪŋ ʌp/', 'Đưa ra', 'Can you bring up the main menu again? — Bạn có thể đưa lại thực đơn cho tôi xem được không ?'),
-  ('conclude', '/kən''klu:d/', 'Kết luận, quyết định', 'After long discussions, the board has concluded that the project has to be canceled. — Sau những cuộc tranh luận dài, ủy ban đã kết luận rằng dự án phải bị hủy bỏ.'),
-  ('go ahead', '/ɡəʊ əˈhed /', 'Sự được phép (làm gì)', 'The manager was just waiting for the go ahead from her boss before mailing the report. — Người trưởng phòng đang chờ sự cho phép từ sếp của cô ta trước khi gửi báo cáo.'),
-  ('periodically', '/ˌpɪəriˈɒdɪkli/', 'Định kỳ, thường kỳ, chu kỳ', 'The group tried to meet periodically. — Nhóm đã cố gắng gặp gỡ định kỳ.'),
-  ('progress', '/ˈprəʊɡrɛs/', 'Sự tiến bộ, sự tiến triển', 'The doctor said that he was making good progress after the surgery. — Bác sỹ nói rằng anh ấy đang có tiến triển tốt sau cuộc phẫu thuật.'),
-  ('waste', '/weɪst/', 'Lãng phí', 'Don''t waste your money on that game. — Đừng lãng phí tiền của bạn vào trò chơi đó.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Business Planning', 'B1', 'Business Planning', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Business Planning' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('demonstrate', '/''demənstreit/', 'Bày tỏ, biểu lộ, cho thấy; chứng minh, giải thích', 'Let me demonstrate to you some of the difficulties we are facing. — Hãy để tôi trình bày cho bạn một số khó khăn mà chúng ta đang phải đối mặt.'),
-  ('primarily', '/''praimərili/', 'Trước hết, đầu tiên; chính, chủ yếu, quan trọng nhất', 'The developers are thinking primarily of how to enter the South American market. — Những nhà phát triển quan tâm nhất đến việc làm sao để xâm nhập thị trường Nam Mỹ.'),
-  ('risk', '/rɪsk/', 'Nguy cơ, sự nguy hiểm, sự rủi ro', 'The primary risk for most start-up businesses is insufficient capital. — Nguy cơ lớn nhất đối với hầu hết các cuộc khởi nghiệp là thiếu vốn.'),
-  ('substitution', '/,sʌbsti''tju:ʃn/', 'Sự đổi, sự thay thế', 'Your substitution of fake names for real ones makes the document seem insincere. — Việc anh lấy tên giả thay cho tên thật khiến cho tài liệu có vẻ như không thành thật.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Car Rentals', 'B1', 'Car Rentals', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Car Rentals' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('confusion', '/kən''fju:ʤn/', 'Sự bối rối, sự nhầm lẫn', 'To avoid any confusion about renting the car, Yolanda asked her travel agent to make the arrangements on her behalf. — Để tránh bất kỳ nhầm lẫn nào trong việc thuê xe, Yolanda đã yêu cầu người đại lý du lịch thực hiện dàn xếp thay mặt cho cô ấy.'),
-  ('disappoint', '/,disə''pɔint/', 'Làm thất vọng', 'Leila was disappointed to discover that no rental cars were available the weekend she wished to travel. — Leila thất vọng khi phát hiện ra rằng không có xe thuê vào dịp cuối tuần mà cô muốn đi du lịch.'),
-  ('intend', '/in''tend/', 'Có ý định, có mục đích', 'Do you intend to return the car to this location or to another location? — Anh định quay xe về chỗ này hay là chạy đến chỗ khác?'),
-  ('license', '/''laisəns/', 'Giấy phép, chứng chỉ, bằng', 'A driver''s license allows you to operate a motor vehicle legally. — Giấy phép lái xe hạng A cho phép bạn lái xe mô tô một cách hợp pháp.'),
-  ('tempt', '/tempt/', 'Xúi giục, cám dỗ', 'I am tempted by the idea of driving across the country instead of flying. — Tôi bị cám dỗ bởi ý tưởng lái xe xuyên qua đất nước thay vì đi máy bay.'),
-  ('tier', '/''taiə/', 'Tầng, lớp, hạng', 'If you are on a budget, I suggest you think about renting a car from our lowest tier. — Nếu anh chỉ có một số tiền nhỏ, tôi đề nghị anh hãy suy nghĩ về việc thuê một chiếc xe thuộc hạng thấp nhất của chúng tôi.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Computers and the Internet', 'B1', 'Computers and the Internet', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Computers and the Internet' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('access', '/ˈækses/', 'Quyền truy cập, sự tiếp cận', 'I cannot easily get access to the Internet. — Tôi không thể dễ dàng có được quyền truy cập vào Internet.'),
-  ('allocate', '/ˈæləkeɪt/', 'Cấp cho, phân phối', 'The office manager did not allocate enough money to purchase software. — Người quản lý văn phòng không cấp đủ tiền để mua sắm phần mềm.'),
-  ('delete', '/di''li:t/', 'Xóa đi, bỏ đi', 'The technicians deleted all the data on the disk accidentally. — Kỹ thuật viên đã vô tình xóa mọi dữ liệu trên đĩa.'),
-  ('failure', '/''feiljə/', 'Trượt, thất bại', 'The success or failure of the plan depends on you. — Kế hoạch thành công hay thất bại là phụ thuộc vào bạn.'),
-  ('figure out', '/ˈfɪɡə/', 'Đoán ra, giải ra', 'By examining all of the errors, the technicians were able to figure out how to fix the problem. — Bằng cách xem xét mọi lỗi, các kỹ thuật viên đã có thể tìm ra cách để sửa chữa các sự cố.'),
-  ('ignore', '/ig''nɔ:/', 'Bỏ qua, phớt lờ', 'He ignored all the things she said. — Anh ấy phớt lờ tất cả những gì cô ấy nói.'),
-  ('shut down', '/ʃʌt/', 'Tắt máy, ngừng hoạt động', 'Please shut down the computer before you leave. — Vui lòng tắt máy trước khi bạn ngừng làm việc.'),
-  ('warning', '/''wɔ:niɳ/', 'Sự cảnh báo', 'The red flashing light gives a warning to users that the battery is low. — Ánh sáng nhấp nháy màu đỏ đưa ra sự cảnh báo với người dùng rằng pin bị cạn.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Conference', 'B1', 'Conference', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Conference' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('arrangement', '/ə''reindʤmənt/', 'Sự sắp xếp', 'The travel arrangements were taken care of by Sara, Mr. Billing''s capable assistant. — Việc thu xếp chuyến đi được chịu trách nhiệm bởi Sara, trợ lý có năng lực của ông Billing.'),
-  ('attend', '/ə''tend/', 'Tham dự, có mặt', 'We expect more than 100 members to attend the annual meeting. — Chúng tôi hy vọng hơn 100 thành viên đến tham dự cuộc họp thường niên.'),
-  ('get in touch', '/ɡɛt ɪn tʌtʃ/', 'Liên lạc với', 'As soon as we arrive at the hotel, we will get in touch with the manager about the unexpected guests. — Ngay khi chúng tôi đến khách sạn, chúng tôi sẽ liên hệ với giám đốc về những vị khách không mời mà đến.'),
-  ('location', '/lou''keiʃn/', 'Vị trí', 'The location of the meeting was changed from the Red Room to the Green Room. — Vị trí họp đã được thay đổi từ phòng Đỏ sang phòng Xanh.'),
-  ('overcrowded', '/əʊvəˈkraʊdɪd/', 'Chật ních, đông nghịt', 'Too many poor people are living in overcrowded conditions. — Có quá nhiều người nghèo đang sống trong điều kiện chật chội.'),
-  ('register', '/''redʤistə/', 'Đăng ký', 'You can register this mail for an additional $2.2. — Anh ấy có thể gửi đảm bảo thư này với một khoản 2.2 đô-la phí bổ sung.'),
-  ('select', '/si''lekt/', 'Chọn lựa, chọn lọc', 'They were selected to match her clothes. — Chúng đã được chọn để hợp với trang phục của cô ấy.'),
-  ('session', '/''seʃn/', 'Kỳ họp, buổi họp', 'The morning sessions tend to fill up first, so sign up early. — Các phiên họp sáng có khuynh hướng kín chỗ trước hết, vì vậy hãy đăng ký sớm.'),
-  ('take part in', '/teɪk pɑːt ɪn/', 'Tham dự, tham gia', 'We could not get enough people to take part in the meeting, so we canceled it. — Chúng tôi không có đủ người tham dự cuộc họp, vì vậy chúng tôi hủy bỏ nó.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Contracts', 'B1', 'Contracts', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Contracts' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('abide by', '/ə''baid/', 'Tôn trọng, tuân theo, giữ (lời)', 'The two parties agreed to abide by the judge''s decision. — Hai bên đã đồng ý tuân theo quyết định của tòa án.'),
-  ('agreement', '/ə''gri:mənt/', 'Sự đồng ý, thỏa thuận với nhau', 'According to the agreement, the caterer will also supply the flowers for the event. — Theo như thỏa thuận, nhà cung cấp lương thực thực phẩm cũng sẽ cung cấp hoa cho sự kiện.'),
-  ('cancellation', '/,kænse''leiʃn/', 'Sự bãi bỏ, hủy bỏ', 'The cancellation of her flight caused her problems for the rest of the week. — Việc hủy chuyến bay đã gây cho cô ấy nhiều vấn đề trong những ngày còn lại của tuần.'),
-  ('determine', '/di''tə:min/', 'Xác định, định rõ', 'After reading the contract, I was still unable to determine if our company was liable for back wages. — Sau khi đọc hợp đồng, tôi vẫn không thể biết được liệu rằng công ty của chúng tôi có phải chịu trách nhiệm hoàn trả lại lương không.'),
-  ('engage', '/in''geidʤ/', 'Thu hút (sự chú ý…), giành được (tình cảm…)', 'He really wants to engage his classmates, but he doesn''t know how to do that. — Cậu ấy thực sự muốn giành được cảm tình của các bạn cùng lớp, nhưng cậu ấy không biết cách làm thế nào.'),
-  ('obligate', '/''ɔbligeit/', 'Bắt buộc, ép buộc', 'The contractor was obligated by the contract to work 40 hours a week. — Nhà thầu buộc phải làm việc 40 tiếng mỗi tuần.'),
-  ('resolve', '/ri''zɔlv/', 'Giải quyết', 'The manager resolved to clean out all the files at the end of the week. — Cuối tuần, người quản lý đã giải quyết bằng cách xóa sạch tất cả các dữ liệu.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Cooking As A Career', 'B1', 'Cooking As A Career', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Cooking As A Career' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('accustom to', '/əˈkʌstəm tu:/', 'Làm cho quen, tập cho quen', 'Chefs must accustom themselves to working long hours. — Các đầu bếp phải tự làm quen với việc nấu nướng trong nhiều giờ.'),
-  ('apprentice', '/ə''prentis/', 'Người học việc, người mới vào nghề', 'The cooking school has an apprentice program that places students in restaurants to gain work experience. — Trường dạy nấu ăn có một chương trình học nghề là đưa học viên đến các nhà hàng để lấy kinh nghiệm làm việc.'),
-  ('culinary', '/''kʌlinəri/', 'Việc bếp núc', 'The chef was widely known for his culinary artistry. — Người đầu biết được biết đến rộng rãi về nghệ thuật thuật ẩm thực của ông ấy.'),
-  ('demand', '/dɪˈmɑːnd/', 'Nhu cầu', 'Higher prices reduce demand. — Giá cao hơn làm giảm nhu cầu.'),
-  ('influx', '/''inflʌks/', 'Sự chảy vào, sự tràn vào', 'Due to the rise in popularity of cooking as a career, cooking schools report an influx of applications. — Vì việc gia tăng sự phổ biến của nghề nấu ăn, các trường dạy nấu ăn báo cáo một dòng chảy các đơn xin nhập học.'),
-  ('profession', '/prəˈfeʃən/', 'Nghề nghiệp', 'Cooking is considered as much a profession as law or medicine. — Nấu ăn được xem là một nghề nghiệp cũng như là nghề luật hay nghề y.'),
-  ('relinquish', '/ri''liɳkwiʃ/', 'Từ bỏ, buông thả', 'After Claude married Kiki, he had to relinquish his exclusive hold on the kitchen and learn to share the joys of cooking. — Sau khi Claude lấy Kiki, anh ta đã phải từ bỏ độc quyền nắm giữ nhà bếp và biết chia sẻ niềm vui nấu nướng.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Correspondence', 'B1', 'Correspondence', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Correspondence' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('beforehand', '/bi''fɔ:hænd/', 'Có sẵn, trước', 'To speed up the mailing, we should prepare the labels beforehand. — Để tăng tốc gửi thư, chúng ta nên chuẩn bị nhãn trước.'),
-  ('complication', '/ˌkɑːmplɪˈkeɪʃn/', 'Sự phức tạp, sự rắc rối', 'She will have to spend two more days in the hospital due to complications during the surgery. — Cô sẽ phải mất hai ngày nữa trong bệnh viện do biến chứng trong khi phẫu thuật.'),
-  ('courier', '/''kuriə/', 'Người đưa thư, người chuyển phát', 'We hired a courier to deliver the package. — Chúng tôi đã thuê một người đưa thư để phân phát các kiện hàng.'),
-  ('fold', '/fould/', 'Gập, gấp', 'You should fold the omelette in half. — Bạn nên gập trứng rán làm đôi.'),
-  ('layout', '/ˈleɪaʊt/', 'Sự bố trí trang giấy', 'There is no single correct layout for business letters. — Trong thư thương mại thì không có bổ cục nào là chuẩn hoàn toàn hết cả.'),
-  ('petition', '/pəˈtɪʃn/', 'đơn kiến nghị, đơn thỉnh cầu', 'The petition was photocopied and distributed to workers who will collect the neccessary signatures — Đơn kiến nghị được photocopy và phân phát đến những công nhân nào sẽ thu thập chữ ký cần thiết.'),
-  ('proof', '/proof/', 'Bằng chứng, chứng cớ', 'These results are a further proof of his ability. — Những kết quả này là một bằng chứng nữa về khả năng của ông.'),
-  ('revise', '/ri''vaiz/', 'Đọc lại, xem lại, duyệt lại, sửa lại (bản in thử, đạo luật...)', 'The brochure was revised several times before it was sent to the printer. — Tờ bướm được duyệt lại vài lần trước khi nó được gửi đi in.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Dentist''s Office', 'B1', 'Dentist''s Office', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Dentist''s Office' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('aware', '/ə''weə/', 'Biết, nhận thức', 'My dentist made me aware that I should have an appointment twice a year. — Nha sĩ của tôi làm cho tôi biết rằng tôi nên hẹn gặp 2 lần mỗi năm.'),
-  ('catch up', '/katʃ ʌp/', 'Làm kịp, kịp thời gian', 'The dental assistant was able to catch up on her paperwork in between patients. — Người trợ tá nha sĩ đã kịp làm công việc giấy tờ của mình giữa các lần khám bệnh nhân.'),
-  ('encouragement', '/in''kʌridʤmənt/', 'Khuyến khích, cổ vũ, niềm động viên', 'Let me offer you some encouragement about your crooked teeth. — Để tôi sẵn sàng cho anh vài sự động viên về hàm răng lệch lạc của anh.'),
-  ('evident', '/''evidənt/', 'Hiển nhiên, rõ ràng', 'The presence of a wisdom tooth was not evident until the dentist started to examine the patient. — Sự có mặt của cái răng khôn thì không rõ ràng cho đến khi nha sĩ bắt đầu khám bệnh nhân.'),
-  ('illuminate', '/i''ju:mineit/', 'Chiếu sáng, làm sáng tỏ', 'Let me turn on more lights to properly illuminate the back teeth. — Để tôi bật thêm đèn để chiếu sáng đúng mức hàm răng đen.'),
-  ('irritate', '/''iriteit/', 'Kích thích, làm tấy lên, làm rát', 'Aspirin irritates my stomach. — Aspirin kích ứng dạ dày của tôi.'),
-  ('overview', '/´ouvə¸vju:/', 'Nhìn tồng quát, miêu tả chung, ngắn gọn', 'I did a quick overview of your teeth and they look in good shape. — Tôi đã khám tổng quát nhanh hàm răng của cô và chúng trông có vẻ tốt.'),
-  ('restore', '/ris´tɔ:/', 'Hồi phục, khôi phục lại', 'The cleaning restored the whiteness of my teeth. — Việc làm sạch răng đã phục hồi độ trắng của hàm răng tôi.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Doctor''s Office', 'B1', 'Doctor''s Office', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Doctor''s Office' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('annually', '/''ænjuəli/', 'Hàng năm, từng nằm, thường niên (yearly)', 'Everyone should get a physical exam annually. — Mọi người nên đi khám sức khỏe hàng năm.'),
-  ('diagnose', '/´daiəg¸nouz/', 'Chuẩn đoán', 'After considering the patient''s symptoms and looking at his test results, the doctor diagnosed the lump as benign. — Sau khi cân nhắc các triệu chứng của bệnh nhân và xem kết quả xét nghiệm của anh ta, vị bác sĩ đã chẩn đoán khối u là u lành.'),
-  ('effective', '/ɪˈfektɪv/', 'Có hiệu quả, có tác dụng', 'Howard was pleased to find that the diet recommended by his doctor was quite effective. — Howard đã đã cảm thấy hài lòng khi chế độ ăn kiêng được bác sĩ dặn đã hoàn toàn có hiệu quả.'),
-  ('record', '/´rekərd/', 'Hồ sơ, sổ sách, biên bản', 'You should keep a record of your expenses. — Bạn nên lưu trữ lại hồ sơ lưu trữ chi phí khám bệnh của bạn.'),
-  ('serious', '/''siəriəs/', 'Nghiêm túc', 'We are always serious when working. — Chúng tôi luôn nghiêm túc khi làm việc.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Eating Out', 'B1', 'Eating Out', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Eating Out' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('excite', '/ik''sait/', 'Kích thích, kích động', 'Exotic flavor always excite me. — Những hương vị lạ/ngoại nhập luôn luôn kích thích tôi.'),
-  ('flavor', '/ˈfleɪvər/', 'Hương vị, mùi thơm', 'The cook changed the flavor of the soup with a unique blend of herbs. — Người nấu bếp thay đổi mùi vị món súp bằng một sự pha trộn các loại cây cỏ độc đáo.'),
-  ('ingredient', '/in''gri:djənt/', 'Thành phần, nguyên liệu', 'We want to make a special cake. To do that, we need to buy all the ingredients. — Chúng tôi muốn làm một chiếc bánh đặc biệt. Để làm được điều đó, chúng tôi cần mua đầy đủ các nguyên liệu.'),
-  ('judge', '/dʒʌdʒ/', 'Phán xét, đánh giá', 'You shouldn’t judge someone by their appearance alone. — Bạn không nên đánh giá ai đó chỉ qua vẻ bề ngoài của họ.'),
-  ('mix-up', '/''miks''ʌp/', 'Hỗn độn, lộn xộn', 'There was a mix-up about the ingredients and the dish was ruined. — Đã có một sự lộn xộn về các thành phần và món ăn đã bị hỏng.'),
-  ('randomly', '/[''rændəmli]/', 'Ngẫu nhiên, tình cờ', 'We randomly made our selections from the menu. — Chúng tôi chọn đại (các món ăn) từ thực đơn.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Electronics', 'B1', 'Electronics', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Electronics' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('network', '/''netwə:k/', 'Kết nối, liên kết', 'More and more PCs are networked together. — Ngày càng nhiều máy tính được kết nối với nhau.'),
-  ('process', '/ˈprəʊses/', 'Quá trình', 'Singing contests usually have the same process: auditions, semi-finals, and finals. — Các cuộc thi ca hát thường có quá trình giống nhau: thử giọng, bán kết, và chung kết.'),
-  ('sharp', '/ʃɑ:p/', 'thông minh, láu lỉnh', 'The new employee proved how sharp she was when she mastered the new program in a few days. — Nhân viên mới đã chứng tỏ được cô ấy thông minh đến thế nào khi mà cô đã làm chủ được chương trình mới trong vài ngày.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Events', 'B1', 'Events', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Events' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('assist', '/ə''sist/', 'Giúp đỡ, có mặt', 'Bonnie hired a secretary to assist her with the many details of the event. — Bonnie đã thuê một thư ký để trợ giúp cô về rất nhiều chi tiết của sự kiện.'),
-  ('coordinate', '/kou''ɔ:dneit/', 'Kết hợp', 'You should coordinate your activities with those of other groups. — Em nên kết hợp hoạt động của các em với hoạt động của các nhóm khác.'),
-  ('exact', '/ig''zækt/', 'Chính xác, đúng dắn', 'We will need an exact head count by noon tomorrow. — Chúng tôi cần biết tổng số đầu người chính xác trước trưa ngày mai.'),
-  ('general', '/''dʤenərəl/', 'Chung, tổng quát', 'We have a general idea of how many guests will attend. — Chúng tôi có một hình dung chung chung về việc có bao nhiêu vị khách sẽ tham dự.'),
-  ('lead time', '/ˈliːdtʌɪm/', 'Khoảng thời gian ở giữa sự bắt đầu và sự hoàn thành của một quá trình', 'The lead time for reservations is unrealistic. — Khoảng thời gian cho quá trình đặt chỗ diễn ra là phi thực tế.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Financial Statements', 'B1', 'Financial Statements', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Financial Statements' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('desire', '/di''zaiə/', 'Thèm muốn, khao khát, ao ước', 'We desire to have our own home. — Chúng tôi ao ước có ngôi nhà riêng.'),
-  ('forecast', '/fɔ:''kɑ:st/', 'Dự báo, dự đoán, đoán trước', 'Analysts forecast a strong economic outlook. — Các nhà phân tích dự báo một viễn cảnh kinh tế sung sức.'),
-  ('level', '/''levl/', 'Cấp, cấp bậc, trình độ', 'We have never had an accountant work at such a sophisticated level before. — Trước đây chúng tôi không bao giờ có một nhân viên kế toán làm với trình độ tinh vi đến thế.'),
-  ('realistic', '/riə''listik/', 'Hiện thực, thực tế', 'Stefano found that an accurate accounting gave him a realistic idea of his business''s financial direction. — Stefano thấy rằng công việc kế toán chính xác đã cho anh một ý niệm thực tế về việc quản trị tài chính trong công việc của mình.'),
-  ('typically', '/ˈtɪpɪkli/', 'Tiêu biểu, điển hình', 'Office expenses typically include such things as salaries, rent, and office supplies. — Các chi phí văn phòng bao gồm tiêu biểu những thứ như là: tiền lương, tiền thuê và đồ dùng dự trữ văn phòng.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · General Travel', 'B1', 'General Travel', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · General Travel' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('announcement', '/ə''naunsmənt/', '‹sự/lời› thông báo', 'Did you hear an announcement about our new departure time? — Anh đã nghe thông báo về giờ khởi hành mới của chúng ta chưa?'),
-  ('beverage', '/''bəvəridʤ/', 'Đồ uống', 'The flight attendant offered all passengers a cold beverage during the flight. — Tiếp viên hành không đã mời mọi hành khách một thức uống lạnh trong suốt chuyển bay.'),
-  ('claim', '/kleɪm/', 'Đòi, đòi quyền, nhận là, tự cho là', 'I don''t claim to be an expert. — Tôi không tự cho là một chuyên gia.'),
-  ('depart', '/di''pɑ:t/', 'Khởi hành, rời khỏi', 'Flights for Rome depart from Terminal 3. — Chuyến bay đi Rome khởi hành tại Trạm 3.'),
-  ('embarkation', '/em''bɑ:''keiʃn/', '‹sự/quá trình› lên tàu, cho lên tàu', 'The flight creaw must check the passengers''s documents before embarkation. — Phi hành đoàn phải kiểm tra giấy tờ của hành khách trước khi cho lên máy bay.'),
-  ('itinerary', '/aɪˈtɪnərəri/', 'Lộ trình', 'I had to change my itinerary when I decided to add two more countries to my vacation. — Tôi đã phải đổi lộ trình khi tôi đã quyết định thêm vào 2 quốc gia nữa cho kỳ nghỉ của tôi.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Health', 'B1', 'Health', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Health' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('alternative', '/ɔ:l''tə:nətiv/', 'Xen kẽ, thay thế, luân phiên', 'Have you thought of an alternative plan? — Bạn đã nghĩ đến kế hoạch thay thế chưa?'),
-  ('aspect', '/ˈæspekt/', 'Khía cạnh', 'She felt she had looked at the problem from every aspect. — Cô ấy cảm thấy rằng cô ấy đã nhìn nhận vấn đề từ mọi khía cạnh.'),
-  ('policy', '/''pɔlisi/', 'Chính sách, hợp đồng, khế ước', 'The company''s insurance policy did not cover cosmetic surgery. — Chính sách bảo hiểm của công ty không bao gồm phẫu thuật thẩm mỹ.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Hiring and Training', 'B1', 'Hiring and Training', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Hiring and Training' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('conduct', '/''kɔndəkt/', 'Tiến hành, cư xử', 'Interviews were conducted over a period of three weeks. — Các cuộc phỏng vấn được tổ chức trong suốt giai đoạn kéo dài 3 tuần.'),
-  ('generate', '/''dʤenəreit/', 'Làm ra, tạo ra, phát ra', 'The new training program generated a lot of interest among employees. — Chương trình huấn luyện mới đã tạo ra nhiều lợi ích cho mỗi nhân viên.'),
-  ('hire', '/''haiə/', 'Thuê, mướn; tiền trả công', 'She was hired after her third interview. — Cô ta đã được thuê sau lần phỏng vấn thứ ba.'),
-  ('keep up with', '/kiːp ʌp wɪð/', 'Theo kịp, bắt kịp, đạt cho bằng được', 'Employees are encouraged to take courses in order to keep up with new developments. — Nhân viên được khuyến khích tham dự các khóa đào tạo để theo kịp sự phát triển mới.'),
-  ('look up to', '/lʊk ʌp tuː/', 'Tôn kính, kính trọng, khâm phục', 'Staff members look up to the director because he has earned their respect over the years. — Tập thể nhân viên tôn kính người giám đốc vì ông đã được hưởng sự kính trọng của họ suốt những năm qua.'),
-  ('on track', '/ɒn trak/', 'Theo dõi, đi tìm', 'They''re on track to make record profits — Họ đi tìm cách để tạo ra lợi nhuận đột phá.'),
-  ('reject', '/''ri:dʤekt/', 'Đồ thừa, đồ bỏ, phế phẩm', 'We put the rejects in this box. — Chúng tôi để những phế phẩm vào trong hộp này.'),
-  ('set up', '/''setʌp/', 'Thiết lập, tạo dựng', 'You should set up a time and place for the meeting and then inform everyone who is involved. — Bạn nên thiết lập một thời gian và địa điểm cho cuộc họp và sau đó thông báo cho tất cả những người có liên quan.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Hospitals', 'B1', 'Hospitals', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Hospitals' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('authorize', '/´ɔ:θə¸raiz/', 'Uỷ quyền, cho phép, cho quyền', 'We cannot share the test results with you until we have been authorized to do so by your doctor. — Chúng tôi không thể chia sẻ kết quả xét nghiệm với anh cho đến khi chúng tôi được cho phép làm như vậy bởi bác sĩ của anh.'),
-  ('designate', '/''dezignit/', 'Chỉ rõ, định rõ', 'This floor has been designated a no-smoking area. — Tầng này được chỉ định cấm hút thuốc.'),
-  ('escort', '/''esko:t/', 'Người hộ tống', 'You cannot leave the unit on your own; you''ll have to wait for an escort. — Anh không thể rời đơn vị (khoa...) một mình, anh phải chờ một người dẫn đường.'),
-  ('mission', '/ˈmɪʃən/', 'Sứ mệnh, nhiệm vụ', 'The nurse explained that the mission of everyone in the unit was to make sure the patients got well as soon as possible. — Người y tá đã giải thích rằng nhiệm vụ của mọi người trong khoa là phải đảm bảo rằng các bệnh nhân khỏi bệnh càng sớm càng tốt.'),
-  ('permit', '/pəˈmɪt/', 'Cho phép', 'Smoking is not permitted anywhere inside the hospital. — Hút thuốc bị cấm ở bất kỳ đâu bên trong bệnh viện.'),
-  ('pertinent', '/''pɔ:tinənt/', 'Thích hợp, thích đáng, có liên quan', 'He should speak a pertinent problem. — Anh ất nên nói thẳng vào vấn đề của anh ấy.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Hotels', 'B1', 'Hotels', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Hotels' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('check-in', '//', 'Sự nhận phòng', 'Do you know your check-in time ? — Bạn có biết thời gian nhận phòng không?'),
-  ('confirm', '/kənˈfɜː(r)m/', 'Xác nhận', 'Please write to confirm your reservation. — Xin vui lòng viết xác nhận cho việc đặt phòng của bạn.'),
-  ('notify', '/ˈnəʊtɪfaɪ/', 'Thông báo', 'They notified the hotel that they had been delayed in traffic and would be arriving late. — Họ đã thông báo với khách sạn rằng họ đã bị chậm trễ trong giao thông và sẽ đến muộn.'),
-  ('preclude', '/pri''klu:d/', 'Ngăn ngừa, loại trừ', 'The horrible rainstorm precluded us from traveling any further. — Cơn mưa giông kinh khủng đã ngăn chúng tôi du hành thêm nữa.'),
-  ('reservation', '/,rezə''veiʃn/', 'Sự dành trước, sự đặt chổ trước', 'I know I made a reservation for tonight, but the hotel staff has no record of it in the system. — Tôi biết rằng tôi đã đặt chỗ tối nay, nhưng nhân viên khách sạn không lưu nó vào hệ thống.'),
-  ('service', '/ˈsɜːvɪs/', 'Dịch vụ', 'The food was good but the service was very slow. — Thức ăn thì rất ngon nhưng dịch vụ thì quá tồi.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Inventory', 'B1', 'Inventory', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Inventory' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('discrepancy', '/dis''krepənsi/', '‹sự› khác nhau, trái ngược nhau', 'We easily explained the discrepancy between the two destiny. — Chúng tôi dễ dàng giải thích sự khác nhau giữa 2 số phận.'),
-  ('liability', '/,laiə''biliti/', 'Nguy cơ, điều gây khó khăn trở ngại', 'The slippery steps were a terrible liability for the store. — Những bậc thềm trơn trượt là một nguy cơ tệ hại cho cửa hàng.'),
-  ('reflection', '/rɪˈflekʃn/', '‹sự› phản chiếu, phản xạ, hình ảnh', 'She saw her reflection in the mirror. — Cô ấy nhìn ảnh của mình ở trong gương.'),
-  ('scan', '/skæn/', 'Xem lướt, xem qua', 'He scanned through the newspaper over breakfast. — Anh ấy đã xem qua tờ báo trong lúc ăn sáng.'),
-  ('tedious', '/''ti:djəs/', 'Chán ngắt, tẻ nhạt, nhạt nhẽo, buồn tẻ', 'Counting merchandise all weekend is the most tedious job I can imagine. — Kiểm đếm hàng suốt kỳ nghỉ cuối tuần là một công việc tẻ nhạt nhất tôi có thể hình dung.'),
-  ('verify', '/''verifai/', 'Kiểm tra lại, thẩm tra, xác minh', 'We have no way of verifying his story. — Chúng tôi không có cách nào để xác minh câu chuyện của anh ấy.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Investment', 'B1', 'Investment', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Investment' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('commit', '/kə''mit/', 'Gửi, giao, giao phó, ủy nhiệm, ủy thác', 'It is a good idea to commit a certain percentage of your income to investments. — Ý tưởng tốt là đem một vài % nào đó thu nhập của bạn để đầu tư.'),
-  ('conservative', '/kən''sə:vətiv/', 'Bảo thủ', 'My brother is the most conservative person in my family. He always thinks that his idea is right. — Em trai của tôi là người bảo thủ nhất trong gia đình. Em ấy lúc nào cũng nghĩ rằng quan điểm của em ấy là đúng.'),
-  ('fund', '/fʌnd/', 'Quỹ (tiết kiệm hoặc dùng cho một hoạt động cụ thể)', 'We subscribe to the charity fund. — Chúng tôi quyên góp cho quỹ từ thiện.'),
-  ('invest', '/in''vest/', 'Đầu tư', 'Don''t invest all of your time in just one project. — Đừng đầu tư tất cả thời gian của bạn vào chỉ một dự án.'),
-  ('portfolio', '/pɔ:t''fouljou/', 'Danh mục đầu tư, danh sách vốn đầu tư (của 1 cty, ngân hàng...)', 'Investors are advised to have diverse portfolios. — Nhà đầu tư được khuyên nên có nhiều danh mục đầu tư khác nhau.'),
-  ('pull-out', '/ˈpʊl aʊt/', 'Rút ra, rút khỏi', 'The pull-out of the bank has left the company without financing. — Sự rút lui của ngân hàng đã để mặc cho công ty không còn tài chính.'),
-  ('resource', '/rɪˈsɔːs/', 'Nguồn, nguồn lực', 'The most important factor for developing the economy is human resources. — Yếu tố quan trọng nhất để phát triển kinh tế là nguồn nhân lực.'),
-  ('wisely', '/waɪz/', 'Khôn ngoan, từng trải, thông thái, uyên bác', 'If you invest wisely, you will be able to retire early. — Nếu anh đầu tư khôn ngoan, anh sẽ có thể về hưu sớm.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Invoice', 'B1', 'Invoice', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Invoice' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('charge', '/tʃɑːdʒ/', 'Tính phí', 'What did they charge for the repairs? — Họ đã tính phí gì cho việc sửa chữa?'),
-  ('discount', '/ˈdɪskaʊnt/', 'Sự giảm giá', 'Do you get a discount if you pay in cash? — Bạn có được sự giảm giá nếu trả bằng tiền mặt không?'),
-  ('efficient', '/i''fiʃənt/', 'Có hiệu quả, có hiệu suất, có năng suất (cao)', 'The accountant was so efficient in processing the customer receipts that she had the job done before lunch. — Nhân viên kế toán làm việc hiệu quả trong việc xử lý các hóa đơn khách hàng đến nỗi cô ta đã hoàn tất công việc trước bữa trưa.'),
-  ('rectify', '/''rektifai/', 'Sửa cho đúng, sửa cho ngay', 'Embarrassed at his behavior, he rectified the situation by writing a letter of apology. — Xấu hổ về thái độ của mình, anh ta đã sửa chữa tình huống bằng cách viết thư tạ lỗi.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Job Ads & Recruitment', 'B1', 'Job Ads & Recruitment', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Job Ads & Recruitment' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('abundant', '/ə''bʌndənt/', 'Nhiều, phong phú, thừa', 'The computer analyst was glad to have chosen a field in which jobs were abundant. — Người phân tích máy tính hài lòng vì đã chọn một lãnh vực mà trong đó việc làm rất nhiều.'),
-  ('accomplishment', '/ə''kɔmpliʃmənt/', 'Thành tựu, thành tích; sự hoàn thành, sự làm xong', 'The success of the company was based on its early accomplishments. — Sự thành công của công ty được dựa trên những thành tựu trước đó của nó.'),
-  ('bring together', '/brɪŋ təˈɡɛðə/', 'Gom lại, nhóm lại, họp lại', 'Our goal this year is to bring together the most creative group we can find. — Mục tiêu của chúng tôi trong năm nay họp thành một sáng tạo nhất.'),
-  ('come up with', '/kʌm ʌp wɪð/', 'Đưa ra, phát hiện, khám phá, ý định', 'In order for that small business to succeed, it needs to come up with a new strategy. — Để những doanh nghiệp nhỏ có thể thành công thì nó cần đưa ra một chiến lược mới.'),
-  ('commensurate', '/kə''menʃərit/', '(+with) xứng với, tương xứng với', 'Generally the first year''s salary is commensurate with experience and education level. — Nói chung thì tiền lương năm đầu tiên tương xứng với kinh nghiệm và trình độ học vấn.'),
-  ('time-consuming', '/tʌɪm kənˈsjuːmɪŋ/', 'Tốn nhiều thời gian, dài dòng', 'Playing computer games is time-consuming. — Chơi các trò chơi máy tính tốn nhiều thời gian.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Marketing', 'B1', 'Marketing', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Marketing' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('attract', '/ə''trækt/', 'Hấp dẫn, lôi cuốn, thu hút', 'The display attracted a number of people at the convention. — Việc trưng bày đã thu hút được một số người tại hội nghị.'),
-  ('consume', '/kən''sju:m/', 'Tiêu thụ, tiêu dùng', 'People consume a good deal of sugar in drinks. — Mọi người tiêu dùng một lượng đường lớn trong đồ uống.'),
-  ('convince', '/kən''vins/', 'Thuyết phục', 'He convinced me that he was right. — Anh ấy đã thuyết phục tôi rằng anh ấy đã đúng.'),
-  ('currently', '/ˈkʌrəntli/', 'Hiện tại, lúc này', 'Currently, customers are demanding big discounts for bulk orders. — Hiện nay, khách hàng đang đòi hỏi những khoản giảm giá nhiều cho những đơn hàng lớn.'),
-  ('fad', '/fæd/', 'Mốt nhất thời', 'The mini dress was a fad once thought to be finished, but now it is making a comeback. — Váy ngắn là mốt tạm thời mỗi khi ý tưởng bị hết, nhưng hiện giờ nó đang quay trở lại.'),
-  ('productive', '/prəˈdʌktɪv/', 'Có năng suất, hiệu quả', 'The managers had a very productive meeting and were able to solve many of the problems. — Người trưởng phòng có một cuộc họp rất hiệu quả và đã có thể làm sáng tỏ nhiều vấn đề.'),
-  ('satisfaction', '/,sætis''fækʃn/', 'Sự hài lòng, sự thỏa mãn,', 'Your satisfaction is guaranteed or you''ll get your money back. — Sự hài lòng của bạn được bảo đảm, hoặc là bạn sẽ được nhận lại tiền của mình.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Media', 'B1', 'Media', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Media' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('assignment', '/ə''sainmənt/', '‹sự› giao việc, phân công; quy là, cho là', 'This assignment has to be turned in before midnight. — Công việc được giao này phải được thực hiện trước nửa đêm.'),
-  ('constitute', '/''kɔnstitju:t/', 'Cấu thành, tạo thành, thành lập', 'What constitutes success? — Điều gì tạo nên thành công?'),
-  ('decision', '/di''siʤn/', 'Quyết định', 'It is time for me to make a very important decision which can change my life. — Đã đến lúc để tôi đưa ra một quyết định quan trọng có thể thay đổi cả cuộc sống của tôi.'),
-  ('disseminate', '/di''semineit/', 'Truyền bá; phổ biến, gieo rắc (khắp nơi)', 'The media disseminates news across the world. — Truyền thông đại chúng phổ biến tin tức đi khắp thế giới.'),
-  ('in-depth', '/ɪn dɛpθ/', 'Cẩn thận, tỉ mỉ, chu đáo, chi tiết', 'The newspaper gave in-depth coverage of the tragic bombing. — Tờ báo đưa tin chi tiết về vụ ném bom bi thảm.'),
-  ('link', '/liɳk/', 'Liên kết, chỗ nối', 'Police suspect there may be a link between the two murders. — Cảnh sát nghi ngờ có thể có một mối liên kết giữa hai vụ giết người.'),
-  ('subscribe', '/səbˈskraɪb/', 'Đặt mua một cái gì đó định kỳ, đăng ký', 'We subscribe to several sports channels (= on TV). — Chúng tôi đăng ký vào một số kênh thể thao (trên TV).'),
-  ('thorough', '/''θʌrə/', 'Kỹ lưỡng, tỉ mỉ', 'The story was the result of thorough research. — Bài báo là kết quả của sự nghiên cứu kỹ lưỡng.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Movies', 'B1', 'Movies', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Movies' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('combine', '/''kɔmbain/', 'Kết hợp, phối hợp', 'The director combined two previously separate visual techniques. — Đạo diễn đã kết hợp 2 kỹ xảo hình ảnh riêng biệt trước đây lại với nhau.'),
-  ('disperse', '/dis''pə:s/', 'Giải tán, tan tác', 'Police dispersed the protesters with tear gas. — Cảnh sát giải tán người biểu tình bằng hơi cay.'),
-  ('representation', '/,reprizen''teiʃn/', 'Đại diện, sự diễn tả', 'The film''s representation of world poverty through the character of the hungry child was quite moving. — Sự diễn tả của bộ phim về thế giới bần cùng thông qua nhân vật đứa trẻ đói khát thì khá là thương tâm.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Museums', 'B1', 'Museums', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Museums' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('acquire', '/ə''kwaiə/', 'Đạt được, thu được', 'He has acquired a good knowledge of English. — Cậu ấy đã đạt được một kiến thức tốt về tiếng Anh.'),
-  ('respond', '/rɪˈspɒnd/', 'Hồi âm, phúc đáp', 'How did they respond to the news? — Họ phản ứng lại với tin tức đó như thế nào?'),
-  ('spectrum', '/''spektrəm/', 'Sự phân bổ theo tính chất', 'Red and violet are at opposite ends of the spectrum. — Màu đỏ và tím được phân bổ ở hai đầu của quang phổ.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Music', 'B1', 'Music', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Music' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('available', '/əˈveɪləbl/', 'Có sẵn, sẵn sàng', 'This was the only room available. — Đây là căn phòng duy nhất có sẵn.'),
-  ('category', '/ˈkætəɡɔːri/', 'Loại, hạng', 'We have various categories of goods here. — Chúng tôi có nhiều loại hàng hóa khác nhau ở đây.'),
-  ('disparate', '/''dispərit/', 'Hoàn toàn khác nhau', 'Religious song cut across disparate categories of music. — Bài hát tôn giáo (thánh ca) tách hẳn ra làm thể loại âm nhạc khác biệt.'),
-  ('divide', '/dɪˈvaɪd/', 'Chia ra, chia', 'The English Channel divides England from France. — Kênh Anh chia nước Anh khỏi Pháp.'),
-  ('favor', '/''feivə/', 'Thích, thiện cảm', 'Sam enjoys the works of several composers but he tends to favor Mozart. — Sam thưởng thức các tác phẩm của vài nhà soạn nhạc nhưng anh có khuynh hướng thiên về Mozart hơn.'),
-  ('taste', '/teist/', 'Vị giác, nếm, sở thích, thị hiếu', 'He has very good taste in music. — Anh ấy rất biết thưởng thức âm nhạc.'),
-  ('urge', '/ə:dʒ/', 'Thúc giục, khuyến cáo', 'His mother urged him to study the piano. — Mẹ anh ta đã thúc giục anh ta học đàn piano.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Office Procedures', 'B1', 'Office Procedures', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Office Procedures' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('appreciation', '/ə,pri:ʃi''eiʃn/', 'Sự cảm kích', 'She shows little appreciation of good music. — Cô ấy cho thấy một chút sự đánh giá cao về thẩm mỹ âm nhạc tốt.'),
-  ('be made of', '/bi: meɪd əv/', 'Làm bằng (cái gì)', 'This job will really test what you are made of. — Công việc này sẽ thật sự kiểm tra xem anh là người thế nào.'),
-  ('bring in', '/brɪŋ ɪn/', 'Tuyển dụng, dẫn tới', 'The company brings in new team of project planners. — Công ty thuê một đội mới cho các nhà hoạch định dự án.'),
-  ('expose', '/iks''pouz/', 'Phơi bày, bộc lộ', 'He did not want to expose his fears and insecurity to anyone. — Anh ấy không muốn để lộ sự sợ hãi và bất an của mình cho bất cứ ai.'),
-  ('glimpse', '/ɡlɪmps/', 'Cái nhìn lướt qua', 'The secretary caught a glimpse of her new boss as she was leaving the office. — Cô thư ký bắt gặp ánh mắt lướt qua của người chủ mới khi cô ấy rời khỏi văn phòng.'),
-  ('outdated', '/aut''deitid/', 'Hết hạn; lỗi thời, lạc hậu, cổ, hiện nay không còn dùng (obsolete)', 'Before you do a mailing, make sure that none of the addresses is outdated. — Trước khi anh gửi thư, hãy bảo đảm rằng không có địa chỉ nào hiện không còn sử dụng')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Office Technology', 'B1', 'Office Technology', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Office Technology' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('as needed', '/az niːdɪd/', 'Lúc cần thiết', 'The service contract states that repairs will be made on a basis as needed. — Hợp đồng dịch vụ nói rằng việc sửa chữa sẽ được thực hiện dựa trên cơ sở lúc cần thiết.'),
-  ('be in charge of', '/bi: ɪn tʃɑːdʒ əv/', 'Chịu trách nhiệm về', 'He appointed someone to be in charge of maintaining a supply of paper in the fax machine. — Ông ấy chọn người nào đó chịu trách nhiệm duy trì việc cung cấp giấy cho máy fax.'),
-  ('capacity', '/kə''pæsiti/', 'Sức chứa, dung tích', 'The new conference room is much larger and has a capacity of one hundred people. — Phòng họp mới thì lớn hơn nhiều (phòng cũ) và có khả năng chứa được một trăm người.'),
-  ('durable', '/ˈdjʊərəbl/', 'Bền, lâu', 'These chairs are more durable than the first ones we looked at. — Những cái ghế này bền hơn nhiều những cái ghế đầu tiên mà chúng ta đã thấy.'),
-  ('provider', '/prəˈvaɪdə(r)/', 'Nhà cung cấp', 'The department was extremely pleased with the service they received from the phone provider. — Bộ phận hết sức hài lòng với dịch vụ mà họ nhận được từ nhà cung cấp dịch vụ điện thoại.'),
-  ('recur', '/ri''kə:/', 'Tái diễn, lặp đi lặp lại', 'The managers did not want that particular error to recur. — Các trưởng phòng không muốn những lỗi cá biệt đó lại tái diễn.'),
-  ('reduction', '/ri''dʌkʃn/', 'Sự giảm, thu nhỏ', 'The outlet store gave a 20 percent reduction in the price of the shelves and bookcases. — Cửa hàng tiêu thụ đã giảm giá 20% với các kệ sách và tủ sách.'),
-  ('stay on top of', '/steɪ ɒn tɒp əv/', 'Nắm bắt tình hình', 'In this industry, you must stay on top of current developments. — Trong ngành công nghiệp này, anh phải nắm bắt được tình hình về các diễn biến hiện tại.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Ordering Lunch', 'B1', 'Ordering Lunch', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Ordering Lunch' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('burden', '/''bə:dn/', 'Gánh nặng', 'I never consider looking after my elderly parents as a burden, but a token of gratitude. — Tôi không bao giờ coi việc chăm sóc bố mẹ già là một gánh nặng, mà coi đó là biểu hiện của lòng biết ơn.'),
-  ('commonly', '/''kɔmənli/', 'Thường thường, thông thường', 'The restaurants in this area commonly serve office workers and are only open during the week. — Nhà hàng trong khu này thường phục vụ nhân viên văn phòng và thường mở cửa suốt tuần.'),
-  ('delivery', '/dɪˈlɪvəri/', 'Sự giao hàng, sự phân phối', 'The caterer hired a courier to make the delivery. — Nhà cung cấp thực phẩm đã thuê một người đưa tin để thực hiện việc giao hàng.'),
-  ('fall to', '/fɔːl tuː/', 'Trở thành trách nhiệm của', 'The tasks of preparing the meal fall to the assistant chef when the chief chef was ill. — Nhiệm vụ nấu ăn rơi vào tay của phụ bếp khi mà người đầu bếp bị bệnh.'),
-  ('individual', '/,indi''vidjuəl/', 'Cá nhân, riêng biệt', 'We had the delivery man mark the contents of each individual order. — Chúng tôi đã được người giao hàng đánh dấu nội dung cho mỗi đơn hàng riêng biệt.'),
-  ('narrow', '/''nærou/', 'Thu hẹp, co lại', 'This restaurant delivers only pizza and sandwiches, so that certainly narrows down the choices. — Nhà hàng này chỉ giao hàng pizza và sandwich, hẳn nhiên là đã làm thu hẹp các chọn lựa.'),
-  ('pick up', '/''pikʌp/', 'Đón (ai đó)', 'I''ll pick you up at five o''clock. — Tôi sẽ đón bạn lúc 5 giờ.'),
-  ('settle', '/''setl/', 'Ngồi, đậu, bố trí, định cư, làm ăn sinh sống; giải quyết, hòa giải, dàn xếp', 'We settle the bill with the cashier. — Chúng tôi thanh toán hóa đơn với người thủ quỹ.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Ordering Supplies', 'B1', 'Ordering Supplies', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Ordering Supplies' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('diversify', '/dai''və:sifai/', 'Đa dạng hóa, thay đổi', 'The consultant that we hired recommends that we don''t diversify at this time. — Nhà tư vấn mà chúng tôi thuê khuyên rằng chúng tôi không được thay đổi vào lúc này.'),
-  ('function', '/fʌŋkʃn/', 'Chức năng, nhiệm vụ', 'What is the function of this device? — Chức năng của thiết bị này là gì?'),
-  ('maintain', '/men''tein/', 'Duy trì', 'Combining physical activity with a healthy diet is the best way to maintain a healthy body weight. — Kết hợp hoạt động thể chất với chế độ ăn uống lành mạnh là cách tốt nhất để duy trì trọng lượng cơ thể khỏe mạnh.'),
-  ('obtain', '/əb''tein/', 'Giành được, kiếm được (to acquire)', 'In the second experiment they obtained a very clear result. — Ở thí nghiệm thứ hai, họ đạt được kết quả rất rõ ràng.'),
-  ('prerequisite', '/''pri:''rekwizit/', '(điều/điều kiện) tiên quyết, cần trước hết, đòi hỏi trước hết', 'Here are the prerequisites that you need to purchase before coming to class. — Đây là những thứ đòi hỏi trước hết mà bạn cần phải sắm trước khi vào lớp học.'),
-  ('quality', '/''kwɔliti/', 'Chất lượng, phẩm chất', 'The quality of their clothes has fallen ever since they started using cheaper fabrics to make them. — Chất lượng quần áo của họ đã bị sa sút kể từ khi họ bắt đầu dùng các loại vải rẻ tiền hơn để làm ra chúng.'),
-  ('stationery', '/''steiʃnəri/', 'Đồ dùng văn phòng (giấy để viết và bao thư)', 'We do not have enough stationery, so please order some more. — Chúng ta không có đủ giấy và bao thư, vậy hãy đặt hàng thêm một ít nữa.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Pharmacy', 'B1', 'Pharmacy', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Pharmacy' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('interaction', '/,intər''ækʃn/', '‹sự› tương tác, ảnh hưởng lẫn nhau, tác động qua lại', 'My pharmacist was concerned about the interaction of the two medications I was prescribed. — Dược sĩ của tôi lo lắng về sự tương tác của 2 loại thuốc mà tôi được kê toa.'),
-  ('limit', '/''limit/', 'Giới hạn, hết hạn dùng', 'We were reaching the limits of civilization. — Chúng tôi đã đạt đến giới hạn của nền văn minh.'),
-  ('monitor', '/''mɔnitə/', 'Quan sát, theo dõi', 'The patient had weekly appointments so that the doctor could monitor their progress. — Người bệnh có các cuộc hẹn hàng tuần để cho bác sĩ có thể theo dõi tiến triển của họ.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Product Development', 'B1', 'Product Development', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Product Development' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('ascertain', '/,æsə''tein/', 'Biết chắc, xác định rõ ràng', 'A necessary part of product development is to ascertain whether the product is safe. — Một việc cần thiết cho sự phát triển sản phẩm là biết chắc sản phẩm có an toàn hay không.'),
-  ('assume', '/ə''sju:m/', 'Đảm đương, gánh vác', 'It is generally assumed that stress is caused by too much work. — Nhiều người tin rằng sự căng thẳng gây ra bởi quá nhiều công việc.'),
-  ('examine', '/ig''zæmin/', 'Khảo sát, nghiên cứu', 'These ideas will be examined in more detail in Chapter 10. — Những ý tưởng này sẽ được xem xét chi tiết hơn trong Chương 10.'),
-  ('experiment', '/ɪkˈsperɪmənt/', 'Cuộc thí nghiệm', 'Some people believe that experiments on animals should be banned. — Một số người cho rằng những thí nghiệm trên động vật nên bị cấm.'),
-  ('responsibility', '/ris,pɔnsə''biliti/', 'Trách nhiệm, bổn phận', 'The product development department has a huge responsibility to be sure that the product is safe, even if used improperly. — Bộ phận phát triển sản phẩm có một trách nhiệm to lớn là phải chắc rằng sản phẩm là an toàn, cho dù là sử dụng không đúng cách.'),
-  ('systematically', '/ˌsɪstəˈmætɪkli/', 'Có hệ thống, có phương pháp (methodically)', 'While creative thinking is necessary, analyzing a problem systematically is indispensable. — Trong khi mà sự suy nghĩ sáng tạo là cần thiết, thì việc phân tích một vấn đề một cách có hệ thống là không thể thiếu được.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Promotions, Pensions & Award', 'B1', 'Promotions, Pensions & Award', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Promotions, Pensions & Award' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('achievement', '/ə''tʃi:vmənt/', 'Thành tích, thành tựu', 'He has gained a lot of achievements in the last year. — Anh ấy đã đạt được khá nhiều thành tích trong năm vừa qua.'),
-  ('contribute', '/kən''tribju:t/', 'Đóng góp', 'Do you contribute anything to this charity? — Bạn có đóng góp gì cho buổi từ thiện này không?'),
-  ('look forward to', '/lˈʊk fˈɔːwəd tuː/', 'Mong đợi, mong chờ, trông mong', 'My mother look forward to seeing me after the war is over. — Mẹ tôi mong đợi được gặp tôi sau khi chiến tranh kết thúc.'),
-  ('look to', '/lʊk tuː/', 'Tin vào, trông cậy vào, mong đợi ở (ai)', 'They look to their supervisor for guidance and direction. — Họ trông cậy vào người giám sát của họ về sự chỉ đạo và hướng dẫn.'),
-  ('loyal', '/''lɔiəl/', 'Trung thành, trung nghĩa, trung kiên', 'Even though your assistant is loyal, you have to question his job performance. — Dù là trợ lý của anh trung thành, anh vẫn phải đặt vấn đề về kết quả công việc của hắn.'),
-  ('merit', '/''merit/', 'Công lao, công trạng', 'Employees are evaluated on their merit and not on seniority. — Nhân viên được đánh giá theo công lao của họ và không theo thâm niên.'),
-  ('obviously', '/ˈɒbviəsli/', '‹một cách› rõ ràng, hiển nhiên (clearly, evidently)', 'Her tardiness was obviously resented by her coworkers. — Sự chậm chạp của cô ta rõ ràng là bị đồng nghiệp bực bội.'),
-  ('promote', '/prəˈməʊt/', 'Khuyến khích, đẩy mạnh, làm tăng thêm', 'The youth club in my neighbourhood works to promote awareness of the dangers that threaten our environment. — Câu lạc bộ thanh niên ở vùng tôi hoạt động để tăng thêm nhận thức về những nguy hiểm đe dọa môi trường của chúng ta.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Property & Departments', 'B1', 'Property & Departments', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Property & Departments' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('adjacent', '/ə''dʤeizənt/', 'Kế bên, liền kề, sát cạnh', 'My office is adjacent to the receptionist area on the third floor. — Văn phòng của tôi ở bên cạnh khu vực tiếp tân ở tầng ba.'),
-  ('collaboration', '/kə,læbə''reiʃn/', 'Sự cộng tác, hợp tác', 'We believe that it was our collaboration that enabled us to achieve such favorable results. — Chúng ta tin rằng sự hợp tác của chúng ta cho phép đạt được những kết quả có lợi đến thế.'),
-  ('conducive', '/kənˈdjuːsɪv/', 'Có ích, có lợi', 'The soft lights and music were conducive to a relaxed atmosphere. — Các đèn chiếu sáng nhẹ và nhạc sẽ có ích cho một bầu không khí thoải mái.'),
-  ('disruption', '/dis''rʌpʃn/', '‹sự› gián đoạn', 'The accident on the main road through town is causing widespread disruption for motorists. — Vụ tai nạn trên đường chính qua thị trấn đang gây ra sự gián đoạn trên diện rộng cho người lái xe.'),
-  ('hamper', '/''hæmpə/', 'Cản trở, gây trở ngại', 'The lack of supplies hampered our ability to finish on schedule. — Việc thiếu đồ dự trữ đã gây trở ngại cho khả năng hoàn thành đúng thời gian của chúng tôi.'),
-  ('inconsiderately', '/ˌɪnkənˈsɪdərətli/', 'Thiếu thận trọng, sơ suất', 'The manager inconsiderately scheduled the meeting for late Friday afternoon. — Người giám đốc sơ suất lên lịch họp vào cuối buổi chiều thứ Sáu.'),
-  ('move up', '/muːv ʌp /', 'Tiến lên, thăng tiến', 'In order to move up in the company, employees had to demonstrate their loyalty. — Nhằm để thăng tiến trong công ty, các nhân viên phải biểu lộ lòng trung thành của họ.'),
-  ('open to', '/ˈəʊpən tə /', 'Gánh chịu, bị', 'Since the junior executive was still on probation, he was open to much scrutiny and criticism. — Bởi vì người nhân viên điều hành cấp thấp vẫn còn trong thời gian tập sự, anh hay bị săm soi và chỉ trích.'),
-  ('opt', '/ɔpt/', 'Chọn, chọn lựa; quyết định', 'The operations manager opted for the less expensive office design. — Trưởng phòng tác nghiệp đã chọn bản thiết kế văn phòng ít tốn kém.'),
-  ('scrutiny', '/''skru:tini/', 'xem xét/kiểm tra kỹ lưỡng', 'Jim left his old job because he found it difficult to work under the close scrutiny of his boss. — Jim đã rời bỏ công việc cũ vì anh thấy khó làm việc dưới sự săm sõi kỹ lưỡng của sếp.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Quality Control', 'B1', 'Quality Control', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Quality Control' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('conform', '/kən''fɔ:m/', 'Làm cho phù hợp, làm cho thích hợp', 'Our safety standards conform to those established by the government. — Các tiêu chuẩn an toàn của chúng tôi phù hợp với những tiêu chuẩn được thiết lập bởi chính phủ.'),
-  ('defect', '/di''fekt/', 'Khuyết điểm, sai sót', 'Because of a defect in cable, the phone was returned. — Vì một lỗi ở dây cáp nên chiếc điện thoại đã được trả lại.'),
-  ('garment', '/''gɑ:mənt/', 'Quần áo', 'Portland garment factory was established in 2008. — Nhà máy may ở Portland (tiểu bang của Mỹ) đã được thành lập năm 2008.'),
-  ('perceptive', '/pə''septiv/', 'Nhận thức được, cảm giác được, cảm thụ được', 'It takes a perceptive person to be a good manager. — Phải là một người có khả năng cảm nhận mới trở thành một nhà quản lý tốt.'),
-  ('repel', '/ri''pel/', 'Làm khó chịu', 'Faulty products repel repeat customers. — Những sản phẩm lỗi lại gây khó chịu cho khách hàng.'),
-  ('take back', '/teɪk bæk/', 'Lấy lại, mang trở lại', 'The quality inspector took the shoddy work back to the assembly line to confront the workers. — Thanh tra chất lượng đem sản phẩm xấu trở lại dây chuyền lắp ráp để đối chất với công nhân.'),
-  ('throw out', '/θrəʊ aʊt/', 'Vứt bỏ, đuổi đi', 'You''ll be thrown out if you don''t pay the rent. — Bạn sẽ được đuổi ra nếu bạn không trả tiền thuê nhà.'),
-  ('uniformly', '/ˈjuːnɪfɔːmli/', 'Đồng đều thống nhất, không thay đổi', 'The principles were applied uniformly across all the departments. — Các nguyên tắc được áp dụng thống nhất trên tất cả các phòng ban.'),
-  ('wrinkle', '/''riɳkl/', '‹vếp/nếp› nhăn, nhàu', 'A wrinkle in the finish can be repaired more economically before a sale than after. — Một vết nhăn trong (sản phẩm) hoàn chỉnh thì có thể sửa chữa trước khi bán có giá hơn là sau đó.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Renting and Leasing', 'B1', 'Renting and Leasing', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Renting and Leasing' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Du lịch & Ẩm thực' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -2627,224 +1655,60 @@ FROM bo CROSS JOIN (VALUES
   ('lock into', '/lɒk ˈɪntʊ/', 'Ràng buộc chặt, không thể thay đổi', 'Before you lock yourself into something, check all your options. — Trước khi bạn tự ràng buộc mình vào cái gì, hãy xem xét mọi chọn lựa của mình.'),
   ('occupy', '/''ɔkjupai/', 'Chiếm giữ, ở, cư ngụ', 'Our company has occupied this office for more than five years. — Công ty chúng tôi đã ở văn phòng này hơn 5 năm.'),
   ('option', '/''ɔpʃn/', 'Sự chọn lựa, quyền lựa chọn', 'With the real estate market so tight right now, you don''t have that many options. — Với thị trường BĐS khan hiếm đến vậy vào lúc này, anh không có nhiều chọn lựa đến vậy.'),
-  ('subject to', '/ˈsʌbdʒɛkt tuː/', 'Lệ thuộc vào, tùy theo', 'This contract is subject to all the laws and regulations of the state. — Hợp đồng này tuân thủ mọi luật lệ và nguyên tắc của nhà nước.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Salaries & Benefits', 'B1', 'Salaries & Benefits', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Salaries & Benefits' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('basis', '/''beisis/', 'Nền tảng, cơ sở, căn cứ', 'The manager didn''t have any basis for firing the employee. — Người trưởng phòng không có bất kỳ cơ sở nào cho việc sa thải người nhân viên.'),
-  ('benefit', '/''benifit/', 'Lợi ích', 'The discovery of oil brought many benefits to the country. — Việc phát hiện ra dầu hỏa mang đến nhiều lợi ích cho đất nước đó.'),
-  ('negotiate', '/ni''gouʃieit/', 'Thương lượng, đàm phán, điều đình', 'You must know what you want and what you can accept when you negotiate a salary. — Anh phải biết mình muốn gì và mình có thể chấp nhận gì khi thương lượng về lương bổng.'),
-  ('vested', '/''vestid/', 'Được trao, được ban', 'The day that Ms. Weng became fully vested in the retirement plan, she gave her two weeks'' notice. — Ngày mà bà Weng được trao đầy đủ kế hoạch nghỉ hưu, bà đã nhận thông báo trước 2 tuần.'),
-  ('be aware of', '/bi: ə''weə əv/', 'Am hiểu, biết', 'Are you aware of the new employee''s past work history? — Anh có biết về lịch sử làm việc trước đây của người nhân viên mới không?')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Selecting A Restaurant', 'B1', 'Selecting A Restaurant', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Selecting A Restaurant' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('appeal', '/əˈpiːl/', 'Sức hấp dẫn, lôi cuốn', 'A restaurant with good food and reasonable prices has a lot of appeal. — Một nhà hàng có thức ăn ngon và giá cả phải chăng có sức hút rất mạnh.'),
-  ('compromise', '/''kɔmprəmaiz/', 'Sự thoả hiệp', 'After lengthy talks the two sides finally reached a compromise. — Sau cuộc đàm phán kéo dài hai bên cuối cùng đã đạt đến một thỏa hiệp.'),
-  ('daringly', '/ˈdeərɪŋli/', 'Táo bạo, cả gan, phiêu lưu, dũng cảm (bravely)', 'We daringly ordered the raw squid. — Chúng tôi cả gan gọi món mực sống.'),
-  ('guide', '/gaɪd/', 'Hướng dẫn viên, sách hướng dẫn', 'I don''t know where to go, so why don''t we consult the guide. — Tôi không biết đi đâu, vậy thì sao chúng ta không hỏi ý kiến hướng dẫn viên.'),
-  ('majority', '/mə''dʤɔriti/', 'Phần lớn, đa số', 'The majority of the group wanted to try the new Chinese restaurant. — Phần lớn nhóm muốn đi ăn thử ở nhà hàng Trung Quốc mới.'),
-  ('rely', '/ri''lai/', 'Dựa vào, tin cậy', 'I seldom rely on the restaurant reviews in the paper when choosing a restaurant. — Tôi hiếm khi tin vào bài đánh giá nhà hàng ở trên báo mỗi khi chọn lựa một nhà hàng.'),
-  ('secure', '/sɪˈkjʊər/', 'Chắc chắn, an toàn', 'At last they were able to feel secure about the future. — Cuối cùng, họ đã có thể cảm thấy chắc chắn về tương lai.'),
-  ('subjective', '/səb''dʤektiv/', 'Chủ quan', 'The reviews in this guidebook are highly subjective, but fun to read. — Những bài đánh giá trong sách hướng dẫn này rất là chủ quan, nhưng đọc cũng vui.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Shipping', 'B1', 'Shipping', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Shipping' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('accurately', '/ˈækjərət/', '‹một cách› chính xác, đúng đắn, xác đáng', 'The teacher evaluates student''s ability accurately. — Giáo viên đánh giá chính xác khả năng của học sinh.'),
-  ('carrier', '/''kæriə/', '‹người/công ty› vận chuyển, vận tải', 'Lou, our favorite carrier, takes extra care of our boxes marked ''fragile''. — Lou, người vận chuyển ưa thich của chúng tôi, đã phải cẩn thận hơn thường lệ với những cái hộp của chúng tôi có dán nhãn "Dễ vỡ".'),
-  ('fulfill', '/ful''fil/', 'Thực hiện, thi hành; hoàn thành, làm tròn', 'I fulfilled my promise to treat him to dinner. — Tôi đã thực hiện lời hứa của mình là đãi cậu ấy bữa tối.'),
-  ('catalog', '/ˈkat(ə)lɒg/', 'Phân thành từng mục', 'Ellen cataloged the complaints according to severity. — Ellen chia thành từng mục các lời phàn nàn tùy theo tính nghiêm trọng.'),
-  ('integral', '/''intigrəl/', 'Cần thiết, không thể thiếu', 'The battery is an integral part of a watch and without it you would not know the time. — Pin là một phần không thể thiếu của đồng hồ và nếu không có nó bạn sẽ không biết được thời gian.'),
-  ('minimize', '/''minimaiz/', 'Giảm thiểu, tối thiểu hóa', 'The authority must find urgent solutions to minimize pollution. — Chính quyền phải tìm giải pháp cấp bách để giảm thiểu tối đa ô nhiễm.'),
-  ('inventory', '/in''ventri/', '‹sự/bản› kiểm kê hàng hóa', 'The store closes one day a year so that the staff can take inventory of the stockroom. — Cửa hàng đóng cửa 1 ngày mỗi năm để cho nhân viên có thể thực hiện kiểm kê kho hàng.'),
-  ('on hand', '/ɒn hænd/', 'Có thể dùng được, có sẵn', 'Do you have any aspirin on hand? — Bạn có sẵn viên thuốc aspirin nào không vậy?'),
-  ('supply', '/sə''plai/', '‹sự/đồ/nguồn/_› dự trữ, tiếp tế cấp', 'By making better use of our supply, we can avoid ordering until next month. — Bằng cách dùng tốt hơn đồ dự trữ của mình, chúng tôi khỏi phải đặt hàng cho đến tháng tới.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Shopping', 'B1', 'Shopping', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Shopping' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('checkout', '/tʃɛk aʊt/', 'Thanh toán, quầy thanh toán (ở siêu thị, ks...)', 'The line at this checkout is too long, so let''s look for another. — Hàng chờ tại quầy tính tiền này dài quá, vậy chúng ta hãy đi tìm hàng khác.'),
-  ('comfort', '/''kʌmfət/', 'Sự thoải mái, dễ dàng', 'I like to dress for comfort if I''m spending the day shopping. — Tôi thích ăn mặc thoải mái (không gò bó) nếu tôi bỏ ra cả ngày đi mua sắm.'),
-  ('expand', '/iks''pænd/', 'Mở rộng, phát triển', 'The telephone networks in rural areas should be expanded. — Mạng lưới điện thoại ở các vùng sâu vùng xa nên được mở rộng.'),
-  ('mandatory', '/''mændətəri/', '(thuộc) lệnh, bắt buộc', 'The jewelry store has a mandatory policy of showing customers only one item at a time. — Cửa hàng nữ trang có một chính sách bắt buộc là chỉ cho khách xem mỗi lúc một món đồ.'),
-  ('trend', '/trend/', 'Xu hướng', 'The youth try to keep up with the fashion trend. — Giới trẻ cố gắng bắt kịp xu hướng thời trang.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Taxes', 'B1', 'Taxes', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Taxes' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('calculation', '/,kælkju''leiʃn/', '‹sự/kết quả› tính, tính toán; ‹sự› dự tính, trù liệu', 'According to my calculations, I''ll owe less money on my income taxes this year. — Theo tính toán của tôi, tôi sẽ chịu tiền thuế thu nhập ít hơn trong năm nay.'),
-  ('deadline', '/ˈdedlaɪn/', 'Thời hạn chót', 'The deadline for paying this years''s taxes is just two weeks away. — Hạn chót cho việc nộp thuế cho năm nay chỉ còn cách 2 tuần.'),
-  ('fill out', '/A/', 'Hoàn tất, hoàn thành; điền vào (cho đầy đủ)', 'I usually ask someone to help me fill out my tax form. — Tôi thường đề nghị ai đó giúp tôi điền vào các biểu mẫu thuế cho tôi.'),
-  ('give up', '/ɡˈɪv ˈʌp/', 'Bỏ, từ bỏ, thôi; tạm dừng; đầu hàng', 'Ms. Gomez is so optimistic that she never wants to give up. — Cô Gomez lạc quan đến nỗi chưa bao giờ muốn bỏ cuộc.'),
-  ('joint', '/dʒɔint/', 'Chung, cùng', 'They were joint owners of the house (= they owned it together). — Họ là chủ sở hữu chung của ngôi nhà (= họ sở hữu nó với nhau).'),
-  ('owe', '/ou/', 'Nợ, mắc nợ, mang ơn', 'I owe Janet ten pounds. — Tôi nợ Janet 10 bảng.'),
-  ('preparation', '/,prepə''reiʃn/', '‹sự› chuẩn bị, sửa soạn', 'They are making preparations for war. — Họ đang chuẩn bị cho chiến tranh.'),
-  ('refund', '/ri:''fʌnd/', '(n) sự trả lại tiền', 'With the tax refund, we bought two plane tickets. — Với số thuế được hoàn, chúng tôi đã mua hai vé máy bay.'),
-  ('spouse', '/spauz/', 'Chồng, vợ', 'My spouse prepares the tax return for both of us. — Vợ/chồng tôi chuẩn bị bản khai báo thuế cho cả hai chúng tôi.'),
-  ('withhold', '/wi ''hould/', 'Giấu, kìm lại, giữ lại', 'Do not withhold any information from your accountant or he will not be able to prepare your tax form correctly. — Đừng giấu diếm bất kỳ thông tin nào với người kế toán của bạn kẻo không anh ta không thể chuẩn bị biểu mẫu thuế cho bạn chính xác được.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Theater', 'B1', 'Theater', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Theater' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('subject to', '/ˈsʌbdʒɛkt tuː/', 'Lệ thuộc vào, tùy theo', 'This contract is subject to all the laws and regulations of the state. — Hợp đồng này tuân thủ mọi luật lệ và nguyên tắc của nhà nước.'),
+  ('confusion', '/kən''fju:ʤn/', 'Sự bối rối, sự nhầm lẫn', 'To avoid any confusion about renting the car, Yolanda asked her travel agent to make the arrangements on her behalf. — Để tránh bất kỳ nhầm lẫn nào trong việc thuê xe, Yolanda đã yêu cầu người đại lý du lịch thực hiện dàn xếp thay mặt cho cô ấy.'),
+  ('disappoint', '/,disə''pɔint/', 'Làm thất vọng', 'Leila was disappointed to discover that no rental cars were available the weekend she wished to travel. — Leila thất vọng khi phát hiện ra rằng không có xe thuê vào dịp cuối tuần mà cô muốn đi du lịch.'),
+  ('intend', '/in''tend/', 'Có ý định, có mục đích', 'Do you intend to return the car to this location or to another location? — Anh định quay xe về chỗ này hay là chạy đến chỗ khác?'),
+  ('license', '/''laisəns/', 'Giấy phép, chứng chỉ, bằng', 'A driver''s license allows you to operate a motor vehicle legally. — Giấy phép lái xe hạng A cho phép bạn lái xe mô tô một cách hợp pháp.'),
+  ('tempt', '/tempt/', 'Xúi giục, cám dỗ', 'I am tempted by the idea of driving across the country instead of flying. — Tôi bị cám dỗ bởi ý tưởng lái xe xuyên qua đất nước thay vì đi máy bay.'),
+  ('tier', '/''taiə/', 'Tầng, lớp, hạng', 'If you are on a budget, I suggest you think about renting a car from our lowest tier. — Nếu anh chỉ có một số tiền nhỏ, tôi đề nghị anh hãy suy nghĩ về việc thuê một chiếc xe thuộc hạng thấp nhất của chúng tôi.'),
+  ('excite', '/ik''sait/', 'Kích thích, kích động', 'Exotic flavor always excite me. — Những hương vị lạ/ngoại nhập luôn luôn kích thích tôi.'),
+  ('flavor', '/ˈfleɪvər/', 'Hương vị, mùi thơm', 'The cook changed the flavor of the soup with a unique blend of herbs. — Người nấu bếp thay đổi mùi vị món súp bằng một sự pha trộn các loại cây cỏ độc đáo.'),
+  ('ingredient', '/in''gri:djənt/', 'Thành phần, nguyên liệu', 'We want to make a special cake. To do that, we need to buy all the ingredients. — Chúng tôi muốn làm một chiếc bánh đặc biệt. Để làm được điều đó, chúng tôi cần mua đầy đủ các nguyên liệu.'),
+  ('judge', '/dʒʌdʒ/', 'Phán xét, đánh giá', 'You shouldn’t judge someone by their appearance alone. — Bạn không nên đánh giá ai đó chỉ qua vẻ bề ngoài của họ.'),
+  ('mix-up', '/''miks''ʌp/', 'Hỗn độn, lộn xộn', 'There was a mix-up about the ingredients and the dish was ruined. — Đã có một sự lộn xộn về các thành phần và món ăn đã bị hỏng.'),
+  ('randomly', '/[''rændəmli]/', 'Ngẫu nhiên, tình cờ', 'We randomly made our selections from the menu. — Chúng tôi chọn đại (các món ăn) từ thực đơn.'),
+  ('accustom to', '/əˈkʌstəm tu:/', 'Làm cho quen, tập cho quen', 'Chefs must accustom themselves to working long hours. — Các đầu bếp phải tự làm quen với việc nấu nướng trong nhiều giờ.'),
+  ('apprentice', '/ə''prentis/', 'Người học việc, người mới vào nghề', 'The cooking school has an apprentice program that places students in restaurants to gain work experience. — Trường dạy nấu ăn có một chương trình học nghề là đưa học viên đến các nhà hàng để lấy kinh nghiệm làm việc.'),
+  ('culinary', '/''kʌlinəri/', 'Việc bếp núc', 'The chef was widely known for his culinary artistry. — Người đầu biết được biết đến rộng rãi về nghệ thuật thuật ẩm thực của ông ấy.'),
+  ('demand', '/dɪˈmɑːnd/', 'Nhu cầu', 'Higher prices reduce demand. — Giá cao hơn làm giảm nhu cầu.'),
+  ('influx', '/''inflʌks/', 'Sự chảy vào, sự tràn vào', 'Due to the rise in popularity of cooking as a career, cooking schools report an influx of applications. — Vì việc gia tăng sự phổ biến của nghề nấu ăn, các trường dạy nấu ăn báo cáo một dòng chảy các đơn xin nhập học.'),
+  ('profession', '/prəˈfeʃən/', 'Nghề nghiệp', 'Cooking is considered as much a profession as law or medicine. — Nấu ăn được xem là một nghề nghiệp cũng như là nghề luật hay nghề y.'),
+  ('relinquish', '/ri''liɳkwiʃ/', 'Từ bỏ, buông thả', 'After Claude married Kiki, he had to relinquish his exclusive hold on the kitchen and learn to share the joys of cooking. — Sau khi Claude lấy Kiki, anh ta đã phải từ bỏ độc quyền nắm giữ nhà bếp và biết chia sẻ niềm vui nấu nướng.'),
+  ('deal with', '/diːl wɪð/', 'Giải quyết, đối phó, xử lý; bàn về cái gì, thỏa thuận về cái gì', 'Ticket agents must courteously deal with irate customers. — Đại lý bán vé phải đối xử nhã nhặn với những khách hàng nổi giận.'),
+  ('destination', '/,desti''neiʃn/', 'Nơi đến, nơi tới, đích đến, mục đích', 'The next destination is Ha Long bay. — Điểm đến tiếp theo là vịnh Hạ Long.'),
+  ('distinguish', '/dis''tiɳgwiʃ/', 'Phân biệt, nhận ra, nhận biết; phân thành, chia thành, xếp thành loại', 'We must distinguish between two kinds of holidays. — Chúng ta phải phân biệt giữa hai loại lễ.'),
+  ('economize', '/i:''kɔnəmaiz/', 'Tiết kiệm, giảm chi', 'My travel agent knows I like to economize and always looks out for the best prices for me. — Người đại lý du lịch của tôi biết tôi thích tiết kiệm và luôn tìm cho tôi giá tốt nhất.'),
+  ('equivalent', '/i''kwivələnt/', 'Tương đương', 'The food the airline serves in business class is equivalent to that served in first class. — Đồ ăn mà hãng hàng không phục vụ cho vé hạng thường thì tương đương với đồ ăn được phục vụ cho vé hạng nhất.'),
+  ('expense', '/iks''pens/', 'Chi phí', 'Buying a new house needs a lot of expense. — Mua một ngôi nhà mới cần rất nhiều chi phí.'),
+  ('extend', '/iks''tend/', 'Gia hạn, kéo dài (thời hạn...)', 'There are plans to extend the subway line in this city. — Có kế hoạch để mở rộng đường tàu điện ngầm trong thành phố này.'),
+  ('prospective', '/prəˈspektɪv/', '(thuộc) tương lai, triển vọng; về sau, sắp tới', 'I narrowed my list of prospective destinations to my three top choices. — Tôi rút gọn danh sách các điểm đến triển vọng đối với tôi xuống còn 3 chọn lựa.'),
+  ('substantially', '/səb''stænʃəli/', 'Về thực chất, về bản chất, về cơ bản; lớn lao, đáng kể', 'The airline I work for had a substantially higher rating for customer satisfaction than our competitors had. — Hãng hàng không mà tôi đang làm việc có thứ hạng về sự hài lòng của khách hàng cao hơn đáng kể thứ hạng mà các đối thủ có.'),
   ('approach', '/əˈproʊtʃ/', 'Tiếp cận, tiến lại gần', 'If you look out of the window, you will see the sun approaching. — Nếu bạn nhìn ra cửa sổ, bạn sẽ thấy mặt trời đang tiến lại gần.'),
   ('element', '/''elimənt/', 'Yếu tố', 'The audience is an essential element of live theater. — Khán giả là một yếu tố thiết yếu của nhà hát sống (nhà hát trực tiếp).'),
   ('occur', '/əˈkɜː/', 'Xảy ra', 'The tsunami occurred at about 3.30 p.m. — Vụ sóng thần xảy ra vào lúc khoảng 3:30 chiều.'),
   ('rehearse', '/rɪˈhɜːs/', 'Diễn tập', 'Today, we''ll just rehearse the final scene. — Hôm nay, chúng tôi sẽ chỉ tập luyện cảnh cuối cùng.'),
-  ('sell out', '/''selaut/', 'Hết vé', 'The tickets sold out within hours. — Các vé đã được bán hết trong vài giờ.')
+  ('sell out', '/''selaut/', 'Hết vé', 'The tickets sold out within hours. — Các vé đã được bán hết trong vài giờ.'),
+  ('announcement', '/ə''naunsmənt/', '‹sự/lời› thông báo', 'Did you hear an announcement about our new departure time? — Anh đã nghe thông báo về giờ khởi hành mới của chúng ta chưa?'),
+  ('beverage', '/''bəvəridʤ/', 'Đồ uống', 'The flight attendant offered all passengers a cold beverage during the flight. — Tiếp viên hành không đã mời mọi hành khách một thức uống lạnh trong suốt chuyển bay.'),
+  ('claim', '/kleɪm/', 'Đòi, đòi quyền, nhận là, tự cho là', 'I don''t claim to be an expert. — Tôi không tự cho là một chuyên gia.'),
+  ('depart', '/di''pɑ:t/', 'Khởi hành, rời khỏi', 'Flights for Rome depart from Terminal 3. — Chuyến bay đi Rome khởi hành tại Trạm 3.'),
+  ('embarkation', '/em''bɑ:''keiʃn/', '‹sự/quá trình› lên tàu, cho lên tàu', 'The flight creaw must check the passengers''s documents before embarkation. — Phi hành đoàn phải kiểm tra giấy tờ của hành khách trước khi cho lên máy bay.'),
+  ('itinerary', '/aɪˈtɪnərəri/', 'Lộ trình', 'I had to change my itinerary when I decided to add two more countries to my vacation. — Tôi đã phải đổi lộ trình khi tôi đã quyết định thêm vào 2 quốc gia nữa cho kỳ nghỉ của tôi.'),
+  ('check-in', '//', 'Sự nhận phòng', 'Do you know your check-in time ? — Bạn có biết thời gian nhận phòng không?'),
+  ('confirm', '/kənˈfɜː(r)m/', 'Xác nhận', 'Please write to confirm your reservation. — Xin vui lòng viết xác nhận cho việc đặt phòng của bạn.'),
+  ('notify', '/ˈnəʊtɪfaɪ/', 'Thông báo', 'They notified the hotel that they had been delayed in traffic and would be arriving late. — Họ đã thông báo với khách sạn rằng họ đã bị chậm trễ trong giao thông và sẽ đến muộn.'),
+  ('preclude', '/pri''klu:d/', 'Ngăn ngừa, loại trừ', 'The horrible rainstorm precluded us from traveling any further. — Cơn mưa giông kinh khủng đã ngăn chúng tôi du hành thêm nữa.'),
+  ('reservation', '/,rezə''veiʃn/', 'Sự dành trước, sự đặt chổ trước', 'I know I made a reservation for tonight, but the hotel staff has no record of it in the system. — Tôi biết rằng tôi đã đặt chỗ tối nay, nhưng nhân viên khách sạn không lưu nó vào hệ thống.'),
+  ('service', '/ˈsɜːvɪs/', 'Dịch vụ', 'The food was good but the service was very slow. — Thức ăn thì rất ngon nhưng dịch vụ thì quá tồi.')
 ) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Trains', 'B1', 'Trains', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Hội thoại & Bài nói (Part 3–4) · Bài 01', 'B1', 'Nghe Part 3-4', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Trains' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('deluxe', '/di''luks ; di''lʌks/', 'Sang trọng, chất lượng cao', 'My parents decided to splurge on deluxe accommodations for their trip. — Cha mẹ tôi đã quyết định tiêu tiền thoải mái vào tiện nghi xa hoa cho chuyến đi của họ.'),
-  ('directory', '/dɪˈrektəri/', 'Sách hướng dẫn, danh bạ', 'We consulted the directory to see where the train station was located. — Chúng tôi đã tham khảo danh bạ điện thoại để xem ga xe lửa nằm ở chỗ nào.'),
-  ('offset', '/''ɔ:fset/', 'Bù lại, đền bù', 'The high cost of the hotel room offset the savings we made by taking the train instead of the plane. — Chi phí cao của khách sạn bù lại khoản tiết kiệm mà chúng tôi đã có bằng cách đi xe lửa thay vì máy bay.'),
-  ('punctually', '/''pʌɳktjuəli/', 'Đúng giờ, không chậm trễ', 'Please be on time; the train leaves punctually at noon. — Hãy đến kịp giờ; xe lửa rời ga đúng giờ vào buổi trưa.'),
-  ('relatively', '/''relətivli/', 'Tương đối', 'The train is relatively empty for this time of day. — Đoàn tàu hơi vắng khách vào lúc này trong ngày.'),
-  ('remainder', '/ri''meində/', 'Phần còn lại, số dư', 'The Alaskan frontier has train service in the summer, but for the remainder of the year the tracks are impassable. — Biên giới ở Alaska có dịch vụ xe lửa vào mùa hè, nhưng vào lúc còn lại của năm thì đường ray không thể đi qua được (do bị đóng băng).')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B1 · Warranties', 'B1', 'Warranties', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC B1 · Warranties' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('expiration', '/,ekspaiə''reiʃn/', 'Sự mãn hạn, sự hết hạn, sự kết thúc', 'Have you checked the expiration date on this yogurt? — Anh đã kiểm tra hạn sử dụng của món sữa chua này chưa?'),
-  ('frequently', '/ˈfriːkwəntli/', 'Thường xuyên, một cách thường xuyên', 'Appliances frequently come with a one-year warranty. — Trang thiết bị thường có bảo hành một năm.'),
-  ('protect', '/prəˈtekt/', 'Bảo vệ, bảo hộ, che chở', 'Consumer laws are designed to protect the public against unscrupulous vendors. — Luật tiêu dùng được thiết kế để bảo vệ công chúng trước những kẻ bán hàng vô lương tâm.'),
-  ('reputation', '/,repju:''teiʃn/', 'Danh tiếng, thanh danh, tiếng (tốt của nhân vật)', 'Hogwarts is a school with an excellent reputation. — Hogwarts là một trường học với một danh tiếng xuất sắc.'),
-  ('require', '/ri''kwaiə/', 'Đòi hỏi, yêu cầu', 'The law requires that each item clearly display the warranty information. — Luật pháp yêu cầu mỗi món hàng trình bày rõ ràng thông tin về bảo hành.'),
-  ('variety', '/və''raiəti/', 'Sự đa dạng, trạng thái muôn màu', 'Thanks to the development of the media, people have more chances to see a variety of programs. — Nhờ sự phát triển của các phương tiện truyền thông, người dân có nhiều cơ hội hơn để xem một loạt các chương trình.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 1 · Mô tả tranh (B1)', 'B1', 'TOEIC Part 1 · Mô tả tranh', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC Part 1 · Mô tả tranh (B1)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('Arrange', '/əˈreɪn(d)ʒ/', 'Sắp xếp', 'She had just finished arranging the flowers — Cô ấy mới sắp xếp những bông hoa xong'),
-  ('Equipment', '/ɪˈkwɪpm(ə)nt/', 'Thiết bị', 'Suppliers of office equipment — Những nhà cung cấp thiết bị văn phòng'),
-  ('Fountain', '/ˈfaʊntɪn/', 'Vòi phun nước', 'He sat by the fountain in the garden in the — center of the school — Anh ấy đã ngồi bên cạnh vòi phun nước — trong vườn ở giữa trường'),
-  ('Lie', '/lʌɪ/', 'Nằm', 'She is tired of lying on the bed all day in the — hospital — Cô ấy đã chán việc nằm trên giường bệnh — cả ngày rồi'),
-  ('Plug', '/plʌɡ/', 'Nút lại, chặn lại', 'Somewhere in the pipes there is a plug of — ice blocking the flow — Đâu đó trong đường ống có một cục đá làm — chặn dòng nước chảy'),
-  ('Remove', '/rɪˈmuːv/', 'Loại bỏ', 'She sat down to remove her make-up — Cô ấy ngồi xuống để tẩy lớp trang điểm đi'),
-  ('Server', '/ˈsəːvə/', 'Người hầu bàn', 'I now work at a café as a food server to — support my family — Giờ tôi làm phục vụ tại quán cà phê để hỗ — trợ gia đình mình'),
-  ('Backpack', '/ˈbakpak/', 'Ba lô', 'He is carrying a Zara''s backpack — Anh ấy đang đeo một chiếc ba lô của hãng — Zara'),
-  ('Ladder', '/ˈladə/', 'Cái thang', 'I need a tall step ladder to change a light — bulb — Tôi cần một cái thang cao để đổi cái bóng — đèn mới'),
-  ('Mount', '/maunt/', 'Núi', 'Mount Everest is recorded as the tallest — mount in the world — Núi Everest được ghi nhận là núi cao nhất — thế giới'),
-  ('Rearrange', '/riːəˈreɪn(d)ʒ/', 'Sắp xếp lại', 'She rearranged her skirt as she sat back in — her chair — Cô ấy chỉnh sửa lại váy khi ngồi xuốn ghế'),
-  ('Transport', '/''trænspɔ:t/', 'Vận chuyển', 'The transport of passengers and goods — Sự vận chuyển hành khách và hàng hoá'),
-  ('Vehicle', '/''vi:ikl/', 'Xe cộ', 'The increase of vehicles in HCMC makes — traffic become more and more crowded — Sự gia tăng xe cộ ở TP.HCM làm giao — thông ngày càng trở nên đông đúc'),
-  ('Bracelet', '/´breislit/', 'Vòng tay', 'He also has a silver ring on his right hand — and a silver bracelet — Anh ấy luôn đeo một chiếc nhẫn bạc và một — chiếc vòng bạc bên tay phải'),
-  ('Leave', '/li:v/', 'Rời đi', 'She is going to leave London on August 8th — Cô ấy dự định rời London vào ngày 8 tháng — 11'),
-  ('Brick', '/brɪk/', 'Gạch', 'He mixed the sand with clay to form bricks — Anh ấy trộn cát với đất sét để tạo thành — gạch'),
-  ('Distribute', '/dis''tribju:t/', 'Phân bổ, phân phát', 'The goods are then distributed to the — wholesalers — Hàng hóa sau đó sẽ được phân bổ cho các — nhà bán sỉ'),
-  ('Luggage', '/''lʌgiʤ/', 'Hành lý', 'The maximum weigh of hand luggage is — 7kg — Trọng lượng lớn nhất của hành lý xách tay — là 7kg'),
-  ('Trim', '/trim/', 'Cắt, tỉa', 'The boy is trying to trim his bread for the — frist time — Chàng trai đang cố tỉa râu lần đầu'),
-  ('Exit', '/´egzit/', 'Lối ra, cửa ra', 'You must know clearly where the — emergency exit of the buliding is — Bạn phải biết rõ cửa thoát hiểm khẩn cấp — của tòa nhà ở đâu'),
-  ('Sort', '/sɔ:t/', 'Phân loại', 'The workers are sorting out the different — size of watermelon — Những người công nhân đang phân loại các — loại kích cỡ dưa hấu khác nhau')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 2 · Hỏi & Đáp (B1)', 'B1', 'TOEIC Part 2 · Hỏi & Đáp', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC Part 2 · Hỏi & Đáp (B1)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('Cancel', '/´kænsəl/', 'Hủy', 'She cancelled the orders for the goods last — month — Cô ấy đã hủy đơn đặt hàng tháng trước'),
-  ('Practical', '/ˈpræktɪkəl/', 'Thực tế, thiết thực', 'A number of alternative more practical — methods have been suggested — Một số lượng các giải pháp thay thế thiết — thực đã được gợi ý'),
-  ('Proposal', '/prə''pouzl/', 'Sự đề nghị, đề xuất', 'The custumers service sent a proposal to — offer a discount to regular customers — Phòng chăm sóc khách hàng gửi một đề — nghị giảm giá cho các khách hàng thân — thiết'),
-  ('Publisher', '/´pʌbliʃə/', 'Nhà xuất bản', 'The ceremony celebrates the nation''s — favourite books, authors and publishers. — Buổi tiệc chúng mừng các cuốn sách, nhà — văn và nhà xuất bản được yêu thích trên — toàn quốc'),
-  ('Upstairs', '/´ʌp´stɛəz/', 'Lầu trên, tầng trên', 'Jane walked upstairs and didn''t turn back — Jane lên lầu và không quay trở lại'),
-  ('Afford', '/ə''fɔ:d/', 'Có đủ khả năng', 'I couldn''t afford to pay €45 a week out of — the money I get — Tôi không có khả năng trả 45 euro một — tuần, điều này vượt quá số tiền tôi có'),
-  ('Announce', '/ə´nauns/', 'Thông báo', 'He announced his retirement from — international football — Ông ấy thông báo nghỉ hưu từ liên đoàn — bóng đá thế giới'),
-  ('Annual', '/''ænjuəl/', 'Hằng năm', 'He hopes that this tournament can become — an annual event — Anh ấy hi vọng rằng giải đấu này sẽ trở — thành một sự kiện tổ chức hằng năm'),
-  ('Participate', '/pɑ:''tisipeit/', 'Tham dự', 'I enjoy participate in extracuricular activities — at school — Tôi thích tham gia các hoạt động ngoại — khóa ở trường'),
-  ('Property', '/property/', 'Tài sản', 'The stolen property was not recovered — Tài sản bị đánh cắp không được phục hồi — lại'),
-  ('Relaxing', '/ri''læksiɳ/', 'thư giãn', 'Relaxing is the best way to reduce stress — Thư giãn là cách tốt nhất để giảm áp lực'),
-  ('Through', '/θru:/', 'đến cùng, hết', 'I have gone through with work — Tôi đã hoàn thành công việc tới cùng'),
-  ('Approve', '/ə''pru:v/', 'Chấp nhận, tán thành', 'The Prime Minister approved the request — on 9 February 1962 — Thủ tướng đã chấp thuận lời đề nghị vào — ngày 9/2/1962'),
-  ('Deliver', '/di''livə/', 'Vận chuyển', 'The parcel was delivered to his house — yesterday — Bưu kiện đã được gửi tới nhà anh ấy hôm — qua'),
-  ('Maintenance', '/''meintinəns/', 'Bảo quản, duy trì', 'By following a good care and maintenance — programme this situation can be delayed for — many years — Tuân theo những chăm sóc đặc biệt và quy — trình bảo quản thì tình trạng này có thể — được hoãn lại trong vài năm'),
-  ('Talk', '/tɔ:k/', 'Nói', 'Jane begins to talk about her career — Jane bắt đầu nói về sự nghiệp của cô ấy'),
-  ('Central', '/''sentrəl/', 'Trung tâm, trung ương', 'Elio is the central figure in a novel — Elio là nhân vật trung tâm trong cuốn tiểu — thuyết'),
-  ('Department', '/di''pɑ:tmənt/', 'Bộ phận', 'They came from five departments of the — University of Vienna and one department of — the University of Salzburg — Họ đến từ 5 bộ phận của Đại học Vienna và — một bộ phận của Đại học Salzburg'),
-  ('Gym', '/ʤim/', 'Phòng tập thể dục', 'I''m on my way going to the gym — Tôi đang trên đường đến phòng tập'),
-  ('Increase', '/''inkri:s/', 'Gia tăng', 'We are aiming to increase awareness of — social issues — Chúng tôi nhắm tới việc gia tăng nhận thức — về các vấn đề xã hội'),
-  ('Package', '/''pækidʤ/', 'Đóng gói', 'Choose products which are packaged in — recyclable materials — Chọn những sản phẩm mà được đóng gói — bằng những vật liệu có thể tái chế'),
-  ('Passport', '/''pɑ:swə:d/', 'Mật mã', 'If you don''t know the password you can''t — come in — Nếu bạn không biết mật mã thì bạn không — thể vào'),
-  ('Past', '/pɑ:st/', '(n) Quá khứ (v) Đã qua', 'His pain pasted now — Cơn đau của anh ấy đã qua rồi'),
-  ('Patient', '/''peiʃənt/', 'Bệnh nhân', 'Many patients in the hospital were more ill — than she was — Rất nhiều bệnh nhân tại bênh viện này — bệnh còn nặng hơn cô ấy đã từng')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 3 · Hội thoại ngắn (B1)', 'B1', 'TOEIC Part 3 · Hội thoại ngắn', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC Part 3 · Hội thoại ngắn (B1)' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Hội thoại & Bài nói (Part 3–4) · Bài 01' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -2889,7 +1753,18 @@ FROM bo CROSS JOIN (VALUES
   ('electrical wiring', NULL, 'Đường dây điện', 'Please install electrical wiring first — Hãy lắp đặt đường dây điện trước'),
   ('flooded', '/ˈflʌdɪd/', 'Ngập', 'This area is flooded — Khu vực này bị ngập nước'),
   ('footwear', '/ˈfʊtwer/', 'Giày dép', 'Last month sales of clothes and footwear — fell by a further 17% — Tháng trước doanh số của quần áo và — giày dép giảm sâu 17%'),
-  ('frequent', '/ˈfriːkwənt/', 'Thường xuyên', 'He is a frequent customer to our — restaurant. — Ông ấy là 1 khách hàng thường xuyên — của nhà hàng'),
+  ('frequent', '/ˈfriːkwənt/', 'Thường xuyên', 'He is a frequent customer to our — restaurant. — Ông ấy là 1 khách hàng thường xuyên — của nhà hàng')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Hội thoại & Bài nói (Part 3–4) · Bài 02', 'B1', 'Nghe Part 3-4', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Hội thoại & Bài nói (Part 3–4) · Bài 02' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('ground floor', NULL, 'Tầng 1', 'I live on the ground floor — Tôi sống ở tầng 1'),
   ('have access to', NULL, 'Cơ hội làm gì, tiếp cận', 'You need a password to have access to — the computer system — Bạn cần có mật khẩu để tiếp cận hệ — thống máy tính'),
   ('home appliance', NULL, 'Thiết bị gia đình', 'Here is the list home appliances you can — choose from. — Đây là danh sách các thiết bị gia đình — bạn có thể chọn'),
@@ -2930,7 +1805,18 @@ FROM bo CROSS JOIN (VALUES
   ('run an ad', NULL, 'Chạy quảng cáo', 'Nowadays, running an Online ad — campain is very popular. — Ngày nay, Chạy quảng cáo online rất — phổ biến'),
   ('run some errands', NULL, 'Chạy việc vặt', 'After school he runs errands for his — father. — Sau giờ học anh ấy chạy việc vặt cho — bố .'),
   ('symposium', '/sɪmˈpoʊziəm/', 'Hội nghị chuyên đề', 'Experts gathered for — an international symposium on Internet — addiction — Các chuyên gia tập hợp lại trong 1 buổi — họp chuyên đề quốc tế về việc nghiện — Internet'),
-  ('waive', '/weɪv/', 'Từ bỏ', 'We have decided to waive the tuition — fees in your case. — Chúng tôi quyết định miễn học phí cho — bạn'),
+  ('waive', '/weɪv/', 'Từ bỏ', 'We have decided to waive the tuition — fees in your case. — Chúng tôi quyết định miễn học phí cho — bạn')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Hội thoại & Bài nói (Part 3–4) · Bài 03', 'B1', 'Nghe Part 3-4', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Hội thoại & Bài nói (Part 3–4) · Bài 03' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('account manager', NULL, 'Quản lý bán hàng', 'Account managers regularly contact — customers to update them on new — products and services. — Quản lý bán hàng thường xuyên liên lạc — vơi khách hàng để cập nhật cho họ về — sản phẩm và dịch vụ mới'),
   ('agree on', NULL, 'Đồng ý việc gì', 'I agree with you on this issue. — Tôi đồng ý với bạn về vấn đề này'),
   ('get in touch with', '/ɡet ɪn tʌtʃ wɪð/', 'Liên lạc với', 'I tried getting in touch with you — yesterday, but the office said you were — out sick. — Tôi đã cố liên lạc với bạn hôm qua — nhưng văn phòng nói bạn bị ốm'),
@@ -2961,18 +1847,7 @@ FROM bo CROSS JOIN (VALUES
   ('take down', '/tˈeɪk dˈaʊn/', 'Rời thứ gì khỏi vị trí trước đó', 'It must be time to take down the holiday — decorations. — Phải mất thời gian để gỡ đồ trang trí — ngày lễ ra'),
   ('violinist', '/ vaɪəˈlɪnɪst/', 'Người chơi violin', 'He was an excellent violinist and a lover — of music. — Ông ấy là 1 nhà violon xuất sắc và là 1 — người yêu âm nhạc'),
   ('work on', '/wˈɜːk ˈɒn/', 'Nỗ lực làm gì đó', 'You need to work on your pronunciation — a bit more — Bạn cần tập trung phát âm của bạn hơn — nưã.'),
-  ('win an award', NULL, 'Thắng 1 giải thưởng', 'This advertising agency won an award — for best marketing campaign last year. — Công ty quảng cáo này giành giải — thưởng năm ngoái cho chiến dịch — marketing tốt nhất năm ngoái')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 4 · Bài nói ngắn (B1)', 'B1', 'TOEIC Part 4 · Bài nói ngắn', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC Part 4 · Bài nói ngắn (B1)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('win an award', NULL, 'Thắng 1 giải thưởng', 'This advertising agency won an award — for best marketing campaign last year. — Công ty quảng cáo này giành giải — thưởng năm ngoái cho chiến dịch — marketing tốt nhất năm ngoái'),
   ('Accomplish', '/əˈkɑːm.plɪʃ/', 'Thực hiện, đạt tới (mục đích...)', 'The students accomplished the task in less — than ten minutes. — Các sinh viên đã hoàn thành nhiệm vụ chưa — đầy mười phút.'),
   ('Afterwards', '/ˈæf.tɚ.wɚdz/', 'Sau này, về sau, sau đấy', 'We had tea, and afterwards we sat in the — garden for a while. — Chúng tôi đã uống trà, và sau đó ngồi trong — vườn 1 lúc.'),
   ('Assistance', '/əˈsɪs.təns/', 'Sự giúp đỡ, trợ giúp', 'Teachers can''t give students any assistance — in exams. — Giáo viên không thể cho học sinh bất kỳ sự — trợ giúp nào trong các kỳ thi.'),
@@ -2982,7 +1857,18 @@ FROM bo CROSS JOIN (VALUES
   ('Be supposed to do', '/səˈpoʊzd tuː duː/', 'Được cho là', 'The appointments are supposed to be made — without favour — Các cuộc hẹn được cho là được thực hiện — mà không có sự ủng hộ.'),
   ('Best- performing', '/best pə''fɔ:miη/', 'Hiệu suất tốt nhất', 'The day''s best-performing stocks were — shares of retailers. — Những cổ phiếu có hiệu suất tốt nhất trong — ngày là cổ phiếu của các nhà — bán lẻ.'),
   ('Branch manager', '/bræntʃ ˈmæn.ə.dʒɚ/', 'Giám đốc chi nhánh', 'If the matter cannot be resolved by the staff, — you should ask to see the — branch manager. — Nếu nhân viên không giải quyết vấn đề, bạn — nên yêu cầu gặp giám đốc — chi nhánh.'),
-  ('Business plan', '/ˈbɪz.nɪs plæn/', 'Kế hoạch kinh doanh', 'Your business plan should encompass — financial information such as — projections for profit and loss and cash-flow. — Kế hoạch kinh doanh của bạn nên bao gồm — thông tin tài chính như dự báo — lợi nhuận và lỗ và dòng tiền.'),
+  ('Business plan', '/ˈbɪz.nɪs plæn/', 'Kế hoạch kinh doanh', 'Your business plan should encompass — financial information such as — projections for profit and loss and cash-flow. — Kế hoạch kinh doanh của bạn nên bao gồm — thông tin tài chính như dự báo — lợi nhuận và lỗ và dòng tiền.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Hội thoại & Bài nói (Part 3–4) · Bài 04', 'B1', 'Nghe Part 3-4', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Hội thoại & Bài nói (Part 3–4) · Bài 04' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('Bancel', '/ˈkæn.səl/', 'Xoá bỏ, huỷ bỏ, bãi bỏ', 'They had to cancel tomorrow''s game — because of the bad weather. — Họ đã phải hủy bỏ trận đấu vào ngày mai vì — thời tiết xấu.'),
   ('Checklist', '/ˈtʃek.lɪst/', 'Bản liệt kê những mục cần kiểm tra', 'I have a checklist of things that I must do — today. — Tôi có một bản liệt kê những điều tôi phải — làm hôm nay.'),
   ('Consistently', '/kənˈsɪs·tənt·li/', 'Liên tục, không đổi', 'His movies are consistently thought- — provoking. — Những bộ phim của ông ấy luôn gây suy — nghĩ.'),
@@ -3023,7 +1909,18 @@ FROM bo CROSS JOIN (VALUES
   ('Clearance sale', NULL, 'Sự bán những món hàng tồn đọng với giá hạ', 'As business slowed, some chains held — clearance sales to lure customers — and get rid of summer goods. — Khi hoạt động kinh doanh bị chậm lại, một số — chuỗi đã tổ chức bán những — món hàng tồn động với giá hạ để thu hút — khách hàng và thoát khỏi hàng hoá — mùa hè.'),
   ('Color scheme', '/ˈkʌl.ɚ skiːm/', 'Cách phối hợp màu sắc', 'There are many ways of color scheme that — you can try using — Có rất nhiều cách phối hợp màu sắc mà bạn — nên thử sử dụng'),
   ('Decorated', '/ˈdek·ə reɪt/', 'Được trang trí', 'The cake was decorated to look like a car. — Bánh được trang trí giống như một chiếc xe — hơi.'),
-  ('Drop by', '/drˈɒp bˈaɪ/', 'Ghé thăm, ghé qua ( ko có mời trước)', 'He dropped by the woman’s house to ask for — money — Anh ta ghé qua nhà người phụ nữ để đòi tiền'),
+  ('Drop by', '/drˈɒp bˈaɪ/', 'Ghé thăm, ghé qua ( ko có mời trước)', 'He dropped by the woman’s house to ask for — money — Anh ta ghé qua nhà người phụ nữ để đòi tiền')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Hội thoại & Bài nói (Part 3–4) · Bài 05', 'B1', 'Nghe Part 3-4', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Hội thoại & Bài nói (Part 3–4) · Bài 05' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('Drop off', '/drˈɒp ˈɒf/', 'Thiu thiu ngủ; ngủ lơ mơ', 'I dropped off and missed the end of the film. — Tôi thiu thiu ngủ và bỏ lỡ đoạn kết của bộ — phim.'),
   ('Eco-friendly', '/ˈiː.koʊ frend.li/', 'Không có hại đến môi trường, gần gũi với môi trường', 'Eco-friendly products have been designed to — do the least possible damage — to the environment — Các sản phẩm thân thiện với môi trường đã — được thiết kế để gây ra những — thiệt hại ít nhất có thể đối với môi trường'),
   ('Focus on', '/ˈfoʊ.kəs/', 'Tập trung vào', 'Tonight''s programme focuses on the way — that homelessness affects — the young. — Chương trình tối nay tập trung vào cách mà — người vô gia cư ảnh hưởng — đến giới trẻ.'),
@@ -3069,10 +1966,68 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 5 · Hoàn thành câu (B1)', 'B1', 'TOEIC Part 5 · Hoàn thành câu', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Kinh doanh & Tiếp thị', 'B1', 'Kinh doanh', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC Part 5 · Hoàn thành câu (B1)' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Kinh doanh & Tiếp thị' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
+  ('attract', '/ə''trækt/', 'Hấp dẫn, lôi cuốn, thu hút', 'The display attracted a number of people at the convention. — Việc trưng bày đã thu hút được một số người tại hội nghị.'),
+  ('consume', '/kən''sju:m/', 'Tiêu thụ, tiêu dùng', 'People consume a good deal of sugar in drinks. — Mọi người tiêu dùng một lượng đường lớn trong đồ uống.'),
+  ('convince', '/kən''vins/', 'Thuyết phục', 'He convinced me that he was right. — Anh ấy đã thuyết phục tôi rằng anh ấy đã đúng.'),
+  ('currently', '/ˈkʌrəntli/', 'Hiện tại, lúc này', 'Currently, customers are demanding big discounts for bulk orders. — Hiện nay, khách hàng đang đòi hỏi những khoản giảm giá nhiều cho những đơn hàng lớn.'),
+  ('fad', '/fæd/', 'Mốt nhất thời', 'The mini dress was a fad once thought to be finished, but now it is making a comeback. — Váy ngắn là mốt tạm thời mỗi khi ý tưởng bị hết, nhưng hiện giờ nó đang quay trở lại.'),
+  ('productive', '/prəˈdʌktɪv/', 'Có năng suất, hiệu quả', 'The managers had a very productive meeting and were able to solve many of the problems. — Người trưởng phòng có một cuộc họp rất hiệu quả và đã có thể làm sáng tỏ nhiều vấn đề.'),
+  ('satisfaction', '/,sætis''fækʃn/', 'Sự hài lòng, sự thỏa mãn,', 'Your satisfaction is guaranteed or you''ll get your money back. — Sự hài lòng của bạn được bảo đảm, hoặc là bạn sẽ được nhận lại tiền của mình.'),
+  ('arrangement', '/ə''reindʤmənt/', 'Sự sắp xếp', 'The travel arrangements were taken care of by Sara, Mr. Billing''s capable assistant. — Việc thu xếp chuyến đi được chịu trách nhiệm bởi Sara, trợ lý có năng lực của ông Billing.'),
+  ('attend', '/ə''tend/', 'Tham dự, có mặt', 'We expect more than 100 members to attend the annual meeting. — Chúng tôi hy vọng hơn 100 thành viên đến tham dự cuộc họp thường niên.'),
+  ('get in touch', '/ɡɛt ɪn tʌtʃ/', 'Liên lạc với', 'As soon as we arrive at the hotel, we will get in touch with the manager about the unexpected guests. — Ngay khi chúng tôi đến khách sạn, chúng tôi sẽ liên hệ với giám đốc về những vị khách không mời mà đến.'),
+  ('location', '/lou''keiʃn/', 'Vị trí', 'The location of the meeting was changed from the Red Room to the Green Room. — Vị trí họp đã được thay đổi từ phòng Đỏ sang phòng Xanh.'),
+  ('overcrowded', '/əʊvəˈkraʊdɪd/', 'Chật ních, đông nghịt', 'Too many poor people are living in overcrowded conditions. — Có quá nhiều người nghèo đang sống trong điều kiện chật chội.'),
+  ('register', '/''redʤistə/', 'Đăng ký', 'You can register this mail for an additional $2.2. — Anh ấy có thể gửi đảm bảo thư này với một khoản 2.2 đô-la phí bổ sung.'),
+  ('select', '/si''lekt/', 'Chọn lựa, chọn lọc', 'They were selected to match her clothes. — Chúng đã được chọn để hợp với trang phục của cô ấy.'),
+  ('session', '/''seʃn/', 'Kỳ họp, buổi họp', 'The morning sessions tend to fill up first, so sign up early. — Các phiên họp sáng có khuynh hướng kín chỗ trước hết, vì vậy hãy đăng ký sớm.'),
+  ('take part in', '/teɪk pɑːt ɪn/', 'Tham dự, tham gia', 'We could not get enough people to take part in the meeting, so we canceled it. — Chúng tôi không có đủ người tham dự cuộc họp, vì vậy chúng tôi hủy bỏ nó.'),
+  ('expiration', '/,ekspaiə''reiʃn/', 'Sự mãn hạn, sự hết hạn, sự kết thúc', 'Have you checked the expiration date on this yogurt? — Anh đã kiểm tra hạn sử dụng của món sữa chua này chưa?'),
+  ('frequently', '/ˈfriːkwəntli/', 'Thường xuyên, một cách thường xuyên', 'Appliances frequently come with a one-year warranty. — Trang thiết bị thường có bảo hành một năm.'),
+  ('protect', '/prəˈtekt/', 'Bảo vệ, bảo hộ, che chở', 'Consumer laws are designed to protect the public against unscrupulous vendors. — Luật tiêu dùng được thiết kế để bảo vệ công chúng trước những kẻ bán hàng vô lương tâm.'),
+  ('reputation', '/,repju:''teiʃn/', 'Danh tiếng, thanh danh, tiếng (tốt của nhân vật)', 'Hogwarts is a school with an excellent reputation. — Hogwarts là một trường học với một danh tiếng xuất sắc.'),
+  ('require', '/ri''kwaiə/', 'Đòi hỏi, yêu cầu', 'The law requires that each item clearly display the warranty information. — Luật pháp yêu cầu mỗi món hàng trình bày rõ ràng thông tin về bảo hành.'),
+  ('variety', '/və''raiəti/', 'Sự đa dạng, trạng thái muôn màu', 'Thanks to the development of the media, people have more chances to see a variety of programs. — Nhờ sự phát triển của các phương tiện truyền thông, người dân có nhiều cơ hội hơn để xem một loạt các chương trình.'),
+  ('ascertain', '/,æsə''tein/', 'Biết chắc, xác định rõ ràng', 'A necessary part of product development is to ascertain whether the product is safe. — Một việc cần thiết cho sự phát triển sản phẩm là biết chắc sản phẩm có an toàn hay không.'),
+  ('assume', '/ə''sju:m/', 'Đảm đương, gánh vác', 'It is generally assumed that stress is caused by too much work. — Nhiều người tin rằng sự căng thẳng gây ra bởi quá nhiều công việc.'),
+  ('examine', '/ig''zæmin/', 'Khảo sát, nghiên cứu', 'These ideas will be examined in more detail in Chapter 10. — Những ý tưởng này sẽ được xem xét chi tiết hơn trong Chương 10.'),
+  ('experiment', '/ɪkˈsperɪmənt/', 'Cuộc thí nghiệm', 'Some people believe that experiments on animals should be banned. — Một số người cho rằng những thí nghiệm trên động vật nên bị cấm.'),
+  ('responsibility', '/ris,pɔnsə''biliti/', 'Trách nhiệm, bổn phận', 'The product development department has a huge responsibility to be sure that the product is safe, even if used improperly. — Bộ phận phát triển sản phẩm có một trách nhiệm to lớn là phải chắc rằng sản phẩm là an toàn, cho dù là sử dụng không đúng cách.'),
+  ('systematically', '/ˌsɪstəˈmætɪkli/', 'Có hệ thống, có phương pháp (methodically)', 'While creative thinking is necessary, analyzing a problem systematically is indispensable. — Trong khi mà sự suy nghĩ sáng tạo là cần thiết, thì việc phân tích một vấn đề một cách có hệ thống là không thể thiếu được.'),
+  ('abide by', '/ə''baid/', 'Tôn trọng, tuân theo, giữ (lời)', 'The two parties agreed to abide by the judge''s decision. — Hai bên đã đồng ý tuân theo quyết định của tòa án.'),
+  ('agreement', '/ə''gri:mənt/', 'Sự đồng ý, thỏa thuận với nhau', 'According to the agreement, the caterer will also supply the flowers for the event. — Theo như thỏa thuận, nhà cung cấp lương thực thực phẩm cũng sẽ cung cấp hoa cho sự kiện.'),
+  ('cancellation', '/,kænse''leiʃn/', 'Sự bãi bỏ, hủy bỏ', 'The cancellation of her flight caused her problems for the rest of the week. — Việc hủy chuyến bay đã gây cho cô ấy nhiều vấn đề trong những ngày còn lại của tuần.'),
+  ('determine', '/di''tə:min/', 'Xác định, định rõ', 'After reading the contract, I was still unable to determine if our company was liable for back wages. — Sau khi đọc hợp đồng, tôi vẫn không thể biết được liệu rằng công ty của chúng tôi có phải chịu trách nhiệm hoàn trả lại lương không.'),
+  ('engage', '/in''geidʤ/', 'Thu hút (sự chú ý…), giành được (tình cảm…)', 'He really wants to engage his classmates, but he doesn''t know how to do that. — Cậu ấy thực sự muốn giành được cảm tình của các bạn cùng lớp, nhưng cậu ấy không biết cách làm thế nào.'),
+  ('obligate', '/''ɔbligeit/', 'Bắt buộc, ép buộc', 'The contractor was obligated by the contract to work 40 hours a week. — Nhà thầu buộc phải làm việc 40 tiếng mỗi tuần.'),
+  ('resolve', '/ri''zɔlv/', 'Giải quyết', 'The manager resolved to clean out all the files at the end of the week. — Cuối tuần, người quản lý đã giải quyết bằng cách xóa sạch tất cả các dữ liệu.'),
+  ('demonstrate', '/''demənstreit/', 'Bày tỏ, biểu lộ, cho thấy; chứng minh, giải thích', 'Let me demonstrate to you some of the difficulties we are facing. — Hãy để tôi trình bày cho bạn một số khó khăn mà chúng ta đang phải đối mặt.'),
+  ('primarily', '/''praimərili/', 'Trước hết, đầu tiên; chính, chủ yếu, quan trọng nhất', 'The developers are thinking primarily of how to enter the South American market. — Những nhà phát triển quan tâm nhất đến việc làm sao để xâm nhập thị trường Nam Mỹ.'),
+  ('risk', '/rɪsk/', 'Nguy cơ, sự nguy hiểm, sự rủi ro', 'The primary risk for most start-up businesses is insufficient capital. — Nguy cơ lớn nhất đối với hầu hết các cuộc khởi nghiệp là thiếu vốn.'),
+  ('substitution', '/,sʌbsti''tju:ʃn/', 'Sự đổi, sự thay thế', 'Your substitution of fake names for real ones makes the document seem insincere. — Việc anh lấy tên giả thay cho tên thật khiến cho tài liệu có vẻ như không thành thật.'),
+  ('achievement', '/ə''tʃi:vmənt/', 'Thành tích, thành tựu', 'He has gained a lot of achievements in the last year. — Anh ấy đã đạt được khá nhiều thành tích trong năm vừa qua.'),
+  ('contribute', '/kən''tribju:t/', 'Đóng góp', 'Do you contribute anything to this charity? — Bạn có đóng góp gì cho buổi từ thiện này không?'),
+  ('look forward to', '/lˈʊk fˈɔːwəd tuː/', 'Mong đợi, mong chờ, trông mong', 'My mother look forward to seeing me after the war is over. — Mẹ tôi mong đợi được gặp tôi sau khi chiến tranh kết thúc.'),
+  ('look to', '/lʊk tuː/', 'Tin vào, trông cậy vào, mong đợi ở (ai)', 'They look to their supervisor for guidance and direction. — Họ trông cậy vào người giám sát của họ về sự chỉ đạo và hướng dẫn.'),
+  ('loyal', '/''lɔiəl/', 'Trung thành, trung nghĩa, trung kiên', 'Even though your assistant is loyal, you have to question his job performance. — Dù là trợ lý của anh trung thành, anh vẫn phải đặt vấn đề về kết quả công việc của hắn.'),
+  ('merit', '/''merit/', 'Công lao, công trạng', 'Employees are evaluated on their merit and not on seniority. — Nhân viên được đánh giá theo công lao của họ và không theo thâm niên.'),
+  ('obviously', '/ˈɒbviəsli/', '‹một cách› rõ ràng, hiển nhiên (clearly, evidently)', 'Her tardiness was obviously resented by her coworkers. — Sự chậm chạp của cô ta rõ ràng là bị đồng nghiệp bực bội.'),
+  ('promote', '/prəˈməʊt/', 'Khuyến khích, đẩy mạnh, làm tăng thêm', 'The youth club in my neighbourhood works to promote awareness of the dangers that threaten our environment. — Câu lạc bộ thanh niên ở vùng tôi hoạt động để tăng thêm nhận thức về những nguy hiểm đe dọa môi trường của chúng ta.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Ngữ pháp & Hoàn thành câu (Part 5–6) · Bài 01', 'B1', 'Đọc Part 5-6', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Ngữ pháp & Hoàn thành câu (Part 5–6) · Bài 01' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -3114,7 +2069,18 @@ FROM bo CROSS JOIN (VALUES
   ('Pertaining to', '/pɝːˈteɪn tuː/', 'Liên kết, liên quan với một chủ đề, sự kiện hoặc tình huống cụ thể', 'We are only interested in the parts of the — proposals that pertain to local — issues — Chúng tôi chỉ quan tâm đến các phần của đề — xuất liên quan đến các vấn đề — địa phương.'),
   ('Plumbing', '/ˈplʌm.ɪŋ/', 'Hệ thống ống nước', 'There''s something wrong with the plumbing — Có vấn đề gì đó với hệ thống ống nước'),
   ('Preference', '/ˈpref.ər.əns/', 'Sự thích hơn, sự ưa hơn', 'Her preference is for comfortable rather than — stylish clothes. — Sở thích của cô ấy là mặc quần áo thoải mái — hơn là quần áo thời trang.'),
-  ('Press release', '/ˈpres rɪliːs/', 'Họp báo', 'The company issued a press release to end — speculation about its future. — Công ty đã mở 1 cuộc họp báo để chấm dứt — suy đoán về tương lai của nó.'),
+  ('Press release', '/ˈpres rɪliːs/', 'Họp báo', 'The company issued a press release to end — speculation about its future. — Công ty đã mở 1 cuộc họp báo để chấm dứt — suy đoán về tương lai của nó.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Ngữ pháp & Hoàn thành câu (Part 5–6) · Bài 02', 'B1', 'Đọc Part 5-6', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Ngữ pháp & Hoàn thành câu (Part 5–6) · Bài 02' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('Preview', '/ˈpriː.vjuː/', 'Sự xem trước, sự duyệt trước (phim ảnh, ảnh...)', 'On today’s show, we’ll have exclusive — previews of some of the best new — music — Trong chương trình hôm nay, chúng tôi sẽ có — những bản xem trước độc — quyền của một số bài nhạc hay nhất'),
   ('Purse', '/pɝːs/', 'Ví nữ', 'I took a coin out of my purse and gave it to — the child. — Tôi lấy đồng tiền ra khỏi ví và đưa nó cho — đứa trẻ.'),
   ('Qualify', '/ˈkwɑː.lə.faɪ/', 'Có đủ tư cách/tiêu chuẩn/điều kiện', 'This course qualifies you to teach in any — secondary school. — Khóa học này đủ điều kiện để bạn giảng dạy — ở bất kỳ trường trung học nào.'),
@@ -3153,7 +2119,18 @@ FROM bo CROSS JOIN (VALUES
   ('Ethics', '/ˈeθ·ɪks/', 'Đạo đức, luân thường đạo lý', 'Any national law system must be based on — the society’s ethics foundation. — Bất kỳ hệ thống luật pháp nào cũng đều dựa — trên nền tảng đạo đức xã hội.'),
   ('Favorably', '/ˈfeɪ.vər.ə.bəl/', 'Thuận lợi, tốt đẹp', 'Today''s political situation influences our — business favourably — Tình hình chính trị hiện nay ảnh hưởng thuận — lợi đến việc kinh doanh của — chúng ta'),
   ('Financial adviser', '/faɪ næn.ʃəl ˌ ədˈvaɪ.zɚ/', 'Cố vấn tài chính', 'He had been called in as a financial adviser, — he had given his advice and it — had been taken! — Anh ta đã được gọi vào làm cố vấn tài — chính,anh ta đã đưa ra lời khuyên và — điều đó đã được thực hiện!'),
-  ('Gesture', '/ˈdʒes.tʃɚ/', 'Điệu bộ; cử chỉ', 'She made a rude gesture at the other driver. — Cô ấy đã làm một cử chỉ thô lỗ với người lái — xe khác.'),
+  ('Gesture', '/ˈdʒes.tʃɚ/', 'Điệu bộ; cử chỉ', 'She made a rude gesture at the other driver. — Cô ấy đã làm một cử chỉ thô lỗ với người lái — xe khác.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Ngữ pháp & Hoàn thành câu (Part 5–6) · Bài 03', 'B1', 'Đọc Part 5-6', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Ngữ pháp & Hoàn thành câu (Part 5–6) · Bài 03' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('High-quality', '/haɪ ˈkwɑː.lə.ti/', 'Chất lượng cao', 'Consumers are trading up from stores'' own — brands to high-quality garments. — Người tiêu dùng đang buôn bán từ các — thương hiệu riêng của các cửa hàng — đến các sản phẩm may mặc chất lượng cao.'),
   ('Historical', '/hɪˈstɔːr.ɪ.kəl/', 'Có liên quan đến sự kiện của quá khứ', 'Many important historical documents were — destroyed when the library was — bombed. — Nhiều tài liệu lịch sử quan trọng đã bị phá — hủy khi thư viện bị đánh bom.'),
   ('Hopeful', '/ˈhoʊp.fəl/', 'Hy vọng, đầy hy vọng', 'They were hopeful of a successful — agreement — Họ đã hy vọng đạt được một thỏa thuận — thành công.'),
@@ -3164,18 +2141,7 @@ FROM bo CROSS JOIN (VALUES
   ('Keep A from doing', NULL, 'Ngăn chặn A làm gì', 'Try to keep the children from throwing food — all over the floor. — Cố gắng ngăn không cho trẻ em ném đồ ăn — trên sàn nhà.'),
   ('Laboriously', '/ləˈbɔː.ri.əs.li/', 'Cần cù, siêng năng, chăm chỉ', 'He wrote out the list laboriously by hand. — Anh ta đã viết ra danh sách bằng tay một — cách chăm chỉ.'),
   ('Locate', '/loʊˈkeɪt/', 'Có trụ sở ở, nằm ở', 'The five-star hotel will locate on Thuy Van — Beach — Khách sạn năm sao sẽ nằm ở bãi biển Thùy — Vân'),
-  ('Management', '/ˈmæn.ədʒ.mənt/', 'Ban quản lý, ban quản đốc', 'Management has offered staff a three — percent pay increase. — Ban quản lý đã cung cấp cho nhân viên mức — tăng ba phần trăm.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 6 · Hoàn thành đoạn văn (B1)', 'B1', 'TOEIC Part 6 · Hoàn thành đoạn văn', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC Part 6 · Hoàn thành đoạn văn (B1)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('Management', '/ˈmæn.ədʒ.mənt/', 'Ban quản lý, ban quản đốc', 'Management has offered staff a three — percent pay increase. — Ban quản lý đã cung cấp cho nhân viên mức — tăng ba phần trăm.'),
   ('Barely', '/''beəli/', 'Gần như không', 'I got a cold these days; right now I can barely — stand up — Tôi bị cảm lạnh mấy hôm rồi, và hiện tại tôi — gần như không thể đứng dậy'),
   ('Comment', '/''kɔment/', 'Bình luận', 'The plans were sent to the council for — comment — Bản kế hoạch được gửi tới hội đồng để nhận — xét'),
   ('Hesitate', '/''heziteit/', 'Do dự', 'She seems to hesitate, unsure of what to say — Cô ấy có vẻ do dự, không chắc vào những gì — mình nói'),
@@ -3207,10 +2173,308 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 7 · Đọc hiểu văn bản (B1)', 'B1', 'TOEIC Part 7 · Đọc hiểu văn bản', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Tài chính & Vận hành · Bài 01', 'B1', 'Tài chính', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'TOEIC Part 7 · Đọc hiểu văn bản (B1)' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Tài chính & Vận hành · Bài 01' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
+  ('diversify', '/dai''və:sifai/', 'Đa dạng hóa, thay đổi', 'The consultant that we hired recommends that we don''t diversify at this time. — Nhà tư vấn mà chúng tôi thuê khuyên rằng chúng tôi không được thay đổi vào lúc này.'),
+  ('function', '/fʌŋkʃn/', 'Chức năng, nhiệm vụ', 'What is the function of this device? — Chức năng của thiết bị này là gì?'),
+  ('maintain', '/men''tein/', 'Duy trì', 'Combining physical activity with a healthy diet is the best way to maintain a healthy body weight. — Kết hợp hoạt động thể chất với chế độ ăn uống lành mạnh là cách tốt nhất để duy trì trọng lượng cơ thể khỏe mạnh.'),
+  ('obtain', '/əb''tein/', 'Giành được, kiếm được (to acquire)', 'In the second experiment they obtained a very clear result. — Ở thí nghiệm thứ hai, họ đạt được kết quả rất rõ ràng.'),
+  ('prerequisite', '/''pri:''rekwizit/', '(điều/điều kiện) tiên quyết, cần trước hết, đòi hỏi trước hết', 'Here are the prerequisites that you need to purchase before coming to class. — Đây là những thứ đòi hỏi trước hết mà bạn cần phải sắm trước khi vào lớp học.'),
+  ('quality', '/''kwɔliti/', 'Chất lượng, phẩm chất', 'The quality of their clothes has fallen ever since they started using cheaper fabrics to make them. — Chất lượng quần áo của họ đã bị sa sút kể từ khi họ bắt đầu dùng các loại vải rẻ tiền hơn để làm ra chúng.'),
+  ('stationery', '/''steiʃnəri/', 'Đồ dùng văn phòng (giấy để viết và bao thư)', 'We do not have enough stationery, so please order some more. — Chúng ta không có đủ giấy và bao thư, vậy hãy đặt hàng thêm một ít nữa.'),
+  ('calculation', '/,kælkju''leiʃn/', '‹sự/kết quả› tính, tính toán; ‹sự› dự tính, trù liệu', 'According to my calculations, I''ll owe less money on my income taxes this year. — Theo tính toán của tôi, tôi sẽ chịu tiền thuế thu nhập ít hơn trong năm nay.'),
+  ('deadline', '/ˈdedlaɪn/', 'Thời hạn chót', 'The deadline for paying this years''s taxes is just two weeks away. — Hạn chót cho việc nộp thuế cho năm nay chỉ còn cách 2 tuần.'),
+  ('fill out', '/A/', 'Hoàn tất, hoàn thành; điền vào (cho đầy đủ)', 'I usually ask someone to help me fill out my tax form. — Tôi thường đề nghị ai đó giúp tôi điền vào các biểu mẫu thuế cho tôi.'),
+  ('give up', '/ɡˈɪv ˈʌp/', 'Bỏ, từ bỏ, thôi; tạm dừng; đầu hàng', 'Ms. Gomez is so optimistic that she never wants to give up. — Cô Gomez lạc quan đến nỗi chưa bao giờ muốn bỏ cuộc.'),
+  ('joint', '/dʒɔint/', 'Chung, cùng', 'They were joint owners of the house (= they owned it together). — Họ là chủ sở hữu chung của ngôi nhà (= họ sở hữu nó với nhau).'),
+  ('owe', '/ou/', 'Nợ, mắc nợ, mang ơn', 'I owe Janet ten pounds. — Tôi nợ Janet 10 bảng.'),
+  ('preparation', '/,prepə''reiʃn/', '‹sự› chuẩn bị, sửa soạn', 'They are making preparations for war. — Họ đang chuẩn bị cho chiến tranh.'),
+  ('refund', '/ri:''fʌnd/', '(n) sự trả lại tiền', 'With the tax refund, we bought two plane tickets. — Với số thuế được hoàn, chúng tôi đã mua hai vé máy bay.'),
+  ('spouse', '/spauz/', 'Chồng, vợ', 'My spouse prepares the tax return for both of us. — Vợ/chồng tôi chuẩn bị bản khai báo thuế cho cả hai chúng tôi.'),
+  ('withhold', '/wi ''hould/', 'Giấu, kìm lại, giữ lại', 'Do not withhold any information from your accountant or he will not be able to prepare your tax form correctly. — Đừng giấu diếm bất kỳ thông tin nào với người kế toán của bạn kẻo không anh ta không thể chuẩn bị biểu mẫu thuế cho bạn chính xác được.'),
+  ('accounting', '/ə''kauntiɳ/', 'Công việc kế toán', 'Good accounting is needed in all businesses. — Việc kế toán tốt là cần thiết cho mọi công việc làm ăn.'),
+  ('accountant', '/əˈkaʊnt(ə)nt/', 'Kế toán viên', 'He is not sure if he owes tax on this, but is meeting his accountant this week to discuss the issue. — Ông ấy không chắc nếu ông nợ thuế về điều này, nhưng sẽ gặp kế toán của mình trong tuần này để thảo luận về vấn đề này.'),
+  ('build up', '/''bildʌp/', 'Xây dựng dần lên', 'The firm has to build up a solid reputation for itself. — Công ty phải xây dựng dần lên danh tiếng vững chắc cho chính mình.'),
+  ('debt', '/det/', 'Nợ, món nợ', 'The banks are worried about your increasing debt. — Các ngân hàng lo lắng về khoản nợ đang gia tăng của anh.'),
+  ('outstanding', '/aut''stændiɳ/', 'Còn tồn tại, chưa giải quyết xong, chưa trả nợ', 'She has outstanding debts of over £500. — Cô ấy còn khoản nợ hơn 500 triệu bảng Anh.'),
+  ('profitably', '/ˌprɒfɪtəˈbɪləti/', 'Có lợi, có ích, sinh lãi, sinh lợi', 'We invested in the stock market profitably. — Công ty đã đầu tư sinh lợi vào thị trường chứng khoán.'),
+  ('reconcile', '/''rekənsail/', 'Chỉnh lý, làm cho phù hợp/nhất trí, hòa giải', 'The accountant found the error when she reconcile the account. — Nhân viên kế toán tìm ra lỗi khi cô ấy chỉnh lý tài khoản (sửa lại tài khoản cho đúng).'),
+  ('turnover', '/ˈtɜːnəʊvə(r)/', 'Doanh số, doanh thu', 'An annual turnover of $75 million. — Doanh thu hàng năm là $ 75.000.000.'),
+  ('burden', '/''bə:dn/', 'Gánh nặng', 'I never consider looking after my elderly parents as a burden, but a token of gratitude. — Tôi không bao giờ coi việc chăm sóc bố mẹ già là một gánh nặng, mà coi đó là biểu hiện của lòng biết ơn.'),
+  ('commonly', '/''kɔmənli/', 'Thường thường, thông thường', 'The restaurants in this area commonly serve office workers and are only open during the week. — Nhà hàng trong khu này thường phục vụ nhân viên văn phòng và thường mở cửa suốt tuần.'),
+  ('delivery', '/dɪˈlɪvəri/', 'Sự giao hàng, sự phân phối', 'The caterer hired a courier to make the delivery. — Nhà cung cấp thực phẩm đã thuê một người đưa tin để thực hiện việc giao hàng.'),
+  ('fall to', '/fɔːl tuː/', 'Trở thành trách nhiệm của', 'The tasks of preparing the meal fall to the assistant chef when the chief chef was ill. — Nhiệm vụ nấu ăn rơi vào tay của phụ bếp khi mà người đầu bếp bị bệnh.'),
+  ('individual', '/,indi''vidjuəl/', 'Cá nhân, riêng biệt', 'We had the delivery man mark the contents of each individual order. — Chúng tôi đã được người giao hàng đánh dấu nội dung cho mỗi đơn hàng riêng biệt.'),
+  ('narrow', '/''nærou/', 'Thu hẹp, co lại', 'This restaurant delivers only pizza and sandwiches, so that certainly narrows down the choices. — Nhà hàng này chỉ giao hàng pizza và sandwich, hẳn nhiên là đã làm thu hẹp các chọn lựa.'),
+  ('pick up', '/''pikʌp/', 'Đón (ai đó)', 'I''ll pick you up at five o''clock. — Tôi sẽ đón bạn lúc 5 giờ.'),
+  ('settle', '/''setl/', 'Ngồi, đậu, bố trí, định cư, làm ăn sinh sống; giải quyết, hòa giải, dàn xếp', 'We settle the bill with the cashier. — Chúng tôi thanh toán hóa đơn với người thủ quỹ.'),
+  ('accurately', '/ˈækjərət/', '‹một cách› chính xác, đúng đắn, xác đáng', 'The teacher evaluates student''s ability accurately. — Giáo viên đánh giá chính xác khả năng của học sinh.'),
+  ('carrier', '/''kæriə/', '‹người/công ty› vận chuyển, vận tải', 'Lou, our favorite carrier, takes extra care of our boxes marked ''fragile''. — Lou, người vận chuyển ưa thich của chúng tôi, đã phải cẩn thận hơn thường lệ với những cái hộp của chúng tôi có dán nhãn "Dễ vỡ".'),
+  ('fulfill', '/ful''fil/', 'Thực hiện, thi hành; hoàn thành, làm tròn', 'I fulfilled my promise to treat him to dinner. — Tôi đã thực hiện lời hứa của mình là đãi cậu ấy bữa tối.'),
+  ('catalog', '/ˈkat(ə)lɒg/', 'Phân thành từng mục', 'Ellen cataloged the complaints according to severity. — Ellen chia thành từng mục các lời phàn nàn tùy theo tính nghiêm trọng.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Tài chính & Vận hành · Bài 02', 'B1', 'Tài chính', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Tài chính & Vận hành · Bài 02' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
+  ('integral', '/''intigrəl/', 'Cần thiết, không thể thiếu', 'The battery is an integral part of a watch and without it you would not know the time. — Pin là một phần không thể thiếu của đồng hồ và nếu không có nó bạn sẽ không biết được thời gian.'),
+  ('minimize', '/''minimaiz/', 'Giảm thiểu, tối thiểu hóa', 'The authority must find urgent solutions to minimize pollution. — Chính quyền phải tìm giải pháp cấp bách để giảm thiểu tối đa ô nhiễm.'),
+  ('inventory', '/in''ventri/', '‹sự/bản› kiểm kê hàng hóa', 'The store closes one day a year so that the staff can take inventory of the stockroom. — Cửa hàng đóng cửa 1 ngày mỗi năm để cho nhân viên có thể thực hiện kiểm kê kho hàng.'),
+  ('on hand', '/ɒn hænd/', 'Có thể dùng được, có sẵn', 'Do you have any aspirin on hand? — Bạn có sẵn viên thuốc aspirin nào không vậy?'),
+  ('supply', '/sə''plai/', '‹sự/đồ/nguồn/_› dự trữ, tiếp tế cấp', 'By making better use of our supply, we can avoid ordering until next month. — Bằng cách dùng tốt hơn đồ dự trữ của mình, chúng tôi khỏi phải đặt hàng cho đến tháng tới.'),
+  ('charge', '/tʃɑːdʒ/', 'Tính phí', 'What did they charge for the repairs? — Họ đã tính phí gì cho việc sửa chữa?'),
+  ('discount', '/ˈdɪskaʊnt/', 'Sự giảm giá', 'Do you get a discount if you pay in cash? — Bạn có được sự giảm giá nếu trả bằng tiền mặt không?'),
+  ('efficient', '/i''fiʃənt/', 'Có hiệu quả, có hiệu suất, có năng suất (cao)', 'The accountant was so efficient in processing the customer receipts that she had the job done before lunch. — Nhân viên kế toán làm việc hiệu quả trong việc xử lý các hóa đơn khách hàng đến nỗi cô ta đã hoàn tất công việc trước bữa trưa.'),
+  ('rectify', '/''rektifai/', 'Sửa cho đúng, sửa cho ngay', 'Embarrassed at his behavior, he rectified the situation by writing a letter of apology. — Xấu hổ về thái độ của mình, anh ta đã sửa chữa tình huống bằng cách viết thư tạ lỗi.'),
+  ('balance', '/''bæləns/', 'Quyết toán', 'It took him over an hour to balance his checkbook. — Nó lấy mất của anh hơn một tiếng đồng hồ để quyết toán tập chi phiếu.'),
+  ('cautiously', '/ˈkɔːʃəsli/', '‹một cách› thận trọng, cẩn thận', 'Act cautiously when signing contracts and read them thoroughly first. — Hành động thận trọng khi ký các hợp đồng và trước hết hãy đọc chúng kỹ lưỡng.'),
+  ('deduct', '/di''dʌkt/', 'Lấy đi, trừ đi, khấu trừ', 'By deducting the monthly fee from her checking account, Yi was able to make her account balance. — Do việc khấu trừ tiền thù lao hàng tháng vào tài khoản vãng lai, Yi đã có thể thực hiện cân bằng thu chi tài khoản của mình.'),
+  ('dividend', '/''dividend/', 'Tiền lãi cổ phần, tiền được cuộc, cái bị chia, số bị chia (toán)', 'The dividend was calculated and distributed to the group. — Cổ tức được tính toán và phân bổ theo nhóm.'),
+  ('down payment', '/daʊn ˈpeɪmənt/', 'Phần tiền trả trước ban đầu', 'By making a large down payment, the couple saved a great deal in mortgage interest. — Bằng việc trả trước một phần lớn, đôi vợ chồng tiết kiệm được một khoản lãi cầm cố cao.'),
+  ('restricted', '/ris''triktid/', 'Bị hạn chế, bị giới hạn', 'Access to the safe deposit box vault is restricted to key holders. — Việc vào hầm két bạc được hạn chế trong những người giữ chìa khóa.'),
+  ('signature', '/''signitʃə/', 'Chữ ký, ký hiệu, dấu hiệu', 'The customer''s signature was kept on file for identification purposes. — Chữ ký của khách hàng được lưu trên file nhằm mục đích nhận dạng.'),
+  ('take out', '/A/', 'Rút (tiền)', 'When can I take money out of bank? — Khi nào tôi có thể rút tiền khỏi ngân hàng'),
+  ('transaction', '/træn''zækʃn/', 'Sự giao dịch, công việc kinh doanh', 'Banking transaction will appear on your monthly statement. — Giao dịch ngân hàng sẽ xuất hiện trong thông báo tài khoản ngân hàng mỗi tháng.'),
+  ('commit', '/kə''mit/', 'Gửi, giao, giao phó, ủy nhiệm, ủy thác', 'It is a good idea to commit a certain percentage of your income to investments. — Ý tưởng tốt là đem một vài % nào đó thu nhập của bạn để đầu tư.'),
+  ('conservative', '/kən''sə:vətiv/', 'Bảo thủ', 'My brother is the most conservative person in my family. He always thinks that his idea is right. — Em trai của tôi là người bảo thủ nhất trong gia đình. Em ấy lúc nào cũng nghĩ rằng quan điểm của em ấy là đúng.'),
+  ('fund', '/fʌnd/', 'Quỹ (tiết kiệm hoặc dùng cho một hoạt động cụ thể)', 'We subscribe to the charity fund. — Chúng tôi quyên góp cho quỹ từ thiện.'),
+  ('invest', '/in''vest/', 'Đầu tư', 'Don''t invest all of your time in just one project. — Đừng đầu tư tất cả thời gian của bạn vào chỉ một dự án.'),
+  ('portfolio', '/pɔ:t''fouljou/', 'Danh mục đầu tư, danh sách vốn đầu tư (của 1 cty, ngân hàng...)', 'Investors are advised to have diverse portfolios. — Nhà đầu tư được khuyên nên có nhiều danh mục đầu tư khác nhau.'),
+  ('pull-out', '/ˈpʊl aʊt/', 'Rút ra, rút khỏi', 'The pull-out of the bank has left the company without financing. — Sự rút lui của ngân hàng đã để mặc cho công ty không còn tài chính.'),
+  ('resource', '/rɪˈsɔːs/', 'Nguồn, nguồn lực', 'The most important factor for developing the economy is human resources. — Yếu tố quan trọng nhất để phát triển kinh tế là nguồn nhân lực.'),
+  ('wisely', '/waɪz/', 'Khôn ngoan, từng trải, thông thái, uyên bác', 'If you invest wisely, you will be able to retire early. — Nếu anh đầu tư khôn ngoan, anh sẽ có thể về hưu sớm.'),
+  ('desire', '/di''zaiə/', 'Thèm muốn, khao khát, ao ước', 'We desire to have our own home. — Chúng tôi ao ước có ngôi nhà riêng.'),
+  ('forecast', '/fɔ:''kɑ:st/', 'Dự báo, dự đoán, đoán trước', 'Analysts forecast a strong economic outlook. — Các nhà phân tích dự báo một viễn cảnh kinh tế sung sức.'),
+  ('level', '/''levl/', 'Cấp, cấp bậc, trình độ', 'We have never had an accountant work at such a sophisticated level before. — Trước đây chúng tôi không bao giờ có một nhân viên kế toán làm với trình độ tinh vi đến thế.'),
+  ('realistic', '/riə''listik/', 'Hiện thực, thực tế', 'Stefano found that an accurate accounting gave him a realistic idea of his business''s financial direction. — Stefano thấy rằng công việc kế toán chính xác đã cho anh một ý niệm thực tế về việc quản trị tài chính trong công việc của mình.'),
+  ('typically', '/ˈtɪpɪkli/', 'Tiêu biểu, điển hình', 'Office expenses typically include such things as salaries, rent, and office supplies. — Các chi phí văn phòng bao gồm tiêu biểu những thứ như là: tiền lương, tiền thuê và đồ dùng dự trữ văn phòng.'),
+  ('discrepancy', '/dis''krepənsi/', '‹sự› khác nhau, trái ngược nhau', 'We easily explained the discrepancy between the two destiny. — Chúng tôi dễ dàng giải thích sự khác nhau giữa 2 số phận.'),
+  ('liability', '/,laiə''biliti/', 'Nguy cơ, điều gây khó khăn trở ngại', 'The slippery steps were a terrible liability for the store. — Những bậc thềm trơn trượt là một nguy cơ tệ hại cho cửa hàng.'),
+  ('reflection', '/rɪˈflekʃn/', '‹sự› phản chiếu, phản xạ, hình ảnh', 'She saw her reflection in the mirror. — Cô ấy nhìn ảnh của mình ở trong gương.'),
+  ('scan', '/skæn/', 'Xem lướt, xem qua', 'He scanned through the newspaper over breakfast. — Anh ấy đã xem qua tờ báo trong lúc ăn sáng.'),
+  ('tedious', '/''ti:djəs/', 'Chán ngắt, tẻ nhạt, nhạt nhẽo, buồn tẻ', 'Counting merchandise all weekend is the most tedious job I can imagine. — Kiểm đếm hàng suốt kỳ nghỉ cuối tuần là một công việc tẻ nhạt nhất tôi có thể hình dung.'),
+  ('verify', '/''verifai/', 'Kiểm tra lại, thẩm tra, xác minh', 'We have no way of verifying his story. — Chúng tôi không có cách nào để xác minh câu chuyện của anh ấy.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Công sở & Giao tiếp · Bài 01', 'B1', 'Công sở', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng Công sở & Giao tiếp · Bài 01' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
+  ('conform', '/kən''fɔ:m/', 'Làm cho phù hợp, làm cho thích hợp', 'Our safety standards conform to those established by the government. — Các tiêu chuẩn an toàn của chúng tôi phù hợp với những tiêu chuẩn được thiết lập bởi chính phủ.'),
+  ('defect', '/di''fekt/', 'Khuyết điểm, sai sót', 'Because of a defect in cable, the phone was returned. — Vì một lỗi ở dây cáp nên chiếc điện thoại đã được trả lại.'),
+  ('garment', '/''gɑ:mənt/', 'Quần áo', 'Portland garment factory was established in 2008. — Nhà máy may ở Portland (tiểu bang của Mỹ) đã được thành lập năm 2008.'),
+  ('perceptive', '/pə''septiv/', 'Nhận thức được, cảm giác được, cảm thụ được', 'It takes a perceptive person to be a good manager. — Phải là một người có khả năng cảm nhận mới trở thành một nhà quản lý tốt.'),
+  ('repel', '/ri''pel/', 'Làm khó chịu', 'Faulty products repel repeat customers. — Những sản phẩm lỗi lại gây khó chịu cho khách hàng.'),
+  ('take back', '/teɪk bæk/', 'Lấy lại, mang trở lại', 'The quality inspector took the shoddy work back to the assembly line to confront the workers. — Thanh tra chất lượng đem sản phẩm xấu trở lại dây chuyền lắp ráp để đối chất với công nhân.'),
+  ('throw out', '/θrəʊ aʊt/', 'Vứt bỏ, đuổi đi', 'You''ll be thrown out if you don''t pay the rent. — Bạn sẽ được đuổi ra nếu bạn không trả tiền thuê nhà.'),
+  ('uniformly', '/ˈjuːnɪfɔːmli/', 'Đồng đều thống nhất, không thay đổi', 'The principles were applied uniformly across all the departments. — Các nguyên tắc được áp dụng thống nhất trên tất cả các phòng ban.'),
+  ('wrinkle', '/''riɳkl/', '‹vếp/nếp› nhăn, nhàu', 'A wrinkle in the finish can be repaired more economically before a sale than after. — Một vết nhăn trong (sản phẩm) hoàn chỉnh thì có thể sửa chữa trước khi bán có giá hơn là sau đó.'),
+  ('appeal', '/əˈpiːl/', 'Sức hấp dẫn, lôi cuốn', 'A restaurant with good food and reasonable prices has a lot of appeal. — Một nhà hàng có thức ăn ngon và giá cả phải chăng có sức hút rất mạnh.'),
+  ('compromise', '/''kɔmprəmaiz/', 'Sự thoả hiệp', 'After lengthy talks the two sides finally reached a compromise. — Sau cuộc đàm phán kéo dài hai bên cuối cùng đã đạt đến một thỏa hiệp.'),
+  ('daringly', '/ˈdeərɪŋli/', 'Táo bạo, cả gan, phiêu lưu, dũng cảm (bravely)', 'We daringly ordered the raw squid. — Chúng tôi cả gan gọi món mực sống.'),
+  ('guide', '/gaɪd/', 'Hướng dẫn viên, sách hướng dẫn', 'I don''t know where to go, so why don''t we consult the guide. — Tôi không biết đi đâu, vậy thì sao chúng ta không hỏi ý kiến hướng dẫn viên.'),
+  ('majority', '/mə''dʤɔriti/', 'Phần lớn, đa số', 'The majority of the group wanted to try the new Chinese restaurant. — Phần lớn nhóm muốn đi ăn thử ở nhà hàng Trung Quốc mới.'),
+  ('rely', '/ri''lai/', 'Dựa vào, tin cậy', 'I seldom rely on the restaurant reviews in the paper when choosing a restaurant. — Tôi hiếm khi tin vào bài đánh giá nhà hàng ở trên báo mỗi khi chọn lựa một nhà hàng.'),
+  ('secure', '/sɪˈkjʊər/', 'Chắc chắn, an toàn', 'At last they were able to feel secure about the future. — Cuối cùng, họ đã có thể cảm thấy chắc chắn về tương lai.'),
+  ('subjective', '/səb''dʤektiv/', 'Chủ quan', 'The reviews in this guidebook are highly subjective, but fun to read. — Những bài đánh giá trong sách hướng dẫn này rất là chủ quan, nhưng đọc cũng vui.'),
+  ('Arrange', '/əˈreɪn(d)ʒ/', 'Sắp xếp', 'She had just finished arranging the flowers — Cô ấy mới sắp xếp những bông hoa xong'),
+  ('Equipment', '/ɪˈkwɪpm(ə)nt/', 'Thiết bị', 'Suppliers of office equipment — Những nhà cung cấp thiết bị văn phòng'),
+  ('Fountain', '/ˈfaʊntɪn/', 'Vòi phun nước', 'He sat by the fountain in the garden in the — center of the school — Anh ấy đã ngồi bên cạnh vòi phun nước — trong vườn ở giữa trường'),
+  ('Lie', '/lʌɪ/', 'Nằm', 'She is tired of lying on the bed all day in the — hospital — Cô ấy đã chán việc nằm trên giường bệnh — cả ngày rồi'),
+  ('Plug', '/plʌɡ/', 'Nút lại, chặn lại', 'Somewhere in the pipes there is a plug of — ice blocking the flow — Đâu đó trong đường ống có một cục đá làm — chặn dòng nước chảy'),
+  ('Remove', '/rɪˈmuːv/', 'Loại bỏ', 'She sat down to remove her make-up — Cô ấy ngồi xuống để tẩy lớp trang điểm đi'),
+  ('Server', '/ˈsəːvə/', 'Người hầu bàn', 'I now work at a café as a food server to — support my family — Giờ tôi làm phục vụ tại quán cà phê để hỗ — trợ gia đình mình'),
+  ('Backpack', '/ˈbakpak/', 'Ba lô', 'He is carrying a Zara''s backpack — Anh ấy đang đeo một chiếc ba lô của hãng — Zara'),
+  ('Ladder', '/ˈladə/', 'Cái thang', 'I need a tall step ladder to change a light — bulb — Tôi cần một cái thang cao để đổi cái bóng — đèn mới'),
+  ('Mount', '/maunt/', 'Núi', 'Mount Everest is recorded as the tallest — mount in the world — Núi Everest được ghi nhận là núi cao nhất — thế giới'),
+  ('Rearrange', '/riːəˈreɪn(d)ʒ/', 'Sắp xếp lại', 'She rearranged her skirt as she sat back in — her chair — Cô ấy chỉnh sửa lại váy khi ngồi xuốn ghế'),
+  ('Transport', '/''trænspɔ:t/', 'Vận chuyển', 'The transport of passengers and goods — Sự vận chuyển hành khách và hàng hoá'),
+  ('Vehicle', '/''vi:ikl/', 'Xe cộ', 'The increase of vehicles in HCMC makes — traffic become more and more crowded — Sự gia tăng xe cộ ở TP.HCM làm giao — thông ngày càng trở nên đông đúc'),
+  ('Bracelet', '/´breislit/', 'Vòng tay', 'He also has a silver ring on his right hand — and a silver bracelet — Anh ấy luôn đeo một chiếc nhẫn bạc và một — chiếc vòng bạc bên tay phải')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Công sở & Giao tiếp · Bài 02', 'B1', 'Công sở', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng Công sở & Giao tiếp · Bài 02' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
+  ('Leave', '/li:v/', 'Rời đi', 'She is going to leave London on August 8th — Cô ấy dự định rời London vào ngày 8 tháng — 11'),
+  ('Brick', '/brɪk/', 'Gạch', 'He mixed the sand with clay to form bricks — Anh ấy trộn cát với đất sét để tạo thành — gạch'),
+  ('Distribute', '/dis''tribju:t/', 'Phân bổ, phân phát', 'The goods are then distributed to the — wholesalers — Hàng hóa sau đó sẽ được phân bổ cho các — nhà bán sỉ'),
+  ('Luggage', '/''lʌgiʤ/', 'Hành lý', 'The maximum weigh of hand luggage is — 7kg — Trọng lượng lớn nhất của hành lý xách tay — là 7kg'),
+  ('Trim', '/trim/', 'Cắt, tỉa', 'The boy is trying to trim his bread for the — frist time — Chàng trai đang cố tỉa râu lần đầu'),
+  ('Exit', '/´egzit/', 'Lối ra, cửa ra', 'You must know clearly where the — emergency exit of the buliding is — Bạn phải biết rõ cửa thoát hiểm khẩn cấp — của tòa nhà ở đâu'),
+  ('Sort', '/sɔ:t/', 'Phân loại', 'The workers are sorting out the different — size of watermelon — Những người công nhân đang phân loại các — loại kích cỡ dưa hấu khác nhau'),
+  ('Cancel', '/´kænsəl/', 'Hủy', 'She cancelled the orders for the goods last — month — Cô ấy đã hủy đơn đặt hàng tháng trước'),
+  ('Practical', '/ˈpræktɪkəl/', 'Thực tế, thiết thực', 'A number of alternative more practical — methods have been suggested — Một số lượng các giải pháp thay thế thiết — thực đã được gợi ý'),
+  ('Proposal', '/prə''pouzl/', 'Sự đề nghị, đề xuất', 'The custumers service sent a proposal to — offer a discount to regular customers — Phòng chăm sóc khách hàng gửi một đề — nghị giảm giá cho các khách hàng thân — thiết'),
+  ('Publisher', '/´pʌbliʃə/', 'Nhà xuất bản', 'The ceremony celebrates the nation''s — favourite books, authors and publishers. — Buổi tiệc chúng mừng các cuốn sách, nhà — văn và nhà xuất bản được yêu thích trên — toàn quốc'),
+  ('Upstairs', '/´ʌp´stɛəz/', 'Lầu trên, tầng trên', 'Jane walked upstairs and didn''t turn back — Jane lên lầu và không quay trở lại'),
+  ('Afford', '/ə''fɔ:d/', 'Có đủ khả năng', 'I couldn''t afford to pay €45 a week out of — the money I get — Tôi không có khả năng trả 45 euro một — tuần, điều này vượt quá số tiền tôi có'),
+  ('Announce', '/ə´nauns/', 'Thông báo', 'He announced his retirement from — international football — Ông ấy thông báo nghỉ hưu từ liên đoàn — bóng đá thế giới'),
+  ('Annual', '/''ænjuəl/', 'Hằng năm', 'He hopes that this tournament can become — an annual event — Anh ấy hi vọng rằng giải đấu này sẽ trở — thành một sự kiện tổ chức hằng năm'),
+  ('Participate', '/pɑ:''tisipeit/', 'Tham dự', 'I enjoy participate in extracuricular activities — at school — Tôi thích tham gia các hoạt động ngoại — khóa ở trường'),
+  ('Property', '/property/', 'Tài sản', 'The stolen property was not recovered — Tài sản bị đánh cắp không được phục hồi — lại'),
+  ('Relaxing', '/ri''læksiɳ/', 'thư giãn', 'Relaxing is the best way to reduce stress — Thư giãn là cách tốt nhất để giảm áp lực'),
+  ('Through', '/θru:/', 'đến cùng, hết', 'I have gone through with work — Tôi đã hoàn thành công việc tới cùng'),
+  ('Approve', '/ə''pru:v/', 'Chấp nhận, tán thành', 'The Prime Minister approved the request — on 9 February 1962 — Thủ tướng đã chấp thuận lời đề nghị vào — ngày 9/2/1962'),
+  ('Deliver', '/di''livə/', 'Vận chuyển', 'The parcel was delivered to his house — yesterday — Bưu kiện đã được gửi tới nhà anh ấy hôm — qua'),
+  ('Maintenance', '/''meintinəns/', 'Bảo quản, duy trì', 'By following a good care and maintenance — programme this situation can be delayed for — many years — Tuân theo những chăm sóc đặc biệt và quy — trình bảo quản thì tình trạng này có thể — được hoãn lại trong vài năm'),
+  ('Talk', '/tɔ:k/', 'Nói', 'Jane begins to talk about her career — Jane bắt đầu nói về sự nghiệp của cô ấy'),
+  ('Central', '/''sentrəl/', 'Trung tâm, trung ương', 'Elio is the central figure in a novel — Elio là nhân vật trung tâm trong cuốn tiểu — thuyết'),
+  ('Department', '/di''pɑ:tmənt/', 'Bộ phận', 'They came from five departments of the — University of Vienna and one department of — the University of Salzburg — Họ đến từ 5 bộ phận của Đại học Vienna và — một bộ phận của Đại học Salzburg'),
+  ('Gym', '/ʤim/', 'Phòng tập thể dục', 'I''m on my way going to the gym — Tôi đang trên đường đến phòng tập'),
+  ('Increase', '/''inkri:s/', 'Gia tăng', 'We are aiming to increase awareness of — social issues — Chúng tôi nhắm tới việc gia tăng nhận thức — về các vấn đề xã hội'),
+  ('Package', '/''pækidʤ/', 'Đóng gói', 'Choose products which are packaged in — recyclable materials — Chọn những sản phẩm mà được đóng gói — bằng những vật liệu có thể tái chế'),
+  ('Passport', '/''pɑ:swə:d/', 'Mật mã', 'If you don''t know the password you can''t — come in — Nếu bạn không biết mật mã thì bạn không — thể vào'),
+  ('Past', '/pɑ:st/', '(n) Quá khứ (v) Đã qua', 'His pain pasted now — Cơn đau của anh ấy đã qua rồi'),
+  ('Patient', '/''peiʃənt/', 'Bệnh nhân', 'Many patients in the hospital were more ill — than she was — Rất nhiều bệnh nhân tại bênh viện này — bệnh còn nặng hơn cô ấy đã từng')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Văn phòng & Nhân sự · Bài 01', 'B1', 'Văn phòng', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Văn phòng & Nhân sự · Bài 01' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
+  ('basis', '/''beisis/', 'Nền tảng, cơ sở, căn cứ', 'The manager didn''t have any basis for firing the employee. — Người trưởng phòng không có bất kỳ cơ sở nào cho việc sa thải người nhân viên.'),
+  ('benefit', '/''benifit/', 'Lợi ích', 'The discovery of oil brought many benefits to the country. — Việc phát hiện ra dầu hỏa mang đến nhiều lợi ích cho đất nước đó.'),
+  ('negotiate', '/ni''gouʃieit/', 'Thương lượng, đàm phán, điều đình', 'You must know what you want and what you can accept when you negotiate a salary. — Anh phải biết mình muốn gì và mình có thể chấp nhận gì khi thương lượng về lương bổng.'),
+  ('vested', '/''vestid/', 'Được trao, được ban', 'The day that Ms. Weng became fully vested in the retirement plan, she gave her two weeks'' notice. — Ngày mà bà Weng được trao đầy đủ kế hoạch nghỉ hưu, bà đã nhận thông báo trước 2 tuần.'),
+  ('be aware of', '/bi: ə''weə əv/', 'Am hiểu, biết', 'Are you aware of the new employee''s past work history? — Anh có biết về lịch sử làm việc trước đây của người nhân viên mới không?'),
+  ('as needed', '/az niːdɪd/', 'Lúc cần thiết', 'The service contract states that repairs will be made on a basis as needed. — Hợp đồng dịch vụ nói rằng việc sửa chữa sẽ được thực hiện dựa trên cơ sở lúc cần thiết.'),
+  ('be in charge of', '/bi: ɪn tʃɑːdʒ əv/', 'Chịu trách nhiệm về', 'He appointed someone to be in charge of maintaining a supply of paper in the fax machine. — Ông ấy chọn người nào đó chịu trách nhiệm duy trì việc cung cấp giấy cho máy fax.'),
+  ('capacity', '/kə''pæsiti/', 'Sức chứa, dung tích', 'The new conference room is much larger and has a capacity of one hundred people. — Phòng họp mới thì lớn hơn nhiều (phòng cũ) và có khả năng chứa được một trăm người.'),
+  ('durable', '/ˈdjʊərəbl/', 'Bền, lâu', 'These chairs are more durable than the first ones we looked at. — Những cái ghế này bền hơn nhiều những cái ghế đầu tiên mà chúng ta đã thấy.'),
+  ('provider', '/prəˈvaɪdə(r)/', 'Nhà cung cấp', 'The department was extremely pleased with the service they received from the phone provider. — Bộ phận hết sức hài lòng với dịch vụ mà họ nhận được từ nhà cung cấp dịch vụ điện thoại.'),
+  ('recur', '/ri''kə:/', 'Tái diễn, lặp đi lặp lại', 'The managers did not want that particular error to recur. — Các trưởng phòng không muốn những lỗi cá biệt đó lại tái diễn.'),
+  ('reduction', '/ri''dʌkʃn/', 'Sự giảm, thu nhỏ', 'The outlet store gave a 20 percent reduction in the price of the shelves and bookcases. — Cửa hàng tiêu thụ đã giảm giá 20% với các kệ sách và tủ sách.'),
+  ('stay on top of', '/steɪ ɒn tɒp əv/', 'Nắm bắt tình hình', 'In this industry, you must stay on top of current developments. — Trong ngành công nghiệp này, anh phải nắm bắt được tình hình về các diễn biến hiện tại.'),
+  ('conduct', '/''kɔndəkt/', 'Tiến hành, cư xử', 'Interviews were conducted over a period of three weeks. — Các cuộc phỏng vấn được tổ chức trong suốt giai đoạn kéo dài 3 tuần.'),
+  ('generate', '/''dʤenəreit/', 'Làm ra, tạo ra, phát ra', 'The new training program generated a lot of interest among employees. — Chương trình huấn luyện mới đã tạo ra nhiều lợi ích cho mỗi nhân viên.'),
+  ('hire', '/''haiə/', 'Thuê, mướn; tiền trả công', 'She was hired after her third interview. — Cô ta đã được thuê sau lần phỏng vấn thứ ba.'),
+  ('keep up with', '/kiːp ʌp wɪð/', 'Theo kịp, bắt kịp, đạt cho bằng được', 'Employees are encouraged to take courses in order to keep up with new developments. — Nhân viên được khuyến khích tham dự các khóa đào tạo để theo kịp sự phát triển mới.'),
+  ('look up to', '/lʊk ʌp tuː/', 'Tôn kính, kính trọng, khâm phục', 'Staff members look up to the director because he has earned their respect over the years. — Tập thể nhân viên tôn kính người giám đốc vì ông đã được hưởng sự kính trọng của họ suốt những năm qua.'),
+  ('on track', '/ɒn trak/', 'Theo dõi, đi tìm', 'They''re on track to make record profits — Họ đi tìm cách để tạo ra lợi nhuận đột phá.'),
+  ('reject', '/''ri:dʤekt/', 'Đồ thừa, đồ bỏ, phế phẩm', 'We put the rejects in this box. — Chúng tôi để những phế phẩm vào trong hộp này.'),
+  ('set up', '/''setʌp/', 'Thiết lập, tạo dựng', 'You should set up a time and place for the meeting and then inform everyone who is involved. — Bạn nên thiết lập một thời gian và địa điểm cho cuộc họp và sau đó thông báo cho tất cả những người có liên quan.'),
+  ('be ready for', NULL, 'Sẵn sàng cho', 'Thanks to her careful research, the applicant felt that she was ready for the interview with the director of the program. — Nhờ sự nghiên cứu cẩn thận của mình, người xin việc thấy rằng cô ta đã sẵn sàng cho cuộc phỏng vấn với người giám đốc của chương trình.'),
+  ('call in', '/A/', 'Yêu cầu, mời tới', 'The HR manager called in all the qualified applicants for a 2nd interview. — Giám đốc nhân sự mời tất cả các ứng viên đủ điều kiện cho một cuộc phỏng vấn lần 2.'),
+  ('confidence', '/''kɔnfidəns/', 'Sự tin tưởng, sự tin cậy', 'I have confidence in Mai because she is my close friend. — Tôi tin tưởng Mai vì cô ấy là bạn thân của tôi.'),
+  ('constantly', '/''kɔnstəntli/', 'Luôn luôn, liên tục, liên miên', 'The company is constantly looking for highly trained employees. — Công ty không ngừng tìm kiếm những nhân viên được đào tạo tốt.'),
+  ('follow up', '/fˈɒləʊ ˈʌp/', '(v) theo sau, bám riết', 'Always follow up an interview with a thank-you note — Luôn bám sát một cuộc phỏng vấn với một lá thư cám ơn ngắn.'),
+  ('hesitant', '/''hezitənt/', 'Do dự, lưỡng lự, ngập ngừng', 'Marla was hesitant about negotiating a higher salary. — Marla lưỡng lự về việc thương lượng một mức lương cao hơn.'),
+  ('present', '/pri''zent/', 'Đưa ra, bày tỏ, giới thiệu', 'He presented the report to his colleagues at the meeting. — Anh ta đã trình bày bản báo cáo của mình với đồng nghiệp ở cuộc họp.'),
+  ('adjacent', '/ə''dʤeizənt/', 'Kế bên, liền kề, sát cạnh', 'My office is adjacent to the receptionist area on the third floor. — Văn phòng của tôi ở bên cạnh khu vực tiếp tân ở tầng ba.'),
+  ('collaboration', '/kə,læbə''reiʃn/', 'Sự cộng tác, hợp tác', 'We believe that it was our collaboration that enabled us to achieve such favorable results. — Chúng ta tin rằng sự hợp tác của chúng ta cho phép đạt được những kết quả có lợi đến thế.'),
+  ('conducive', '/kənˈdjuːsɪv/', 'Có ích, có lợi', 'The soft lights and music were conducive to a relaxed atmosphere. — Các đèn chiếu sáng nhẹ và nhạc sẽ có ích cho một bầu không khí thoải mái.'),
+  ('disruption', '/dis''rʌpʃn/', '‹sự› gián đoạn', 'The accident on the main road through town is causing widespread disruption for motorists. — Vụ tai nạn trên đường chính qua thị trấn đang gây ra sự gián đoạn trên diện rộng cho người lái xe.'),
+  ('hamper', '/''hæmpə/', 'Cản trở, gây trở ngại', 'The lack of supplies hampered our ability to finish on schedule. — Việc thiếu đồ dự trữ đã gây trở ngại cho khả năng hoàn thành đúng thời gian của chúng tôi.'),
+  ('inconsiderately', '/ˌɪnkənˈsɪdərətli/', 'Thiếu thận trọng, sơ suất', 'The manager inconsiderately scheduled the meeting for late Friday afternoon. — Người giám đốc sơ suất lên lịch họp vào cuối buổi chiều thứ Sáu.'),
+  ('move up', '/muːv ʌp /', 'Tiến lên, thăng tiến', 'In order to move up in the company, employees had to demonstrate their loyalty. — Nhằm để thăng tiến trong công ty, các nhân viên phải biểu lộ lòng trung thành của họ.'),
+  ('open to', '/ˈəʊpən tə /', 'Gánh chịu, bị', 'Since the junior executive was still on probation, he was open to much scrutiny and criticism. — Bởi vì người nhân viên điều hành cấp thấp vẫn còn trong thời gian tập sự, anh hay bị săm soi và chỉ trích.'),
+  ('opt', '/ɔpt/', 'Chọn, chọn lựa; quyết định', 'The operations manager opted for the less expensive office design. — Trưởng phòng tác nghiệp đã chọn bản thiết kế văn phòng ít tốn kém.'),
+  ('scrutiny', '/''skru:tini/', 'xem xét/kiểm tra kỹ lưỡng', 'Jim left his old job because he found it difficult to work under the close scrutiny of his boss. — Jim đã rời bỏ công việc cũ vì anh thấy khó làm việc dưới sự săm sõi kỹ lưỡng của sếp.'),
+  ('appreciation', '/ə,pri:ʃi''eiʃn/', 'Sự cảm kích', 'She shows little appreciation of good music. — Cô ấy cho thấy một chút sự đánh giá cao về thẩm mỹ âm nhạc tốt.'),
+  ('be made of', '/bi: meɪd əv/', 'Làm bằng (cái gì)', 'This job will really test what you are made of. — Công việc này sẽ thật sự kiểm tra xem anh là người thế nào.'),
+  ('bring in', '/brɪŋ ɪn/', 'Tuyển dụng, dẫn tới', 'The company brings in new team of project planners. — Công ty thuê một đội mới cho các nhà hoạch định dự án.'),
+  ('expose', '/iks''pouz/', 'Phơi bày, bộc lộ', 'He did not want to expose his fears and insecurity to anyone. — Anh ấy không muốn để lộ sự sợ hãi và bất an của mình cho bất cứ ai.'),
+  ('glimpse', '/ɡlɪmps/', 'Cái nhìn lướt qua', 'The secretary caught a glimpse of her new boss as she was leaving the office. — Cô thư ký bắt gặp ánh mắt lướt qua của người chủ mới khi cô ấy rời khỏi văn phòng.'),
+  ('outdated', '/aut''deitid/', 'Hết hạn; lỗi thời, lạc hậu, cổ, hiện nay không còn dùng (obsolete)', 'Before you do a mailing, make sure that none of the addresses is outdated. — Trước khi anh gửi thư, hãy bảo đảm rằng không có địa chỉ nào hiện không còn sử dụng'),
+  ('access', '/ˈækses/', 'Quyền truy cập, sự tiếp cận', 'I cannot easily get access to the Internet. — Tôi không thể dễ dàng có được quyền truy cập vào Internet.'),
+  ('allocate', '/ˈæləkeɪt/', 'Cấp cho, phân phối', 'The office manager did not allocate enough money to purchase software. — Người quản lý văn phòng không cấp đủ tiền để mua sắm phần mềm.'),
+  ('delete', '/di''li:t/', 'Xóa đi, bỏ đi', 'The technicians deleted all the data on the disk accidentally. — Kỹ thuật viên đã vô tình xóa mọi dữ liệu trên đĩa.'),
+  ('failure', '/''feiljə/', 'Trượt, thất bại', 'The success or failure of the plan depends on you. — Kế hoạch thành công hay thất bại là phụ thuộc vào bạn.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Văn phòng & Nhân sự · Bài 02', 'B1', 'Văn phòng', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Văn phòng & Nhân sự · Bài 02' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
+  ('figure out', '/ˈfɪɡə/', 'Đoán ra, giải ra', 'By examining all of the errors, the technicians were able to figure out how to fix the problem. — Bằng cách xem xét mọi lỗi, các kỹ thuật viên đã có thể tìm ra cách để sửa chữa các sự cố.'),
+  ('ignore', '/ig''nɔ:/', 'Bỏ qua, phớt lờ', 'He ignored all the things she said. — Anh ấy phớt lờ tất cả những gì cô ấy nói.'),
+  ('shut down', '/ʃʌt/', 'Tắt máy, ngừng hoạt động', 'Please shut down the computer before you leave. — Vui lòng tắt máy trước khi bạn ngừng làm việc.'),
+  ('warning', '/''wɔ:niɳ/', 'Sự cảnh báo', 'The red flashing light gives a warning to users that the battery is low. — Ánh sáng nhấp nháy màu đỏ đưa ra sự cảnh báo với người dùng rằng pin bị cạn.'),
+  ('aware', '/ə''weə/', 'Biết, nhận thức', 'My dentist made me aware that I should have an appointment twice a year. — Nha sĩ của tôi làm cho tôi biết rằng tôi nên hẹn gặp 2 lần mỗi năm.'),
+  ('catch up', '/katʃ ʌp/', 'Làm kịp, kịp thời gian', 'The dental assistant was able to catch up on her paperwork in between patients. — Người trợ tá nha sĩ đã kịp làm công việc giấy tờ của mình giữa các lần khám bệnh nhân.'),
+  ('encouragement', '/in''kʌridʤmənt/', 'Khuyến khích, cổ vũ, niềm động viên', 'Let me offer you some encouragement about your crooked teeth. — Để tôi sẵn sàng cho anh vài sự động viên về hàm răng lệch lạc của anh.'),
+  ('evident', '/''evidənt/', 'Hiển nhiên, rõ ràng', 'The presence of a wisdom tooth was not evident until the dentist started to examine the patient. — Sự có mặt của cái răng khôn thì không rõ ràng cho đến khi nha sĩ bắt đầu khám bệnh nhân.'),
+  ('illuminate', '/i''ju:mineit/', 'Chiếu sáng, làm sáng tỏ', 'Let me turn on more lights to properly illuminate the back teeth. — Để tôi bật thêm đèn để chiếu sáng đúng mức hàm răng đen.'),
+  ('irritate', '/''iriteit/', 'Kích thích, làm tấy lên, làm rát', 'Aspirin irritates my stomach. — Aspirin kích ứng dạ dày của tôi.'),
+  ('overview', '/´ouvə¸vju:/', 'Nhìn tồng quát, miêu tả chung, ngắn gọn', 'I did a quick overview of your teeth and they look in good shape. — Tôi đã khám tổng quát nhanh hàm răng của cô và chúng trông có vẻ tốt.'),
+  ('restore', '/ris´tɔ:/', 'Hồi phục, khôi phục lại', 'The cleaning restored the whiteness of my teeth. — Việc làm sạch răng đã phục hồi độ trắng của hàm răng tôi.'),
+  ('adhere to', '/ədˈhɪə(r) tə/', 'Tuân thủ, giữ vững', 'The chairman never wants to adhere to his own rules. — Vị chủ tịch chẳng bao giờ muốn giữ vững những quy tắc của riêng ông ta.'),
+  ('agenda', '/ə´dʒendə/', 'Đề tài thảo luận, chương trình nghị sự', 'Newspapers have been accused of trying to set the agenda for the government. — Báo chí đã bị buộc tội cố gắng thiết lập chương trình nghị sự của chính phủ.'),
+  ('bring up', '/brɪŋ ʌp/', 'Đưa ra', 'Can you bring up the main menu again? — Bạn có thể đưa lại thực đơn cho tôi xem được không ?'),
+  ('conclude', '/kən''klu:d/', 'Kết luận, quyết định', 'After long discussions, the board has concluded that the project has to be canceled. — Sau những cuộc tranh luận dài, ủy ban đã kết luận rằng dự án phải bị hủy bỏ.'),
+  ('go ahead', '/ɡəʊ əˈhed /', 'Sự được phép (làm gì)', 'The manager was just waiting for the go ahead from her boss before mailing the report. — Người trưởng phòng đang chờ sự cho phép từ sếp của cô ta trước khi gửi báo cáo.'),
+  ('periodically', '/ˌpɪəriˈɒdɪkli/', 'Định kỳ, thường kỳ, chu kỳ', 'The group tried to meet periodically. — Nhóm đã cố gắng gặp gỡ định kỳ.'),
+  ('progress', '/ˈprəʊɡrɛs/', 'Sự tiến bộ, sự tiến triển', 'The doctor said that he was making good progress after the surgery. — Bác sỹ nói rằng anh ấy đang có tiến triển tốt sau cuộc phẫu thuật.'),
+  ('waste', '/weɪst/', 'Lãng phí', 'Don''t waste your money on that game. — Đừng lãng phí tiền của bạn vào trò chơi đó.'),
+  ('beforehand', '/bi''fɔ:hænd/', 'Có sẵn, trước', 'To speed up the mailing, we should prepare the labels beforehand. — Để tăng tốc gửi thư, chúng ta nên chuẩn bị nhãn trước.'),
+  ('complication', '/ˌkɑːmplɪˈkeɪʃn/', 'Sự phức tạp, sự rắc rối', 'She will have to spend two more days in the hospital due to complications during the surgery. — Cô sẽ phải mất hai ngày nữa trong bệnh viện do biến chứng trong khi phẫu thuật.'),
+  ('courier', '/''kuriə/', 'Người đưa thư, người chuyển phát', 'We hired a courier to deliver the package. — Chúng tôi đã thuê một người đưa thư để phân phát các kiện hàng.'),
+  ('fold', '/fould/', 'Gập, gấp', 'You should fold the omelette in half. — Bạn nên gập trứng rán làm đôi.'),
+  ('layout', '/ˈleɪaʊt/', 'Sự bố trí trang giấy', 'There is no single correct layout for business letters. — Trong thư thương mại thì không có bổ cục nào là chuẩn hoàn toàn hết cả.'),
+  ('petition', '/pəˈtɪʃn/', 'đơn kiến nghị, đơn thỉnh cầu', 'The petition was photocopied and distributed to workers who will collect the neccessary signatures — Đơn kiến nghị được photocopy và phân phát đến những công nhân nào sẽ thu thập chữ ký cần thiết.'),
+  ('proof', '/proof/', 'Bằng chứng, chứng cớ', 'These results are a further proof of his ability. — Những kết quả này là một bằng chứng nữa về khả năng của ông.'),
+  ('revise', '/ri''vaiz/', 'Đọc lại, xem lại, duyệt lại, sửa lại (bản in thử, đạo luật...)', 'The brochure was revised several times before it was sent to the printer. — Tờ bướm được duyệt lại vài lần trước khi nó được gửi đi in.'),
+  ('annually', '/''ænjuəli/', 'Hàng năm, từng nằm, thường niên (yearly)', 'Everyone should get a physical exam annually. — Mọi người nên đi khám sức khỏe hàng năm.'),
+  ('diagnose', '/´daiəg¸nouz/', 'Chuẩn đoán', 'After considering the patient''s symptoms and looking at his test results, the doctor diagnosed the lump as benign. — Sau khi cân nhắc các triệu chứng của bệnh nhân và xem kết quả xét nghiệm của anh ta, vị bác sĩ đã chẩn đoán khối u là u lành.'),
+  ('effective', '/ɪˈfektɪv/', 'Có hiệu quả, có tác dụng', 'Howard was pleased to find that the diet recommended by his doctor was quite effective. — Howard đã đã cảm thấy hài lòng khi chế độ ăn kiêng được bác sĩ dặn đã hoàn toàn có hiệu quả.'),
+  ('record', '/´rekərd/', 'Hồ sơ, sổ sách, biên bản', 'You should keep a record of your expenses. — Bạn nên lưu trữ lại hồ sơ lưu trữ chi phí khám bệnh của bạn.'),
+  ('serious', '/''siəriəs/', 'Nghiêm túc', 'We are always serious when working. — Chúng tôi luôn nghiêm túc khi làm việc.'),
+  ('abundant', '/ə''bʌndənt/', 'Nhiều, phong phú, thừa', 'The computer analyst was glad to have chosen a field in which jobs were abundant. — Người phân tích máy tính hài lòng vì đã chọn một lãnh vực mà trong đó việc làm rất nhiều.'),
+  ('accomplishment', '/ə''kɔmpliʃmənt/', 'Thành tựu, thành tích; sự hoàn thành, sự làm xong', 'The success of the company was based on its early accomplishments. — Sự thành công của công ty được dựa trên những thành tựu trước đó của nó.'),
+  ('bring together', '/brɪŋ təˈɡɛðə/', 'Gom lại, nhóm lại, họp lại', 'Our goal this year is to bring together the most creative group we can find. — Mục tiêu của chúng tôi trong năm nay họp thành một sáng tạo nhất.'),
+  ('come up with', '/kʌm ʌp wɪð/', 'Đưa ra, phát hiện, khám phá, ý định', 'In order for that small business to succeed, it needs to come up with a new strategy. — Để những doanh nghiệp nhỏ có thể thành công thì nó cần đưa ra một chiến lược mới.'),
+  ('commensurate', '/kə''menʃərit/', '(+with) xứng với, tương xứng với', 'Generally the first year''s salary is commensurate with experience and education level. — Nói chung thì tiền lương năm đầu tiên tương xứng với kinh nghiệm và trình độ học vấn.'),
+  ('time-consuming', '/tʌɪm kənˈsjuːmɪŋ/', 'Tốn nhiều thời gian, dài dòng', 'Playing computer games is time-consuming. — Chơi các trò chơi máy tính tốn nhiều thời gian.'),
+  ('deluxe', '/di''luks ; di''lʌks/', 'Sang trọng, chất lượng cao', 'My parents decided to splurge on deluxe accommodations for their trip. — Cha mẹ tôi đã quyết định tiêu tiền thoải mái vào tiện nghi xa hoa cho chuyến đi của họ.'),
+  ('directory', '/dɪˈrektəri/', 'Sách hướng dẫn, danh bạ', 'We consulted the directory to see where the train station was located. — Chúng tôi đã tham khảo danh bạ điện thoại để xem ga xe lửa nằm ở chỗ nào.'),
+  ('offset', '/''ɔ:fset/', 'Bù lại, đền bù', 'The high cost of the hotel room offset the savings we made by taking the train instead of the plane. — Chi phí cao của khách sạn bù lại khoản tiết kiệm mà chúng tôi đã có bằng cách đi xe lửa thay vì máy bay.'),
+  ('punctually', '/''pʌɳktjuəli/', 'Đúng giờ, không chậm trễ', 'Please be on time; the train leaves punctually at noon. — Hãy đến kịp giờ; xe lửa rời ga đúng giờ vào buổi trưa.'),
+  ('relatively', '/''relətivli/', 'Tương đối', 'The train is relatively empty for this time of day. — Đoàn tàu hơi vắng khách vào lúc này trong ngày.'),
+  ('remainder', '/ri''meində/', 'Phần còn lại, số dư', 'The Alaskan frontier has train service in the summer, but for the remainder of the year the tracks are impassable. — Biên giới ở Alaska có dịch vụ xe lửa vào mùa hè, nhưng vào lúc còn lại của năm thì đường ray không thể đi qua được (do bị đóng băng).'),
+  ('network', '/''netwə:k/', 'Kết nối, liên kết', 'More and more PCs are networked together. — Ngày càng nhiều máy tính được kết nối với nhau.'),
+  ('process', '/ˈprəʊses/', 'Quá trình', 'Singing contests usually have the same process: auditions, semi-finals, and finals. — Các cuộc thi ca hát thường có quá trình giống nhau: thử giọng, bán kết, và chung kết.'),
+  ('sharp', '/ʃɑ:p/', 'thông minh, láu lỉnh', 'The new employee proved how sharp she was when she mastered the new program in a few days. — Nhân viên mới đã chứng tỏ được cô ấy thông minh đến thế nào khi mà cô đã làm chủ được chương trình mới trong vài ngày.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Đọc hiểu Email & Thông báo (Part 7)', 'B1', 'Đọc Part 7', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Đọc hiểu Email & Thông báo (Part 7)' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -3254,10 +2518,64 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B1 · Bộ 01', 'B1', 'Nền tảng B1', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Đời sống & Dịch vụ', 'B1', 'Đời sống', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng cốt lõi CEFR B1 · Bộ 01' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Đời sống & Dịch vụ' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
+  ('alternative', '/ɔ:l''tə:nətiv/', 'Xen kẽ, thay thế, luân phiên', 'Have you thought of an alternative plan? — Bạn đã nghĩ đến kế hoạch thay thế chưa?'),
+  ('aspect', '/ˈæspekt/', 'Khía cạnh', 'She felt she had looked at the problem from every aspect. — Cô ấy cảm thấy rằng cô ấy đã nhìn nhận vấn đề từ mọi khía cạnh.'),
+  ('policy', '/''pɔlisi/', 'Chính sách, hợp đồng, khế ước', 'The company''s insurance policy did not cover cosmetic surgery. — Chính sách bảo hiểm của công ty không bao gồm phẫu thuật thẩm mỹ.'),
+  ('acquire', '/ə''kwaiə/', 'Đạt được, thu được', 'He has acquired a good knowledge of English. — Cậu ấy đã đạt được một kiến thức tốt về tiếng Anh.'),
+  ('respond', '/rɪˈspɒnd/', 'Hồi âm, phúc đáp', 'How did they respond to the news? — Họ phản ứng lại với tin tức đó như thế nào?'),
+  ('spectrum', '/''spektrəm/', 'Sự phân bổ theo tính chất', 'Red and violet are at opposite ends of the spectrum. — Màu đỏ và tím được phân bổ ở hai đầu của quang phổ.'),
+  ('combine', '/''kɔmbain/', 'Kết hợp, phối hợp', 'The director combined two previously separate visual techniques. — Đạo diễn đã kết hợp 2 kỹ xảo hình ảnh riêng biệt trước đây lại với nhau.'),
+  ('disperse', '/dis''pə:s/', 'Giải tán, tan tác', 'Police dispersed the protesters with tear gas. — Cảnh sát giải tán người biểu tình bằng hơi cay.'),
+  ('representation', '/,reprizen''teiʃn/', 'Đại diện, sự diễn tả', 'The film''s representation of world poverty through the character of the hungry child was quite moving. — Sự diễn tả của bộ phim về thế giới bần cùng thông qua nhân vật đứa trẻ đói khát thì khá là thương tâm.'),
+  ('assignment', '/ə''sainmənt/', '‹sự› giao việc, phân công; quy là, cho là', 'This assignment has to be turned in before midnight. — Công việc được giao này phải được thực hiện trước nửa đêm.'),
+  ('constitute', '/''kɔnstitju:t/', 'Cấu thành, tạo thành, thành lập', 'What constitutes success? — Điều gì tạo nên thành công?'),
+  ('decision', '/di''siʤn/', 'Quyết định', 'It is time for me to make a very important decision which can change my life. — Đã đến lúc để tôi đưa ra một quyết định quan trọng có thể thay đổi cả cuộc sống của tôi.'),
+  ('disseminate', '/di''semineit/', 'Truyền bá; phổ biến, gieo rắc (khắp nơi)', 'The media disseminates news across the world. — Truyền thông đại chúng phổ biến tin tức đi khắp thế giới.'),
+  ('in-depth', '/ɪn dɛpθ/', 'Cẩn thận, tỉ mỉ, chu đáo, chi tiết', 'The newspaper gave in-depth coverage of the tragic bombing. — Tờ báo đưa tin chi tiết về vụ ném bom bi thảm.'),
+  ('link', '/liɳk/', 'Liên kết, chỗ nối', 'Police suspect there may be a link between the two murders. — Cảnh sát nghi ngờ có thể có một mối liên kết giữa hai vụ giết người.'),
+  ('subscribe', '/səbˈskraɪb/', 'Đặt mua một cái gì đó định kỳ, đăng ký', 'We subscribe to several sports channels (= on TV). — Chúng tôi đăng ký vào một số kênh thể thao (trên TV).'),
+  ('thorough', '/''θʌrə/', 'Kỹ lưỡng, tỉ mỉ', 'The story was the result of thorough research. — Bài báo là kết quả của sự nghiên cứu kỹ lưỡng.'),
+  ('authorize', '/´ɔ:θə¸raiz/', 'Uỷ quyền, cho phép, cho quyền', 'We cannot share the test results with you until we have been authorized to do so by your doctor. — Chúng tôi không thể chia sẻ kết quả xét nghiệm với anh cho đến khi chúng tôi được cho phép làm như vậy bởi bác sĩ của anh.'),
+  ('designate', '/''dezignit/', 'Chỉ rõ, định rõ', 'This floor has been designated a no-smoking area. — Tầng này được chỉ định cấm hút thuốc.'),
+  ('escort', '/''esko:t/', 'Người hộ tống', 'You cannot leave the unit on your own; you''ll have to wait for an escort. — Anh không thể rời đơn vị (khoa...) một mình, anh phải chờ một người dẫn đường.'),
+  ('mission', '/ˈmɪʃən/', 'Sứ mệnh, nhiệm vụ', 'The nurse explained that the mission of everyone in the unit was to make sure the patients got well as soon as possible. — Người y tá đã giải thích rằng nhiệm vụ của mọi người trong khoa là phải đảm bảo rằng các bệnh nhân khỏi bệnh càng sớm càng tốt.'),
+  ('permit', '/pəˈmɪt/', 'Cho phép', 'Smoking is not permitted anywhere inside the hospital. — Hút thuốc bị cấm ở bất kỳ đâu bên trong bệnh viện.'),
+  ('pertinent', '/''pɔ:tinənt/', 'Thích hợp, thích đáng, có liên quan', 'He should speak a pertinent problem. — Anh ất nên nói thẳng vào vấn đề của anh ấy.'),
+  ('assist', '/ə''sist/', 'Giúp đỡ, có mặt', 'Bonnie hired a secretary to assist her with the many details of the event. — Bonnie đã thuê một thư ký để trợ giúp cô về rất nhiều chi tiết của sự kiện.'),
+  ('coordinate', '/kou''ɔ:dneit/', 'Kết hợp', 'You should coordinate your activities with those of other groups. — Em nên kết hợp hoạt động của các em với hoạt động của các nhóm khác.'),
+  ('exact', '/ig''zækt/', 'Chính xác, đúng dắn', 'We will need an exact head count by noon tomorrow. — Chúng tôi cần biết tổng số đầu người chính xác trước trưa ngày mai.'),
+  ('general', '/''dʤenərəl/', 'Chung, tổng quát', 'We have a general idea of how many guests will attend. — Chúng tôi có một hình dung chung chung về việc có bao nhiêu vị khách sẽ tham dự.'),
+  ('lead time', '/ˈliːdtʌɪm/', 'Khoảng thời gian ở giữa sự bắt đầu và sự hoàn thành của một quá trình', 'The lead time for reservations is unrealistic. — Khoảng thời gian cho quá trình đặt chỗ diễn ra là phi thực tế.'),
+  ('checkout', '/tʃɛk aʊt/', 'Thanh toán, quầy thanh toán (ở siêu thị, ks...)', 'The line at this checkout is too long, so let''s look for another. — Hàng chờ tại quầy tính tiền này dài quá, vậy chúng ta hãy đi tìm hàng khác.'),
+  ('comfort', '/''kʌmfət/', 'Sự thoải mái, dễ dàng', 'I like to dress for comfort if I''m spending the day shopping. — Tôi thích ăn mặc thoải mái (không gò bó) nếu tôi bỏ ra cả ngày đi mua sắm.'),
+  ('expand', '/iks''pænd/', 'Mở rộng, phát triển', 'The telephone networks in rural areas should be expanded. — Mạng lưới điện thoại ở các vùng sâu vùng xa nên được mở rộng.'),
+  ('mandatory', '/''mændətəri/', '(thuộc) lệnh, bắt buộc', 'The jewelry store has a mandatory policy of showing customers only one item at a time. — Cửa hàng nữ trang có một chính sách bắt buộc là chỉ cho khách xem mỗi lúc một món đồ.'),
+  ('trend', '/trend/', 'Xu hướng', 'The youth try to keep up with the fashion trend. — Giới trẻ cố gắng bắt kịp xu hướng thời trang.'),
+  ('available', '/əˈveɪləbl/', 'Có sẵn, sẵn sàng', 'This was the only room available. — Đây là căn phòng duy nhất có sẵn.'),
+  ('category', '/ˈkætəɡɔːri/', 'Loại, hạng', 'We have various categories of goods here. — Chúng tôi có nhiều loại hàng hóa khác nhau ở đây.'),
+  ('disparate', '/''dispərit/', 'Hoàn toàn khác nhau', 'Religious song cut across disparate categories of music. — Bài hát tôn giáo (thánh ca) tách hẳn ra làm thể loại âm nhạc khác biệt.'),
+  ('divide', '/dɪˈvaɪd/', 'Chia ra, chia', 'The English Channel divides England from France. — Kênh Anh chia nước Anh khỏi Pháp.'),
+  ('favor', '/''feivə/', 'Thích, thiện cảm', 'Sam enjoys the works of several composers but he tends to favor Mozart. — Sam thưởng thức các tác phẩm của vài nhà soạn nhạc nhưng anh có khuynh hướng thiên về Mozart hơn.'),
+  ('taste', '/teist/', 'Vị giác, nếm, sở thích, thị hiếu', 'He has very good taste in music. — Anh ấy rất biết thưởng thức âm nhạc.'),
+  ('urge', '/ə:dʒ/', 'Thúc giục, khuyến cáo', 'His mother urged him to study the piano. — Mẹ anh ta đã thúc giục anh ta học đàn piano.'),
+  ('interaction', '/,intər''ækʃn/', '‹sự› tương tác, ảnh hưởng lẫn nhau, tác động qua lại', 'My pharmacist was concerned about the interaction of the two medications I was prescribed. — Dược sĩ của tôi lo lắng về sự tương tác của 2 loại thuốc mà tôi được kê toa.'),
+  ('limit', '/''limit/', 'Giới hạn, hết hạn dùng', 'We were reaching the limits of civilization. — Chúng tôi đã đạt đến giới hạn của nền văn minh.'),
+  ('monitor', '/''mɔnitə/', 'Quan sát, theo dõi', 'The patient had weekly appointments so that the doctor could monitor their progress. — Người bệnh có các cuộc hẹn hàng tuần để cho bác sĩ có thể theo dõi tiến triển của họ.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 01', 'B1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 01' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -3297,18 +2615,7 @@ FROM bo CROSS JOIN (VALUES
   ('campaign', '/kæmˈpeɪn/', 'Chiến dịch.', 'The military started a new campaign.'),
   ('campus', '/ˈkæmpəs/', 'Khu sân bãi (của các trường trung học, đại học), khuôn viên trường.', 'Students crossed the campus between classes.'),
   ('cap', '/kæp/', 'Mũ lưỡi trai, mũ vải (y tá cấp dưỡng... ); mũ (công nhân, giáo sư, quan toà, lính thuỷ... ).', 'He wore a red cap.'),
-  ('captain', '/ˈkæptɪn/', 'Người cầm đầu, người chỉ huy, thủ lĩnh.', 'The captain led the team to victory.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B1 · Bộ 02', 'B1', 'Nền tảng B1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng cốt lõi CEFR B1 · Bộ 02' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('captain', '/ˈkæptɪn/', 'Người cầm đầu, người chỉ huy, thủ lĩnh.', 'The captain led the team to victory.'),
   ('ceremony', '/ˈserəməni/', 'Nghi thức, nghi lễ.', 'They held a simple ceremony after the ceremony began.'),
   ('challenge', '/ˈtʃælɪndʒ/', 'Tiếng hô "đứng lại" (của lính đứng gác).', 'The guard gave the challenge at the gate.'),
   ('champion', '/ˈtʃæmpiən/', 'Người vô địch, nhà quán quân.', 'He is the world chess champion this year.'),
@@ -3318,7 +2625,18 @@ FROM bo CROSS JOIN (VALUES
   ('chest', '/tʃest/', 'Rương, hòm, tủ, két.', 'She kept her medicine chest in the hallway.'),
   ('childhood', '/ˈtʃaɪldhʊd/', 'Tuổi thơ ấu, thời thơ ấu.', 'Childhood can shape a person''s habits.'),
   ('clause', '/klɔːz/', 'Mệnh đề.', 'Please identify the main clause in this sentence.'),
-  ('climb', '/klaɪm/', 'Sự leo trèo.', 'The climb was harder than we expected.'),
+  ('climb', '/klaɪm/', 'Sự leo trèo.', 'The climb was harder than we expected.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 02', 'B1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 02' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('clue', '/kluː/', 'Đầu mối; manh mối.', 'The note gave a clue to the answer.'),
   ('coal', '/kəʊl/', 'Than đá.', 'We burned coal to heat the old house.'),
   ('coin', '/kɔɪn/', 'Đồng tiền (tiền đồng, tiền kim loại); tiền.', 'I found a shiny coin on the ground.'),
@@ -3346,18 +2664,7 @@ FROM bo CROSS JOIN (VALUES
   ('define', '/dɪˈfaɪn/', 'Định nghĩa (một từ... ).', 'Can you define this new word for me?'),
   ('definition', '/ˌdefɪˈnɪʃn/', 'Sự định nghĩa, lời định nghĩa.', 'Please write the definition in simple words.'),
   ('departure', '/dɪˈpɑːtʃə(r)/', 'Sự rời khỏi, sự ra đi, sự khởi hành.', 'The old man took his departure from this life.'),
-  ('development', '/dɪˈveləpmənt/', 'Sự trình bày, sự bày tỏ, sự thuyết minh (vấn đề, luận điểm, ý kiến... ).', 'Her development of the idea was clear.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B1 · Bộ 03', 'B1', 'Nền tảng B1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng cốt lõi CEFR B1 · Bộ 03' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('development', '/dɪˈveləpmənt/', 'Sự trình bày, sự bày tỏ, sự thuyết minh (vấn đề, luận điểm, ý kiến... ).', 'Her development of the idea was clear.'),
   ('diagram', '/ˈdaɪəɡræm/', 'Biểu đồ.', 'The diagram helped explain the idea.'),
   ('diamond', '/ˈdaɪəmənd/', 'Kim cương.', 'She wore a beautiful diamond ring today.'),
   ('difficulty', '/ˈdɪfɪkəlti/', 'Sự khó khăn, nỗi khó khăn, nỗi gay go; điều cản trở, điều trở ngại.', 'She managed to overcome a difficulty during the race.'),
@@ -3376,7 +2683,18 @@ FROM bo CROSS JOIN (VALUES
   ('editor', '/ˈedɪtə(r)/', 'chủ bút (báo, tập san...)', 'The editor checked every article before print.'),
   ('educate', '/ˈedʒukeɪt/', 'Giáo dục, cho ăn học.', 'Parents must educate children with patience.'),
   ('effort', '/ˈefət/', 'Công sức, sự cố gắng, sự ráng sức; sự cố thử làm.', 'She finished the task with little effort.'),
-  ('election', '/ɪˈlekʃn/', 'Sự chọn.', 'The local election will take place next week.'),
+  ('election', '/ɪˈlekʃn/', 'Sự chọn.', 'The local election will take place next week.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 03', 'B1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 03' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('emergency', '/iˈmɜːdʒənsi/', 'Tình trạng khẩn cấp.', 'Please call for help in an emergency.'),
   ('emotion', '/ɪˈməʊʃn/', 'Cảm xúc.', 'Joy is the strongest emotion she feels.'),
   ('employment', '/ɪmˈplɔɪmənt/', 'Sự dùng, sự thuê làm (công... ).', 'His employment starts next Monday.'),
@@ -3402,18 +2720,7 @@ FROM bo CROSS JOIN (VALUES
   ('freeze', '/friːz/', 'Sự đông vì lạnh, sự giá lạnh; tình trạng đông vì lạnh.', 'The freeze made the roads slippery.'),
   ('friendship', '/frˈɛndʃɪps/', 'Số nhiều của friendship', 'Their friendships lasted through many school years.'),
   ('frighten', '/ˈfraɪtn/', 'Làm hoảng sợ, làm sợ.', 'Do not frighten the children into crying.'),
-  ('fry', '/fraɪ/', 'Cá mới nở, cá bột.', 'A fry swam near the bank.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B1 · Bộ 04', 'B1', 'Nền tảng B1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng cốt lõi CEFR B1 · Bộ 04' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('fry', '/fraɪ/', 'Cá mới nở, cá bột.', 'A fry swam near the bank.'),
   ('fuel', '/ˈfjuːəl/', 'Chất đốt, nhiên liệu.', 'We need fuel for the heater.'),
   ('fur', NULL, 'lông thú', NULL),
   ('garage', '/ˈɡærɑːʒ/', 'Ga ra, nhà để ô tô.', 'The car is in the garage.'),
@@ -3434,7 +2741,18 @@ FROM bo CROSS JOIN (VALUES
   ('helicopter', '/ˈhelɪkɒptə(r)/', 'Máy bay lên thẳng, trực thăng, máy bay trực thăng.', 'The helicopter played a key role.'),
   ('highlight', '/ˈhaɪlaɪt/', 'Chỗ nổi bật nhất, chỗ đẹp nhất, chỗ sáng nhất (trong một bức tranh).', 'The bright window is the highlight of the room.'),
   ('horror', '/ˈhɒrə(r)/', 'Sự khiếp, sự ghê rợn.', 'She watched the scene with horror.'),
-  ('hurricane', '/ˈhʌrɪkən/', 'Bão (gió cấp 8).', 'The hurricane damaged many homes.'),
+  ('hurricane', '/ˈhʌrɪkən/', 'Bão (gió cấp 8).', 'The hurricane damaged many homes.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 04', 'B1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 04' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('hurry', '/ˈhʌri/', 'Sự vội vàng, sự hấp tấp, sự hối hả, sự gấp rút.', 'Why is there so much hurry this morning?'),
   ('identity', '/aɪˈdentəti/', 'danh tính; bản sắc', 'Before I can give you money from your bank account, you have to prove your identity.'),
   ('immigrant', '/ˈɪmɪɡrənt/', 'Nhập cư (dân... ).', 'An immigrant family opened a small bakery.'),
@@ -3457,18 +2775,7 @@ FROM bo CROSS JOIN (VALUES
   ('lay', '/leɪ/', 'bài thơ ngắn, bài vè ngắn.', 'He wrote a short lay about winter.'),
   ('layer', '/ˈleɪə(r)/', 'Người đặt, người gài (bẫy).', 'The layer set the trap near the path.'),
   ('lead', '/liːd/', 'Chì.', 'She saw the lead yesterday.'),
-  ('leaf', '/liːf/', 'Lá cây; lá (vàng, bạc... ).', 'The tree is covered in green leaf.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B1 · Bộ 05', 'B1', 'Nền tảng B1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng cốt lõi CEFR B1 · Bộ 05' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('leaf', '/liːf/', 'Lá cây; lá (vàng, bạc... ).', 'The tree is covered in green leaf.'),
   ('leather', '/ˈleðə(r)/', 'Da thuộc.', 'This chair is made of brown leather.'),
   ('length', '/leŋθ/', 'Bề dài, chiều dài, độ dài.', 'The length of the bench is just over one metre.'),
   ('like', '/laɪk/', 'Giống, giống nhau, như nhau, tương tự, cùng loại.', 'They are as like as two peas.'),
@@ -3492,7 +2799,18 @@ FROM bo CROSS JOIN (VALUES
   ('needle', '/ˈniːdl/', 'Cái kim; kim (la bàn... ).', 'She tried to thread the needle very carefully.'),
   ('neighbourhood', '/ˈneɪbəhʊd/', 'Hàng xóm, láng giềng; tình hàng xóm.', 'All the neighbourhood likes him very much.'),
   ('occasion', '/əˈkeɪʒn/', 'Dịp, cơ hội.', 'We should take this occasion to celebrate our success.'),
-  ('organizer', '/ˈɔːɡənaɪzə(r)/', 'Người tổ chức.', 'The organizer made a clear plan.'),
+  ('organizer', '/ˈɔːɡənaɪzə(r)/', 'Người tổ chức.', 'The organizer made a clear plan.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 05', 'B1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 05' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('pack', '/pæk/', 'Bó, gói; ba lô (quần áo).', 'She packed a small pack for school.'),
   ('pan', '/pæn/', 'Khay, khuôn (nướng bánh, chứa bánh).', 'She baked cookies on a pan.'),
   ('pass', '/pɑːs/', 'Đi, đi lên; đi qua, đi ngang qua.', 'Can you pass the salt please?'),
@@ -3511,18 +2829,7 @@ FROM bo CROSS JOIN (VALUES
   ('poet', '/ˈpəʊɪt/', 'Nhà thơ, thi sĩ.', 'The poet wrote a beautiful verse today.'),
   ('poison', '/ˈpɔɪzn/', 'Chất độc, thuốc độc.', 'The snake''s bite contains a deadly poison.'),
   ('politician', '/ˌpɒləˈtɪʃn/', 'Nhà chính trị, chính khách.', 'The politician played a key role.'),
-  ('politics', '/ˈpɒlɪtɪks/', 'Chính trị.', 'We should avoid talking about politics today.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B1 · Bộ 06', 'B1', 'Nền tảng B1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng cốt lõi CEFR B1 · Bộ 06' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('politics', '/ˈpɒlɪtɪks/', 'Chính trị.', 'We should avoid talking about politics today.'),
   ('port', '/ˈpɔrt/', 'Cảng.', 'The large ship entered the busy port.'),
   ('pot', '/pɒt/', 'Ấm, bình, lọ, chậu, hũ, vại, ca (uống nước); ấm (đầy), bình (đầy), lọ (đầy), chậu (đầy), hũ (đầy), ca (đầy).', 'She poured a pot of hot tea.'),
   ('pour', '/pɔː(r)/', 'Rót, đổ, giội, trút.', 'Please pour some water into my glass.'),
@@ -3550,7 +2857,18 @@ FROM bo CROSS JOIN (VALUES
   ('queue', '/kjuː/', 'Đuôi sam.', 'She wore a long queue at school.'),
   ('quit', '/kwɪt/', 'Vị ngữ thoát khỏi, giũ sạch được.', 'He finally managed to get quit of his fear.'),
   ('quotation', '/kwəʊˈteɪʃn/', 'Sự trích dẫn; đoạn trích dẫn.', 'The quotation helped explain the lesson.'),
-  ('racing', '/ˈreɪsɪŋ/', 'Cuộc đua.', 'The racing drew a large crowd.'),
+  ('racing', '/ˈreɪsɪŋ/', 'Cuộc đua.', 'The racing drew a large crowd.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 06', 'B1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 06' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('reaction', '/riˈækʃn/', 'Sự phản tác dụng, sự phản ứng lại.', 'His reaction to the news was very surprising.'),
   ('reality', '/riːˈælɪti/', 'Sự thực, thực tế, thực tại; sự vật có thực.', 'Hard work can turn your dreams into reality.'),
   ('reference', '/ˈrefrəns/', 'Sự chuyển đến (một người, một tổ chức có thẩm quyền) để xem xét, sự giao cho giải quyết (một vấn đề gì); thẩm quyền giải quyết.', 'The case was outside the reference of the tribunal.'),
@@ -3560,18 +2878,7 @@ FROM bo CROSS JOIN (VALUES
   ('remain', '/rɪˈmeɪn/', 'Đồ thừa, cái còn lại.', 'Please eat the remain before it gets cold.'),
   ('repeat', '/rɪˈpiːt/', 'Sự nhắc lại, sự lặp lại; cái lặp lại.', 'Please stop that repeat in the song.'),
   ('represent', '/ˌreprɪˈzent/', 'Tiêu biểu cho, tượng trưng cho; tương ứng với.', 'This flag represents hope and unity.'),
-  ('respect', '/rɪˈspekt/', 'Sự tôn trọng, sự kính trọng.', 'You should show respect for your elders.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B1 · Bộ 07', 'B1', 'Nền tảng B1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng cốt lõi CEFR B1 · Bộ 07' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('respect', '/rɪˈspekt/', 'Sự tôn trọng, sự kính trọng.', 'You should show respect for your elders.'),
   ('rise', '/raɪz/', 'Sự lên, sự đưa lên, sự kéo lên, sự dâng; lên, sự tăng lên.', 'The birds fly away at the rise of sun.'),
   ('robot', '/ˈrəʊbɒt/', 'Người máy.', 'Starwars C-3PO is a golden robot.'),
   ('roll', '/rəʊl/', 'Cuốn, cuộn, súc, ổ.', 'I bought a fresh roll of bread.'),
@@ -3607,7 +2914,18 @@ FROM bo CROSS JOIN (VALUES
   ('stranger', '/ˈstreɪndʒə(r)/', 'Người lạ mặt, người xa lạ.', 'A stranger was waiting at the bus stop.'),
   ('strength', '/streŋθ/', 'Sức mạnh, sức lực, sức khoẻ.', 'Regular exercise improved his strength.'),
   ('string', '/strɪŋ/', 'Dây, băng, dải.', 'A string with a higher linear mass density carries waves more slowly at the same tension.'),
-  ('studio', '/ˈstuːdiˌoʊ/', 'Xưởng vẽ, xưởng điêu khắc...', 'She paints alone in her studio.'),
+  ('studio', '/ˈstuːdiˌoʊ/', 'Xưởng vẽ, xưởng điêu khắc...', 'She paints alone in her studio.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 07', 'B1', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 07' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('stuff', '/stʌf/', 'Chất, chất liệu; thứ, món.', 'She is the right stuff for this difficult job.'),
   ('substance', '/ˈsʌbstəns/', 'Chất, vật chất.', 'The substance felt smooth and warm.'),
   ('suffer', '/ˈsʌfə(r)/', 'Chịu, bị.', 'Many people suffer from this common cold.'),
@@ -3618,18 +2936,7 @@ FROM bo CROSS JOIN (VALUES
   ('survive', '/səˈvaɪv/', 'Sống lâu hơn.', 'He managed to survive his older contemporaries.'),
   ('swim', '/swɪm/', 'Sự bơi lội.', 'Swimming is good exercise for the body.'),
   ('symptom', '/ˈsɪmptəm/', 'Triệu chứng.', 'A cough can be a symptom of flu.'),
-  ('tail', '/teɪl/', 'Đuôi (thú vật, chim, cá... ).', 'The dog wagged its tail happily.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B1 · Bộ 08', 'B1', 'Nền tảng B1', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B1' AND TenBo = 'Từ vựng cốt lõi CEFR B1 · Bộ 08' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('tail', '/teɪl/', 'Đuôi (thú vật, chim, cá... ).', 'The dog wagged its tail happily.'),
   ('talent', '/ˈtælənt/', 'Tài, tài ba, tài năng, tài cán.', 'She is a woman of great talent.'),
   ('tape', '/teɪp/', 'Dây, dải (để gói, buộc, viền).', 'Wrap the gift with blue tape.'),
   ('tax', '/tæks/', 'Thuế, cước.', 'The tax on tea is very high.'),
@@ -3669,407 +2976,10 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Accounting', 'B2', 'Accounting', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Hội thoại & Bài nói (Part 3–4)', 'B2', 'Nghe Part 3-4', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Accounting' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('accumulate', '/ə''kju:mjuleit/', 'Tích lũy, tích góp, gom góp', 'They have accumulated more than enough information. — Họ đã tích lũy nhiều hơn mức thông tin đủ dùng.'),
-  ('asset', '/''æset/', 'Tài sản, của cải', 'The company''s asset are worth millions of dollars. — Tài sản của công ty trị giá hàng triệu đô-la.'),
-  ('audit', '/''ɔ:dit/', 'Kiểm toán', 'The independent accountants audited the company''s books. — Những kế toán viên độc lập đã kiểm toán sổ sách kế toán của công ty.'),
-  ('budget', '/ˈbʌdʒɪt/', 'Ngân sách, ngân quỹ', 'The company will have to prepare bigger budget for this department next year. — Công ty sẽ phải dự thảo ngân sách nhiều hơn cho bộ phận này vào năm sau.'),
-  ('client', '/''klaiənt/', 'Khách, khách hàng', 'We must provide excellent services for our clients, otherwise we will lose them to our competition. — Chúng ta phải cung cấp các dịch vụ xuất sắc cho khách hàng của mình, bằng không chúng ta sẽ để mất họ vào tay đối thủ.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Car Rentals', 'B2', 'Car Rentals', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Car Rentals' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('coincide', '/,kouin''said/', 'Trùng hợp', 'My cousin''s wedding coincided with a holiday weekend, so it was a perfect time to rent a car and go for a drive. — Đám cưới của người anh/em bà con của tôi trùng với kỳ nghỉ lễ cuối tuần, vậy nó là một dịp lý tưởng để thuê ô-tô và đi chơi bằng xe.'),
-  ('nervously', '/ˈnɜːvəsli/', 'Bồn chồn, lo lắng', 'As we approached the city Lonnie started driving nervously, so I volunteered to drive that part of the trip. — Lúc mà chúng tôi đến thành phố thì Lonnie bắt đầu lái xe rất căng thẳng, vì vậy tôi tình nguyện lái đoạn đường đó của cuộc hành trình.'),
-  ('optional', '/ˈɒpʃ(ə)n(ə)l/', 'Tùy ý lựa chọn, không bắt buộc', 'This exercise is optional; you don''t have to do it. — Bài tập này là tùy chọn; bạn không cần phải làm điều đó.'),
-  ('thrill', '/θril/', 'Sự rùng rợn, ly kỳ, sự hưng phấn', 'Just taking a vacation is thrill enough, even if we are driving instead of flying. — Hãy thực hiện một kỳ nghỉ có đủ sự rộn ràng lên, cho dù ta đang lái xe thay vì đi máy bay.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Contracts', 'B2', 'Contracts', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Contracts' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('contract', '/kənˈtrakt/', 'Hợp đồng', 'Are you going to break the contract? — Bạn đang định phá vỡ hợp đồng phải không?'),
-  ('assurance', '/ə''ʃuərəns/', 'Sự cam đoan, bảo đảm', 'The sales associate gave his assurance that the missing keyboard would be replaced the next day. — Đối tác bán hàng cam đoan rằng ngày mai bàn phím lỗi sẽ được thay.'),
-  ('provision', '/prəˈvɪʒn/', 'Dự phòng, điều khoản', 'The father made provision for his children through his will. — Người cha đã truyền lại di chúc cho những đứa con của mình.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Cooking As A Career', 'B2', 'Cooking As A Career', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Cooking As A Career' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('incorporate', '/in''kɔ:pərit/', 'Kết hợp chặt chẽ; hợp thành tổ chức/đoàn thể', 'Here are the fresh greens for you to incorporate into a salad. — Đây là rau tươi cho anh để kết hợp thành một món salad (rau trộn).'),
-  ('outlet', '/''autlet/', 'Chỗ thoát ra, lối ra', 'Many people find cooking to be a hands-on outlet for their creativity. — Nhiều người xem nấu ăn là một phương tiện thực hành để thỏa mãn óc sáng tạo của mình.'),
-  ('theme', '/θi:m/', 'Đề tài, chủ đề', 'North American literature is the main theme of this year''s festival. — Văn học Bắc Mỹ là chủ đề chính của lễ hội năm nay.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Electronics', 'B2', 'Electronics', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Electronics' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('disk', '/disk/', 'Đĩa (vi tính, thể thao, đĩa hát...)', 'Rewritable compact disks are more expensive than read-only CDs. — Đĩa quang có khả năng ghi thì đắt hơn nhiều đĩa CD chỉ đọc.'),
-  ('facilitate', '/fə''siliteit/', 'Làm cho dễ dàng, làm cho thuận tiện', 'The computer program facilitated the scheduling of appointments. — Chương trình máy tính làm cho việc lập lịch các buổi hẹn được thuận tiện.'),
-  ('popularity', '/,pɔpju''læriti/', '‹tính/sự› đại chúng, phổ biến, nổi tiếng', 'This brand of computers was at the height of its popularity. — Thương hiệu máy tính này từng nổi tiếng rất nhiều.'),
-  ('revolution', '/,revə''lu:ʃn/', 'Cuộc cách mạng', 'We see a revolution in the computer field almost every day. — Chúng ta thấy một cuộc cách mạng trong lãnh vực máy tính hầu như mỗi ngày.'),
-  ('technically', '/ˈteknɪkli/', 'Nói đến/nói về mặt kỹ thuật; một cách chuyên môn/nghiêm túc', 'Technically speaking, the virus infected only script files. — Nói về mặt kỹ thuật thì virus chỉ tác động lên các tập tin script (tập tin kịch bản thi hành).')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Events', 'B2', 'Events', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Events' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('dimension', '/di''menʃn/', 'Kích thước, khổ', 'What are the dimensions of the ballroom? — Kích thước của phòng nhảy ra sao?'),
-  ('ideally', '/ai''diəli/', 'Một cách lý tưởng', 'The location for the concert would ideally have plenty of parking. — Chỗ địa điểm cho buổi hòa nhạc lý tưởng nên có nhiều chỗ đậu xe.'),
-  ('proximity', '/prɔk´simiti/', 'Sắp xỉ, sự gần gũi', 'The fans were worried by the proximity of the storm clouds. — Những người hâm mộ lo lắng bởi đám mây báo bão đến gần.'),
-  ('regulate', '/ˈregjʊleɪt/', 'Điều chỉnh', 'The activities of credit companies are regulated by law. — Các hoạt động của các công ty tín dụng được điều chỉnh bởi pháp luật.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Financial Statements', 'B2', 'Financial Statements', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Financial Statements' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('overall', '/''ouvərɔ:l/', 'Toàn bộ, toàn thể, tất cả; nói chung', 'The person with overall responsibility for the project. — Người chịu trách nhiệm toàn bộ cho dự án.'),
-  ('perspective', '/pə''spektiv/', 'Góc nhìn, khía cạnh', 'Parents and children usually see things from different perspectives. — Cha mẹ và con cái thường quan sát sự vật, sự việc từ góc nhìn khác nhau.'),
-  ('project', '/ˈprɒdʒekt/', 'Kế hoạch, đồ án, dự án', 'The director projects that the company will need to hire ten new employees his year. — Người giám đốc lập kế hoạch là công ty sẽ cần phải thuê 10 nhân viên mới trong năm nay.'),
-  ('translation', '/træns''leiʃn/', 'Bản dịch, bài dịch', 'The translation of the statement from Japanese into English was very helpful. — Bản dịch báo cáo từ tiếng Nhật sang tiếng Anh là rất có ích.'),
-  ('yield', '/jiːld/', 'Sinh lợi', 'The company''s investment yielded high returns. — Việc đầu tư của công ty đã mang lại tiền lãi cao hơn.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Health', 'B2', 'Health', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Health' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('emphasize', '/ˈɛmfəˌsaɪz/', 'Nhấn mạnh, làm nổi bật', 'The nurse emphasized the importance of eating a balanced diet. — Người y tá nhấn mạnh tầm quan trọng của việc ăn uống theo chế độ cân bằng.'),
-  ('incur', '/in''kə:/', 'Gánh chịu,bị', 'I incurred substantial expenses that my health plan does not cover. — Tôi phải gánh những chi phí phát sinh mà dự án chăm sóc sức khỏe của tôi không bao gồm.'),
-  ('personnel', '/,pə:sə''nel/', 'Nhân viên', 'The employee went to see the director of personnel about taking an extended leave of absence. — Người nhân viên đi gặp giám đốc nhân sự về việc xin gia hạn thời gian nghỉ phép.'),
-  ('portion', '/''pɔ:ʃn/', 'Chia phần, số phận', 'A portion of my benefits is my health care coverage. — Một phần phúc lợi của tôi là bảo hiểm chăm sóc sức khỏe.'),
-  ('regardless', '/ri''gɑ:dlis/', 'Không quan tâm, bất chấp', 'Regardless of the cost, we all need health insurance. — Bất chấp phí tổn, tất cả chúng tôi đều cần bảo hiểm y tế.'),
-  ('salary', '/ˈsæləri/', 'Lương hàng tháng', 'The technician was pleased to have a raise in salary after only six months on the job. — Người kỹ thuật viên đã hài lòng khi có sự tăng lương chỉ sau 6 tháng làm việc.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Inventory', 'B2', 'Inventory', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Inventory' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('adjustment', '/ə''dʤʌstmənt/', 'Điều chỉnh, chỉnh lý', 'I''ve made a few adjustments to the design. — Tôi đã thực hiện một vài điều chỉnh để thiết kế.'),
-  ('crucial', '/''kru:ʃjəl/', 'Cốt yếu, chủ yếu, có tính quyết định', 'Inventory is a crucial process and must be taken seriously by all staff. — Kiểm kê là một quá trình cốt yếu và phải được thực hiện nghiêm túc bởi mọi nhân viên.'),
-  ('subtract', '/səb''trækt/', 'Trừ đi, khấu trừ; loại ra, lấy ra khỏi', '6 subtracted from 9 is 3. — 9 trừ 6 được 3.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Investment', 'B2', 'Investment', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Investment' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('investment', '/ɪnˈvest mənt/', 'Sự đầu tư', 'Stocks are regarded as good long-term investments. — Cổ phiếu được coi là khoản đầu tư dài hạn tốt.'),
-  ('aggressively', '/əˈɡresɪv/', 'Hung hăng, hùng hổ', 'His ideas were not well received because he spoke so aggressively. — Ý kiến của anh ta không được đón nhận nhiều vì anh ta nói quá hùng hổ.'),
-  ('long-term', '/''lɔɳtə:m/', 'Dài hạn, dài ngày, lâu dài', 'The CEO''s long-term goal was to increase the return on investment. — Mục tiêu dài hạn của giám đốc điều hành (CEO) là gia tăng tiền lãi thu về từ việc đầu tư.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Invoice', 'B2', 'Invoice', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Invoice' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('compile', '/kəmˈpaɪl/', 'Soạn, biên soạn, soạn thảo', 'The clerk is responsible for compiling the orders at the end of the day. — Người nhân viên chịu trách nhiệm soạn các đơn đặt hàng vào cuối ngày.'),
-  ('estimate', '/ˈestɪmət/', 'Ước lượng', 'We estimated our losses this year at about five thousand dollars. — Chúng tôi ước tính thua lỗ trong năm nay của chúng tôi là vào khoảng 5 ngàn đô-la.'),
-  ('impose', '/im''pouz/', 'Bắt chịu, bắt gánh vác', 'The company will impose a surcharge for any items returned. — Công ty phải chịu một khoản phí tổn thêm với bất kỳ sản phẩm nào bị trả lại.'),
-  ('promptly', '/ˈprɒmptli/', 'Mau lẹ, nhanh chóng, ngay lập tức, tức thời', 'We always reply promptly to customers'' letters. — Chúng tôi luôn hồi âm nhanh chóng các lá thư của khách hàng.'),
-  ('terms', '/tɜːmz/', 'Điều kiện, điều khoản', 'The terms of payment were clearly listed at the bottom of the invoice. — Các điều kiện thanh toán đã được liệt kê rõ ràng ở bên dưới hóa đơn.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Job Ads & Recruitment', 'B2', 'Job Ads & Recruitment', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Job Ads & Recruitment' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('candidate', '/''kændidit/', 'Ứng cử viên, thí sinh, người dự tuyển', 'All of the candidates were ready for the competition. — Tất cả các ứng cử viên đã sẵn sàng cho cuộc thi.'),
-  ('profile', '/ˈprəʊfaɪl/', 'Tiểu sử sơ lược, bản tóm lược các đặc tính', 'The recruiter told him that, unfortunately, he did not fit the job profile. — Người tuyển dụng nói rằng, thật không may, anh ta không hợp với bản tóm lược công việc.'),
-  ('qualification', '/,kwɔlifi''keiʃn/', 'Năng lực, trình độ (để làm cái gì)', 'It is easy for him to find a good job with such good qualifications. — Rất dễ dàng cho anh ta để tìm một công việc tốt với trình độ tốt như vậy.'),
-  ('recruit', '/ri''kru:t/', 'Lính mới, nhân viên mới, thành viên mới', 'The new recruits spent the entire day in training. — Những nhân viên mới đã dành ra cả ngày để rèn luyện.'),
-  ('submit', '/səb''mit/', 'Trình, đệ trình; biện hộ', 'Please submit your résumé to the human resources department. — Hãy nộp sơ yếu lý lịch của anh cho bộ phận nhân sự (bộ phận nguồn nhân lực).')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Movies', 'B2', 'Movies', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Movies' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('attainment', '/ə''teinmənt/', 'Sự đạt được, thành tựu', 'The attainment of his ambitions was still a dream. — Việc đạt được những tham vọng của ông vẫn còn là một giấc mơ.'),
-  ('separately', '/''seprətli/', 'Một cách riêng biệt', 'The theater was very crowded so we had to sit separately. — Rạp hát rất đông nên chúng tôi phải ngồi riêng rẽ.'),
-  ('successive', '/sək''sesiv/', 'Kế tiếp, liên tiếp', 'This was their fourth successive win. — Đây là chiến thắng thứ tư liên tiếp của họ.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Music', 'B2', 'Music', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Music' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('broaden', '/ˈbrɔːdən/', 'Mở rộng', 'You will appreciate music more if you broaden your tastes and listen to several types of music. — Bạn sẽ biết thưởng thức âm nhạc hơn nếu bạn mở rộng thị hiếu của mình và lắng nghe vài loại âm nhạc.'),
-  ('instinct', '/in''stiɳkt/', 'Bản năng, năng khiếu', 'The child''s ability to play the cello was so natural, it seemed an instinct. — Khả năng chơi đàn cello của cậu bé này quả là trời cho, nó dường như là 1 bản năng.'),
-  ('relaxation', '/,ri:læk''seiʃn/', 'Thư giãn, giải trí', 'These powerful relaxation techniques will help you relieve stress. — Những phương pháp thư giãn tuyệt vời này sẽ giúp bạn bớt căng thẳng.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Office Procedures', 'B2', 'Office Procedures', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Office Procedures' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('casually', '/ˈkæʒuəli/', 'Bình thường, không trịnh trọng', 'On Fridays, most employees dress casually. — Vào các thứ Sáu, phần lớn nhân viên ăn mặc tùy ý (không mặc đồng phục).'),
-  ('reinforce', '/,ri:in''fɔ:s/', 'Tăng cường, củng cố', 'Employees reinforced their learning with practice in the workplace. — Các nhân viên củng cố kiến thức của mình bằng việc thực hành ở nơi làm việc.'),
-  ('verbally', '/''və:bəli/', 'Bằng miệng, bằng lời nói', 'The guarantee was made only verbally. — Sự bảo đảm được cam kết chỉ bằng lời.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Office Technology', 'B2', 'Office Technology', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Office Technology' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('affordable', '/əˈfɔːdəbəl/', 'Có đủ điều kiện tiền bạc', 'The company''s first priority was to find an affordable phone system. — Ưu tiên trước hết của công ty là tìm một hệ thống điện thoại có đủ khả năng (hoạt động).'),
-  ('initiative', '/i''niʃiətiv/', 'Bước khởi đầu, sự khởi xướng', 'Take the initiative and engage your classmates in friendly conversation. — Hãy khởi xướng và thu hút các bạn cùng lớp tham gia vào một cuộc nói chuyện thân thiện.'),
-  ('stock', '/stɒk/', 'Trữ hàng', 'The employees stocked the shelves on a weekly basis. — Các nhân viên trữ hàng lên kệ căn cứ theo mỗi tuần.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Pharmacy', 'B2', 'Pharmacy', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Pharmacy' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('consult', '/kən''sʌlt/', 'Tham khảo, hỏi ý kiến, quan tâm', 'If the pain continues, consult your doctor. — Nếu cơn đau vẫn tiếp tục, thì bạn tham khảo ý kiến bác sĩ của bạn.'),
-  ('detect', '/di''tekt/', 'Tìm ra, khám phá ra, nhận thấy', 'The tests are designed to detect the disease early. — Các xét nghiệm này được thiết kế để phát hiện bệnh sớm.'),
-  ('factor', '/''fæktə/', 'Nhân tố, yếu tố', 'The result will depend on a number of different factors. — Kết quả sẽ phụ thuộc vào một số lượng những nhân tố khác nhau.'),
-  ('potential', '/pəˈtenʃl/', 'Tiềm năng, tiềm tàng', 'They will select potential matches and help the two people meet face to face. — Họ sẽ chọn những người phù hợp có tiềm năng và giúp hai người gặp mặt trực tiếp.'),
-  ('volunteer', '/ˌvɒlənˈtɪə(r)/', 'Người tình nguyện, tình nguyện viên', 'I''ve worked as a volunteer at a special school twice since I finished Grade 10. — Tôi đã làm tình nguyện viên ở một trường học đặc biệt hai lần kể từ khi tôi học xong lớp 10.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Salaries & Benefits', 'B2', 'Salaries & Benefits', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Salaries & Benefits' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('compensate', '/''kɔmpenseit/', 'Bù, đền bù, bồi thường', 'If you are injured in a traffic accident, you can be compensated for your losses. — Nếu bạn bị thương trong một tai nạn giao thông, bạn có thể được bồi thường mọi thiệt hại.'),
-  ('delicately', '/ˈdelɪkət/', '‹một cách› tinh vi, tế nhị, lịch thiệp', 'The manager delicately asked about the health of his client. — Người trưởng phòng tế nhị hỏi thăm sức khỏe khách hàng của anh ta.'),
-  ('eligible', '/ˈɛlɪdʒɪb(ə)l/', 'Thích hợp, đủ tư cách, đủ tiêu chuẩn; có thể chọn được', 'Who is eligible to become president? — Ai sẽ đủ tiêu chuẩn để trở thành tổng thống?'),
-  ('flexibly', '/ˈfleksəbl/', '‹một cách› mềm dẻo, linh hoạt, linh động', 'My manager thinks flexibly, enabling herself to solve many sticky problems. — Trưởng phòng của tôi suy nghĩ linh hoạt, cho phép bà tự giải quyết nhiều vấn đề khó chịu.'),
-  ('wage', '/weidʤ/', 'Tiền công, tiền lương (thường trả theo giờ)', 'Hourly wages have increase by 20 percent over the last two years. — Tiền công theo giờ đã tăng 20% qua 2 năm vừa rồi.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Trains', 'B2', 'Trains', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Trains' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('comprehensive', '/,kɔmpri''hensiv/', 'Bao hàm, toàn diện', 'Our travel agent gave us a comprehensive travel package, including rail passes. — Người đại lý du lịch của chúng tôi trao cho một gói du lịch toàn diện, kể cả đi tàu lửa.'),
-  ('duration', '/djuə''reiʃn/', 'Khoảng thời gian', 'Mother lent me her spare jacket for the duration of the trip. — Mẹ đã cho tôi mượn chiếc áo khoác để dành của bà cho suốt thời gian chuyến đi (của tôi).'),
-  ('entitle', '/ɪnˈtaɪt(ə)l/', 'Cho phép làm cái gì', 'During the holiday rush, a train ticket entitled the passenger to a ride, but not necessarily a seat. — Trong suốt mùa cao điểm nghỉ lễ, vé xe lửa cho phép hành khách lên tàu tàu, nhưng không nhất thiết có một chỗ ngồi.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC B2 · Từ vựng mở rộng', 'B2', 'Tổng hợp TOEIC', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC B2 · Từ vựng mở rộng' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('circumstance', '/''sə:kəmstəns/', 'Trường hợp, hoàn cảnh, tình huống', 'Under the current economic circumstances, they will not be able to purchase the property. — Trong tình cảnh kinh tế hiện tại, họ không có khả năng mua sắm tài sản.'),
-  ('lease', '/li:s/', 'Khế ước, hợp đồng cho thuê', 'They decided to lease the property rather than buy it. — Họ đã quyết định đi thuê tài sản thay vì mua nó.'),
-  ('enhance', '/in''hɑ:ns/', 'Nâng cao, tăng cường', 'This is an opportunity to enhance the reputation of the company. — Đây là cơ hội để nâng cao danh tiếng của công ty.'),
-  ('inspect', '/in''spekt/', 'Thanh tra, kiểm tra, xem xét kỹ', 'Children''s car seats are thoroughly inspected and tested for safety before being put on the market. — Chổ ngồi trên xe ô-tô của trẻ em được kiểm tra và kiểm nghiệm kỹ lưỡng trước khi có mặt trên thị trường.'),
-  ('mentor', '/''mentɔ:/', 'Thầy hướng dẫn', 'She is a friend and mentor to many children. — Cô ấy là một người bạn và người hướng dẫn của nhiều đứa trẻ.'),
-  ('update', '/''ʌpdeit/', 'Cập nhật', 'The personnel officer updated the employees on the latest personnel changes. — Thư ký văn phòng cập nhật cho nhân viên biết những thay đổi nhân sự mới nhất.'),
-  ('enterprise', '/''entəpraiz/', 'Hãng, công ty, xí nghiệp', 'The new enterprise quickly established an account with the office supply store. — Công ty mới thiết lập một cách nhanh chóng bản thanh toán với cửa hàng đồ dùng văn phòng (bàn ghế, văn phòng phẩm, máy fax...).'),
-  ('essentially', '/ɪˈsenʃəli/', 'Về cơ bản', 'He was, essentially, a teacher, not a manager. — Về cơ bản thì anh ấy như là 1 giáo viên chứ không phải người quản lý.'),
-  ('marketing', '/ˈmɑːkɪtɪŋ/', 'Ngành tiếp thị', 'She works in sales and marketing. — Cô ấy bán hàng và tiếp thị.'),
-  ('persuasion', '/pə''sweiʤn/', 'Sự thuyết phục, làm cho tin (chú ý: persuade > convince)', 'The seminar teaches techniques of persuasion to increase sales. — Hội thảo giảng dạy những kỹ thuật thuyết phục để gia tăng doanh số.'),
-  ('penalty', '/''penlti/', 'Khoản tiền phạt', 'The penalty for travelling without a ticket is $200. — Hình phạt cho việc đi du lịch mà không có vé là 200 đô.'),
-  ('criticism', '/''kritisizm/', 'Sự phê bình, chỉ trích', 'The revered artist''s criticism of the piece was particularly insightful. — Lời phê bình về tác phẩm của một họa sĩ được kính trọng là đặc biệt sâu sắc.'),
-  ('specialize', '/ˈspɛʃəˌlaɪz/', 'Chuyên môn hóa, chuyên về', 'He specialized in criminal law. — Anh ấy chuyên về pháp luật hình sự.'),
-  ('patron', '/''peitrən/', 'Khách hàng quen, người bảo trợ', 'This restaurant has many loyal patrons. — Nhà hàng này có nhiều người khách hàng quen rất trung thành.'),
-  ('expert', '/''ekspə:t/', 'Chuyên gia', 'Do you have any questions for our computer expert today? — Các bạn có câu hỏi gì cho chuyên gia máy tính hôm nay không?'),
-  ('weakly', '/''wi:kli/', 'Một cách yếu ớt, yếu, ốm yếu', 'Her hands trembled and she spoke weakly at the interview. — Tay cô ta run và cô ta nói giọng yếu ớt tại buổi phỏng vấn.'),
-  ('lobby', '/''lɔbi/', 'Hành lang, sảnh chờ', 'The reception area was moved from the lobby of the building to the third floor. — Khu vực tiếp tân đã được chuyển từ hành lang của tòa nhà lên tầng ba.'),
-  ('compatible', '/kəm''pætəbl/', 'Tương thích, hợp nhau', 'Because my girlfriend and I listen to the same music artists, we have compatible tastes in music. — Vì tôi và bạn gái tôi cùng nghe nhạc của những nghệ sĩ giống nhau, nên chúng tôi hợp nhau về thị hiếu âm nhạc.'),
-  ('duplicate', '/''dju:plikit/', 'Sao lại, nhân đôi', 'I think the new word processing program will duplicate the success of the one introduced last year. — Tôi nghĩ rằng chương trình xử lý văn bản mới sẽ thành công gấp đôi so với chương trình được giới thiệu hồi năm ngoái.'),
-  ('conference', '/ˈkɒnf(ə)r(ə)n/', 'Hội nghị', 'That room is used for exhibitions, conferences and social events. — Căn phòng đó được dùng cho triển lãm, hội nghị và các sự kiện xã hội.'),
-  ('accommodate', '/ə''kɔmədeit/', 'Làm cho phù hợp', 'The meeting room was large enough to accommodate the various needs of the groups using it. — Phòng họp đủ lớn để phù hợp với nhiều nhu cầu khác nhau của các nhóm sử dụng nó.'),
-  ('characteristic', '/,kæriktə''ristik/', 'Đặc trưng, đặc điểm, đặc thù, cá biệt', 'One characteristic of the store is that it is slow in mailing refund checks. — Một đặc điểm của cửa hàng là nó chậm chạp trong việc gửi hóa đơn hoàn trả.'),
-  ('imply', '/im''plai/', 'Ngụ ý, hàm ý, ẩn ý, ý nói', 'The guarantees on the Walkman imply that all damages were covered under warranty for one year. — Giấy bảo đảm theo máy nghe nhạc Walkman đã ngụ ý rằng mọi hư hỏng đều được bao gồm trong thời hạn bảo hành là 1 năm.'),
-  ('decade', '/ˈdekeɪd/', 'Thập kỷ, thời kỳ mười năm', 'She has been very famous for a few decades. — Cô ấy đã rất nổi tiếng trong một vài thập kỷ.'),
-  ('supervisor', '/''sju:pəvaizə/', 'Người giám sát', 'I have a meeting with my supervisor about my research topic. — Tôi có một cuộc họp với người giám sát của tôi về chủ đề nghiên cứu.'),
-  ('distraction', '/dis''trækʃn/', '‹sự› sao nhãng, lãng trí, rối trí; sự giải trí, trò tiêu khiển', 'To provide a distraction from the noise, Luisa''s dentist offered her a pair of earphones. — Để tránh khỏi tiếng ồn, nha sĩ của Luisa đã đưa ra cho cô một cặp tai nghe.'),
-  ('lengthy', '/''leɳθi/', 'Lâu, dài, dài dòng', 'After lengthy discussions, the chairperson was reelected for another term. — Sau những cuộc tranh luận dài, vị chủ tịch đã được bầu lại một nhiệm kỳ nữa.'),
-  ('priority', '/praɪˈɒrəti/', 'Quyền ưu tiên', 'My top priority now is to win a place at the university. — Điều ưu tiên lớn nhất của tôi bây giờ là đỗ đại học.'),
-  ('media', '/ˈmiːdɪə/', 'Truyền thông', 'He became a media star for his part in the protests. — Ông ấy đã trở thành một ngôi sao truyền thông bởi sự tham gia của ông trong các cuộc biểu tình.'),
-  ('investigate', '/in''vestigeit/', 'Điều tra, nghiên cứu', 'Reporters need to thoroughly investigate the facts before publishing their stories. — Các phóng viên cần phải điều tra kỹ lưỡng về sự kiện trước khi công bố bài báo về chúng.'),
-  ('identify', '/aɪˈdentɪfaɪ/', 'Nhận diện, nhận biết, xác định', 'The tiny bracelets identified each baby in the nursery. — Những cái vòng tay bé xíu nhận diện từng em bé ở trong phòng dành riêng cho trẻ nhỏ.'),
-  ('procedure', '/prəˈsidʒər/', 'Thủ tục, các bước tiến hành', 'Call the hospital to schedule this procedure for tomorrow. — Hãy gọi cho bệnh viện để sắp lịch cho thủ tục này vào ngày mai.'),
-  ('assemble', '/ə''sembl/', 'Thu thập, tập hợp, lắp ráp', 'All the students were asked to assemble in the main hall. — Tất cả các sinh viên được yêu cầu tập hợp ở hội trường chính.'),
-  ('elegance', '/''eligəns/', 'Tính thanh lịch, tính tao nhã', 'The elegance of the restaurant made it a pleasant place to eat. — Sự thanh lịch của nhà hàng khiến nó là một nơi thú vị để ăn uống.'),
-  ('multiple', '/''mʌltipl/', 'Nhiều, bội số', 'a house in multiple ownership/occupancy (= owned/occupied by several different people or families) — căn nhà thuộc nhiều người sở hữu'),
-  ('excursion', '/iks''kə:ʃn/', 'Cuộc đi tham quan, cuộc đi chơi tập thể', 'There are regular weekend excursions throughout the summer. — Có chuyến du ngoạn cuối tuần thường xuyên trong suốt mùa hè.'),
-  ('sufficiently', '/səˈfɪʃnt/', 'Đủ, có đủ', 'Two stars are sufficiently close together. — Hai ngôi sao đủ gần nhau.'),
-  ('assess', '/ə''ses/', 'Đánh giá, ước lượng', 'The insurance rate Mr. Victor was assessed went up this year after he admitted that he had started smoking again. — Mức phí bảo hiểm mà ông Victor được định giá tăng lên sau khi ông thú nhận đã bắt đầu hút thuốc trở lại.'),
-  ('recommendation', '/,rekəmen''deiʃn/', 'Lời dặn dò, đề nghị', 'It is important to follow the doctor''s recommendations if you want to improve your health. — Thật quan trọng để làm theo những dặn dò của bác sĩ nếu bạn muốn cải thiện sức khỏe.'),
-  ('prohibit', '/prə(ʊ)ˈhɪbɪt/', 'Cấm, ngăn cấm', 'Smoking is prohibited here. — Hút thuốc bị cấm ở đây.'),
-  ('valid', '/''vælid/', 'Có giá trị, có hiệu lực', 'I need to make certain that my passport is valid if we plan to go overseas this December. — Tôi cần biết chắc rằng hộ chiếu của tôi có giá trị nếu chúng tôi dự tính xuất ngoại tháng 12 này.'),
-  ('merchandise', '/''mə:tʃəndaiz/', 'Hàng hóa', 'I am very impressed with the selection of merchandise at this store. — Tôi rất có ấn tượng với sự tuyển chọn hàng hóa tại cửa hàng này.'),
-  ('strictly', '/ˈstrɪktli/', '‹một cách› nghiêm ngặt, nghiêm khắc', 'Our store strictly enforces its return policy. — Cửa hàng chúng tôi thực thi nghiêm ngặt chính sách hoàn trả hàng của mình.'),
-  ('housekeeper', '/''haus,ki:pə/', 'Quản gia; người coi nhà, người giữ nhà', 'Eloise''s first job at the hotel was as a housekeeper and now she is the manager. — Công việc đầu tiên của Eloise ở khách sạn là người trực buồng và bây giờ cô đã là người quản lý.'),
-  ('quote', '/kwout/', 'Trích dẫn', 'Can I quote you on that? — Mình có thể trích ý kiến của bạn về vấn đề đó được không?'),
-  ('mortgage', '/ˈmɔːɡɪdʒ/', 'Cấm cố, thế chấp', 'Hiram mortgaged his home to get extra money to invest in his business. — Hiram thế chấp nhà mình để nhận một khoản tiền phụ thêm để đầu tư cho công việc.'),
-  ('mix', '/miks/', '(n.) hỗn hợp; (v.) hợp vào, trộn lẫn', 'The mix of bright colors on the plate was very pleasing. — Sự pha trộn các màu sáng ở trên đĩa thì rất thú vị.'),
-  ('evaluate', '/i''væljueit/', 'Đánh giá, định giá; ước lượng', 'It''s important to evaluate your competition when making a business plan. — Đánh giá sức cạnh tranh của bạn là việc quan trọng khi lập một kế hoạch kinh doanh.'),
-  ('dedication', '/,dedi''keiʃn/', '‹sự› cống hiến, hiến dâng, tận tâm, tận tụy', 'The director''s dedication to a high-quality product has motivated many of his employees. — Sự cống hiến của giám đốc cho một sản phẩm chất lượng cao đã thúc đẩy nhiều nhân viên.'),
-  ('recognition', '/,rekəg''niʃn/', 'Sự ghi nhận, sự công nhận', 'She received recognition for her work. — Cô ấy đã có được sự ghi nhận cho những việc cô ấy đã làm.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 1 · Mô tả tranh (B2)', 'B2', 'TOEIC Part 1 · Mô tả tranh', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC Part 1 · Mô tả tranh (B2)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('Counter', '/ˈkaʊntə/', 'Quầy hàng, quầy thu tiền', 'The sale assistant serves behind the — counter — Nhân viên bán hàng phục vụ khách sau — quầy hàng'),
-  ('Cyclist', '/ˈsʌɪklɪst/', 'Người đi xe đạp', 'The cyclist is riding around Hoan Kiem — Lake — Người đi xe đạp đang đạp xe vòng quanh — Hồ Hoàn Kiếm'),
-  ('Hang', '/haŋ/', 'Treo', 'We could just hang the pictures on the — walls — Chúng ta chỉ có thể treo những bức tranh — lên tường'),
-  ('Pave', '/peɪv/', 'Lát (đường,..)', 'The yard was paved with flagstones — Cái sân được lát gạch lát đường'),
-  ('Alongside', '/ə´lɔη¸said/', 'Sát cạnh, kế bên', 'The cars stopped alongside the street — Các xe ô tô đỗ dọc theo lề đường'),
-  ('Brochure', '/´brɔʃuə/', 'Cuốn sách nhỏ (để giới thiệu về sản phẩm, dịch vụ)', 'Our company have currently launched a — new product and here is the brochure for — more information. — Công ty chúng tôi gần đây đã cho ra mắt — một sản phẩm mới và đây là tập giới thiệu — về nó'),
-  ('Ceiling', '/ˈsilɪŋ/', 'Trần nhà', 'The ceiling of the kindergarten have been — painted with many adorable pictures — Trần nhà của nhà trẻ đã được sơn lại với — rất nhiều tranh dễ thương'),
-  ('Install', '/in''stɔ:l/', 'Cài đặt, lắp đặt', 'We''re planning to install a new shower — Chúng tôi đang lên kết hoạch để lắp đặt — một cái vòi hoa sen mới'),
-  ('Sweep', '/swiːp/', 'Quét', 'I''ve swept the floor — Tôi đã quét sàn nhà rồi'),
-  ('Artwork', '/´a:t¸wə:k/', 'Tranh ảnh nghệ thuật', 'A local painter was selling her artwork on — the street — Một họa sĩ nghiệp dư đã bày bán tranh của — cô ấy trên đường'),
-  ('Handout', '/´hændaut/', 'Ấn phẩm, tài liệu', 'Print a handout of the 5 or 6 pictures and — give each person a copy — In một tập tài liệu gồm 5 hoặc 6 tấm hình và — đưa mỗi người một bản sao chép'),
-  ('Rack', '/ræk/', 'Giá để đồ', 'Plenty of magazines are displayed on the — racks in the bookstores — Rất nhiều tạp chí được bày bán trên kệ các — ở nhà sách'),
-  ('Tray', '/trei/', 'Khay, mâm', 'Please put your carry-on bags on the tray to — check through the X-ray machine at — security — Hãy để các túi xách tay của bạn vào khay — để kiểm tra qua máy X-ray tại cửa an ninh'),
-  ('Lap', '/læp/', 'Lòng', 'The baby sat on his mother''s lap — Đứa bé ngồi trong lòng mẹ')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 2 · Hỏi & Đáp (B2)', 'B2', 'TOEIC Part 2 · Hỏi & Đáp', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC Part 2 · Hỏi & Đáp (B2)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
-  ('Crew', '/kru:/', 'Nhóm, đội', 'A member of the train crew put out a call for — medical assistance — Một thành viên của đoàn tàu đã gọi hỗ trợ y — tế'),
-  ('Edit', '/''edit/', 'Chỉnh sửa', 'Feel free to use and edit the stuff I write, — please — Hãy tự nhiên sử dụng và chỉnh sửa những — gì tôi đã viết'),
-  ('Salty', '/´sɔ:lti/', 'Mặn', 'This dish is too salty — Món này mặn quá'),
-  ('Convention', '/kən''ven∫n/', 'Cuộc họp Quy ước', 'International conventions and the rule of — law must be observed — Công ước quốc tế và các quy định của luật — phải được tuân theo'),
-  ('Draft', '/dra:ft/', 'Bản nháp', 'Maybe later today I''ll post my edited version — of the draft — Có lẽ sau hôm nay tôi sẽ đăng bản chỉnh — sửa của bản nháp'),
-  ('Funding', '/´fʌndiη/', 'Sự cấp kinh phí', 'He called on the international community to — help provide resources and funding. — Anh ấy kêu gọi cộng đồng quốc tế giúp đỡ — để cung cấp tài nguyên và kinh phí'),
-  ('Transfer', '/''trænsfə:/', 'dời, chuyển', 'I went to sleep on the couch before — transferring to my bedroom later in the night — Tôi đã ngủ trên ghế trước khi chuyển sang — giường vào lúc tối muộn hôm qua'),
-  ('Cable', '/''keibl/', 'Dây cáp', 'How can you shorten this cable? — Bạn đã cắt ngắn dây cáp này chưa'),
-  ('Employee', '/ɔm''plɔiei/', 'Người làm', 'The firm supports employees who show — ambition — Công ty hỗ trợ các nhân viên có hoài bão'),
-  ('Far', '/fɑ:/', 'Xa', 'The hospital is far from here — Bệnh viện cách xa chỗ này lắm'),
-  ('Reminder', '/ri''maində/', 'Nhắc nhở', 'I send her a reminder of our appointment — tomorrow — Tôi gửi cô ấy một thư nhắc nhở về cuộc — hẹn ngày mai'),
-  ('Colleague', '/kɔ''li:g/', 'Đồng nghiệp', 'Han seems not to cooperate well with the — colleagues — Han có vẻ không hợp tác tốt với đồng — nghiệp lắm'),
-  ('Exhibit', '/ig''zibit/', 'Phô bày, Trưng bày', 'The documents are exhibited in a lawcourt — Các tài liệu được trình ra tòa'),
-  ('Import', '/''impɔ:t/', 'Nhập khẩu', 'Supermarkets may no longer import cheap — jeans from Bulgaria — Các siêu thị có thể sẽ không nhập quần — jens giá rẻ từ Bulgaria nữa'),
-  ('Outside', '/''aut''said/', 'Bên ngoài', 'Put these flowers outside — Hãy để những bông hoa này ra ngoài')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 3 · Hội thoại ngắn (B2)', 'B2', 'TOEIC Part 3 · Hội thoại ngắn', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC Part 3 · Hội thoại ngắn (B2)' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Hội thoại & Bài nói (Part 3–4)' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -4095,18 +3005,7 @@ FROM bo CROSS JOIN (VALUES
   ('viewer', '/ˈvjuːər/', 'Người xem', 'The programme attracted millions of — viewers. — Chương trình thu hút hàng triệu người — xem'),
   ('flexible', '/ˈfleksəbl/', 'Linh hoạt', 'My schedule is flexible - I could arrange — to meet with you any day next week. — Lịch của tôi linh hoạt- Tôi có thể sắp xếp — gặp bạn bất kỳ ngày nào tuần tới'),
   ('scent', '/sent/', 'Mùi hương', 'These flowers have no scent. — Những bông hoa này không có mùi — hương'),
-  ('transition', '/trænˈsɪʃn/', 'Sự chuyển giao', 'There will be a transition period before — Jenny takes over as boss. — Sẽ có 1 thời gian chuyển giao trước khi — Jenny đảm nhận chức sếp')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 4 · Bài nói ngắn (B2)', 'B2', 'TOEIC Part 4 · Bài nói ngắn', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC Part 4 · Bài nói ngắn (B2)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('transition', '/trænˈsɪʃn/', 'Sự chuyển giao', 'There will be a transition period before — Jenny takes over as boss. — Sẽ có 1 thời gian chuyển giao trước khi — Jenny đảm nhận chức sếp'),
   ('Aircraft', '/ˈer.kræft/', 'Bất cứ máy móc hoặc cơ cấu nào bay được trên không và coi như một phương tiện đi lại hoặc chuyên chở', 'Please remember to take all your personal — possessions with you when — you leave the aircraft. — Hãy nhớ mang theo tất cả tài sản cá nhân — của bạn khi bạn rời máy bay.'),
   ('Assert', '/-ˈsɝːt/', 'Xác nhận, khẳng định', 'John asserts that she stole money from him. — John khẳng định rằng cô ấy đã ăn trộm tiền — anh ta.'),
   ('Estimated', '/ˈestɪmeɪtɪd/', 'Ước tính, dự trù', 'The estimated cost of the building project is — well over £1 million. — Chi phí ước tính của dự án xây dựng là hơn — 1 triệu bảng.'),
@@ -4128,10 +3027,10 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 5 · Hoàn thành câu (B2)', 'B2', 'TOEIC Part 5 · Hoàn thành câu', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Ngữ pháp & Hoàn thành câu (Part 5–6) · Bài 01', 'B2', 'Đọc Part 5-6', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC Part 5 · Hoàn thành câu (B2)' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Ngữ pháp & Hoàn thành câu (Part 5–6) · Bài 01' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -4153,18 +3052,7 @@ FROM bo CROSS JOIN (VALUES
   ('Cite', '/saɪt/', 'Trích dẫn đến, đề cập đến', 'She cited three reasons why people get into — debt. — Cô ấy đã trích dẫn ba lý do vì sao mọi người — mắc nợ.'),
   ('Decoration', '/ dek.ərˈeɪ.ʃən/', 'Đồ trang hoàng, đồ trang trí', 'It looks very Christmassy in here with the — tree and all the decorations. — Trông rất có không khí Noel nơi đây với cây — và toàn bộ đồ trang trí'),
   ('Exceed', '/ɪkˈsiːd/', 'Vượt quá', 'Drivers who exceed the speed limit can — expect to be fined heavily. — Những người lái xe vượt quá giới hạn tốc độ — có thể bị phạt tiền rất nặng'),
-  ('Openly', '/ˈoʊ.pən.li/', 'Thẳng thắn', 'He answered openly and honestly without — hesitation or equivocation. — Anh ấy trả lời thẳng thắn và thành thật mà — không do dự hay xáo trộn.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 6 · Hoàn thành đoạn văn (B2)', 'B2', 'TOEIC Part 6 · Hoàn thành đoạn văn', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC Part 6 · Hoàn thành đoạn văn (B2)' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('Openly', '/ˈoʊ.pən.li/', 'Thẳng thắn', 'He answered openly and honestly without — hesitation or equivocation. — Anh ấy trả lời thẳng thắn và thành thật mà — không do dự hay xáo trộn.'),
   ('Account representative', '/ə''kaunt ,repri''zentətiv/', 'Người liên hệ khách hàng', 'We are looking for an Account Representative — to manage assigned client accounts. — Chúng tôi đang tìm kiếm ứng viên cho vị trí — liên hệ khách hàng để quản lý tài khoản của — các khách hàng đã được chỉ định'),
   ('Aprrove', '/ə''pru:v/', 'Chấp nhận, tán thành', 'The Prime Minister approved the request on 9 — February 1962 — Thủ tướng đã chấp thuận lời đề nghị vào ngày — 9/2/1962'),
   ('Become familiar with', '/bi''kʌm fə''miljə wi/', 'Trở nên thân quen', 'It''s a bit difficult for me to become familiar with — the new school — Thật là khó khăn cho tôi để trở nên thân quen — với trường mới'),
@@ -4198,7 +3086,18 @@ FROM bo CROSS JOIN (VALUES
   ('Concerning', '/kənˈsɜː.nɪŋ/', 'Liên quan tới, về việc', 'I have received several letters concerning the — proposal for a new road in the area. — Tôi đã nhận được một số thư về việc xây — dựng đề án cho con đường mới trong vùng'),
   ('Cool off', '/kuːl ɑːf/', 'Làm mát', 'Would you like me to cool off this water bottle — for you? — Bạn có muốn tôi làm mát chai nước này cho — bạn không'),
   ('Corporate travel', NULL, 'Chuyến công tác', 'I have a short cooperate travel next week — Tôi có một chuyến công tác ngắn ngày vào — tuần sau'),
-  ('Corresponden ce', '/ kɒr.ɪˈspɒn.dən ˌ s/', 'Thư từ', 'Any further correspondence should be sent to — my new address. — Mọi thư từ cần được gửi tới địa chỉ của tôi'),
+  ('Corresponden ce', '/ kɒr.ɪˈspɒn.dən ˌ s/', 'Thư từ', 'Any further correspondence should be sent to — my new address. — Mọi thư từ cần được gửi tới địa chỉ của tôi')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Ngữ pháp & Hoàn thành câu (Part 5–6) · Bài 02', 'B2', 'Đọc Part 5-6', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Ngữ pháp & Hoàn thành câu (Part 5–6) · Bài 02' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('Cost-effective', '/ kɒst.ɪˈfek.tɪv/', 'Hiệu quả chi phí', 'It wouldn''t be cost-effective to buy an — expensive new computer when all you want to — do is store your photos. — Đây sẽ là một chi tiêu không hiệu quả khi bạn — mua máy tính mới đắt tiền chỉ để lưu trữ ảnh'),
   ('Expire', '/ɪkˈspaɪr/', 'Hết hạn', 'My passport expires next month. — Hộ chiếu của tôi sẽ hết hạn vào tháng tới'),
   ('Extension', '/ɪkˈsten.ʃən/', 'Sự mở rộng', 'The boss is refusing to let us have any — extension on the deadline for this job. — Sếp từ chối cho chúng tôi gia hạn thêm hạn — nộp công việc này'),
@@ -4256,10 +3155,209 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'TOEIC Part 7 · Đọc hiểu văn bản (B2)', 'B2', 'TOEIC Part 7 · Đọc hiểu văn bản', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Từ vựng Công sở & Giao tiếp · Bài 01', 'B2', 'Công sở', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'TOEIC Part 7 · Đọc hiểu văn bản (B2)' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Công sở & Giao tiếp · Bài 01' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
+  ('circumstance', '/''sə:kəmstəns/', 'Trường hợp, hoàn cảnh, tình huống', 'Under the current economic circumstances, they will not be able to purchase the property. — Trong tình cảnh kinh tế hiện tại, họ không có khả năng mua sắm tài sản.'),
+  ('lease', '/li:s/', 'Khế ước, hợp đồng cho thuê', 'They decided to lease the property rather than buy it. — Họ đã quyết định đi thuê tài sản thay vì mua nó.'),
+  ('coincide', '/,kouin''said/', 'Trùng hợp', 'My cousin''s wedding coincided with a holiday weekend, so it was a perfect time to rent a car and go for a drive. — Đám cưới của người anh/em bà con của tôi trùng với kỳ nghỉ lễ cuối tuần, vậy nó là một dịp lý tưởng để thuê ô-tô và đi chơi bằng xe.'),
+  ('nervously', '/ˈnɜːvəsli/', 'Bồn chồn, lo lắng', 'As we approached the city Lonnie started driving nervously, so I volunteered to drive that part of the trip. — Lúc mà chúng tôi đến thành phố thì Lonnie bắt đầu lái xe rất căng thẳng, vì vậy tôi tình nguyện lái đoạn đường đó của cuộc hành trình.'),
+  ('optional', '/ˈɒpʃ(ə)n(ə)l/', 'Tùy ý lựa chọn, không bắt buộc', 'This exercise is optional; you don''t have to do it. — Bài tập này là tùy chọn; bạn không cần phải làm điều đó.'),
+  ('thrill', '/θril/', 'Sự rùng rợn, ly kỳ, sự hưng phấn', 'Just taking a vacation is thrill enough, even if we are driving instead of flying. — Hãy thực hiện một kỳ nghỉ có đủ sự rộn ràng lên, cho dù ta đang lái xe thay vì đi máy bay.'),
+  ('patron', '/''peitrən/', 'Khách hàng quen, người bảo trợ', 'This restaurant has many loyal patrons. — Nhà hàng này có nhiều người khách hàng quen rất trung thành.'),
+  ('incorporate', '/in''kɔ:pərit/', 'Kết hợp chặt chẽ; hợp thành tổ chức/đoàn thể', 'Here are the fresh greens for you to incorporate into a salad. — Đây là rau tươi cho anh để kết hợp thành một món salad (rau trộn).'),
+  ('outlet', '/''autlet/', 'Chỗ thoát ra, lối ra', 'Many people find cooking to be a hands-on outlet for their creativity. — Nhiều người xem nấu ăn là một phương tiện thực hành để thỏa mãn óc sáng tạo của mình.'),
+  ('theme', '/θi:m/', 'Đề tài, chủ đề', 'North American literature is the main theme of this year''s festival. — Văn học Bắc Mỹ là chủ đề chính của lễ hội năm nay.'),
+  ('excursion', '/iks''kə:ʃn/', 'Cuộc đi tham quan, cuộc đi chơi tập thể', 'There are regular weekend excursions throughout the summer. — Có chuyến du ngoạn cuối tuần thường xuyên trong suốt mùa hè.'),
+  ('prohibit', '/prə(ʊ)ˈhɪbɪt/', 'Cấm, ngăn cấm', 'Smoking is prohibited here. — Hút thuốc bị cấm ở đây.'),
+  ('valid', '/''vælid/', 'Có giá trị, có hiệu lực', 'I need to make certain that my passport is valid if we plan to go overseas this December. — Tôi cần biết chắc rằng hộ chiếu của tôi có giá trị nếu chúng tôi dự tính xuất ngoại tháng 12 này.'),
+  ('housekeeper', '/''haus,ki:pə/', 'Quản gia; người coi nhà, người giữ nhà', 'Eloise''s first job at the hotel was as a housekeeper and now she is the manager. — Công việc đầu tiên của Eloise ở khách sạn là người trực buồng và bây giờ cô đã là người quản lý.'),
+  ('quote', '/kwout/', 'Trích dẫn', 'Can I quote you on that? — Mình có thể trích ý kiến của bạn về vấn đề đó được không?'),
+  ('enhance', '/in''hɑ:ns/', 'Nâng cao, tăng cường', 'This is an opportunity to enhance the reputation of the company. — Đây là cơ hội để nâng cao danh tiếng của công ty.'),
+  ('inspect', '/in''spekt/', 'Thanh tra, kiểm tra, xem xét kỹ', 'Children''s car seats are thoroughly inspected and tested for safety before being put on the market. — Chổ ngồi trên xe ô-tô của trẻ em được kiểm tra và kiểm nghiệm kỹ lưỡng trước khi có mặt trên thị trường.'),
+  ('mix', '/miks/', '(n.) hỗn hợp; (v.) hợp vào, trộn lẫn', 'The mix of bright colors on the plate was very pleasing. — Sự pha trộn các màu sáng ở trên đĩa thì rất thú vị.'),
+  ('emphasize', '/ˈɛmfəˌsaɪz/', 'Nhấn mạnh, làm nổi bật', 'The nurse emphasized the importance of eating a balanced diet. — Người y tá nhấn mạnh tầm quan trọng của việc ăn uống theo chế độ cân bằng.'),
+  ('incur', '/in''kə:/', 'Gánh chịu,bị', 'I incurred substantial expenses that my health plan does not cover. — Tôi phải gánh những chi phí phát sinh mà dự án chăm sóc sức khỏe của tôi không bao gồm.'),
+  ('personnel', '/,pə:sə''nel/', 'Nhân viên', 'The employee went to see the director of personnel about taking an extended leave of absence. — Người nhân viên đi gặp giám đốc nhân sự về việc xin gia hạn thời gian nghỉ phép.'),
+  ('portion', '/''pɔ:ʃn/', 'Chia phần, số phận', 'A portion of my benefits is my health care coverage. — Một phần phúc lợi của tôi là bảo hiểm chăm sóc sức khỏe.'),
+  ('regardless', '/ri''gɑ:dlis/', 'Không quan tâm, bất chấp', 'Regardless of the cost, we all need health insurance. — Bất chấp phí tổn, tất cả chúng tôi đều cần bảo hiểm y tế.'),
+  ('salary', '/ˈsæləri/', 'Lương hàng tháng', 'The technician was pleased to have a raise in salary after only six months on the job. — Người kỹ thuật viên đã hài lòng khi có sự tăng lương chỉ sau 6 tháng làm việc.'),
+  ('criticism', '/''kritisizm/', 'Sự phê bình, chỉ trích', 'The revered artist''s criticism of the piece was particularly insightful. — Lời phê bình về tác phẩm của một họa sĩ được kính trọng là đặc biệt sâu sắc.'),
+  ('specialize', '/ˈspɛʃəˌlaɪz/', 'Chuyên môn hóa, chuyên về', 'He specialized in criminal law. — Anh ấy chuyên về pháp luật hình sự.'),
+  ('attainment', '/ə''teinmənt/', 'Sự đạt được, thành tựu', 'The attainment of his ambitions was still a dream. — Việc đạt được những tham vọng của ông vẫn còn là một giấc mơ.'),
+  ('separately', '/''seprətli/', 'Một cách riêng biệt', 'The theater was very crowded so we had to sit separately. — Rạp hát rất đông nên chúng tôi phải ngồi riêng rẽ.'),
+  ('successive', '/sək''sesiv/', 'Kế tiếp, liên tiếp', 'This was their fourth successive win. — Đây là chiến thắng thứ tư liên tiếp của họ.'),
+  ('media', '/ˈmiːdɪə/', 'Truyền thông', 'He became a media star for his part in the protests. — Ông ấy đã trở thành một ngôi sao truyền thông bởi sự tham gia của ông trong các cuộc biểu tình.'),
+  ('investigate', '/in''vestigeit/', 'Điều tra, nghiên cứu', 'Reporters need to thoroughly investigate the facts before publishing their stories. — Các phóng viên cần phải điều tra kỹ lưỡng về sự kiện trước khi công bố bài báo về chúng.'),
+  ('identify', '/aɪˈdentɪfaɪ/', 'Nhận diện, nhận biết, xác định', 'The tiny bracelets identified each baby in the nursery. — Những cái vòng tay bé xíu nhận diện từng em bé ở trong phòng dành riêng cho trẻ nhỏ.'),
+  ('procedure', '/prəˈsidʒər/', 'Thủ tục, các bước tiến hành', 'Call the hospital to schedule this procedure for tomorrow. — Hãy gọi cho bệnh viện để sắp lịch cho thủ tục này vào ngày mai.'),
+  ('dimension', '/di''menʃn/', 'Kích thước, khổ', 'What are the dimensions of the ballroom? — Kích thước của phòng nhảy ra sao?'),
+  ('ideally', '/ai''diəli/', 'Một cách lý tưởng', 'The location for the concert would ideally have plenty of parking. — Chỗ địa điểm cho buổi hòa nhạc lý tưởng nên có nhiều chỗ đậu xe.'),
+  ('proximity', '/prɔk´simiti/', 'Sắp xỉ, sự gần gũi', 'The fans were worried by the proximity of the storm clouds. — Những người hâm mộ lo lắng bởi đám mây báo bão đến gần.'),
+  ('regulate', '/ˈregjʊleɪt/', 'Điều chỉnh', 'The activities of credit companies are regulated by law. — Các hoạt động của các công ty tín dụng được điều chỉnh bởi pháp luật.'),
+  ('merchandise', '/''mə:tʃəndaiz/', 'Hàng hóa', 'I am very impressed with the selection of merchandise at this store. — Tôi rất có ấn tượng với sự tuyển chọn hàng hóa tại cửa hàng này.'),
+  ('strictly', '/ˈstrɪktli/', '‹một cách› nghiêm ngặt, nghiêm khắc', 'Our store strictly enforces its return policy. — Cửa hàng chúng tôi thực thi nghiêm ngặt chính sách hoàn trả hàng của mình.'),
+  ('broaden', '/ˈbrɔːdən/', 'Mở rộng', 'You will appreciate music more if you broaden your tastes and listen to several types of music. — Bạn sẽ biết thưởng thức âm nhạc hơn nếu bạn mở rộng thị hiếu của mình và lắng nghe vài loại âm nhạc.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Công sở & Giao tiếp · Bài 02', 'B2', 'Công sở', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Công sở & Giao tiếp · Bài 02' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
+  ('instinct', '/in''stiɳkt/', 'Bản năng, năng khiếu', 'The child''s ability to play the cello was so natural, it seemed an instinct. — Khả năng chơi đàn cello của cậu bé này quả là trời cho, nó dường như là 1 bản năng.'),
+  ('relaxation', '/,ri:læk''seiʃn/', 'Thư giãn, giải trí', 'These powerful relaxation techniques will help you relieve stress. — Những phương pháp thư giãn tuyệt vời này sẽ giúp bạn bớt căng thẳng.'),
+  ('consult', '/kən''sʌlt/', 'Tham khảo, hỏi ý kiến, quan tâm', 'If the pain continues, consult your doctor. — Nếu cơn đau vẫn tiếp tục, thì bạn tham khảo ý kiến bác sĩ của bạn.'),
+  ('detect', '/di''tekt/', 'Tìm ra, khám phá ra, nhận thấy', 'The tests are designed to detect the disease early. — Các xét nghiệm này được thiết kế để phát hiện bệnh sớm.'),
+  ('factor', '/''fæktə/', 'Nhân tố, yếu tố', 'The result will depend on a number of different factors. — Kết quả sẽ phụ thuộc vào một số lượng những nhân tố khác nhau.'),
+  ('potential', '/pəˈtenʃl/', 'Tiềm năng, tiềm tàng', 'They will select potential matches and help the two people meet face to face. — Họ sẽ chọn những người phù hợp có tiềm năng và giúp hai người gặp mặt trực tiếp.'),
+  ('volunteer', '/ˌvɒlənˈtɪə(r)/', 'Người tình nguyện, tình nguyện viên', 'I''ve worked as a volunteer at a special school twice since I finished Grade 10. — Tôi đã làm tình nguyện viên ở một trường học đặc biệt hai lần kể từ khi tôi học xong lớp 10.'),
+  ('enterprise', '/''entəpraiz/', 'Hãng, công ty, xí nghiệp', 'The new enterprise quickly established an account with the office supply store. — Công ty mới thiết lập một cách nhanh chóng bản thanh toán với cửa hàng đồ dùng văn phòng (bàn ghế, văn phòng phẩm, máy fax...).'),
+  ('essentially', '/ɪˈsenʃəli/', 'Về cơ bản', 'He was, essentially, a teacher, not a manager. — Về cơ bản thì anh ấy như là 1 giáo viên chứ không phải người quản lý.'),
+  ('penalty', '/''penlti/', 'Khoản tiền phạt', 'The penalty for travelling without a ticket is $200. — Hình phạt cho việc đi du lịch mà không có vé là 200 đô.'),
+  ('accumulate', '/ə''kju:mjuleit/', 'Tích lũy, tích góp, gom góp', 'They have accumulated more than enough information. — Họ đã tích lũy nhiều hơn mức thông tin đủ dùng.'),
+  ('asset', '/''æset/', 'Tài sản, của cải', 'The company''s asset are worth millions of dollars. — Tài sản của công ty trị giá hàng triệu đô-la.'),
+  ('audit', '/''ɔ:dit/', 'Kiểm toán', 'The independent accountants audited the company''s books. — Những kế toán viên độc lập đã kiểm toán sổ sách kế toán của công ty.'),
+  ('budget', '/ˈbʌdʒɪt/', 'Ngân sách, ngân quỹ', 'The company will have to prepare bigger budget for this department next year. — Công ty sẽ phải dự thảo ngân sách nhiều hơn cho bộ phận này vào năm sau.'),
+  ('client', '/''klaiənt/', 'Khách, khách hàng', 'We must provide excellent services for our clients, otherwise we will lose them to our competition. — Chúng ta phải cung cấp các dịch vụ xuất sắc cho khách hàng của mình, bằng không chúng ta sẽ để mất họ vào tay đối thủ.'),
+  ('elegance', '/''eligəns/', 'Tính thanh lịch, tính tao nhã', 'The elegance of the restaurant made it a pleasant place to eat. — Sự thanh lịch của nhà hàng khiến nó là một nơi thú vị để ăn uống.'),
+  ('multiple', '/''mʌltipl/', 'Nhiều, bội số', 'a house in multiple ownership/occupancy (= owned/occupied by several different people or families) — căn nhà thuộc nhiều người sở hữu'),
+  ('sufficiently', '/səˈfɪʃnt/', 'Đủ, có đủ', 'Two stars are sufficiently close together. — Hai ngôi sao đủ gần nhau.'),
+  ('compile', '/kəmˈpaɪl/', 'Soạn, biên soạn, soạn thảo', 'The clerk is responsible for compiling the orders at the end of the day. — Người nhân viên chịu trách nhiệm soạn các đơn đặt hàng vào cuối ngày.'),
+  ('estimate', '/ˈestɪmət/', 'Ước lượng', 'We estimated our losses this year at about five thousand dollars. — Chúng tôi ước tính thua lỗ trong năm nay của chúng tôi là vào khoảng 5 ngàn đô-la.'),
+  ('impose', '/im''pouz/', 'Bắt chịu, bắt gánh vác', 'The company will impose a surcharge for any items returned. — Công ty phải chịu một khoản phí tổn thêm với bất kỳ sản phẩm nào bị trả lại.'),
+  ('promptly', '/ˈprɒmptli/', 'Mau lẹ, nhanh chóng, ngay lập tức, tức thời', 'We always reply promptly to customers'' letters. — Chúng tôi luôn hồi âm nhanh chóng các lá thư của khách hàng.'),
+  ('terms', '/tɜːmz/', 'Điều kiện, điều khoản', 'The terms of payment were clearly listed at the bottom of the invoice. — Các điều kiện thanh toán đã được liệt kê rõ ràng ở bên dưới hóa đơn.'),
+  ('mortgage', '/ˈmɔːɡɪdʒ/', 'Cấm cố, thế chấp', 'Hiram mortgaged his home to get extra money to invest in his business. — Hiram thế chấp nhà mình để nhận một khoản tiền phụ thêm để đầu tư cho công việc.'),
+  ('investment', '/ɪnˈvest mənt/', 'Sự đầu tư', 'Stocks are regarded as good long-term investments. — Cổ phiếu được coi là khoản đầu tư dài hạn tốt.'),
+  ('aggressively', '/əˈɡresɪv/', 'Hung hăng, hùng hổ', 'His ideas were not well received because he spoke so aggressively. — Ý kiến của anh ta không được đón nhận nhiều vì anh ta nói quá hùng hổ.'),
+  ('long-term', '/''lɔɳtə:m/', 'Dài hạn, dài ngày, lâu dài', 'The CEO''s long-term goal was to increase the return on investment. — Mục tiêu dài hạn của giám đốc điều hành (CEO) là gia tăng tiền lãi thu về từ việc đầu tư.'),
+  ('overall', '/''ouvərɔ:l/', 'Toàn bộ, toàn thể, tất cả; nói chung', 'The person with overall responsibility for the project. — Người chịu trách nhiệm toàn bộ cho dự án.'),
+  ('perspective', '/pə''spektiv/', 'Góc nhìn, khía cạnh', 'Parents and children usually see things from different perspectives. — Cha mẹ và con cái thường quan sát sự vật, sự việc từ góc nhìn khác nhau.'),
+  ('project', '/ˈprɒdʒekt/', 'Kế hoạch, đồ án, dự án', 'The director projects that the company will need to hire ten new employees his year. — Người giám đốc lập kế hoạch là công ty sẽ cần phải thuê 10 nhân viên mới trong năm nay.'),
+  ('translation', '/træns''leiʃn/', 'Bản dịch, bài dịch', 'The translation of the statement from Japanese into English was very helpful. — Bản dịch báo cáo từ tiếng Nhật sang tiếng Anh là rất có ích.'),
+  ('yield', '/jiːld/', 'Sinh lợi', 'The company''s investment yielded high returns. — Việc đầu tư của công ty đã mang lại tiền lãi cao hơn.'),
+  ('adjustment', '/ə''dʤʌstmənt/', 'Điều chỉnh, chỉnh lý', 'I''ve made a few adjustments to the design. — Tôi đã thực hiện một vài điều chỉnh để thiết kế.'),
+  ('crucial', '/''kru:ʃjəl/', 'Cốt yếu, chủ yếu, có tính quyết định', 'Inventory is a crucial process and must be taken seriously by all staff. — Kiểm kê là một quá trình cốt yếu và phải được thực hiện nghiêm túc bởi mọi nhân viên.'),
+  ('subtract', '/səb''trækt/', 'Trừ đi, khấu trừ; loại ra, lấy ra khỏi', '6 subtracted from 9 is 3. — 9 trừ 6 được 3.'),
+  ('marketing', '/ˈmɑːkɪtɪŋ/', 'Ngành tiếp thị', 'She works in sales and marketing. — Cô ấy bán hàng và tiếp thị.'),
+  ('persuasion', '/pə''sweiʤn/', 'Sự thuyết phục, làm cho tin (chú ý: persuade > convince)', 'The seminar teaches techniques of persuasion to increase sales. — Hội thảo giảng dạy những kỹ thuật thuyết phục để gia tăng doanh số.'),
+  ('conference', '/ˈkɒnf(ə)r(ə)n/', 'Hội nghị', 'That room is used for exhibitions, conferences and social events. — Căn phòng đó được dùng cho triển lãm, hội nghị và các sự kiện xã hội.'),
+  ('accommodate', '/ə''kɔmədeit/', 'Làm cho phù hợp', 'The meeting room was large enough to accommodate the various needs of the groups using it. — Phòng họp đủ lớn để phù hợp với nhiều nhu cầu khác nhau của các nhóm sử dụng nó.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Công sở & Giao tiếp · Bài 03', 'B2', 'Công sở', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Công sở & Giao tiếp · Bài 03' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
+  ('characteristic', '/,kæriktə''ristik/', 'Đặc trưng, đặc điểm, đặc thù, cá biệt', 'One characteristic of the store is that it is slow in mailing refund checks. — Một đặc điểm của cửa hàng là nó chậm chạp trong việc gửi hóa đơn hoàn trả.'),
+  ('imply', '/im''plai/', 'Ngụ ý, hàm ý, ẩn ý, ý nói', 'The guarantees on the Walkman imply that all damages were covered under warranty for one year. — Giấy bảo đảm theo máy nghe nhạc Walkman đã ngụ ý rằng mọi hư hỏng đều được bao gồm trong thời hạn bảo hành là 1 năm.'),
+  ('decade', '/ˈdekeɪd/', 'Thập kỷ, thời kỳ mười năm', 'She has been very famous for a few decades. — Cô ấy đã rất nổi tiếng trong một vài thập kỷ.'),
+  ('supervisor', '/''sju:pəvaizə/', 'Người giám sát', 'I have a meeting with my supervisor about my research topic. — Tôi có một cuộc họp với người giám sát của tôi về chủ đề nghiên cứu.'),
+  ('contract', '/kənˈtrakt/', 'Hợp đồng', 'Are you going to break the contract? — Bạn đang định phá vỡ hợp đồng phải không?'),
+  ('assurance', '/ə''ʃuərəns/', 'Sự cam đoan, bảo đảm', 'The sales associate gave his assurance that the missing keyboard would be replaced the next day. — Đối tác bán hàng cam đoan rằng ngày mai bàn phím lỗi sẽ được thay.'),
+  ('provision', '/prəˈvɪʒn/', 'Dự phòng, điều khoản', 'The father made provision for his children through his will. — Người cha đã truyền lại di chúc cho những đứa con của mình.'),
+  ('evaluate', '/i''væljueit/', 'Đánh giá, định giá; ước lượng', 'It''s important to evaluate your competition when making a business plan. — Đánh giá sức cạnh tranh của bạn là việc quan trọng khi lập một kế hoạch kinh doanh.'),
+  ('dedication', '/,dedi''keiʃn/', '‹sự› cống hiến, hiến dâng, tận tâm, tận tụy', 'The director''s dedication to a high-quality product has motivated many of his employees. — Sự cống hiến của giám đốc cho một sản phẩm chất lượng cao đã thúc đẩy nhiều nhân viên.'),
+  ('recognition', '/,rekəg''niʃn/', 'Sự ghi nhận, sự công nhận', 'She received recognition for her work. — Cô ấy đã có được sự ghi nhận cho những việc cô ấy đã làm.'),
+  ('Counter', '/ˈkaʊntə/', 'Quầy hàng, quầy thu tiền', 'The sale assistant serves behind the — counter — Nhân viên bán hàng phục vụ khách sau — quầy hàng'),
+  ('Cyclist', '/ˈsʌɪklɪst/', 'Người đi xe đạp', 'The cyclist is riding around Hoan Kiem — Lake — Người đi xe đạp đang đạp xe vòng quanh — Hồ Hoàn Kiếm'),
+  ('Hang', '/haŋ/', 'Treo', 'We could just hang the pictures on the — walls — Chúng ta chỉ có thể treo những bức tranh — lên tường'),
+  ('Pave', '/peɪv/', 'Lát (đường,..)', 'The yard was paved with flagstones — Cái sân được lát gạch lát đường'),
+  ('Alongside', '/ə´lɔη¸said/', 'Sát cạnh, kế bên', 'The cars stopped alongside the street — Các xe ô tô đỗ dọc theo lề đường'),
+  ('Brochure', '/´brɔʃuə/', 'Cuốn sách nhỏ (để giới thiệu về sản phẩm, dịch vụ)', 'Our company have currently launched a — new product and here is the brochure for — more information. — Công ty chúng tôi gần đây đã cho ra mắt — một sản phẩm mới và đây là tập giới thiệu — về nó'),
+  ('Ceiling', '/ˈsilɪŋ/', 'Trần nhà', 'The ceiling of the kindergarten have been — painted with many adorable pictures — Trần nhà của nhà trẻ đã được sơn lại với — rất nhiều tranh dễ thương'),
+  ('Install', '/in''stɔ:l/', 'Cài đặt, lắp đặt', 'We''re planning to install a new shower — Chúng tôi đang lên kết hoạch để lắp đặt — một cái vòi hoa sen mới'),
+  ('Sweep', '/swiːp/', 'Quét', 'I''ve swept the floor — Tôi đã quét sàn nhà rồi'),
+  ('Artwork', '/´a:t¸wə:k/', 'Tranh ảnh nghệ thuật', 'A local painter was selling her artwork on — the street — Một họa sĩ nghiệp dư đã bày bán tranh của — cô ấy trên đường'),
+  ('Handout', '/´hændaut/', 'Ấn phẩm, tài liệu', 'Print a handout of the 5 or 6 pictures and — give each person a copy — In một tập tài liệu gồm 5 hoặc 6 tấm hình và — đưa mỗi người một bản sao chép'),
+  ('Rack', '/ræk/', 'Giá để đồ', 'Plenty of magazines are displayed on the — racks in the bookstores — Rất nhiều tạp chí được bày bán trên kệ các — ở nhà sách'),
+  ('Tray', '/trei/', 'Khay, mâm', 'Please put your carry-on bags on the tray to — check through the X-ray machine at — security — Hãy để các túi xách tay của bạn vào khay — để kiểm tra qua máy X-ray tại cửa an ninh'),
+  ('Lap', '/læp/', 'Lòng', 'The baby sat on his mother''s lap — Đứa bé ngồi trong lòng mẹ'),
+  ('Crew', '/kru:/', 'Nhóm, đội', 'A member of the train crew put out a call for — medical assistance — Một thành viên của đoàn tàu đã gọi hỗ trợ y — tế'),
+  ('Edit', '/''edit/', 'Chỉnh sửa', 'Feel free to use and edit the stuff I write, — please — Hãy tự nhiên sử dụng và chỉnh sửa những — gì tôi đã viết'),
+  ('Salty', '/´sɔ:lti/', 'Mặn', 'This dish is too salty — Món này mặn quá'),
+  ('Convention', '/kən''ven∫n/', 'Cuộc họp Quy ước', 'International conventions and the rule of — law must be observed — Công ước quốc tế và các quy định của luật — phải được tuân theo'),
+  ('Draft', '/dra:ft/', 'Bản nháp', 'Maybe later today I''ll post my edited version — of the draft — Có lẽ sau hôm nay tôi sẽ đăng bản chỉnh — sửa của bản nháp'),
+  ('Funding', '/´fʌndiη/', 'Sự cấp kinh phí', 'He called on the international community to — help provide resources and funding. — Anh ấy kêu gọi cộng đồng quốc tế giúp đỡ — để cung cấp tài nguyên và kinh phí'),
+  ('Transfer', '/''trænsfə:/', 'dời, chuyển', 'I went to sleep on the couch before — transferring to my bedroom later in the night — Tôi đã ngủ trên ghế trước khi chuyển sang — giường vào lúc tối muộn hôm qua'),
+  ('Cable', '/''keibl/', 'Dây cáp', 'How can you shorten this cable? — Bạn đã cắt ngắn dây cáp này chưa'),
+  ('Employee', '/ɔm''plɔiei/', 'Người làm', 'The firm supports employees who show — ambition — Công ty hỗ trợ các nhân viên có hoài bão'),
+  ('Far', '/fɑ:/', 'Xa', 'The hospital is far from here — Bệnh viện cách xa chỗ này lắm'),
+  ('Reminder', '/ri''maində/', 'Nhắc nhở', 'I send her a reminder of our appointment — tomorrow — Tôi gửi cô ấy một thư nhắc nhở về cuộc — hẹn ngày mai'),
+  ('Colleague', '/kɔ''li:g/', 'Đồng nghiệp', 'Han seems not to cooperate well with the — colleagues — Han có vẻ không hợp tác tốt với đồng — nghiệp lắm'),
+  ('Exhibit', '/ig''zibit/', 'Phô bày, Trưng bày', 'The documents are exhibited in a lawcourt — Các tài liệu được trình ra tòa'),
+  ('Import', '/''impɔ:t/', 'Nhập khẩu', 'Supermarkets may no longer import cheap — jeans from Bulgaria — Các siêu thị có thể sẽ không nhập quần — jens giá rẻ từ Bulgaria nữa'),
+  ('Outside', '/''aut''said/', 'Bên ngoài', 'Put these flowers outside — Hãy để những bông hoa này ra ngoài')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Văn phòng & Nhân sự', 'B2', 'Văn phòng', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Văn phòng & Nhân sự' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
+  ('compensate', '/''kɔmpenseit/', 'Bù, đền bù, bồi thường', 'If you are injured in a traffic accident, you can be compensated for your losses. — Nếu bạn bị thương trong một tai nạn giao thông, bạn có thể được bồi thường mọi thiệt hại.'),
+  ('delicately', '/ˈdelɪkət/', '‹một cách› tinh vi, tế nhị, lịch thiệp', 'The manager delicately asked about the health of his client. — Người trưởng phòng tế nhị hỏi thăm sức khỏe khách hàng của anh ta.'),
+  ('eligible', '/ˈɛlɪdʒɪb(ə)l/', 'Thích hợp, đủ tư cách, đủ tiêu chuẩn; có thể chọn được', 'Who is eligible to become president? — Ai sẽ đủ tiêu chuẩn để trở thành tổng thống?'),
+  ('flexibly', '/ˈfleksəbl/', '‹một cách› mềm dẻo, linh hoạt, linh động', 'My manager thinks flexibly, enabling herself to solve many sticky problems. — Trưởng phòng của tôi suy nghĩ linh hoạt, cho phép bà tự giải quyết nhiều vấn đề khó chịu.'),
+  ('wage', '/weidʤ/', 'Tiền công, tiền lương (thường trả theo giờ)', 'Hourly wages have increase by 20 percent over the last two years. — Tiền công theo giờ đã tăng 20% qua 2 năm vừa rồi.'),
+  ('affordable', '/əˈfɔːdəbəl/', 'Có đủ điều kiện tiền bạc', 'The company''s first priority was to find an affordable phone system. — Ưu tiên trước hết của công ty là tìm một hệ thống điện thoại có đủ khả năng (hoạt động).'),
+  ('initiative', '/i''niʃiətiv/', 'Bước khởi đầu, sự khởi xướng', 'Take the initiative and engage your classmates in friendly conversation. — Hãy khởi xướng và thu hút các bạn cùng lớp tham gia vào một cuộc nói chuyện thân thiện.'),
+  ('stock', '/stɒk/', 'Trữ hàng', 'The employees stocked the shelves on a weekly basis. — Các nhân viên trữ hàng lên kệ căn cứ theo mỗi tuần.'),
+  ('mentor', '/''mentɔ:/', 'Thầy hướng dẫn', 'She is a friend and mentor to many children. — Cô ấy là một người bạn và người hướng dẫn của nhiều đứa trẻ.'),
+  ('update', '/''ʌpdeit/', 'Cập nhật', 'The personnel officer updated the employees on the latest personnel changes. — Thư ký văn phòng cập nhật cho nhân viên biết những thay đổi nhân sự mới nhất.'),
+  ('expert', '/''ekspə:t/', 'Chuyên gia', 'Do you have any questions for our computer expert today? — Các bạn có câu hỏi gì cho chuyên gia máy tính hôm nay không?'),
+  ('weakly', '/''wi:kli/', 'Một cách yếu ớt, yếu, ốm yếu', 'Her hands trembled and she spoke weakly at the interview. — Tay cô ta run và cô ta nói giọng yếu ớt tại buổi phỏng vấn.'),
+  ('lobby', '/''lɔbi/', 'Hành lang, sảnh chờ', 'The reception area was moved from the lobby of the building to the third floor. — Khu vực tiếp tân đã được chuyển từ hành lang của tòa nhà lên tầng ba.'),
+  ('casually', '/ˈkæʒuəli/', 'Bình thường, không trịnh trọng', 'On Fridays, most employees dress casually. — Vào các thứ Sáu, phần lớn nhân viên ăn mặc tùy ý (không mặc đồng phục).'),
+  ('reinforce', '/,ri:in''fɔ:s/', 'Tăng cường, củng cố', 'Employees reinforced their learning with practice in the workplace. — Các nhân viên củng cố kiến thức của mình bằng việc thực hành ở nơi làm việc.'),
+  ('verbally', '/''və:bəli/', 'Bằng miệng, bằng lời nói', 'The guarantee was made only verbally. — Sự bảo đảm được cam kết chỉ bằng lời.'),
+  ('compatible', '/kəm''pætəbl/', 'Tương thích, hợp nhau', 'Because my girlfriend and I listen to the same music artists, we have compatible tastes in music. — Vì tôi và bạn gái tôi cùng nghe nhạc của những nghệ sĩ giống nhau, nên chúng tôi hợp nhau về thị hiếu âm nhạc.'),
+  ('duplicate', '/''dju:plikit/', 'Sao lại, nhân đôi', 'I think the new word processing program will duplicate the success of the one introduced last year. — Tôi nghĩ rằng chương trình xử lý văn bản mới sẽ thành công gấp đôi so với chương trình được giới thiệu hồi năm ngoái.'),
+  ('distraction', '/dis''trækʃn/', '‹sự› sao nhãng, lãng trí, rối trí; sự giải trí, trò tiêu khiển', 'To provide a distraction from the noise, Luisa''s dentist offered her a pair of earphones. — Để tránh khỏi tiếng ồn, nha sĩ của Luisa đã đưa ra cho cô một cặp tai nghe.'),
+  ('lengthy', '/''leɳθi/', 'Lâu, dài, dài dòng', 'After lengthy discussions, the chairperson was reelected for another term. — Sau những cuộc tranh luận dài, vị chủ tịch đã được bầu lại một nhiệm kỳ nữa.'),
+  ('priority', '/praɪˈɒrəti/', 'Quyền ưu tiên', 'My top priority now is to win a place at the university. — Điều ưu tiên lớn nhất của tôi bây giờ là đỗ đại học.'),
+  ('assemble', '/ə''sembl/', 'Thu thập, tập hợp, lắp ráp', 'All the students were asked to assemble in the main hall. — Tất cả các sinh viên được yêu cầu tập hợp ở hội trường chính.'),
+  ('assess', '/ə''ses/', 'Đánh giá, ước lượng', 'The insurance rate Mr. Victor was assessed went up this year after he admitted that he had started smoking again. — Mức phí bảo hiểm mà ông Victor được định giá tăng lên sau khi ông thú nhận đã bắt đầu hút thuốc trở lại.'),
+  ('recommendation', '/,rekəmen''deiʃn/', 'Lời dặn dò, đề nghị', 'It is important to follow the doctor''s recommendations if you want to improve your health. — Thật quan trọng để làm theo những dặn dò của bác sĩ nếu bạn muốn cải thiện sức khỏe.'),
+  ('candidate', '/''kændidit/', 'Ứng cử viên, thí sinh, người dự tuyển', 'All of the candidates were ready for the competition. — Tất cả các ứng cử viên đã sẵn sàng cho cuộc thi.'),
+  ('profile', '/ˈprəʊfaɪl/', 'Tiểu sử sơ lược, bản tóm lược các đặc tính', 'The recruiter told him that, unfortunately, he did not fit the job profile. — Người tuyển dụng nói rằng, thật không may, anh ta không hợp với bản tóm lược công việc.'),
+  ('qualification', '/,kwɔlifi''keiʃn/', 'Năng lực, trình độ (để làm cái gì)', 'It is easy for him to find a good job with such good qualifications. — Rất dễ dàng cho anh ta để tìm một công việc tốt với trình độ tốt như vậy.'),
+  ('recruit', '/ri''kru:t/', 'Lính mới, nhân viên mới, thành viên mới', 'The new recruits spent the entire day in training. — Những nhân viên mới đã dành ra cả ngày để rèn luyện.'),
+  ('submit', '/səb''mit/', 'Trình, đệ trình; biện hộ', 'Please submit your résumé to the human resources department. — Hãy nộp sơ yếu lý lịch của anh cho bộ phận nhân sự (bộ phận nguồn nhân lực).'),
+  ('comprehensive', '/,kɔmpri''hensiv/', 'Bao hàm, toàn diện', 'Our travel agent gave us a comprehensive travel package, including rail passes. — Người đại lý du lịch của chúng tôi trao cho một gói du lịch toàn diện, kể cả đi tàu lửa.'),
+  ('duration', '/djuə''reiʃn/', 'Khoảng thời gian', 'Mother lent me her spare jacket for the duration of the trip. — Mẹ đã cho tôi mượn chiếc áo khoác để dành của bà cho suốt thời gian chuyến đi (của tôi).'),
+  ('entitle', '/ɪnˈtaɪt(ə)l/', 'Cho phép làm cái gì', 'During the holiday rush, a train ticket entitled the passenger to a ride, but not necessarily a seat. — Trong suốt mùa cao điểm nghỉ lễ, vé xe lửa cho phép hành khách lên tàu tàu, nhưng không nhất thiết có một chỗ ngồi.'),
+  ('disk', '/disk/', 'Đĩa (vi tính, thể thao, đĩa hát...)', 'Rewritable compact disks are more expensive than read-only CDs. — Đĩa quang có khả năng ghi thì đắt hơn nhiều đĩa CD chỉ đọc.'),
+  ('facilitate', '/fə''siliteit/', 'Làm cho dễ dàng, làm cho thuận tiện', 'The computer program facilitated the scheduling of appointments. — Chương trình máy tính làm cho việc lập lịch các buổi hẹn được thuận tiện.'),
+  ('popularity', '/,pɔpju''læriti/', '‹tính/sự› đại chúng, phổ biến, nổi tiếng', 'This brand of computers was at the height of its popularity. — Thương hiệu máy tính này từng nổi tiếng rất nhiều.'),
+  ('revolution', '/,revə''lu:ʃn/', 'Cuộc cách mạng', 'We see a revolution in the computer field almost every day. — Chúng ta thấy một cuộc cách mạng trong lãnh vực máy tính hầu như mỗi ngày.'),
+  ('technically', '/ˈteknɪkli/', 'Nói đến/nói về mặt kỹ thuật; một cách chuyên môn/nghiêm túc', 'Technically speaking, the virus infected only script files. — Nói về mặt kỹ thuật thì virus chỉ tác động lên các tập tin script (tập tin kịch bản thi hành).')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Đọc hiểu Email & Thông báo (Part 7) · Bài 01', 'B2', 'Đọc Part 7', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Đọc hiểu Email & Thông báo (Part 7) · Bài 01' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -4306,7 +3404,18 @@ FROM bo CROSS JOIN (VALUES
   ('pavilion', '/pəˈvɪliən/', 'Nhà rạp, sảnh đường(thườn g dùng cùng tên với địa danh )', 'the Pauley Pavilion, home of the — university’s basketball team — Sân Pauley, ngôi nhà của đội bóng chày — đại học'),
   ('publication', '/ pʌblɪˈkeɪʃn/', 'Sự xuất bản', 'The brochure will be ready for publication — in September. — Quảng cáo sẽ được sẵn sàng xuất bản — vào tháng 9'),
   ('readability', '/ riːdəˈbɪləti/', 'Sự dễ đọc, thu hút', 'She made suggestions for improving the — readability and impact of the book. — Cô ấy đưa ra gợi ý để cải thiện việc thu — hút và ảnh hưởng của cuốn sách'),
-  ('rent out', '/rˈɛnt ˈaʊt/', 'Thuê ngoài', 'The land is rented out to other farmers. — Mảnh đất được thuê ngoài bởi những — người nông dân khác'),
+  ('rent out', '/rˈɛnt ˈaʊt/', 'Thuê ngoài', 'The land is rented out to other farmers. — Mảnh đất được thuê ngoài bởi những — người nông dân khác')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Đọc hiểu Email & Thông báo (Part 7) · Bài 02', 'B2', 'Đọc Part 7', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Đọc hiểu Email & Thông báo (Part 7) · Bài 02' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('reserve the right to do', NULL, 'Có quyền làm gì', 'He reserved the right to change his mind. — Anh ấy có quyền thay đổi ý định'),
   ('reusable', '/ riːˈjuːzəbl/', 'Có thể dùng lại được', 'We can use these reusable plastic — bottles. — Chúng ta có thể sử dụng lại nhứng chai — nhựa này'),
   ('set A apart from B', NULL, 'Tách cái gì khỏi cái gì', 'Her elegant style sets her apart from — other journalists. — Phong cách trang nhã của cô ấy làm cô — ấy khác những nhà báo khác.'),
@@ -4350,7 +3459,18 @@ FROM bo CROSS JOIN (VALUES
   ('recount', '/rɪˈkaʊnt/', 'Kể lại chi tiết', 'He recounted his adventures since he — had left home. — Anh ấy kể lại chuyến phiêu lưu từ khi anh — ấy đi khỏi nhà'),
   ('robust', '/roʊˈbʌst/', 'Khỏe và tốt', 'We should be able to generate stronger — sales with robust profit margins. — Chúng ta nên tạo ra nhiều doanh số bán — hàng với tỷ suất lợi nhuận bền vững.'),
   ('shortly thereafter', NULL, 'Không lâu sau đó', 'He left his hometown in 1970 and setted — in another country shorly thereafter — Ông ấy rời quê nhà năm 1970 và ổn định — ở quốc gia khác không lâu sau đó'),
-  ('substitute for', '/ˈsʌb.stə.tuːt/', 'Thay thế cho cái gì', 'You can substitute oil for butter in this — recipe. — Bạn có thể thay dầu cho bơ trong công — thức'),
+  ('substitute for', '/ˈsʌb.stə.tuːt/', 'Thay thế cho cái gì', 'You can substitute oil for butter in this — recipe. — Bạn có thể thay dầu cho bơ trong công — thức')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Đọc hiểu Email & Thông báo (Part 7) · Bài 03', 'B2', 'Đọc Part 7', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Đọc hiểu Email & Thông báo (Part 7) · Bài 03' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('unbiased', '/ʌnˈbaɪəst/', 'Không thiên vị thành kiến', 'We try to remain as unbiased as we can, — but it is difficult. — Chúng tôi cố công bằng hết sức có thể, — nhưng nó thật khó'),
   ('unlikely to do', NULL, 'Không có khả năng làm gì', 'The project seemed unlikely to succeed. — Dự án có khả năng không thành công'),
   ('vital', '/ˈvaɪtl/', 'Thiết yếu', 'Good financial accounts are vital to the — success of any enterprise. — Sổ sách tài chính tốt quan trọng tới sự — thành công của doanh nghiệp'),
@@ -4394,7 +3514,18 @@ FROM bo CROSS JOIN (VALUES
   ('punch card', NULL, 'Thẻ bấm lỗ', 'When you walk through a train station, — you will be given a punch card. — Khi bạn đi qua một nhà ga xe lửa, bạn sẽ — được đưa một thẻ bấm lỗ'),
   ('settle the bill', NULL, 'Thanh toán hoá đơn', 'Please settle your bill before leaving the — hotel. — Vui lòng thanh toán hoá đơn trước khi rời — khách sạn'),
   ('testimonial', '/ testɪˈmoʊniəl/', 'Giấy chứng nhận', 'The catalogue is full of testimonials from — satisfied customers. — Bảng kê gồm nhiều những chứng nhận từ — các khách hàng hài lòng'),
-  ('utensil', '/juːˈtensl/', 'Công cụ nhà bếp', 'Wash your hands and all cooking utensils — after preparing raw meat. — Rửa tay và các dụng cụ nhà bếp sau khi — làm thịt sống'),
+  ('utensil', '/juːˈtensl/', 'Công cụ nhà bếp', 'Wash your hands and all cooking utensils — after preparing raw meat. — Rửa tay và các dụng cụ nhà bếp sau khi — làm thịt sống')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Đọc hiểu Email & Thông báo (Part 7) · Bài 04', 'B2', 'Đọc Part 7', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Đọc hiểu Email & Thông báo (Part 7) · Bài 04' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('venue', '/ˈvenjuː/', 'Nơi gặp mặt, gặp gỡ', 'Please note the change of venue for this — event. — Xin vui lòng lưu ý sự thay đổi địa điểm — của sự kiện'),
   ('verbal skill', NULL, 'Kỹ năng giao tiếp', 'The children were tested for their physical — coordination and verbal skills. — Trẻ em được kiểm tra về sự phối hợp kỹ — năng thể chất và ngôn ngữ'),
   ('anonymous', '/əˈnɑːnɪməs/', 'Ẩn danh', 'The money was donated by a local — businessman who wishes to remain — anonymous. — Khoản tiền được tài trợ bởi nhà doanh — nghiệp địa phương người muốn được — giấu tên'),
@@ -4438,7 +3569,18 @@ FROM bo CROSS JOIN (VALUES
   ('rapt', '/ræpt/', 'Chú tâm', 'She sat with a rapt expression reading — her book. — Cô ấy ngồi với 1 sự chú tâm đọc sách'),
   ('recreational', '/ rekriˈeɪʃənl/', 'Thuộc tính giải trí', 'These areas are set aside for public — recreational use. — Những khu vực này được để dành cho — mục đích giải trí cộng đồng'),
   ('recap', '/ˈriːkæp/', 'Điểm lại, tóm tắt', 'Finally, the teacher recapped the main — points of the lesson. — Cuối cùng, cô giáo đã điểm lại những ý — chính trong bài học'),
-  ('refurbished', '/ riːˈfɜːrbɪʃ/', 'Tân trang lại, tu sửa lại', 'The theatre has been extensively — refurbished. — Nhà hát được tu sửa lại một cách rộng rãi'),
+  ('refurbished', '/ riːˈfɜːrbɪʃ/', 'Tân trang lại, tu sửa lại', 'The theatre has been extensively — refurbished. — Nhà hát được tu sửa lại một cách rộng rãi')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Đọc hiểu Email & Thông báo (Part 7) · Bài 05', 'B2', 'Đọc Part 7', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Đọc hiểu Email & Thông báo (Part 7) · Bài 05' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('reimbursement', '/ riːɪmˈbɜːrsmən ˌ t/', 'Sự bồi thường', 'You will receive reimbursement for any — additional costs incurred. — Bạn sẽ nhận được bồi thường cho cá phụ — phí phát sinh'),
   ('remarkably', '/rɪˈmɑːrkəbli/', 'Đáng chú ý, ngạc nhiên', 'The two reports are remarkably similar. — Hai bản giống nhau đến mức đáng ngạc — nhiên'),
   ('roast', '/roʊst/', 'Nướng', 'Roast the lamb in a hot oven for 45 — minutes. — Nướng thịt cừu trong lò nướng trong 45 p'),
@@ -4487,10 +3629,10 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 01', 'B2', 'Nền tảng B2', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 01', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 01' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 01' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -4527,18 +3669,7 @@ FROM bo CROSS JOIN (VALUES
   ('bid', '/bɪd/', 'Sự đặt giá, sự trả giá (trong một cuộc bán đấu giá).', 'Her bid was the highest at the auction.'),
   ('blame', '/bleɪm/', 'Sự khiển trách; lời trách mắng.', 'You should take the blame for this mistake.'),
   ('blow', '/bləʊ/', 'Cú đánh đòn.', 'He dealt a heavy blow to the wooden door.'),
-  ('bond', '/bɒnd/', 'Dây đai, dây buộc; mối quan hệ, mối ràng buộc.', 'Strong family bonds help children feel safe.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 02', 'B2', 'Nền tảng B2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 02' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('bond', '/bɒnd/', 'Dây đai, dây buộc; mối quan hệ, mối ràng buộc.', 'Strong family bonds help children feel safe.'),
   ('boost', '/buːst/', 'Sự quảng cáo rùm beng (cho ai).', 'The new store got a boost from ads.'),
   ('breast', '/brest/', 'Ngực.', 'The breast played a key role.'),
   ('broadcast', '/ˈbrɔːdkɑːst/', 'Được tung ra khắp nơi; được gieo rắc (hạt giống...).', 'Broadcast seeds across the field evenly.'),
@@ -4549,7 +3680,18 @@ FROM bo CROSS JOIN (VALUES
   ('bush', '/bʊʃ/', 'Bụi cây, bụi rậm.', 'A bush blocked the narrow path.'),
   ('cabin', '/ˈkæbɪn/', 'Cabin, buồng ngủ (ở tàu thuỷ, máy bay).', 'The cabin was small but cozy.'),
   ('calculate', '/ˈkælkjuleɪt/', 'Tính, tính toán.', 'Please calculate the total before you pay.'),
-  ('canal', '/kəˈnæl/', 'Kênh, sông đào.', 'The canal carried boats through the city.'),
+  ('canal', '/kəˈnæl/', 'Kênh, sông đào.', 'The canal carried boats through the city.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 02', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 02' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('capture', '/ˈkæptʃə(r)/', 'Sự bắt giữ, sự bị bắt.', 'The capture of the thief was quick.'),
   ('cast', '/kɑːst/', 'Sự quăng, sự ném (lưới...); sự thả (neo...); sự gieo (súc sắc...).', 'The cast landed far from shore.'),
   ('catch', '/kætʃ/', 'Sự bắt, sự nắm lấy; cái bắt, cái vồ, cái chộp.', 'He is considered a very good catch for her.'),
@@ -4586,18 +3728,7 @@ FROM bo CROSS JOIN (VALUES
   ('compound', '/ˈkɒmpaʊnd/', 'Hợp chất.', 'Water is an important organic compound for life.'),
   ('comprise', '/kəmˈpraɪz/', 'Gồm có, bao gồm.', 'The meal comprises soup, rice, and fruit.'),
   ('concentration', '/ˌkɒnsnˈtreɪʃn/', 'Sự tập trung; nơi tập trung.', 'He has a great power of concentration during study.'),
-  ('concept', '/ˈkɒnsept/', 'Khái niệm, quan niệm.', 'The concept was easy for the class to understand.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 03', 'B2', 'Nền tảng B2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 03' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('concept', '/ˈkɒnsept/', 'Khái niệm, quan niệm.', 'The concept was easy for the class to understand.'),
   ('confess', '/kənˈfes/', 'Thú tội, thú nhận.', 'You must confess your mistake to the teacher.'),
   ('conflict', '/ˈkɒnflɪkt/', 'Sự xung đột, sự tranh giành, sự va chạm.', 'Their personal goals are in constant conflict with each other.'),
   ('conservation', '/ˌkɒnsəˈveɪʃn/', 'Sự giữ gìn, sự duy trì, sự bảo tồn, sự bảo toàn.', 'The conservation law for charge explains why the insulated sphere retains its net charge, illustrating conservation.'),
@@ -4605,7 +3736,18 @@ FROM bo CROSS JOIN (VALUES
   ('conspiracy', '/kənˈspɪrəsi/', 'Âm mưu.', 'The police discovered they were in the conspiracy together.'),
   ('consultant', '/kənˈsʌltənt/', 'Người hỏi ý kiến.', 'A consultant gave us useful advice.'),
   ('consumption', '/kənˈsʌmpʃn/', 'Sự tiêu thụ, sự tiêu dùng (hàng hoá, điện, than, nước... ).', 'We need to reduce our home consumption of electricity.'),
-  ('contest', '/ˈkɒntest/', 'Cuộc tranh luận, cuộc tranh cãi.', 'The truth of the matter is beyond contest.'),
+  ('contest', '/ˈkɒntest/', 'Cuộc tranh luận, cuộc tranh cãi.', 'The truth of the matter is beyond contest.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 03', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 03' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('contribution', '/ˌkɒntrɪˈbjuːʃn/', 'Sự đóng góp, sự góp phần; phần đóng góp, phần gánh vác.', 'Her contribution to the project was very important.'),
   ('controversy', '/ˈkɒntrəvɜːsi/', 'tranh cãi; cuộc tranh luận', 'There''s a controversy about whether cars should be allowed to drive in this part of the city.'),
   ('convenience', '/kənˈviːniəns/', 'Sự tiện lợi, sự thuận lợi; sự thích hợp.', 'The new mall offers great convenience for shoppers.'),
@@ -4637,18 +3779,7 @@ FROM bo CROSS JOIN (VALUES
   ('dealer', '/ˈdiːlə(r)/', 'Người buôn bán.', 'She is a dealer of rare and antique books.'),
   ('debate', '/dɪˈbeɪt/', 'Cuộc tranh luận, cuộc thảo luận, cuộc tranh cãi.', 'The class held a debate about homework.'),
   ('deck', '/ˈdɛk/', 'Boong tàu, sàn tàu.', 'The sailors stood on the deck of the ship.'),
-  ('declare', '/dɪˈkleə(r)/', 'Tuyên bố.', 'The king decided to declare war on them.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 04', 'B2', 'Nền tảng B2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 04' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('declare', '/dɪˈkleə(r)/', 'Tuyên bố.', 'The king decided to declare war on them.'),
   ('decrease', '/dɪˈkriːs/', 'Sự giảm đi, sự giảm sút.', 'There was a sharp decrease in the population.'),
   ('defeat', '/dɪˈfiːt/', 'Sự thất bại (của một kế hoạch... ); sự tiêu tan (hy vọng... ).', 'The plan ended in defeat after many delays.'),
   ('defence', '/dɪˈfens/', 'Cái để bảo vệ, vật để chống đỡ, vật để chặn lại.', 'A fence can serve as a defence for the yard.'),
@@ -4661,7 +3792,18 @@ FROM bo CROSS JOIN (VALUES
   ('deposit', '/dɪˈpɒzɪt/', 'Vật gửi, tiền gửi.', 'There is a large deposit in my bank account.'),
   ('depression', '/dɪˈpreʃn/', 'Chỗ lõm, chỗ đất lún, chỗ sụt xuống.', 'A small depression in the road caught the water.'),
   ('depth', '/depθ/', 'Chiều sâu, bề sâu, độ sâu; độ dày.', 'The river has a great depth near the waterfall.'),
-  ('derive', '/dɪˈraɪv/', 'Nhận được từ, lấy được từ, tìm thấy nguồn gốc từ.', 'They derive profit from selling these goods.'),
+  ('derive', '/dɪˈraɪv/', 'Nhận được từ, lấy được từ, tìm thấy nguồn gốc từ.', 'They derive profit from selling these goods.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 04', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 04' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('deserve', '/dɪˈzɜːv/', 'Đáng, xứng đáng.', 'You deserve a reward for your hard work.'),
   ('destruction', '/dɪˈstrʌkʃn/', 'Sự phá hoại, sự phá huỷ, sự tiêu diệt, sự diệt tận; tình trạng bị tàn phá, tình trạng bị tiêu diệt.', 'The destruction of the old bridge took weeks.'),
   ('determination', '/dɪˌtɜːmɪˈneɪʃn/', 'Sự xác định, sự định rõ.', 'Careful determination helped her finish early.'),
@@ -4688,18 +3830,7 @@ FROM bo CROSS JOIN (VALUES
   ('drought', '/draʊt/', 'Hạn hán.', 'The drought dried the river and fields.'),
   ('dump', '/dʌmp/', 'Vật ngắn bè bè, người lùn bè bè.', 'The dump was near the river road.'),
   ('economics', '/ˌiːkəˈnɒmɪks/', 'Khoa kinh tế chính trị.', 'Economics can explain why prices rise.'),
-  ('economist', '/ɪˈkɒnəmɪst/', 'Nhà kinh tế học.', 'An economist explained the market trend.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 05', 'B2', 'Nền tảng B2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 05' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('economist', '/ɪˈkɒnəmɪst/', 'Nhà kinh tế học.', 'An economist explained the market trend.'),
   ('edition', '/ɪˈdɪʃn/', 'Loại sách in ra loại sách xuất bản.', 'I bought the latest edition of the novel.'),
   ('elbow', '/ˈelbəʊ/', 'Khuỷu tay; khuỷu tay áo.', 'He rested his elbow on the desk.'),
   ('elect', '/ɪˈlekt/', 'Chọn lọc.', 'We chose the elect group for help.'),
@@ -4717,7 +3848,18 @@ FROM bo CROSS JOIN (VALUES
   ('era', '/ˈɪərə/', 'Thời đại, kỷ nguyên.', 'The Christian era began a long time ago.'),
   ('erupt', '/ɪˈrʌpt/', 'Phun (núi lửa).', 'The volcano began to erupt at dawn.'),
   ('estate', '/ɪˈsteɪt/', 'Tài sản, di sản.', 'She left a large estate to her children.'),
-  ('ethic', '/ˈeθɪk/', 'Đạo đức, (thuộc) luân thường đạo lý, (thuộc) luân lý.', 'She made an ethic choice to tell the truth.'),
+  ('ethic', '/ˈeθɪk/', 'Đạo đức, (thuộc) luân thường đạo lý, (thuộc) luân lý.', 'She made an ethic choice to tell the truth.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 05', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 05' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('evaluation', '/ɪˌvæljuˈeɪʃn/', 'Sự ước lượng.', 'Our conclusion was that the wire obeyed Ohm''s law, and the evaluation identified heating as the main limitation.'),
   ('evolution', '/ˌiːvəˈluːʃn/', 'Sự tiến triển (tình hình... ).', 'The town''s evolution was slow but steady.'),
   ('evolve', '/iˈvɒlv/', 'Mở ra ((nghĩa đen) & (nghĩa bóng)).', 'The lesson helped the idea evolve clearly.'),
@@ -4736,18 +3878,7 @@ FROM bo CROSS JOIN (VALUES
   ('faith', '/feɪθ/', 'Sự tin tưởng, sự tin cậy.', 'She has great faith in her new business.'),
   ('fame', '/feɪm/', 'Tiếng tăm, danh tiếng, danh thơm, tên tuổi.', 'The young singer began to win fame quickly.'),
   ('fantasy', '/ˈfæntəsi/', 'Kỳ ảo.', 'The film ended with a quiet fantasi.'),
-  ('fault', '/fɔːlt/', 'Sự thiếu sót; khuyết điểm.', 'Everyone has a fault they should improve.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 06', 'B2', 'Nền tảng B2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 06' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('fault', '/fɔːlt/', 'Sự thiếu sót; khuyết điểm.', 'Everyone has a fault they should improve.'),
   ('feather', '/ˈfeðə(r)/', 'Lông vũ, lông (chim).', 'A feather drifted down from the bird.'),
   ('feed', '/fiːd/', 'Cho ăn (người, súc vật).', 'I need to feed my cat every morning.'),
   ('feedback', '/ˈfiːdbæk/', 'Sự nối tiếp.', 'We need feedback before we finish the design.'),
@@ -4773,7 +3904,18 @@ FROM bo CROSS JOIN (VALUES
   ('founder', '/ˈfaʊndə(r)/', 'Thợ đúc (gang... ).', 'The founder made the metal parts.'),
   ('fraction', '/ˈfrækʃn/', 'Phân số.', 'Only a fraction of the cake remained.'),
   ('fragment', '/ˈfræɡmənt/', 'Mảnh, mảnh vỡ.', 'A glass fragment lay on the floor.'),
-  ('framework', '/ˈfreɪmwɜːk/', 'Sườn (nhà, tàu... ); khung (máy).', 'The builder checked the framework before adding walls.'),
+  ('framework', '/ˈfreɪmwɜːk/', 'Sườn (nhà, tàu... ); khung (máy).', 'The builder checked the framework before adding walls.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 06', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 06' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('fraud', '/frɔːd/', 'Sự gian lận, sự gian trá; sự lừa lọc, sự lừa gạt.', 'He lost his savings to a clever fraud.'),
   ('freedom', '/ˈfriːdəm/', 'Sự tự do; nền tự do.', 'People around the world fight for freedom.'),
   ('frequency', '/ˈfriːkwənsi/', 'Tính thường xuyên, tính thường hay xảy ra.', 'Scientists study the frequency of earthquakes in this region.'),
@@ -4796,18 +3938,7 @@ FROM bo CROSS JOIN (VALUES
   ('greenhouse', '/ˈɡriːnhaʊs/', 'Nhà kính (trồng rau, hoa).', 'Tomatoes grew well in the greenhouse.'),
   ('grocery', '/ˈɡrəʊsəri/', 'Việc buôn bán tạp phẩm.', 'She works in grocery after school.'),
   ('guideline', '/ˈɡaɪdlaɪn/', 'Nguyên tắc chỉ đạo, đường lối chỉ đạo (để vạch ra chính sách... ).', 'Follow the safety guideline carefully.'),
-  ('habitat', '/ˈhæbɪtæt/', 'Môi trường sống, nơi sống (của cây cối động vật).', 'This lake is the bird''s habitat.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 07', 'B2', 'Nền tảng B2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 07' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('habitat', '/ˈhæbɪtæt/', 'Môi trường sống, nơi sống (của cây cối động vật).', 'This lake is the bird''s habitat.'),
   ('harbour', '/ˈhɑːbə/', 'Bến tàu, cảng.', 'The ship waited in the harbour overnight.'),
   ('harm', '/hɑːm/', 'Hại, tai hại, tổn hao, thiệt hại.', 'His actions caused serious harm to the local environment.'),
   ('headquarters', '/ˌhedˈkwɔːtəz/', 'Trụ sở.', 'The team met at headquarters before dawn.'),
@@ -4828,7 +3959,18 @@ FROM bo CROSS JOIN (VALUES
   ('housing', '/ˈhaʊzɪŋ/', 'Dạng phân từ hiện tại và danh động từ (gerund) của house.', 'I am housing two kittens in a warm box.'),
   ('humour', '/ˈhjuːmə(r)/', 'Sự hài hước, sự hóm hỉnh.', 'That movie is full of clever humour.'),
   ('hunger', '/ˈhʌŋɡə(r)/', 'Sự đói, tình trạng đói.', 'The stray dog died of hunger today.'),
-  ('hunt', '/hʌnt/', 'Cuộc đi săn; sự đi săn.', 'We went on a hunt for fresh mushrooms.'),
+  ('hunt', '/hʌnt/', 'Cuộc đi săn; sự đi săn.', 'We went on a hunt for fresh mushrooms.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 07', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 07' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('hunting', '/ˈhʌntɪŋ/', 'Sự đi săn.', 'Hunting starts early in the cold season.'),
   ('hypothesis', '/haɪˈpɒθəsɪs/', 'Giả thuyết.', 'Our experiment tested the hypothesis that warming the wire raises its resistance, and every observation was recorded in an experimental log.'),
   ('icon', '/ˈaɪkɒn/', 'biểu tượng.', 'The red heart became an icon on the screen.'),
@@ -4853,18 +3995,7 @@ FROM bo CROSS JOIN (VALUES
   ('inherit', '/ɪnˈherɪt/', 'Hưởng, thừa hưởng, thừa kế.', 'She will inherit the house from her aunt.'),
   ('ink', '/ɪŋk/', 'Mực (để viết, in).', 'Ink spilled across the white page.'),
   ('innovation', '/ˌɪnəˈveɪʃn/', 'Cải tiến, sự đưa vào những cái mới.', 'This innovation made the ape easier to use.'),
-  ('input', '/ˈɪnpʊt/', 'Cái cho vào.', 'Please give your input before we decide.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 08', 'B2', 'Nền tảng B2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 08' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('input', '/ˈɪnpʊt/', 'Cái cho vào.', 'Please give your input before we decide.'),
   ('insert', '/ɪnˈsɜːt/', 'Vật lồng vào, vật gài vào.', 'Please add an insert to the magazine.'),
   ('insist', '/ɪnˈsɪst/', 'Cứ nhất định; khăng khăng đòi, cố nài.', 'Please insist on clear instructions.'),
   ('inspector', '/ɪnˈspektə(r)/', 'Người thanh tra.', 'The inspector checked the bridge carefully.'),
@@ -4883,7 +4014,18 @@ FROM bo CROSS JOIN (VALUES
   ('investigation', '/ɪnˌvestɪˈɡeɪʃn/', 'Sự điều tra nghiên cứu.', 'The investigation took several weeks.'),
   ('investor', '/ɪnˈvestə(r)/', 'Người đầu tư.', 'The investor put money into the small shop.'),
   ('isolate', '/ˈaɪsəleɪt/', 'Cô lập.', 'Please isolate the noisy machine.'),
-  ('jail', '/dʒeɪl/', 'Tù, ngục, nhà lao.', 'He spent a night in jail.'),
+  ('jail', '/dʒeɪl/', 'Tù, ngục, nhà lao.', 'He spent a night in jail.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 08', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 08' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('jet', '/dʒet/', 'Bằng huyền.', 'The jet coat looked very dark.'),
   ('joy', '/dʒɔɪ/', 'Sự vui mừng, sự hân hoan, sự vui sướng.', 'She began to jump for joy when she won.'),
   ('judgement', '/ˈdʒʌdʒmənt/', 'Xem judgment', 'You will need good judgement to decide on a school.'),
@@ -4912,18 +4054,7 @@ FROM bo CROSS JOIN (VALUES
   ('lord', '/lɔːd/', 'Lãnh chúa, chúa tể, vua.', 'The lord of the manor lived here.'),
   ('lottery', '/ˈlɒtəri/', 'Cuộc xổ số.', 'Winning the lottery felt like a dream.'),
   ('lung', '/lʌŋ/', 'Phổi.', 'He breathed deeply through one lung.'),
-  ('lyric', '/ˈlɪrɪk/', 'Bài thơ trữ tình.', 'He shared a short lyric at the meeting.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 09', 'B2', 'Nền tảng B2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 09' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('lyric', '/ˈlɪrɪk/', 'Bài thơ trữ tình.', 'He shared a short lyric at the meeting.'),
   ('make', '/meɪk/', 'Hình dáng, cấu tạo (của một vật); kiểu (quần áo); tầm vóc, dáng, tư thế (người).', 'I like the make of this chair.'),
   ('make-up', '/ˈmeɪkˈəp/', 'Đồ hoá trang, son phấn (để tô điểm); sự hoá trang.', 'She wore heavy make-up to the fancy party.'),
   ('making', '/ˈmeɪkɪŋ/', 'Sự làm, sự chế tạo; cách làm, cách chế tạo.', 'The making of bread takes patience.'),
@@ -4938,7 +4069,18 @@ FROM bo CROSS JOIN (VALUES
   ('measurement', '/ˈmeʒəmənt/', 'Sự đo lường; phép đo.', 'To measure the physical quantity length, record each measurement and give the mean quantity in metres.'),
   ('mechanic', '/məˈkænɪk/', 'Thợ máy, công nhân cơ khí.', 'The mechanic fixed my bike quickly.'),
   ('mechanism', '/ˈmekənɪzəm/', 'Máy móc, cơ cấu, cơ chế ((nghĩa đen) & (nghĩa bóng)).', 'The mechanism of government is quite complex.'),
-  ('medal', '/ˈmedl/', 'Huy chương, mề đay.', 'She won a gold medal in swimming.'),
+  ('medal', '/ˈmedl/', 'Huy chương, mề đay.', 'She won a gold medal in swimming.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 09', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 09' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('medication', '/ˌmedɪˈkeɪʃn/', 'Sự bốc thuốc, sự cho thuốc.', 'The doctor adjusted my medication this morning.'),
   ('melt', '/melt/', 'Sự nấu chảy; sự tan.', 'The melt happened quickly in the warm pan.'),
   ('membership', '/ˈmembəʃɪp/', 'Tư cách hội viên, địa vị hội viên.', 'You need a membership card to enter here.'),
@@ -4972,18 +4114,7 @@ FROM bo CROSS JOIN (VALUES
   ('observation', '/ˌɒbzəˈveɪʃn/', 'Sự quan sát, sự để ý, sự chú ý, sự theo dõi.', 'Our experiment tested the hypothesis that warming the wire raises its resistance, and every observation was recorded in an experimental log.'),
   ('observe', '/əbˈzɜːv/', 'Quan sát, nhận xét, theo dõi.', 'We observe the birds at dawn.'),
   ('observer', '/əbˈzɜːvə(r)/', 'Người theo dõi, người quan sát.', 'Because of the relativity of simultaneity, two flashes can be simultaneous for one observer but not for another.'),
-  ('occupation', '/ˌɒkjuˈpeɪʃn/', 'Sự chiếm, sự giữ, sự chiếm giữ, sự chiếm đóng.', 'The occupation of the city lasted for years.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 10', 'B2', 'Nền tảng B2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 10' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('occupation', '/ˌɒkjuˈpeɪʃn/', 'Sự chiếm, sự giữ, sự chiếm giữ, sự chiếm đóng.', 'The occupation of the city lasted for years.'),
   ('offence', '/əˈfens/', 'Sự phạm tội; tội, lỗi.', 'Leaving early was no offence at all.'),
   ('offend', '/əˈfend/', 'Xúc phạm, làm bực mình, làm khó chịu, làm mất lòng, làm tổn thương.', 'Please do not offend your host with rude comments.'),
   ('offender', '/əˈfendə(r)/', 'Người phạm tội, người phạm lỗi.', 'The offender apologized for breaking the rule.'),
@@ -4993,7 +4124,18 @@ FROM bo CROSS JOIN (VALUES
   ('oppose', '/əˈpəʊz/', 'Đối kháng, đối lại, đối chọi, đối lập.', 'The two motors exert equal and opposite forces, so they oppose one another and counteract any tendency to move.'),
   ('opposition', '/ˌɒpəˈzɪʃn/', 'Sự đối lập, sự đối nhau.', 'There was strong opposition to the plan.'),
   ('orchestra', '/ˈɔrkəstrə/', 'Ban nhạc, dàn nhạc.', 'The orchestra played a soft opening.'),
-  ('organ', '/ˈɔːɡən/', 'Đàn ống (dùng trong nhà thờ); đàn hộp (có tay quay) ((cũng) barrel organ).', 'The heart is a vital organ in humans.'),
+  ('organ', '/ˈɔːɡən/', 'Đàn ống (dùng trong nhà thờ); đàn hộp (có tay quay) ((cũng) barrel organ).', 'The heart is a vital organ in humans.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 10', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 10' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('origin', '/ˈɔrədʒən/', 'Gốc, nguồn gốc, căn nguyên, khởi nguyên.', 'The origin of the river is very far.'),
   ('outfit', '/ˈaʊtfɪt/', 'Đồ trang bị, quần áo giày mũ...; bộ đồ nghề.', 'He bought a new outfit for the mountain trip.'),
   ('outline', '/ˈaʊtlaɪn/', 'Nét ngoài, đường nét.', 'The outline showed the shape of the house.'),
@@ -5028,18 +4170,7 @@ FROM bo CROSS JOIN (VALUES
   ('pose', '/pəʊz/', 'Tư thế (chụp ảnh... ), kiểu.', 'What kind of pose is best for this photograph?'),
   ('possess', '/pəˈzes/', 'Có, chiếm hữu.', 'The old house seems to possess a mystery.'),
   ('praise', '/ˈpreɪz/', 'Sự khen ngợi, sự ca ngợi, sự tán tụng, sự tán dương, sự ca tụng, lời khen ngợi, lời ca ngợi, lời ca tụng, lời tán tụng, lời tán dương.', 'The students received much praise from teachers.'),
-  ('precede', '/prɪˈsiːd/', 'Đi trước; đứng trước; đặt trước; ở trước; có trước, đến trước.', 'Safety duties precede all other tasks here.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 11', 'B2', 'Nền tảng B2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 11' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('precede', '/prɪˈsiːd/', 'Đi trước; đứng trước; đặt trước; ở trước; có trước, đến trước.', 'Safety duties precede all other tasks here.'),
   ('presence', '/ˈprezns/', 'Sự có mặt.', 'She felt nervous in the presence of the king.'),
   ('preserve', '/prɪˈzɜːv/', 'Mứt.', 'The fruit preserve tasted very sweet and delicious.'),
   ('pride', '/praɪd/', 'Sự kiêu hãnh, sự hãnh diện; niềm kiêu hãnh, niềm hãnh diện, tính tự cao, tính tự phụ, tính kiêu căng.', 'You should take pride in your hard work.'),
@@ -5048,7 +4179,18 @@ FROM bo CROSS JOIN (VALUES
   ('probability', '/ˌprɑːbəˈbɪləti/', 'Sự có thể có, sự chắc hẳn, sự có khả năng xảy ra; sự có lẽ đúng, sự có lẽ thật.', 'There is a high probability that it will snow tonight.'),
   ('proceed', '/prəˈsiːd/', 'Tiến lên; theo đuổi; đi đến.', 'Please proceed to the main gate now.'),
   ('produce', '/prəˈdjuːs/', 'Sản lượng.', 'The factory''s annual produce is very high.'),
-  ('programming', '/ˈprəʊɡræmɪŋ/', 'Dạng phân từ hiện tại và danh động từ (gerund) của program.', 'He is programming the new ape.'),
+  ('programming', '/ˈprəʊɡræmɪŋ/', 'Dạng phân từ hiện tại và danh động từ (gerund) của program.', 'He is programming the new ape.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 11', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 11' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('promotion', '/prəˈməʊʃn/', 'Sự thăng chức, sự thăng cấp, sự đề bạt; sự cho lên lớp.', 'She worked hard to earn a quick promotion.'),
   ('prompt', '/prɒmpt/', 'Xúi giục; thúc giục; thúc đẩy.', 'Please prompt the students to start working.'),
   ('proportion', '/prəˈpɔːʃn/', 'Sự cân xứng, sự cân đối.', 'The two shapes are in perfect proportion.'),
@@ -5083,18 +4225,7 @@ FROM bo CROSS JOIN (VALUES
   ('referee', '/ˌrefəˈriː/', ', (pháp lý) trọng tài.', 'The referee stopped the match after the injury.'),
   ('refugee', '/ˌrefjuˈdʒiː/', 'Người lánh nạn, người tị nạn.', 'The refugee found shelter and food.'),
   ('regard', '/rɪˈɡɑːd/', 'Cái nhìn.', 'He has a high regard for his teacher.'),
-  ('regret', '/rɪˈɡret/', 'Lòng thương tiếc.', 'A regret helped the team.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 12', 'B2', 'Nền tảng B2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 12' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('regret', '/rɪˈɡret/', 'Lòng thương tiếc.', 'A regret helped the team.'),
   ('regulation', '/ˌreɡjuˈleɪʃn/', 'Sự điều chỉnh, sự sửa lại cho đúng.', 'The regulation improved the machine''s speed.'),
   ('relief', '/rɪˈliːf/', 'Sự giảm nhẹ, sự bớt đi, sự làm khuây (đau đớn, buồn rầu).', 'This new medicine gives relief from chronic pain.'),
   ('relieve', '/rɪˈliːv/', 'Làm an tâm, làm yên lòng, làm dịu, làm khuây khoả, an ủi.', 'Good news will always relieve your heavy heart.'),
@@ -5103,7 +4234,18 @@ FROM bo CROSS JOIN (VALUES
   ('requirement', '/rɪˈkwaɪəmənt/', 'yêu cầu; điều kiện cần; nhu cầu', 'There is a minimum age requirement of 18 years.'),
   ('rescue', '/ˈreskjuː/', 'Sự giải thoát, sự cứu, sự cứu nguy.', 'She ran to go to his rescue.'),
   ('resign', '/rɪˈzaɪn/', 'Từ chức, xin thôi.', 'She chose to resign after dinner.'),
-  ('resist', '/rɪˈzɪst/', 'Chất cản màu (phết vào vải để cho thuốc nhuộm không ăn ở những chỗ không cần nhuộm màu).', 'The resist protected the cloth from dye.'),
+  ('resist', '/rɪˈzɪst/', 'Chất cản màu (phết vào vải để cho thuốc nhuộm không ăn ở những chỗ không cần nhuộm màu).', 'The resist protected the cloth from dye.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 12', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 12' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('resolution', '/ˌrezəˈluːʃn/', 'Nghị quyết.', 'The committee passed a new resolution today.'),
   ('resort', '/rɪˈzɔːt/', 'Cái dùng đến, phương kế, phương sách.', 'They solved the problem without resort to force.'),
   ('restrict', '/rɪˈstrɪkt/', 'Hạn chế, giới hạn, thu hẹp.', 'Strict rules restrict the use of alcohol in this area.'),
@@ -5143,22 +4285,22 @@ FROM bo CROSS JOIN (VALUES
   ('selection', '/sɪˈlekʃn/', 'Sự lựa chọn, sự chọn lọc, sự tuyển lựa.', 'Her selection was based on skill.'),
   ('self', '/self/', 'Đồng màu, cùng màu.', 'The shirt was self blue and simple.'),
   ('seminar', '/ˈsemɪnɑː(r)/', 'Xêmina, hội nghị chuyên đề.', 'Our seminar starts at nine.'),
-  ('sequence', '/ˈsiːkwəns/', 'Một dãy các thứ nối tiếp nhau', 'The sequence of feelings is: anger followed by sadness and finally calm.')
+  ('sequence', '/ˈsiːkwəns/', 'Một dãy các thứ nối tiếp nhau', 'The sequence of feelings is: anger followed by sadness and finally calm.'),
+  ('settler', '/ˈsetlə(r)/', 'Người giải quyết (vấn đề).', 'She was a clever settler of disputes.'),
+  ('shadow', '/ˈʃædəʊ/', 'Bóng, bóng tối, bóng râm, bóng mát.', 'The Moon''s shadow has a dark umbra and a lighter penumbra during a solar eclipse.'),
+  ('shame', '/ʃeɪm/', 'Sự thẹn, sự ngượng; sự hổ thẹn, sự tủi thẹn.', 'She felt a deep sense of shame.'),
+  ('shelter', '/ˈʃeltə(r)/', 'Chỗ che, chỗ nương tựa, chỗ ẩn, chỗ núp, hầm.', 'They gave shelter to the homeless people nearby.')
 ) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 13', 'B2', 'Nền tảng B2', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 13', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 13' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 13' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
-  ('settler', '/ˈsetlə(r)/', 'Người giải quyết (vấn đề).', 'She was a clever settler of disputes.'),
-  ('shadow', '/ˈʃædəʊ/', 'Bóng, bóng tối, bóng râm, bóng mát.', 'The Moon''s shadow has a dark umbra and a lighter penumbra during a solar eclipse.'),
-  ('shame', '/ʃeɪm/', 'Sự thẹn, sự ngượng; sự hổ thẹn, sự tủi thẹn.', 'She felt a deep sense of shame.'),
-  ('shelter', '/ˈʃeltə(r)/', 'Chỗ che, chỗ nương tựa, chỗ ẩn, chỗ núp, hầm.', 'They gave shelter to the homeless people nearby.'),
   ('shock', '/ʃɒk/', 'Sự đụng chạm, sự va chạm.', 'The small shock woke him up.'),
   ('shooting', '/ˈʃuːtɪŋ/', 'Sự bắn, sự phóng đi.', 'She saw the shooting near the door.'),
   ('shore', '/ʃɔː(r)/', 'Bờ biển.', 'She saw the shore yesterday.'),
@@ -5207,10 +4349,10 @@ FROM bo CROSS JOIN (VALUES
 ON CONFLICT (MaBo, TuGoc) DO NOTHING;
 
 INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 14', 'B2', 'Nền tảng B2', 'DaXuatBan'
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 14', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
 FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
 ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 14' LIMIT 1)
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 14' LIMIT 1)
 INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
 SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
 FROM bo CROSS JOIN (VALUES
@@ -5257,7 +4399,18 @@ FROM bo CROSS JOIN (VALUES
   ('trading', '/ˈtreɪdɪŋ/', 'Dạng phân từ hiện tại và danh động từ (gerund) của trade.', 'He spent the morning trading with friends.'),
   ('tragedy', '/ˈtrædʒədi/', 'Bi kịch.', 'The play ended in tragedy.'),
   ('trait', '/treɪt/', 'Nét, điểm.', 'Honesty is a very important trait for leaders.'),
-  ('transform', '/trænsˈfɔːm/', 'Thay đổi, biến đổi.', 'The generator can transform mechanical energy into electricity, an energy conversion that allows power lines to transfer energy to homes.'),
+  ('transform', '/trænsˈfɔːm/', 'Thay đổi, biến đổi.', 'The generator can transform mechanical energy into electricity, an energy conversion that allows power lines to transfer energy to homes.')
+) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
+ON CONFLICT (MaBo, TuGoc) DO NOTHING;
+
+INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
+SELECT 'en', q.MaND, 'Từ vựng Cốt lõi CEFR · Bài 15', 'B2', 'Từ vựng Cốt lõi', 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
+ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
+WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng Cốt lõi CEFR · Bài 15' LIMIT 1)
+INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
+FROM bo CROSS JOIN (VALUES
   ('transmit', '/trænsˈmɪt/', 'Chuyển giao, truyền.', 'Please transmit the data to our main office.'),
   ('trap', '/træp/', 'Đồ đạc quần áo, đồ dùng riêng; hành lý.', 'Pack your trap before the long journey.'),
   ('treasure', '/ˈtreʒə(r)/', 'Bạc vàng, châu báu, của cải; kho của quý.', 'They found a hidden treasure in the old cave.'),
@@ -5266,18 +4419,7 @@ FROM bo CROSS JOIN (VALUES
   ('troop', '/truːp/', 'Đoàn, lũ, đàn, đám, bọn, toán.', 'A troop of children played in the park.'),
   ('try', '/traɪ/', 'Sự thử, sự làm thử.', 'to have a try at...'),
   ('tsunami', '/tsuːˈnɑːmi/', 'Sóng lớn (gây ra do động đất ngầm dưới nước); sóng do địa chấn; sóng thần.', 'A tsunami can flood low coastal roads.'),
-  ('tune', '/tjuːn/', 'Điệu (hát... ), giai điệu.', 'The radio played a very beautiful tune.')
-) AS v(TuGoc, PhienAmIPA, Nghia, ViDu)
-ON CONFLICT (MaBo, TuGoc) DO NOTHING;
-
-INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)
-SELECT 'en', q.MaND, 'Từ vựng cốt lõi CEFR B2 · Bộ 15', 'B2', 'Nền tảng B2', 'DaXuatBan'
-FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'
-ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;
-WITH bo AS (SELECT MaBo FROM BO_TU_VUNG WHERE MaNN = 'en' AND CapDo = 'B2' AND TenBo = 'Từ vựng cốt lõi CEFR B2 · Bộ 15' LIMIT 1)
-INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-SELECT bo.MaBo, v.TuGoc, v.PhienAmIPA, v.Nghia, v.ViDu
-FROM bo CROSS JOIN (VALUES
+  ('tune', '/tjuːn/', 'Điệu (hát... ), giai điệu.', 'The radio played a very beautiful tune.'),
   ('tunnel', '/ˈtʌnl/', 'Đường hầm.', 'She saw the tunnel yesterday.'),
   ('uncertainty', '/ʌnˈsɜːtənti/', 'Sự không chắc chắn.', 'There is some uncertainti about the plan.'),
   ('unfold', '/ʌnˈfəʊld/', 'Mở ra, trải ra.', 'Please unfold the map to see our route.'),

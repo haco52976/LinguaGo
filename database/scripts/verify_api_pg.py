@@ -33,20 +33,20 @@ def main():
         f"connected={db.get('connected')}, tables={db.get('tableCount')}",
     )
 
-    # 2. TOEIC Summary (159 decks, 3563 words)
+    # 2. TOEIC Summary (81 balanced decks, 3563 words)
     code, summary = req("GET", "/toeic/summary")
     totals = summary.get("totals", {})
     check(
         "GET /api/toeic/summary",
-        code == 200 and totals.get("words") == 3563 and totals.get("decks") == 159,
+        code == 200 and totals.get("words") == 3563 and totals.get("decks") == 81,
         f"decks={totals.get('decks')}, words={totals.get('words')}, levels={len(summary.get('byLevel', []))}",
     )
 
-    # 3. Paginated Decks
+    # 3. Paginated Decks (every deck 30-55 words)
     code, decks = req("GET", "/toeic/decks?level=A2&page=1&limit=12")
     check(
         "GET /api/toeic/decks?level=A2&page=1&limit=12",
-        code == 200 and len(decks.get("items", [])) == 12 and decks["pagination"]["total"] == 33,
+        code == 200 and len(decks.get("items", [])) == 12 and decks["pagination"]["total"] == 18 and all(30 <= d["word_count"] <= 55 for d in decks["items"]),
         f"items={len(decks.get('items', []))}, totalA2={decks['pagination']['total']}",
     )
 

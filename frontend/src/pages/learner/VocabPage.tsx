@@ -3,7 +3,8 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
 import { TopicIllustration } from '@/components/common/Illustrations';
-import { ToeicBankPanel } from '@/features/vocab-sm2/ToeicBankPanel';
+import { PgFlashcardRoom } from '@/features/vocab-sm2/PgFlashcardRoom';
+import { ToeicBankPanel, type ToeicSummaryData } from '@/features/vocab-sm2/ToeicBankPanel';
 import { linguagoApi } from '@/services/linguagoApi';
 import {
   findLessonById,
@@ -20,6 +21,8 @@ export function VocabPage() {
   const [searchParams] = useSearchParams();
 
   const [hubTab, setHubTab] = useState<'toeic' | 'topics' | 'due' | 'saved'>('toeic');
+  const [toeicLevel, setToeicLevel] = useState('A2');
+  const [toeicSummary, setToeicSummary] = useState<ToeicSummaryData | null>(null);
   const [levelFilter, setLevelFilter] = useState('ALL');
   const [dueLevel, setDueLevel] = useState('');
   const [search, setSearch] = useState('');
@@ -125,6 +128,18 @@ export function VocabPage() {
 
   // TIER 2: FLASHCARD 3D REVIEW ROOM
   if (isReview) {
+    if (deckId.startsWith('pg-')) {
+      const pgMode = deckId === 'pg-due' ? 'due' : deckId === 'pg-saved' ? 'saved' : 'deck';
+      const pgDeckId = pgMode === 'deck' ? Number(deckId.replace('pg-', '')) || null : null;
+      return (
+        <PgFlashcardRoom
+          pgMode={pgMode}
+          pgDeckId={pgDeckId}
+          levelParam={queryLevel || effDueLevel}
+        />
+      );
+    }
+
     const dueLv = queryLevel || (deckId === 'due' ? effDueLevel : 'ALL');
     const deckMeta = pub.vocabDecks.find(d => d.id === deckId) || {
       id: deckId,
@@ -585,12 +600,22 @@ export function VocabPage() {
               Chọn một chủ đề bên dưới để mở Flashcard lật 3D hoặc ôn ngay các từ đến hạn trình độ {s.user.level}.
             </p>
           </div>
-          <button
-            className="btn btn-primary"
-            onClick={() => navigate(`/app/vocab/review/due?level=${effDueLevel}`)}
-          >
-            <Icon name="play" size={16} /> Ôn {dueInTarget} từ đến hạn ({effDueLevel === 'ALL' ? 'A1–B2' : effDueLevel})
-          </button>
+          {hubTab === 'toeic' ? (
+            <button
+              className="btn btn-primary"
+              onClick={() => navigate(`/app/vocab/review/pg-due?level=${toeicLevel}`)}
+            >
+              <Icon name="play" size={16} /> Ôn từ TOEIC {toeicLevel} (
+              {(toeicSummary?.byLevel.find(x => x.level === toeicLevel)?.due ?? 20).toLocaleString('vi-VN')} đến hạn)
+            </button>
+          ) : (
+            <button
+              className="btn btn-primary"
+              onClick={() => navigate(`/app/vocab/review/due?level=${effDueLevel}`)}
+            >
+              <Icon name="play" size={16} /> Ôn {dueInTarget} từ đến hạn ({effDueLevel === 'ALL' ? 'A1–B2' : effDueLevel})
+            </button>
+          )}
         </div>
         <div className="row between">
           <input
@@ -598,14 +623,18 @@ export function VocabPage() {
             style={{ maxWidth: 420, background: 'var(--color-bg-surface)' }}
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..."
+            placeholder={
+              hubTab === 'toeic'
+                ? 'Tìm trực tiếp trong 3.563 từ TOEIC (tiếng Anh / tiếng Việt)...'
+                : 'Tìm từ tiếng Anh hoặc nghĩa tiếng Việt...'
+            }
           />
           <div className="tabs" style={{ border: 0, padding: 0 }}>
             <button className={`tab-btn ${hubTab === 'toeic' ? 'active' : ''}`} onClick={() => setHubTab('toeic')}>
-              Bộ TOEIC (3.563 từ · DB)
+              Bộ TOEIC ({toeicSummary?.totals.words.toLocaleString('vi-VN') || '3.563'} từ)
             </button>
             <button className={`tab-btn ${hubTab === 'topics' ? 'active' : ''}`} onClick={() => setHubTab('topics')}>
-              Chủ đề mẫu (Flashcard 3D)
+              Chủ đề mẫu ({curatedDecks.length})
             </button>
             <button className={`tab-btn ${hubTab === 'due' ? 'active' : ''}`} onClick={() => setHubTab('due')}>
               Cần ôn hôm nay ({pub.vocab.filter(v => v.due).length})
@@ -618,7 +647,12 @@ export function VocabPage() {
       </div>
 
       {hubTab === 'toeic' ? (
-        <ToeicBankPanel />
+        <ToeicBankPanel
+          searchQuery={search}
+          selectedLevel={toeicLevel}
+          onSelectLevel={setToeicLevel}
+          onSummaryLoaded={setToeicSummary}
+        />
       ) : hubTab === 'topics' && !q ? (
         <div className="col" style={{ gap: 14 }}>
           <div className="row between">

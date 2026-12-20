@@ -196,18 +196,33 @@ def build_toeic_vocab_and_questions():
     dict_map = load_en_vi_dict()
     print(f"Loaded CEFR map: {len(cefr_map)} words | EN-VI SQLite dict: {len(dict_map)} words")
 
-    # Deck registry: (CapDo, TenBo, ChuDe) -> list of vocab dicts
-    decks = defaultdict(list)
+    # Map 50 TOEIC-600 subtopics into clean thematic domains (Vietnamese title, ChuDe category)
+    THEME_RULES = [
+        (["contract", "market", "warrant", "plan", "conferen", "product", "promot", "sales", "advertis"], "Kinh doanh & Tiếp thị", "Kinh doanh"),
+        (["computer", "office", "electron", "correspond", "job", "apply", "interview", "hir", "train", "salar", "board", "department", "property"], "Văn phòng & Nhân sự", "Văn phòng"),
+        (["account", "bank", "invest", "tax", "financ", "invoice", "inventor", "order", "ship", "supply"], "Tài chính & Vận hành", "Tài chính"),
+        (["travel", "airline", "train", "hotel", "car", "rent", "din", "eat", "lunch", "cook"], "Du lịch & Ẩm thực", "Du lịch"),
+        (["shop", "event", "movie", "theater", "music", "museum", "media", "health", "doctor", "dentist", "pharmac", "hospital"], "Đời sống & Dịch vụ", "Đời sống"),
+    ]
+
+    def map_600_theme(raw_topic: str):
+        low = (raw_topic or "").lower()
+        for keys, title_vi, cat in THEME_RULES:
+            if any(k in low for k in keys):
+                return title_vi, cat
+        return "Giao tiếp Công sở TOEIC", "Văn phòng"
+
+    # Bucketed by level -> ordered list of (group_title, category, words_list)
+    grouped = {lv: defaultdict(list) for lv in ("A1", "A2", "B1", "B2")}
     seen_global = set()
 
-    def add_word(level, deck_title, topic, word, ipa, meaning, example):
+    def add_word(level, group_title, category, word, ipa, meaning, example):
         w = clean_text(word, 115)
         if not w or not re.match(r"^[A-Za-z][A-Za-z\s\-']{1,60}$", w):
             return
         w_key = w.lower()
         if w_key in seen_global:
             return
-        # Enrich missing fields from skypediacode EN-VI SQLite
         d_info = dict_map.get(w_key, {})
         final_ipa = clean_text(ipa or d_info.get("ipa", ""), 115)
         final_meaning = clean_text(meaning or d_info.get("meaning", ""), 245)
@@ -215,7 +230,7 @@ def build_toeic_vocab_and_questions():
         if not final_meaning:
             return
         seen_global.add(w_key)
-        decks[(level, deck_title, topic)].append(
+        grouped[level][(group_title, category)].append(
             {
                 "word": w,
                 "ipa": final_ipa or None,
@@ -224,36 +239,29 @@ def build_toeic_vocab_and_questions():
             }
         )
 
-    # SOURCE 1: 600 Essential TOEIC Words (50 topics — highest priority TOEIC core)
+    # SOURCE 1: 600 Essential TOEIC Words -> grouped into clean business themes
     t600_path = DATASETS / "toeic_600_words.csv"
     if t600_path.exists():
         with open(t600_path, encoding="utf-8-sig") as f:
             for row in csv.DictReader(f):
                 w = (row.get("english") or "").strip()
-                topic = clean_text(row.get("topic") or "TOEIC Core", 75)
+                raw_topic = clean_text(row.get("topic") or "TOEIC Core", 75)
+                title_vi, cat = map_600_theme(raw_topic)
                 lv = cefr_map.get(w.lower(), "B1")
                 ex_en = (row.get("example") or "").strip()
                 ex_vi = (row.get("example_vietnamese") or "").strip()
                 ex = f"{ex_en} — {ex_vi}" if ex_en and ex_vi else ex_en
-                add_word(
-                    lv,
-                    f"TOEIC {lv} · {topic}",
-                    topic,
-                    w,
-                    row.get("pronounce") or "",
-                    row.get("vietnamese") or "",
-                    ex,
-                )
+                add_word(lv, title_vi, cat, w, row.get("pronounce") or "", row.get("vietnamese") or "", ex)
 
     # SOURCE 2: 1,500 TOEIC Words by Part 1-7
-    part_topics = {
-        1: "TOEIC Part 1 · Mô tả tranh",
-        2: "TOEIC Part 2 · Hỏi & Đáp",
-        3: "TOEIC Part 3 · Hội thoại ngắn",
-        4: "TOEIC Part 4 · Bài nói ngắn",
-        5: "TOEIC Part 5 · Hoàn thành câu",
-        6: "TOEIC Part 6 · Hoàn thành đoạn văn",
-        7: "TOEIC Part 7 · Đọc hiểu văn bản",
+    part_groups = {
+        1: ("Luyện nghe Part 1 · Mô tả tranh", "Nghe Part 1-2"),
+        2: ("Luyện nghe Part 2 · Hỏi & Đáp", "Nghe Part 1-2"),
+        3: ("Hội thoại & Bài nói (Part 3–4)", "Nghe Part 3-4"),
+        4: ("Hội thoại & Bài nói (Part 3–4)", "Nghe Part 3-4"),
+        5: ("Ngữ pháp & Hoàn thành câu (Part 5–6)", "Đọc Part 5-6"),
+        6: ("Ngữ pháp & Hoàn thành câu (Part 5–6)", "Đọc Part 5-6"),
+        7: ("Đọc hiểu Email & Thông báo (Part 7)", "Đọc Part 7"),
     }
     t1500_path = DATASETS / "toeic_1500_raw.json"
     if t1500_path.exists():
@@ -261,17 +269,16 @@ def build_toeic_vocab_and_questions():
         for it in items:
             w = (it.get("word") or "").strip()
             part = int(it.get("part") or 5)
-            topic = part_topics.get(part, "TOEIC Tổng hợp")
+            title_vi, cat = part_groups.get(part, ("Từ vựng Luyện thi TOEIC", "TOEIC"))
             lv = cefr_map.get(w.lower(), "A2" if part <= 2 else ("B1" if part <= 5 else "B2"))
             ipa = extract_ipa(it.get("pos") or "")
             ex = (it.get("ex") or "").replace("\n", " — ")
-            add_word(lv, f"{topic} ({lv})", topic, w, ipa, it.get("vi") or "", ex)
+            add_word(lv, title_vi, cat, w, ipa, it.get("vi") or "", ex)
 
-    # SOURCE 3: Oxford CEFR A1-B2 Flashcards enriched with skypediacode EN-VI SQLite (MIT + CC BY-SA 4.0)
+    # SOURCE 3: Oxford CEFR A1-B2 Core Words
     ox_path = DATASETS / "oxford_cefr_vi.json"
     if ox_path.exists():
         items = json.loads(ox_path.read_text(encoding="utf-8"))
-        per_level_bucket = defaultdict(int)
         for it in items:
             lv = (it.get("level") or "").strip().upper()
             if lv not in ("A1", "A2", "B1", "B2"):
@@ -286,41 +293,81 @@ def build_toeic_vocab_and_questions():
             meaning = d_info.get("meaning") or vi_trans
             if not meaning:
                 continue
-            bucket_idx = (per_level_bucket[lv] // 60) + 1
-            per_level_bucket[lv] += 1
-            deck_title = f"Từ vựng cốt lõi CEFR {lv} · Bộ {bucket_idx:02d}"
-            add_word(lv, deck_title, f"Nền tảng {lv}", w, d_info.get("ipa", ""), meaning, d_info.get("example", ""))
+            add_word(lv, "Từ vựng Cốt lõi CEFR", "Từ vựng Cốt lõi", w, d_info.get("ipa", ""), meaning, d_info.get("example", ""))
 
-    # Filter out tiny decks (<3 words) by merging them into a level general deck
-    final_decks = defaultdict(list)
-    for (lv, title, topic), words in decks.items():
-        if len(words) < 3:
-            final_decks[(lv, f"TOEIC {lv} · Từ vựng mở rộng", "Tổng hợp TOEIC")].extend(words)
-        else:
-            final_decks[(lv, title, topic)].extend(words)
+    # =========================================================================
+    # AUTO-BALANCE PASS: Guarantee EVERY deck has ~32-55 words (never 3-5 words!)
+    # =========================================================================
+    TARGET_SIZE = 45
+    MIN_SIZE = 30
+    MAX_SIZE = 55
 
-    # Build SQL
+    def split_balanced(title: str, cat: str, words_list: list):
+        n = len(words_list)
+        if n <= MAX_SIZE:
+            return [(title, cat, words_list)]
+        num_parts = max(2, round(n / TARGET_SIZE))
+        while (n / num_parts) > MAX_SIZE:
+            num_parts += 1
+        while num_parts > 1 and (n / num_parts) < MIN_SIZE:
+            num_parts -= 1
+        base, rem = divmod(n, num_parts)
+        chunks = []
+        pos = 0
+        for i in range(num_parts):
+            sz = base + (1 if i < rem else 0)
+            chunks.append((f"{title} · Bài {i + 1:02d}", cat, words_list[pos : pos + sz]))
+            pos += sz
+        return chunks
+
+    final_decks = []  # list of (lv, title, topic_cat, words)
+    for lv in ("A1", "A2", "B1", "B2"):
+        # Separate small buckets (< MIN_SIZE) to merge into a cohesive Business/General deck
+        regular = []
+        small_pool = []
+        for (title, cat), wlist in grouped[lv].items():
+            if len(wlist) < MIN_SIZE:
+                small_pool.extend(wlist)
+            else:
+                regular.append((title, cat, wlist))
+
+        if small_pool:
+            if len(small_pool) < MIN_SIZE and regular:
+                # Attach small remainder evenly to the first core bucket so NO tiny deck exists
+                regular[0] = (regular[0][0], regular[0][1], regular[0][2] + small_pool)
+            else:
+                regular.insert(0, ("Từ vựng Công sở & Giao tiếp", "Công sở", small_pool))
+
+        # Split any large bucket > MAX_SIZE into balanced ~40-50 word lessons
+        # Keep thematic TOEIC decks first, then Core CEFR decks
+        regular.sort(key=lambda x: (1 if "Cốt lõi" in x[0] else 0, x[0]))
+        for title, cat, wlist in regular:
+            for sub_title, sub_cat, sub_words in split_balanced(title, cat, wlist):
+                final_decks.append((lv, sub_title, sub_cat, sub_words))
+
+    # Build SQL (idempotent reset of BO_TU_VUNG/TU_VUNG? Keep safe: we'll provide a clean reload)
     lines = [
         "-- ============================================================================",
-        "-- LinguaGo Seed 002: Bộ Từ vựng TOEIC & CEFR A1-B2 + Ngân hàng Câu hỏi TOEIC",
+        "-- LinguaGo Seed 002: Bộ Từ vựng TOEIC & CEFR A1-B2 cân đối (30-55 từ/chủ đề)",
         "-- Sinh tự động bởi database/scripts/build_toeic_seed.py",
         "-- ============================================================================",
         "BEGIN;",
         "",
     ]
 
-    stats_by_level = defaultdict(lambda: {"decks": 0, "words": 0, "with_ipa": 0, "with_example": 0})
+    stats_by_level = defaultdict(lambda: {"decks": 0, "words": 0, "min_deck": 9999, "max_deck": 0, "with_ipa": 0, "with_example": 0})
     total_words = 0
 
-    for (lv, title, topic), words in sorted(final_decks.items(), key=lambda x: (x[0][0], x[0][1])):
+    for lv, title, topic, words in final_decks:
         stats_by_level[lv]["decks"] += 1
+        stats_by_level[lv]["min_deck"] = min(stats_by_level[lv]["min_deck"], len(words))
+        stats_by_level[lv]["max_deck"] = max(stats_by_level[lv]["max_deck"], len(words))
         lines.append(
             f"INSERT INTO BO_TU_VUNG (MaNN, MaQTV, TenBo, CapDo, ChuDe, TrangThai)\n"
             f"SELECT 'en', q.MaND, {sql_str(title)}, {sql_str(lv)}, {sql_str(topic)}, 'DaXuatBan'\n"
             f"FROM QUAN_TRI_NOI_DUNG q JOIN NGUOI_DUNG u ON u.MaND = q.MaND WHERE u.Email = 'admin@linguago.vn'\n"
             f"ON CONFLICT (MaNN, CapDo, TenBo) DO NOTHING;"
         )
-        # Batch insert words for this deck
         vals = []
         seen_in_deck = set()
         for w in words:
