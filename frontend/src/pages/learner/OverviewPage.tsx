@@ -1,64 +1,61 @@
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
+import { useSyncOverview } from '@/hooks/useSyncOverview';
 import { linguagoApi } from '@/services/linguagoApi';
-import {
-  classifyScore,
-  getAverageTestScore,
-  getCurrentActiveLesson,
-  getPublishedSpace,
-  getSpace,
-  getUnitProgress,
-  shouldShowReminderBanner,
-} from '@/utils/learningUtils';
+import { classifyScore, shouldShowReminderBanner } from '@/utils/learningUtils';
+
+const SKILLS = {
+  vocab: { icon: 'layers', label: 'Từ vựng' },
+  grammar: { icon: 'git', label: 'Ngữ pháp' },
+  reading: { icon: 'book', label: 'Đọc hiểu' },
+  exam: { icon: 'trophy', label: 'Checkpoint' },
+};
+const WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
 export function OverviewPage() {
   const { state, setState, showToast } = useApp();
   const navigate = useNavigate();
+  const { data: sync, error, reload } = useSyncOverview(state?.user.level);
 
   if (!state) return null;
+  if (!sync) {
+    return (
+      <div className="card col" style={{ gap: 10 }}>
+        <span>{error ? 'Không tải được tiến độ từ máy chủ.' : 'Đang tải tiến độ…'}</span>
+        {error && <button className="btn btn-secondary btn-sm" onClick={reload}>Thử lại</button>}
+      </div>
+    );
+  }
+
   const s = state;
-  const pub = getPublishedSpace(s);
   const lv = s.user.level || 'A2';
-  const lvVocab = pub.vocab.filter(v => v.level === lv);
-  const lvMastered = lvVocab.filter(v => v.mastered).length;
-  const totalMastered = pub.vocab.filter(v => v.mastered).length;
-  const lvDue = lvVocab.filter(v => v.due).length;
-  const allDue = pub.vocab.filter(v => v.due).length;
-
-  const pctGoal = Math.min(100, Math.round((s.settings.learnedMinToday / s.settings.dailyGoalMin) * 100));
-  const showReminder = shouldShowReminderBanner(s.settings);
-  const avgScore = getAverageTestScore(getSpace(s));
+  const lvStats = sync.vocabByLevel[lv] || { total: 0, due: 0, mastered: 0 };
+  const settings = {
+    ...s.settings,
+    streak: sync.streak,
+    dailyGoalMin: sync.dailyGoalMin,
+    learnedMinToday: sync.learnedMinToday,
+  };
+  const pctGoal = Math.min(100, Math.round((sync.learnedMinToday / sync.dailyGoalMin) * 100));
+  const showReminder = shouldShowReminderBanner(settings);
+  const avgScore = sync.avgExamScore10;
   const avgGrade = avgScore !== null ? classifyScore(avgScore) : null;
-
-  const active = getCurrentActiveLesson(s);
-  const curUnit = active?.unit;
-  const curLesson = active?.lesson;
-  const curUnitPct = curUnit ? getUnitProgress(curUnit, pub.progress) : 0;
-  const refs = curLesson?.refs || {};
-  const doneSkills = curLesson ? pub.progress.lessons[curLesson.id]?.completedSkills || [] : [];
-
-  const lessonSkills = curLesson
-    ? [
-        { key: 'vocab', icon: 'layers', label: 'Từ vựng', route: `/app/vocab/review/${refs.vocabDeckId || 'deck-a2-5'}?lesson=${curLesson.id}&from=app` },
-        { key: 'grammar', icon: 'git', label: 'Ngữ pháp', route: `/app/grammar/lesson/${refs.grammarLessonId || 'gl-a2-4'}?lesson=${curLesson.id}&from=app` },
-        { key: 'reading', icon: 'book', label: 'Đọc hiểu', route: `/app/reading/${refs.readingId || 'rd-1'}?lesson=${curLesson.id}&from=app` },
-        { key: 'writing', icon: 'pen', label: 'Luyện viết', route: `/app/writing/${refs.writingPromptId || 'wr-1'}?lesson=${curLesson.id}&from=app` },
-        { key: 'listen-speak', icon: 'mic', label: 'Nghe & Nói', route: `/app/listen-speak/unit/${refs.listeningUnitId || 'lu-a2-2'}?lesson=${curLesson.id}&from=app` },
-      ]
-    : [];
-  const nextSkill = lessonSkills.find(sk => !doneSkills.includes(sk.key)) || lessonSkills[0];
-
-  const days = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-  const maxMin = Math.max(15, ...pub.progress.weeklyMin);
+  const unit = sync.recommendedUnit;
+  const nextSkill = unit?.skills.find(sk => sk.nextHref);
+  const reviewRoute = `/app/vocab/review/pg-due?level=${lv}`;
+  const maxMin = Math.max(15, ...sync.weeklyMinutes);
 
   const handleGoalChange = async (m: 5 | 10 | 15) => {
+    await linguagoApi.saveDailyGoal(m);
     const res = await linguagoApi.updateSettings({ dailyGoalMin: m });
     setState(res.state);
+    await reload();
     showToast(`Đã cập nhật mục tiêu hằng ngày: ${m} phút/ngày.`);
   };
 
   const handleSnooze = async () => {
+    await linguagoApi.snoozeSyncReminder(30);
     const res = await linguagoApi.snoozeReminder();
     setState(res.state);
     showToast('Đã hẹn nhắc lại sau 30 phút.');
@@ -72,16 +69,16 @@ export function OverviewPage() {
             <Icon name="bell" size={20} />
             <div>
               <strong>
-                Còn {Math.max(1, s.settings.dailyGoalMin - s.settings.learnedMinToday)} phút để giữ chuỗi{' '}
-                {s.settings.streak} ngày!
+                Còn {Math.max(1, settings.dailyGoalMin - settings.learnedMinToday)} phút để giữ chuỗi{' '}
+                {settings.streak} ngày!
               </strong>
               <div style={{ fontSize: '0.84rem', opacity: 0.9 }}>
-                Đã đến giờ ôn tập ({s.settings.reminderTime}) · Bạn có <strong>{lvDue} từ cấp {lv}</strong> đến hạn.
+                Đã đến giờ ôn tập ({settings.reminderTime}) · Bạn có <strong>{lvStats.due} từ cấp {lv}</strong> đến hạn.
               </div>
             </div>
           </div>
           <div className="row">
-            <button className="btn btn-primary btn-sm" onClick={() => navigate(`/app/vocab/review/due?level=${lv}`)}>
+            <button className="btn btn-primary btn-sm" onClick={() => navigate(reviewRoute)}>
               Ôn từ ngay
             </button>
             <button className="btn btn-ghost btn-sm" id="ov-snooze" onClick={handleSnooze}>
@@ -96,26 +93,26 @@ export function OverviewPage() {
         <div className="card col" style={{ gap: 4 }}>
           <span className="muted" style={{ fontSize: '0.82rem', fontWeight: 600 }}>Từ đến hạn (Cấp {lv})</span>
           <div className="row between">
-            <span className="kpi-num" style={{ color: lvDue > 0 ? 'var(--color-brand-primary)' : 'var(--color-status-success)' }}>
-              {lvDue}
+            <span className="kpi-num" style={{ color: lvStats.due > 0 ? 'var(--color-brand-primary)' : 'var(--color-status-success)' }}>
+              {lvStats.due}
             </span>
-            <span className={`badge ${lvDue > 0 ? 'primary' : 'success'}`}>Tổng A1–B2: {allDue}</span>
+            <span className={`badge ${lvStats.due > 0 ? 'primary' : 'success'}`}>Tổng A1–B2: {sync.dueVocabCount}</span>
           </div>
         </div>
         <div className="card col" style={{ gap: 4 }}>
           <span className="muted" style={{ fontSize: '0.82rem', fontWeight: 600 }}>Từ đã thuộc (Cấp {lv})</span>
           <div className="row between">
             <span className="kpi-num">
-              {lvMastered}
-              <span className="muted" style={{ fontSize: '0.95rem' }}>/{lvVocab.length}</span>
+              {lvStats.mastered}
+              <span className="muted" style={{ fontSize: '0.95rem' }}>/{lvStats.total}</span>
             </span>
-            <span className="badge accent">Tổng: {totalMastered}/{pub.vocab.length}</span>
+            <span className="badge accent">Tổng: {sync.masteredVocabCount}/{sync.totalVocabCount}</span>
           </div>
         </div>
         <div className="card col" style={{ gap: 4 }}>
           <span className="muted" style={{ fontSize: '0.82rem', fontWeight: 600 }}>Chuỗi học tập</span>
           <div className="row between">
-            <span className="kpi-num" style={{ color: 'var(--color-status-warning)' }}>{s.settings.streak} ngày</span>
+            <span className="kpi-num" style={{ color: 'var(--color-status-warning)' }}>{settings.streak} ngày</span>
             <span className="badge warning">🔥 Duy trì</span>
           </div>
         </div>
@@ -140,64 +137,41 @@ export function OverviewPage() {
 
       <div className="split-main">
         <div className="col" style={{ gap: 18 }}>
-          {curUnit && curLesson && (
+          {unit && (
             <div className="hub-card highlight" style={{ padding: 22, gap: 14 }}>
               <div className="row between">
-                <div className="row" style={{ gap: 8 }}>
-                  <span className="badge primary">Đang học trên Lộ trình</span>
-                  <span className="muted" style={{ fontSize: '0.82rem', fontWeight: 600 }}>
-                    Khóa {curUnit.level} › {curUnit.code}
-                  </span>
-                </div>
-                <button className="btn btn-ghost btn-sm" onClick={() => navigate(`/app/path/${curUnit.level}`)}>
-                  Mở bản đồ {curUnit.level} →
+                <span className="badge primary">Đang học trên Lộ trình</span>
+                <button className="btn btn-ghost btn-sm" onClick={() => navigate(`/app/path/${unit.level}`)}>
+                  Mở bản đồ {unit.level} →
                 </button>
               </div>
-              <div>
-                <h2 style={{ fontSize: '1.3rem' }}>{curLesson.title}</h2>
-                <p className="muted" style={{ fontSize: '0.9rem', marginTop: 4 }}>{curLesson.objective}</p>
-              </div>
+              <h2 style={{ fontSize: '1.3rem' }}>{unit.title}</h2>
               <div className="row between" style={{ fontSize: '0.82rem' }}>
-                <span className="muted">
-                  Tiến độ {curUnit.code} ({doneSkills.length}/{lessonSkills.length} kỹ năng bài này)
-                </span>
-                <strong>{curUnitPct}%</strong>
+                <span className="muted">Tiến độ chặng</span>
+                <strong>{unit.percent}%</strong>
               </div>
               <div className="prog-track">
-                <div className="prog-fill accent" style={{ width: `${curUnitPct}%` }} />
+                <div className="prog-fill accent" style={{ width: `${unit.percent}%` }} />
               </div>
-
-              <div className="row" style={{ gap: 8 }}>
-                {lessonSkills.map(sk => {
-                  const isDone = doneSkills.includes(sk.key);
-                  const isNext = nextSkill?.key === sk.key;
-                  return (
-                    <button
-                      key={sk.key}
-                      className={`btn ${isNext ? 'btn-primary' : isDone ? 'btn-secondary' : 'btn-ghost'} btn-sm`}
-                      onClick={() => navigate(sk.route)}
-                    >
-                      <Icon name={sk.icon} size={14} /> {sk.label}{' '}
-                      {isDone ? '✓' : isNext ? '· Tiếp theo' : ''}
-                    </button>
-                  );
-                })}
+              <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                {unit.skills.map(sk => (
+                  <button
+                    key={sk.type}
+                    className={`btn ${nextSkill?.type === sk.type ? 'btn-primary' : sk.nextHref ? 'btn-ghost' : 'btn-secondary'} btn-sm`}
+                    disabled={!sk.nextHref}
+                    onClick={() => sk.nextHref && navigate(sk.nextHref)}
+                  >
+                    <Icon name={SKILLS[sk.type].icon} size={14} /> {SKILLS[sk.type].label} {sk.done}/{sk.total}
+                  </button>
+                ))}
               </div>
-
-              <div className="row between" style={{ paddingTop: 8, borderTop: '1px solid var(--color-border-default)' }}>
-                <button
-                  className="btn btn-primary"
-                  onClick={() => navigate(nextSkill?.route || `/app/path/${curUnit.level}`)}
-                >
-                  Học tiếp: {nextSkill?.label || 'Bài học'} <Icon name="arrowRight" size={16} />
-                </button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => navigate(`/app/assessment/take/unit-${curUnit.id}`)}
-                >
-                  <Icon name="trophy" size={15} /> Thi Cúp {curUnit.code}
-                </button>
-              </div>
+              {nextSkill?.nextHref && (
+                <div className="row">
+                  <button className="btn btn-primary" onClick={() => navigate(nextSkill.nextHref!)}>
+                    Học tiếp: {SKILLS[nextSkill.type].label} <Icon name="arrowRight" size={16} />
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -208,13 +182,13 @@ export function OverviewPage() {
               <div className="row">
                 <span className="badge primary"><Icon name="layers" size={15} /></span>
                 <div>
-                  <div style={{ fontWeight: 700 }}>Ôn từ vựng SM-2 đến hạn ({lvDue} từ cấp {lv})</div>
+                  <div style={{ fontWeight: 700 }}>Ôn từ vựng SM-2 đến hạn ({lvStats.due} từ cấp {lv})</div>
                   <div className="muted" style={{ fontSize: '0.82rem' }}>
                     Giữ trí nhớ dài hạn chỉ với 3–5 phút lật thẻ mỗi ngày
                   </div>
                 </div>
               </div>
-              <button className="btn btn-primary btn-sm" onClick={() => navigate(`/app/vocab/review/due?level=${lv}`)}>
+              <button className="btn btn-primary btn-sm" onClick={() => navigate(reviewRoute)}>
                 Ôn ngay
               </button>
             </div>
@@ -247,7 +221,7 @@ export function OverviewPage() {
             <div className="row between">
               <h3>Mục tiêu hôm nay</h3>
               <span className={`badge ${pctGoal >= 100 ? 'success' : 'primary'}`}>
-                {s.settings.learnedMinToday}/{s.settings.dailyGoalMin} phút
+                {settings.learnedMinToday}/{settings.dailyGoalMin} phút
               </span>
             </div>
             <div className="prog-track">
@@ -259,7 +233,7 @@ export function OverviewPage() {
                 {([5, 10, 15] as const).map(m => (
                   <button
                     key={m}
-                    className={`pill-opt ${s.settings.dailyGoalMin === m ? 'active' : ''}`}
+                    className={`pill-opt ${settings.dailyGoalMin === m ? 'active' : ''}`}
                     onClick={() => handleGoalChange(m)}
                   >
                     {m}p
@@ -281,14 +255,14 @@ export function OverviewPage() {
               </button>
             </div>
             <div className="bar-chart">
-              {pub.progress.weeklyMin.map((val, idx) => (
-                <div key={days[idx]} className="bar-col">
+              {sync.weeklyMinutes.map((val, idx) => (
+                <div key={sync.weekDates[idx]} className="bar-col">
                   <span style={{ fontWeight: 700, fontSize: '0.74rem' }}>{val}p</span>
                   <div
-                    className={`bar-stick ${idx === pub.progress.weeklyMin.length - 1 ? 'today' : ''}`}
+                    className={`bar-stick ${idx === sync.weeklyMinutes.length - 1 ? 'today' : ''}`}
                     style={{ height: `${Math.max(12, Math.round((val / maxMin) * 100))}%` }}
                   />
-                  <span>{days[idx]}</span>
+                  <span>{WEEKDAYS[new Date(`${sync.weekDates[idx]}T00:00:00`).getDay()]}</span>
                 </div>
               ))}
             </div>

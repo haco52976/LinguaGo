@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Avatar, Icon } from '@/components/common/Icons';
 import { ReminderBell } from '@/components/layout/ReminderBell';
+import { useSyncOverview } from '@/hooks/useSyncOverview';
 import { linguagoApi } from '@/services/linguagoApi';
 import type { CEFRLevel } from '@/types/linguago';
-import { getPublishedSpace } from '@/utils/learningUtils';
 
 const ROUTE_TITLES: Array<{ match: (p: string) => boolean; title: string }> = [
   { match: p => p.startsWith('/app/path'), title: 'Lộ trình & Khóa học' },
@@ -24,11 +24,20 @@ export function LearnerLayout({ children }: { children: React.ReactNode }) {
   const { state, setState, avatars, openModal, openSheet, closeModal, showToast } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
+  const { data: sync } = useSyncOverview(state?.user.level);
+
+  // Sau khi restart backend, trình độ trong RAM bị reset: lấy lại giá trị đã lưu trong PostgreSQL
+  const savedLevel = sync?.level;
+  useEffect(() => {
+    if (savedLevel) {
+      setState(prev => (prev && prev.user.level !== savedLevel ? { ...prev, user: { ...prev.user, level: savedLevel } } : prev));
+    }
+    // Chỉ chạy khi giá trị từ server đổi, tránh ghi đè lúc học viên vừa chọn trình độ mới
+  }, [savedLevel, setState]);
 
   if (!state) return null;
   const route = location.pathname;
-  const pub = getPublishedSpace(state);
-  const lvDueCount = pub.vocab.filter(v => v.due && v.level === state.user.level).length;
+  const lvDueCount = sync?.vocabByLevel[state.user.level]?.due ?? 0;
   const compact = state.settings.sidebarCompact;
   const pageTitle = ROUTE_TITLES.find(t => t.match(route))?.title || 'LinguaGo';
 
@@ -238,7 +247,7 @@ export function LearnerLayout({ children }: { children: React.ReactNode }) {
             </div>
             <div className="tb-right">
               <span className="badge warning" title="Chuỗi học tập hằng ngày">
-                🔥 {state.settings.streak}
+                🔥 {sync?.streak ?? '—'}
               </span>
               <ReminderBell />
               <button

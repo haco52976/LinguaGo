@@ -613,4 +613,39 @@ export const linguagoApi = {
       message?: string;
     };
   },
+
+  // Data Sync (PostgreSQL)
+  async getSyncOverview() {
+    const { data } = await apiClient.get('/sync/overview');
+    return data as SyncOverview;
+  },
+
+  async saveDailyGoal(dailyGoalMin: 5 | 10 | 15) {
+    await apiClient.patch('/profile', { dailyGoalMin });
+  },
+
+  async snoozeSyncReminder(minutes: number) {
+    await apiClient.post('/sync/reminders/snooze', { minutes });
+  },
 };
+
+export interface SyncOverview {
+  level: 'A1' | 'A2' | 'B1' | 'B2';
+  vocabByLevel: Record<string, { total: number; due: number; mastered: number }>;
+  dueVocabCount: number;
+  masteredVocabCount: number;
+  totalVocabCount: number;
+  avgExamScore10: number | null;
+  streak: number;
+  dailyGoalMin: 5 | 10 | 15;
+  learnedMinToday: number;
+  weeklyMinutes: number[];
+  weekDates: string[];
+  recommendedUnit: {
+    id: number;
+    level: string;
+    title: string;
+    percent: number;
+    skills: Array<{ type: 'vocab' | 'grammar' | 'reading' | 'exam'; done: number; total: number; nextHref: string | null }>;
+  } | null;
+}

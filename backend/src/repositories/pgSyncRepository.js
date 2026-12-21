@@ -58,6 +58,21 @@ async function vocabStats(maND) {
   return rows[0];
 }
 
+async function vocabByLevel(maND) {
+  const { rows } = await pool.query(
+    `SELECT b.CapDo AS level, COUNT(t.MaTV)::int AS total,
+            COUNT(*) FILTER (WHERE sm.MucDanhGiaCuoi IS NOT NULL AND sm.ThoiDiemOnKe <= CURRENT_TIMESTAMP)::int AS due,
+            COUNT(*) FILTER (WHERE sm.KhoangCachNgay >= 3)::int AS mastered
+     FROM TU_VUNG t
+     JOIN BO_TU_VUNG b ON b.MaBo = t.MaBo AND b.TrangThai = 'DaXuatBan' AND b.MaNN = 'en'
+     LEFT JOIN TIEN_DO_TU_VUNG_SM2 sm ON sm.MaTV = t.MaTV AND sm.MaND = $1
+     WHERE t.DaXoaTam = FALSE
+     GROUP BY b.CapDo`,
+    [maND]
+  );
+  return Object.fromEntries(rows.map(({ level, ...stats }) => [level, stats]));
+}
+
 async function lessonStats(maND) {
   const { rows } = await pool.query(
     `SELECT b.LoaiKyNang AS skill, COUNT(*)::int AS total,
@@ -157,8 +172,9 @@ export const pgSyncRepository = {
   async getOverview(email) {
     const learner = await requireLearner(email);
     const id = learner.mand;
-    const [vocab, lessons, week, days, exam, path] = await Promise.all([
+    const [vocab, byLevel, lessons, week, days, exam, path] = await Promise.all([
       vocabStats(id),
+      vocabByLevel(id),
       lessonStats(id),
       dailyMinutes(id, 7),
       streak(id),
@@ -168,6 +184,8 @@ export const pgSyncRepository = {
     const open = path.levels.flatMap((l) => l.units).filter((u) => u.percent < 100);
     const unit = open.find((u) => u.level === learner.trinhdo) || open[0] || null;
     return {
+      level: learner.trinhdo,
+      vocabByLevel: byLevel,
       dueVocabCount: vocab.due,
       masteredVocabCount: vocab.mastered,
       totalVocabCount: vocab.total,
@@ -180,7 +198,19 @@ export const pgSyncRepository = {
       dailyGoalMin: learner.muctieuphut,
       learnedMinToday: week[6].minutes,
       weeklyMinutes: week.map((d) => d.minutes),
-      recommendedUnit: unit && { id: unit.id, level: unit.level, title: unit.title, percent: unit.percent },
+      weekDates: week.map((d) => d.date),
+      recommendedUnit: unit && {
+        id: unit.id,
+        level: unit.level,
+        title: unit.title,
+        percent: unit.percent,
+        skills: Object.entries(unit.skills).map(([type, s]) => ({
+          type,
+          done: s.done,
+          total: s.total,
+          nextHref: s.items.find((i) => !i.completed)?.href || null,
+        })),
+      },
     };
   },
 
