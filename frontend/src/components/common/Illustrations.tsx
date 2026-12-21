@@ -170,3 +170,99 @@ export function VocabBookIllustration({ level = 'A2' }: { level?: string }) {
     </svg>
   );
 }
+
+const READING_SCENES: Record<string, { bg: string; g2: string; acc: string; shapes: string }> = {
+  email: {
+    bg: '#EFF6FF', g2: '#DBEAFE', acc: '#2563EB',
+    shapes:
+      '<rect x="28" y="34" width="164" height="106" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.2"/><path d="M32 42l78 52 78-52" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linejoin="round"/><rect x="50" y="96" width="54" height="7" rx="3.5" fill="#93C5FD"/><rect x="50" y="110" width="96" height="6" rx="3" fill="#DBEAFE"/><circle cx="242" cy="56" r="24" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2.2"/><path d="M234 56l6 6 12-13" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="208" y="94" width="70" height="44" rx="10" fill="#DBEAFE"/><rect x="218" y="106" width="46" height="6" rx="3" fill="#2563EB"/><rect x="218" y="118" width="32" height="5" rx="2.5" fill="#60A5FA"/>',
+  },
+  notice: {
+    bg: '#FEFCE8', g2: '#FEF3C7', acc: '#D97706',
+    shapes:
+      '<rect x="54" y="24" width="192" height="124" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2"/><rect x="54" y="24" width="192" height="24" rx="10" fill="#F59E0B"/><circle cx="72" cy="36" r="4" fill="#FEF3C7"/><circle cx="228" cy="36" r="4" fill="#FEF3C7"/><rect x="74" y="64" width="92" height="9" rx="4" fill="#D97706"/><rect x="74" y="82" width="144" height="6" rx="3" fill="#FDE68A"/><rect x="74" y="96" width="128" height="6" rx="3" fill="#FEF3C7"/><rect x="74" y="112" width="76" height="20" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/><circle cx="206" cy="118" r="14" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/><path d="M206 111v8M206 123v1.5" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>',
+  },
+  article: {
+    bg: '#F0FDF4', g2: '#DCFCE7', acc: '#0D9488',
+    shapes:
+      '<rect x="34" y="24" width="232" height="126" rx="12" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.2"/><rect x="52" y="40" width="96" height="11" rx="4" fill="#0D9488"/><rect x="52" y="60" width="96" height="6" rx="3" fill="#99F6E4"/><rect x="52" y="74" width="84" height="6" rx="3" fill="#CCFBF1"/><rect x="52" y="88" width="92" height="6" rx="3" fill="#CCFBF1"/><rect x="52" y="108" width="196" height="26" rx="8" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.6"/><rect x="164" y="40" width="84" height="56" rx="8" fill="#CCFBF1"/><path d="M174 84l18-22 14 14 14-18 18 26z" fill="#0D9488" opacity="0.7"/>',
+  },
+  advertisement: {
+    bg: '#FFF1F2', g2: '#FFE4E6', acc: '#E11D48',
+    shapes:
+      '<rect x="38" y="28" width="150" height="114" rx="14" fill="#FFFFFF" stroke="#E11D48" stroke-width="2.2"/><rect x="54" y="46" width="74" height="18" rx="9" fill="#FFE4E6"/><rect x="54" y="74" width="116" height="8" rx="4" fill="#FDA4AF"/><rect x="54" y="90" width="92" height="7" rx="3.5" fill="#FECDD3"/><rect x="54" y="108" width="68" height="20" rx="10" fill="#E11D48"/><path d="M204 78l44-24v64l-44-24z" fill="#FB7185" stroke="#E11D48" stroke-width="2.2" stroke-linejoin="round"/><rect x="192" y="76" width="14" height="20" rx="4" fill="#E11D48"/><circle cx="264" cy="64" r="5" fill="#F43F5E"/><circle cx="270" cy="86" r="4" fill="#FB7185"/><circle cx="262" cy="108" r="5" fill="#FDA4AF"/>',
+  },
+  chat: {
+    bg: '#EEF2FF', g2: '#E0E7FF', acc: '#4F46E5',
+    shapes:
+      '<rect x="34" y="28" width="150" height="44" rx="14" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.2"/><rect x="52" y="42" width="84" height="7" rx="3.5" fill="#818CF8"/><rect x="52" y="55" width="112" height="5" rx="2.5" fill="#C7D2FE"/><rect x="116" y="86" width="150" height="48" rx="14" fill="#4F46E5"/><rect x="134" y="100" width="96" height="7" rx="3.5" fill="#E0E7FF"/><rect x="134" y="114" width="70" height="5" rx="2.5" fill="#A5B4FC"/><circle cx="66" cy="112" r="18" fill="#C7D2FE"/><circle cx="66" cy="107" r="6" fill="#4F46E5"/><path d="M54 124c2-6 8-9 12-9s10 3 12 9" fill="#4F46E5"/>',
+  },
+  document: {
+    bg: '#F5F3FF', g2: '#EDE9FE', acc: '#7C3AED',
+    shapes:
+      '<rect x="78" y="18" width="118" height="128" rx="10" fill="#DDD6FE" transform="rotate(5 137 82)"/><rect x="64" y="24" width="122" height="128" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.2"/><rect x="82" y="44" width="66" height="8" rx="4" fill="#7C3AED"/><rect x="82" y="62" width="86" height="6" rx="3" fill="#C4B5FD"/><rect x="82" y="76" width="76" height="6" rx="3" fill="#DDD6FE"/><rect x="82" y="90" width="82" height="6" rx="3" fill="#DDD6FE"/><rect x="82" y="110" width="86" height="24" rx="6" fill="#F5F3FF" stroke="#A78BFA" stroke-width="1.5"/><circle cx="226" cy="96" r="24" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.2"/><rect x="216" y="88" width="6" height="18" rx="2" fill="#A78BFA"/><rect x="225" y="82" width="6" height="24" rx="2" fill="#7C3AED"/><rect x="234" y="92" width="6" height="14" rx="2" fill="#C4B5FD"/>',
+  },
+  daily: {
+    bg: '#ECFEFF', g2: '#CFFAFE', acc: '#0284C7',
+    shapes:
+      '<circle cx="72" cy="52" r="20" fill="#FDE047" opacity="0.85"/><path d="M22 142c24-34 62-44 104-28 32 12 58-28 96-14 24 8 44 22 56 42z" fill="#BAE6FD"/><path d="M18 148c40-26 90-22 140-6 44 14 82-10 124 6z" fill="#38BDF8" opacity="0.55"/><rect x="108" y="64" width="88" height="64" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.2"/><path d="M98 70l54-30 54 30" fill="#0284C7"/><rect x="138" y="94" width="28" height="34" rx="4" fill="#BAE6FD"/><rect x="118" y="76" width="14" height="14" rx="3" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/><rect x="172" y="76" width="14" height="14" rx="3" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>',
+  },
+  travel: {
+    bg: '#F0F9FF', g2: '#E0F2FE', acc: '#0369A1',
+    shapes:
+      '<rect x="34" y="122" width="232" height="10" rx="5" fill="#7DD3FC"/><rect x="52" y="62" width="166" height="56" rx="18" fill="#FFFFFF" stroke="#0369A1" stroke-width="2.4"/><path d="M182 62h22c14 0 24 12 24 28v28h-46z" fill="#E0F2FE" stroke="#0369A1" stroke-width="2.2"/><rect x="68" y="76" width="30" height="18" rx="4" fill="#38BDF8"/><rect x="108" y="76" width="30" height="18" rx="4" fill="#7DD3FC"/><rect x="148" y="76" width="26" height="18" rx="4" fill="#BAE6FD"/><circle cx="88" cy="122" r="9" fill="#0369A1"/><circle cx="182" cy="122" r="9" fill="#0369A1"/><circle cx="244" cy="42" r="14" fill="#FEF08A"/>',
+  },
+};
+
+const DAILY_ROTATION = ['daily', 'travel', 'article', 'chat', 'email', 'notice'];
+
+export function ReadingCoverIllustration({
+  passageType = '',
+  source = '',
+  index = 0,
+  imageUrl = null,
+}: {
+  passageType?: string;
+  source?: string;
+  index?: number;
+  imageUrl?: string | null;
+}) {
+  if (imageUrl) {
+    return (
+      <img
+        src={imageUrl}
+        alt={passageType || 'Reading cover'}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+      />
+    );
+  }
+
+  const pt = (passageType || '').toLowerCase();
+  let key = 'daily';
+  if (pt.includes('email') || pt.includes('thư')) key = 'email';
+  else if (pt.includes('thông báo') || pt.includes('memo') || pt.includes('notice') || pt.includes('thông cáo')) key = 'notice';
+  else if (pt.includes('quảng cáo')) key = 'advertisement';
+  else if (pt.includes('chat') || pt.includes('tin nhắn')) key = 'chat';
+  else if (pt.includes('double') || pt.includes('triple') || pt.includes('báo cáo')) key = 'document';
+  else if (pt.includes('bài báo') || pt.includes('web')) key = 'article';
+  else if (source === 'cefr_leveled') key = DAILY_ROTATION[index % DAILY_ROTATION.length];
+
+  const sc = READING_SCENES[key] || READING_SCENES.daily;
+  return (
+    <svg
+      viewBox="0 0 300 170"
+      xmlns="http://www.w3.org/2000/svg"
+      style={{ width: '100%', height: '100%', display: 'block' }}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={`rd-bg-${key}-${index}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={sc.bg} />
+          <stop offset="100%" stopColor={sc.g2} />
+        </linearGradient>
+      </defs>
+      <rect width="300" height="170" fill={`url(#rd-bg-${key}-${index})`} />
+      <g dangerouslySetInnerHTML={{ __html: sc.shapes }} />
+    </svg>
+  );
+}

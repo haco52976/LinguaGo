@@ -21,8 +21,10 @@ export function ReadingPage() {
   const { articleId } = useParams();
   const [searchParams] = useSearchParams();
 
-  const [hubTab, setHubTab] = useState<'pg' | 'library' | 'mine'>('pg');
+  type ReadingMainTab = 'shelves' | 'A1' | 'A2' | 'B1' | 'B2' | 'toeic_part6' | 'toeic_part7' | 'library' | 'mine';
+  const [hubTab, setHubTab] = useState<ReadingMainTab>('shelves');
   const [pgSummary, setPgSummary] = useState<PgReadingSummaryData | null>(null);
+  const [searchQ, setSearchQ] = useState('');
   const [levelFilter, setLevelFilter] = useState('ALL');
 
   // Reader state
@@ -42,8 +44,9 @@ export function ReadingPage() {
 
   useEffect(() => {
     if (!articleId && queryLevel && ['A1', 'A2', 'B1', 'B2'].includes(queryLevel.toUpperCase())) {
-      setLevelFilter(queryLevel.toUpperCase());
-      setHubTab('library');
+      const lv = queryLevel.toUpperCase() as 'A1' | 'A2' | 'B1' | 'B2';
+      setLevelFilter(lv);
+      setHubTab(lv);
     }
   }, [articleId, queryLevel]);
 
@@ -490,48 +493,73 @@ export function ReadingPage() {
     );
   };
 
+  const isPgTab = hubTab !== 'library' && hubTab !== 'mine';
+
   return (
     <div className="col" style={{ gap: 18 }}>
-      <div className="hero-card col" style={{ padding: 24, gap: 12 }}>
-        <div className="row between">
+      <div className="hero-card col" style={{ padding: '20px 24px', gap: 14 }}>
+        <div className="row between wrap" style={{ gap: 12 }}>
           <div>
-            <span className="badge accent">Đọc hiểu song ngữ · Audio Player Sky Blue</span>
-            <h1 style={{ fontSize: '1.6rem', marginTop: 6 }}>Thư viện Đọc hiểu theo Trình độ</h1>
-            <p className="muted">
-              Kho bài chuẩn phân tách rõ theo từng trình độ A1–B2; bài bạn tự dán hoặc tạo AI lưu riêng ở tab Cá nhân.
+            <span className="badge accent">Đọc hiểu Read-Along · Audio Player Sky Blue</span>
+            <h1 style={{ fontSize: '1.6rem', marginTop: 6 }}>Thư viện Bài đọc theo Trình độ</h1>
+            <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.92rem' }}>
+              Kho {pgSummary?.totals.articles ?? 176} bài đọc phân tầng CEFR A1–B2 &amp; TOEIC Part 6–7 kèm Audio đọc theo câu, Glossary Anh–Việt và bài tập đọc hiểu.
             </p>
           </div>
-          <button
-            className="btn btn-primary"
-            onClick={() => showToast('Tính năng Tạo bài đọc cá nhân sẵn sàng ở tab Bài của bạn / Cấu hình AI.')}
-          >
-            <Icon name="sparkles" size={16} /> Tạo bài đọc / Dán văn bản
-          </button>
+          <div className="row wrap" style={{ gap: 8 }}>
+            <input
+              className="input"
+              style={{ width: 260, background: 'var(--color-bg-surface)' }}
+              value={searchQ}
+              onChange={(e) => {
+                setSearchQ(e.target.value);
+                if (!isPgTab) setHubTab('shelves');
+              }}
+              placeholder="Tìm bài đọc TOEIC / CEFR..."
+            />
+            <button
+              className="btn btn-primary btn-sm"
+              onClick={() => showToast('Tính năng Tạo bài đọc cá nhân sẵn sàng ở tab Bài của bạn / Cấu hình AI.')}
+            >
+              <Icon name="sparkles" size={15} /> Tạo bài đọc
+            </button>
+          </div>
         </div>
-        <div className="row between wrap" style={{ gap: 10 }}>
-          <div className="tabs" style={{ border: 0, padding: 0 }}>
-            <button className={`tab-btn ${hubTab === 'pg' ? 'active' : ''}`} onClick={() => setHubTab('pg')}>
-              Kho TOEIC &amp; CEFR ({pgSummary?.totals.articles ?? 176} bài · DB)
+
+        {/* Clean Underline Navigation Bar matching Reference UI */}
+        <div className="rd-underline-tabs">
+          {(
+            [
+              ['shelves', `Thư viện (${pgSummary?.totals.articles ?? 176})`],
+              ['mine', `Bài của bạn (${pub.customReadings.length})`],
+              ['A1', 'CEFR A1'],
+              ['A2', 'CEFR A2'],
+              ['B1', 'CEFR B1'],
+              ['B2', 'CEFR B2'],
+              ['toeic_part6', 'TOEIC Part 6'],
+              ['toeic_part7', 'TOEIC Part 7'],
+              ['library', `Bài mẫu (${pub.readings.length})`],
+            ] as Array<[ReadingMainTab, string]>
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className={`rd-utab ${hubTab === key ? 'active' : ''}`}
+              onClick={() => setHubTab(key)}
+            >
+              {label}
             </button>
-            <button className={`tab-btn ${hubTab === 'library' ? 'active' : ''}`} onClick={() => setHubTab('library')}>
-              Bài mẫu song ngữ ({pub.readings.length})
-            </button>
-            <button className={`tab-btn ${hubTab === 'mine' ? 'active' : ''}`} onClick={() => setHubTab('mine')}>
-              Bài của bạn ({pub.customReadings.length})
-            </button>
-          </div>
-          <div className="pill-group">
-            {['ALL', 'A1', 'A2', 'B1', 'B2'].map(lv => (
-              <button key={lv} className={`pill-opt ${levelFilter === lv ? 'active' : ''}`} onClick={() => setLevelFilter(lv)}>
-                {lv === 'ALL' ? 'Tất cả' : `CEFR ${lv}`}
-              </button>
-            ))}
-          </div>
+          ))}
         </div>
       </div>
 
-      {hubTab === 'pg' ? (
-        <PgReadingPanel levelFilter={levelFilter} onSummaryLoaded={setPgSummary} />
+      {isPgTab ? (
+        <PgReadingPanel
+          activeView={hubTab}
+          searchQuery={searchQ}
+          onSelectView={(v) => setHubTab(v)}
+          onSummaryLoaded={setPgSummary}
+        />
       ) : hubTab === 'library' ? (
         <div className="col" style={{ gap: 22 }}>
           {levelsToShow.map(lv => {

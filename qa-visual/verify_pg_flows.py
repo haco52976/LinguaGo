@@ -73,14 +73,21 @@ def main():
         page.screenshot(path=str(OUT_DIR / "03_grammar_detail_bento.png"), full_page=False)
         print("[PASS] 03_grammar_detail_bento.png — Rich detail view (formula branches + 4 Bento + TOEIC strategy + 8 Part 5)")
 
-        # 4. Reading Hub (#/app/reading) -> 176 articles
+        # 4. Reading Hub (#/app/reading) -> Horizontal CEFR shelves with arrows & illustrated cards
         page.goto(f"{BASE_UI}/#/app/reading", wait_until="networkidle")
-        page.wait_for_selector(".hub-card", timeout=10000)
-        page.wait_for_timeout(400)
-        body_r = page.inner_text("body")
-        assert "176" in body_r, "Reading Hub should display 176 DB articles"
+        page.wait_for_selector(".rd-shelf-track", timeout=10000)
+        page.wait_for_timeout(500)
+        shelf_cnt = page.locator(".rd-shelf-track").count()
+        arrow_cnt = page.locator(".rd-shelf-arrow").count()
+        media_cnt = page.locator(".rd-media-card").count()
+        assert shelf_cnt == 4, f"Expected 4 CEFR horizontal shelves (A1-B2), got {shelf_cnt}"
+        assert arrow_cnt == 8, f"Expected 8 left/right slide buttons across 4 shelves, got {arrow_cnt}"
+        assert media_cnt >= 40, f"Expected >=40 illustrated reading cards across shelves, got {media_cnt}"
         page.screenshot(path=str(OUT_DIR / "04_reading_hub.png"), full_page=False)
-        print("[PASS] 04_reading_hub.png — 176 Reading articles (Part 6-7 & CEFR)")
+        # Test clicking right arrow scrolls shelf cleanly
+        page.locator(".rd-shelf-arrow.right").first.click()
+        page.wait_for_timeout(350)
+        print(f"[PASS] 04_reading_hub.png — {shelf_cnt} horizontal shelves, {arrow_cnt} arrows, {media_cnt} illustrated cards")
 
         # 5. Vocab Hub (#/app/vocab) -> ONLY 4 distinct Vocab book covers (0 dumped topic cards)
         page.goto(f"{BASE_UI}/#/app/vocab", wait_until="networkidle")

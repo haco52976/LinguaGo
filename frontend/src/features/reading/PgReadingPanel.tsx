@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
+import { Icon } from '@/components/common/Icons';
+import { ReadingCoverIllustration } from '@/components/common/Illustrations';
 import { linguagoApi } from '@/services/linguagoApi';
 
 export interface PgReadingSummaryData {
@@ -22,44 +24,175 @@ interface PgReadingCard {
   glossary_count: number;
   completed: boolean;
   best_score: number | null;
+  image_url?: string | null;
 }
 
-const SOURCE_META: Record<string, { label: string; desc: string; badge: string }> = {
-  toeic_part7: {
-    label: 'TOEIC Part 7 · Đọc hiểu',
-    desc: 'Email, Quảng cáo, Bài báo, Double/Triple Passages kèm câu hỏi',
-    badge: 'Part 7',
-  },
-  toeic_part6: {
-    label: 'TOEIC Part 6 · Điền đoạn văn',
-    desc: 'Điền từ/câu vào đoạn văn công sở có giải thích chi tiết',
-    badge: 'Part 6',
-  },
-  cefr_leveled: {
-    label: 'Đọc hiểu phân cấp CEFR',
-    desc: 'Bài đọc phân cấp chuẩn A1–B2 kèm Audio Player & từ điển tra nhanh',
-    badge: 'CEFR',
-  },
+const SOURCE_BADGE: Record<string, string> = {
+  toeic_part7: 'TOEIC Part 7',
+  toeic_part6: 'TOEIC Part 6',
+  cefr_leveled: 'Chuẩn CEFR',
 };
 
+const LEVEL_SUBTITLE: Record<string, string> = {
+  A1: 'Khởi đầu · Đời sống & Công sở cơ bản',
+  A2: 'Sơ cấp · Email, Thông báo & Giao tiếp văn phòng',
+  B1: 'Trung cấp · Hội thoại, Memo & Hợp đồng',
+  B2: 'Chuyên sâu · Báo cáo, Double & Triple Passages',
+};
+
+function cleanDisplayTitle(raw: string): string {
+  return raw
+    .replace(/^(CEFR\s+[A-Z]\d|Part\s+[67])\s*#\d+\s*·\s*/i, '')
+    .trim();
+}
+
+function formatDurationPill(wordCount: number): string {
+  const secs = Math.max(25, Math.round((wordCount / 145) * 60));
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function ReadingMediaCard({
+  item,
+  index,
+  onOpen,
+}: {
+  item: PgReadingCard;
+  index: number;
+  onOpen: () => void;
+}) {
+  const shortTitle = cleanDisplayTitle(item.title);
+  const srcLbl = SOURCE_BADGE[item.source] || item.source;
+
+  return (
+    <button type="button" className="rd-media-card" onClick={onOpen}>
+      <div className="rd-thumb">
+        <ReadingCoverIllustration
+          passageType={item.passage_type}
+          source={item.source}
+          index={index}
+          imageUrl={item.image_url || null}
+        />
+        <span className={`rd-thumb-lv lv-${item.level}`}>CEFR {item.level}</span>
+        {item.completed && <span className="rd-thumb-done">✓ Đã đọc</span>}
+        <span className="rd-thumb-dur">{formatDurationPill(item.word_count)}</span>
+      </div>
+      <div className="rd-media-title" title={shortTitle}>
+        {shortTitle}
+      </div>
+      <div className="rd-media-sub">
+        {item.passage_type} · {srcLbl}
+      </div>
+      <div className="rd-media-meta">
+        {item.word_count} từ
+        {item.question_count > 0 ? ` · ${item.question_count} câu hỏi` : ` · ${item.glossary_count} từ tra nhanh`}
+      </div>
+    </button>
+  );
+}
+
+function HorizontalLevelShelf({
+  level,
+  totalCount,
+  items,
+  onSeeAll,
+  onOpenArticle,
+}: {
+  level: string;
+  totalCount: number;
+  items: PgReadingCard[];
+  onSeeAll: () => void;
+  onOpenArticle: (id: number) => void;
+}) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+
+  const slideBy = (dir: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const step = Math.max(320, Math.round(el.clientWidth * 0.82));
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
+
+  return (
+    <section className="rd-level-group">
+      <div className="rd-shelf-header">
+        <div className="rd-shelf-title">
+          <span className="rd-shelf-bar" />
+          <span>CEFR {level}</span>
+          <span className="muted" style={{ fontSize: '0.86rem', fontWeight: 500 }}>
+            ({totalCount} bài)
+          </span>
+          <span className="muted" style={{ fontSize: '0.82rem', fontWeight: 400 }}>
+            · {LEVEL_SUBTITLE[level]}
+          </span>
+        </div>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onSeeAll}>
+          Xem tất cả <Icon name="chevRight" size={14} />
+        </button>
+      </div>
+
+      <div className="rd-shelf-wrap">
+        <button
+          type="button"
+          className="rd-shelf-arrow left"
+          aria-label={`Trượt trái CEFR ${level}`}
+          onClick={() => slideBy(-1)}
+        >
+          <Icon name="chevLeft" size={18} />
+        </button>
+
+        <div ref={trackRef} className="rd-shelf-track">
+          {items.map((item, idx) => (
+            <ReadingMediaCard
+              key={item.id}
+              item={item}
+              index={idx}
+              onOpen={() => onOpenArticle(item.id)}
+            />
+          ))}
+        </div>
+
+        <button
+          type="button"
+          className="rd-shelf-arrow right"
+          aria-label={`Trượt phải CEFR ${level}`}
+          onClick={() => slideBy(1)}
+        >
+          <Icon name="chevRight" size={18} />
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export function PgReadingPanel({
-  levelFilter,
+  activeView,
+  searchQuery,
+  onSelectView,
   onSummaryLoaded,
 }: {
-  levelFilter: string;
+  activeView: 'shelves' | 'A1' | 'A2' | 'B1' | 'B2' | 'toeic_part6' | 'toeic_part7';
+  searchQuery: string;
+  onSelectView: (v: 'shelves' | 'A1' | 'A2' | 'B1' | 'B2' | 'toeic_part6' | 'toeic_part7') => void;
   onSummaryLoaded?: (data: PgReadingSummaryData) => void;
 }) {
   const { showToast } = useApp();
   const navigate = useNavigate();
 
   const [summary, setSummary] = useState<PgReadingSummaryData | null>(null);
-  const [sourceFilter, setSourceFilter] = useState<string>('ALL');
-  const [search, setSearch] = useState('');
+  const [shelves, setShelves] = useState<Record<string, PgReadingCard[]>>({});
+  const [loadingShelves, setLoadingShelves] = useState(true);
+
+  // Full grid mode (when viewing a single level, Part 6, Part 7, or searching)
+  const [gridItems, setGridItems] = useState<PgReadingCard[]>([]);
   const [page, setPage] = useState(1);
-  const [items, setItems] = useState<PgReadingCard[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const [loadingGrid, setLoadingGrid] = useState(false);
+
+  const trimmedSearch = searchQuery.trim();
+  const isShelfMode = activeView === 'shelves' && !trimmedSearch;
 
   useEffect(() => {
     linguagoApi
@@ -71,166 +204,158 @@ export function PgReadingPanel({
       .catch(() => {});
   }, []);
 
+  // Load 4 horizontal shelves (up to 16 articles per level for smooth horizontal sliding)
   useEffect(() => {
-    setPage(1);
-  }, [sourceFilter, levelFilter, search]);
+    if (!isShelfMode) return;
+    let active = true;
+    setLoadingShelves(true);
+    Promise.all(
+      (['A1', 'A2', 'B1', 'B2'] as const).map((lv) =>
+        linguagoApi.listReadingArticles({ level: lv, page: 1, limit: 16 }).then((r) => [lv, r.items] as const)
+      )
+    )
+      .then((pairs) => {
+        if (!active) return;
+        const map: Record<string, PgReadingCard[]> = {};
+        for (const [lv, arr] of pairs) map[lv] = arr;
+        setShelves(map);
+      })
+      .catch(() => {
+        if (active) showToast('Không thể tải kệ bài đọc từ PostgreSQL.');
+      })
+      .finally(() => {
+        if (active) setLoadingShelves(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isShelfMode]);
 
   useEffect(() => {
+    setPage(1);
+  }, [activeView, trimmedSearch]);
+
+  // Load paginated 4-column grid when user clicks "Xem tất cả", level tab, Part 6/7, or searches
+  useEffect(() => {
+    if (isShelfMode) return;
     const t = setTimeout(() => {
-      setLoading(true);
+      setLoadingGrid(true);
+      const isLevel = ['A1', 'A2', 'B1', 'B2'].includes(activeView);
+      const isSource = activeView === 'toeic_part6' || activeView === 'toeic_part7';
       linguagoApi
         .listReadingArticles({
-          source: sourceFilter,
-          level: levelFilter,
-          q: search.trim(),
+          level: isLevel ? activeView : 'ALL',
+          source: isSource ? activeView : 'ALL',
+          q: trimmedSearch,
           page,
-          limit: 12,
+          limit: 16,
         })
         .then((res) => {
-          setItems(res.items);
+          setGridItems(res.items);
           setTotal(res.pagination.total);
           setTotalPages(res.pagination.totalPages);
         })
-        .catch(() => showToast('Không thể tải kho Đọc hiểu từ PostgreSQL.'))
-        .finally(() => setLoading(false));
-    }, 180);
+        .catch(() => showToast('Không thể tải danh sách bài đọc.'))
+        .finally(() => setLoadingGrid(false));
+    }, 150);
     return () => clearTimeout(t);
-  }, [sourceFilter, levelFilter, search, page]);
+  }, [isShelfMode, activeView, trimmedSearch, page]);
 
-  const orderedSources = ['toeic_part7', 'toeic_part6', 'cefr_leveled'];
+  if (isShelfMode) {
+    if (loadingShelves) {
+      return (
+        <div className="card muted" style={{ padding: 32, textAlign: 'center' }}>
+          Đang tải thư viện 176 bài đọc theo cấp độ CEFR A1–B2...
+        </div>
+      );
+    }
+
+    return (
+      <div className="col" style={{ gap: 26 }}>
+        {(['A1', 'A2', 'B1', 'B2'] as const).map((lv) => {
+          const items = shelves[lv] || [];
+          if (!items.length) return null;
+          const cnt = summary?.byLevel.find((x) => x.level === lv)?.count ?? items.length;
+          return (
+            <HorizontalLevelShelf
+              key={lv}
+              level={lv}
+              totalCount={cnt}
+              items={items}
+              onSeeAll={() => onSelectView(lv)}
+              onOpenArticle={(id) => navigate(`/app/reading/pg-${id}`)}
+            />
+          );
+        })}
+      </div>
+    );
+  }
+
+  // Full 4-column illustrated grid (Filtered by Level / Part 6 / Part 7 / Search)
+  const headingLabel = trimmedSearch
+    ? `Kết quả tìm kiếm "${trimmedSearch}" (${total} bài)`
+    : activeView === 'toeic_part6'
+    ? `TOEIC Part 6 · Điền đoạn văn (${total} bài)`
+    : activeView === 'toeic_part7'
+    ? `TOEIC Part 7 · Đọc hiểu văn bản (${total} bài)`
+    : `Thư viện Đọc hiểu CEFR ${activeView} (${total} bài)`;
 
   return (
     <div className="col" style={{ gap: 16 }}>
-      {/* 3 Reading Collection Cards (Part 7, Part 6, CEFR Leveled) */}
-      {summary && (
-        <div className="grid-3">
-          {orderedSources.map((srcKey) => {
-            const stat = summary.bySource.find((x) => x.source === srcKey) || { count: 0, completed: 0 };
-            const meta = SOURCE_META[srcKey];
-            const active = sourceFilter === srcKey;
-            const pct = stat.count ? Math.round((stat.completed / stat.count) * 100) : 0;
-            return (
-              <button
-                key={srcKey}
-                type="button"
-                className="card col"
-                style={{
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  gap: 8,
-                  padding: '16px 18px',
-                  border: active
-                    ? '2px solid var(--color-brand-primary)'
-                    : '1px solid var(--color-border-default)',
-                  background: active ? 'var(--color-bg-focus)' : 'var(--color-bg-surface)',
-                }}
-                onClick={() => setSourceFilter(active ? 'ALL' : srcKey)}
-              >
-                <div className="row between" style={{ width: '100%' }}>
-                  <span className="badge primary">{meta.badge}</span>
-                  <span className="badge success">{stat.completed}/{stat.count} xong</span>
-                </div>
-                <strong style={{ fontSize: '1.02rem' }}>{meta.label}</strong>
-                <div className="muted" style={{ fontSize: '0.82rem' }}>{meta.desc}</div>
-                <div className="prog-track" style={{ width: '100%' }}>
-                  <div className={`prog-fill ${pct === 100 ? 'success' : ''}`} style={{ width: `${pct}%` }} />
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Search & Pagination Toolbar */}
       <div className="row between wrap" style={{ gap: 10 }}>
-        <div className="row wrap" style={{ gap: 10 }}>
-          <input
-            className="input"
-            style={{ width: 320, background: 'var(--color-bg-surface)' }}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm trong 176 bài đọc TOEIC Part 6–7 & CEFR..."
-          />
-          {sourceFilter !== 'ALL' && (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSourceFilter('ALL')}>
-              ✕ Bỏ lọc {SOURCE_META[sourceFilter]?.badge}
+        <div className="rd-shelf-title">
+          <span className="rd-shelf-bar" />
+          <span>{headingLabel}</span>
+        </div>
+        <div className="row wrap" style={{ gap: 8 }}>
+          {!trimmedSearch && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => onSelectView('shelves')}>
+              <Icon name="arrowLeft" size={14} /> Xem theo từng tầng A1–B2
             </button>
           )}
-          <span className="muted" style={{ fontSize: '0.84rem' }}>
-            Hiển thị <strong>{total}</strong> bài đọc
-          </span>
+          {totalPages > 1 && (
+            <>
+              <span className="muted" style={{ fontSize: '0.84rem' }}>
+                Trang {page}/{totalPages}
+              </span>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => p - 1)}
+              >
+                ← Trước
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Sau →
+              </button>
+            </>
+          )}
         </div>
-        {totalPages > 1 && (
-          <div className="row" style={{ gap: 6 }}>
-            <span className="muted" style={{ fontSize: '0.84rem' }}>
-              Trang {page}/{totalPages}
-            </span>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
-            >
-              ← Trước
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Sau →
-            </button>
-          </div>
-        )}
       </div>
 
-      {/* Article Cards Grid */}
-      {loading ? (
+      {loadingGrid ? (
         <div className="card muted" style={{ padding: 28, textAlign: 'center' }}>
-          Đang tải thư viện Đọc hiểu từ PostgreSQL...
+          Đang tải danh sách bài đọc từ PostgreSQL...
         </div>
-      ) : items.length === 0 ? (
+      ) : gridItems.length === 0 ? (
         <div className="card muted" style={{ padding: 28, textAlign: 'center' }}>
-          Không tìm thấy bài đọc nào khớp bộ lọc.
+          Không tìm thấy bài đọc phù hợp.
         </div>
       ) : (
-        <div className="grid-2">
-          {items.map((r) => (
-            <div
-              key={r.id}
-              className="hub-card"
-              style={{ cursor: 'pointer' }}
-              onClick={() => navigate(`/app/reading/pg-${r.id}`)}
-            >
-              <div className="row between wrap" style={{ gap: 6 }}>
-                <div className="row wrap" style={{ gap: 6 }}>
-                  <span className="badge primary">CEFR {r.level}</span>
-                  <span className="badge accent">{SOURCE_META[r.source]?.badge || r.source}</span>
-                  <span className="badge neutral">{r.passage_type}</span>
-                  {r.completed && (
-                    <span className="badge success">
-                      {r.best_score !== null ? `Đạt ${Math.round(r.best_score)}% ✓` : 'Đã đọc ✓'}
-                    </span>
-                  )}
-                </div>
-                <span className="muted" style={{ fontSize: '0.8rem' }}>
-                  🔊 {r.duration} · {r.word_count}t
-                </span>
-              </div>
-
-              <h3 style={{ fontSize: '1rem', lineHeight: 1.38 }}>{r.title}</h3>
-
-              <div className="row between" style={{ marginTop: 'auto', paddingTop: 6 }}>
-                <span className="muted" style={{ fontSize: '0.8rem' }}>
-                  {r.question_count > 0 ? `${r.question_count} câu hỏi · ` : ''}
-                  {r.glossary_count} từ vựng tra nhanh
-                </span>
-                <span style={{ color: 'var(--color-brand-primary)', fontWeight: 700, fontSize: '0.86rem' }}>
-                  Mở bài đọc →
-                </span>
-              </div>
-            </div>
+        <div className="rd-media-grid">
+          {gridItems.map((item, idx) => (
+            <ReadingMediaCard
+              key={item.id}
+              item={item}
+              index={(page - 1) * 16 + idx}
+              onOpen={() => navigate(`/app/reading/pg-${item.id}`)}
+            />
           ))}
         </div>
       )}
