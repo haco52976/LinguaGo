@@ -4,7 +4,6 @@ import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
 import type { PgGrammarLesson, PgGrammarSummaryData } from '@/features/grammar/PgGrammarPanel';
 import { linguagoApi } from '@/services/linguagoApi';
-import { speakText } from '@/utils/learningUtils';
 
 const CHIP_PALETTE: Array<[string, string]> = [
   ['#DBEAFE', '#1D4ED8'],
@@ -22,23 +21,21 @@ const LEVEL_SUBTITLE: Record<string, string> = {
 };
 
 export function PgGrammarLevelPage({ level }: { level: string }) {
-  const { state, showToast } = useApp();
+  const { showToast } = useApp();
   const navigate = useNavigate();
 
-  const lv = (['A1', 'A2', 'B1', 'B2'].includes(level.toUpperCase()) ? level.toUpperCase() : 'A2');
+  const lv = ['A1', 'A2', 'B1', 'B2'].includes(level.toUpperCase()) ? level.toUpperCase() : 'A2';
 
   const [summary, setSummary] = useState<PgGrammarSummaryData | null>(null);
   const [lessons, setLessons] = useState<PgGrammarLesson[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [search, setSearch] = useState('');
-  const [flippedMap, setFlippedMap] = useState<Record<number, boolean>>({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setSelectedCategory('ALL');
     setSearch('');
-    setFlippedMap({});
   }, [lv]);
 
   useEffect(() => {
@@ -118,7 +115,9 @@ export function PgGrammarLevelPage({ level }: { level: string }) {
             onChange={(e) => setSearch(e.target.value)}
             placeholder={`Tìm nhanh trong ${totalInLv} chuyên đề ${lv}...`}
           />
-          <span className="badge primary">Chạm thẻ để lật 3D · Bấm 4 ô Bento xem chi tiết &amp; 8 câu Part 5</span>
+          <span className="muted" style={{ fontSize: '0.84rem' }}>
+            Bấm vào bất kỳ chuyên đề nào để mở <strong>bài học chi tiết, 4 ô Bento, Mindmap &amp; 8 câu Part 5</strong>
+          </span>
         </div>
       </div>
 
@@ -145,7 +144,7 @@ export function PgGrammarLevelPage({ level }: { level: string }) {
         </div>
       )}
 
-      {/* 3D Flip Grammar Cards */}
+      {/* Clean Uniform Overview Cards (Clicking anywhere opens full Lesson Detail) */}
       {loading ? (
         <div className="card muted" style={{ padding: 28, textAlign: 'center' }}>
           Đang tải chuyên đề Ngữ pháp {lv} từ PostgreSQL...
@@ -158,141 +157,89 @@ export function PgGrammarLevelPage({ level }: { level: string }) {
         <div className="grid-2" style={{ gap: 16 }}>
           {lessons.map((lesson, idx) => {
             const c = lesson.content;
-            const ex0 = c.examples?.[0] || { en: '', vi: '' };
-            const isFlipped = Boolean(flippedMap[lesson.id]);
             const numStr = String(idx + 1).padStart(2, '0');
             return (
-              <div key={lesson.id} className="flip3d-scene flip3d-gram">
+              <div
+                key={lesson.id}
+                className="hub-card pg-gram-overview-card"
+                role="button"
+                tabIndex={0}
+                style={{ cursor: 'pointer', gap: 10, padding: '18px 20px' }}
+                onClick={() => navigate(`/app/grammar/pg/${lesson.id}`)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate(`/app/grammar/pg/${lesson.id}`);
+                  }
+                }}
+              >
+                <div className="row between" style={{ gap: 8 }}>
+                  <div className="row wrap" style={{ gap: 6 }}>
+                    <span className="badge primary">Chuyên đề {numStr}</span>
+                    {(lesson.category || c.category) && (
+                      <span className="muted" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+                        {lesson.category || c.category}
+                      </span>
+                    )}
+                  </div>
+                  {lesson.completed ? (
+                    <span className="badge success">Đã thuộc ✓</span>
+                  ) : (
+                    <span className="badge neutral">Chưa học</span>
+                  )}
+                </div>
+
+                <h3 style={{ fontSize: '1.05rem', lineHeight: 1.38 }}>{lesson.title}</h3>
+
+                {c.formula && (
+                  <div
+                    className="mono"
+                    style={{
+                      fontSize: '0.86rem',
+                      fontWeight: 700,
+                      color: 'var(--color-brand-primary)',
+                      background: 'var(--color-bg-subtle, rgba(29,122,252,0.06))',
+                      padding: '7px 10px',
+                      borderRadius: 8,
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    {c.formula}
+                  </div>
+                )}
+
+                <p className="muted" style={{ fontSize: '0.86rem', lineHeight: 1.48, margin: 0 }}>
+                  {c.summary}
+                </p>
+
+                {c.signalWords && c.signalWords.length > 0 && (
+                  <div className="row wrap" style={{ gap: 6 }}>
+                    {c.signalWords.slice(0, 4).map((sw, ci) => {
+                      const [bg, fg] = CHIP_PALETTE[ci % CHIP_PALETTE.length];
+                      return (
+                        <span key={ci} className="f-chip" style={{ background: bg, color: fg, fontSize: '0.74rem' }}>
+                          {sw}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+
                 <div
-                  className={`flip3d-card ${isFlipped ? 'is-flipped' : ''}`}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setFlippedMap((prev) => ({ ...prev, [lesson.id]: !prev[lesson.id] }))}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setFlippedMap((prev) => ({ ...prev, [lesson.id]: !prev[lesson.id] }));
-                    }
+                  className="row between"
+                  style={{
+                    marginTop: 'auto',
+                    paddingTop: 10,
+                    borderTop: '1px solid var(--color-border-default)',
+                    fontSize: '0.82rem',
                   }}
                 >
-                  {/* FRONT */}
-                  <div className="flip3d-face flip3d-front">
-                    <div className="row between" style={{ width: '100%', gap: 6 }}>
-                      <div className="row wrap" style={{ gap: 6 }}>
-                        <span className="badge primary">Chuyên đề {numStr}</span>
-                        {(lesson.category || c.category) && (
-                          <span className="muted" style={{ fontSize: '0.76rem', fontWeight: 600 }}>
-                            {lesson.category || c.category}
-                          </span>
-                        )}
-                      </div>
-                      {lesson.completed ? (
-                        <span className="badge success">Đã thuộc ✓</span>
-                      ) : (
-                        <span className="badge neutral">Chạm để lật ↻</span>
-                      )}
-                    </div>
-
-                    <div
-                      style={{
-                        fontSize: '1.08rem',
-                        fontWeight: 800,
-                        color: 'var(--color-brand-primary)',
-                        marginTop: 10,
-                        lineHeight: 1.35,
-                      }}
-                    >
-                      {c.formula || lesson.title}
-                    </div>
-
-                    <div style={{ fontWeight: 700, fontSize: '0.94rem', marginTop: 6 }}>{lesson.title}</div>
-
-                    {c.signalWords && c.signalWords.length > 0 && (
-                      <div className="row wrap" style={{ gap: 6, marginTop: 8 }}>
-                        {c.signalWords.slice(0, 4).map((sw, ci) => {
-                          const [bg, fg] = CHIP_PALETTE[ci % CHIP_PALETTE.length];
-                          return (
-                            <span key={ci} className="f-chip" style={{ background: bg, color: fg, fontSize: '0.74rem' }}>
-                              {sw}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    <div className="row between" style={{ width: '100%', marginTop: 'auto', paddingTop: 10, gap: 10 }}>
-                      <span
-                        className="muted"
-                        style={{
-                          fontSize: '0.78rem',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {c.summary}
-                      </span>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        style={{ flexShrink: 0 }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/app/grammar/pg/${lesson.id}`);
-                        }}
-                      >
-                        4 ô Bento →
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* BACK */}
-                  <div className="flip3d-face flip3d-back">
-                    <div className="row between" style={{ width: '100%' }}>
-                      <span className="badge accent">Ví dụ &amp; Bẫy TOEIC hay sai</span>
-                      {ex0.en && (
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-icon"
-                          title="Nghe câu ví dụ"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            speakText(ex0.en, state?.settings);
-                          }}
-                        >
-                          <Icon name="volume" size={16} />
-                        </button>
-                      )}
-                    </div>
-                    {ex0.en && (
-                      <div style={{ fontWeight: 700, fontSize: '0.95rem', marginTop: 10, lineHeight: 1.4 }}>
-                        {ex0.en}
-                      </div>
-                    )}
-                    {ex0.vi && (
-                      <div className="muted" style={{ fontSize: '0.84rem', marginTop: 4 }}>
-                        → {ex0.vi}
-                      </div>
-                    )}
-                    {c.commonMistake && (
-                      <div className="card subtle" style={{ padding: '8px 10px', fontSize: '0.8rem', marginTop: 10 }}>
-                        ⚠️ {c.commonMistake}
-                      </div>
-                    )}
-                    <div className="row between" style={{ width: '100%', marginTop: 'auto', paddingTop: 10 }}>
-                      <span className="muted" style={{ fontSize: '0.76rem' }}>Chạm để lật lại ↺</span>
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/app/grammar/pg/${lesson.id}`);
-                        }}
-                      >
-                        Chi tiết &amp; 8 câu Part 5 →
-                      </button>
-                    </div>
-                  </div>
+                  <span className="muted">
+                    {(c.examples || []).length} ví dụ · Mini-Quiz + 8 câu Part 5
+                  </span>
+                  <span style={{ color: 'var(--color-brand-primary)', fontWeight: 700 }}>
+                    Học chi tiết →
+                  </span>
                 </div>
               </div>
             );

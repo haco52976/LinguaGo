@@ -51,19 +51,19 @@ def main():
         page.screenshot(path=str(OUT_DIR / "01_grammar_hub.png"), full_page=True)
         print(f"[PASS] 01_grammar_hub.png — {book_count} CEFR books, {dumped_cards} dumped cards underneath")
 
-        # 2. Click CEFR A2 Book -> Dedicated Level Page (#/app/grammar/pg-level/A2)
+        # 2. Click CEFR A2 Book -> Dedicated Level Page (#/app/grammar/pg-level/A2) with clean Overview cards
         page.locator(".book-cover-card", has_text="Ngữ pháp A2").click()
         page.wait_for_url("**/pg-level/A2", timeout=10000)
-        page.wait_for_selector(".flip3d-gram", timeout=10000)
+        page.wait_for_selector(".pg-gram-overview-card", timeout=10000)
         page.wait_for_timeout(400)
 
-        a2_cards = page.locator(".flip3d-gram").count()
-        assert a2_cards == 16, f"Expected 16 grammar cards on A2 page, got {a2_cards}"
+        a2_cards = page.locator(".pg-gram-overview-card").count()
+        assert a2_cards == 16, f"Expected 16 grammar overview cards on A2 page, got {a2_cards}"
         page.screenshot(path=str(OUT_DIR / "02_grammar_level_a2.png"), full_page=False)
-        print(f"[PASS] 02_grammar_level_a2.png — navigated to dedicated A2 page ({a2_cards} cards)")
+        print(f"[PASS] 02_grammar_level_a2.png — navigated to dedicated A2 overview page ({a2_cards} cards)")
 
-        # 3. Click '4 ô Bento →' on first A2 card -> Detail Page (#/app/grammar/pg/:id)
-        page.locator(".flip3d-gram").first.locator("button", has_text="4 ô Bento").click()
+        # 3. Click ANYWHERE on first A2 overview card -> Rich Detail Page (#/app/grammar/pg/:id)
+        page.locator(".pg-gram-overview-card").first.click()
         page.wait_for_url("**/grammar/pg/*", timeout=10000)
         page.wait_for_selector(".gram-bento-2x2", timeout=10000)
         page.wait_for_timeout(500)
@@ -71,7 +71,7 @@ def main():
         bento_boxes = page.locator(".gram-bento-box").count()
         assert bento_boxes == 4, f"Expected 4 Bento boxes, got {bento_boxes}"
         page.screenshot(path=str(OUT_DIR / "03_grammar_detail_bento.png"), full_page=False)
-        print(f"[PASS] 03_grammar_detail_bento.png — 4 Bento boxes + Part 5 practice loaded")
+        print("[PASS] 03_grammar_detail_bento.png — Rich detail view (formula branches + 4 Bento + TOEIC strategy + 8 Part 5)")
 
         # 4. Reading Hub (#/app/reading) -> 176 articles
         page.goto(f"{BASE_UI}/#/app/reading", wait_until="networkidle")
