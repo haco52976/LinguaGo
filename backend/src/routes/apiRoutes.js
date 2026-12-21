@@ -96,4 +96,9 @@ router.post('/writing/evaluate-sentence', toeicController.evaluateTranslationSen
 router.post('/pg-writing/save', toeicController.savePgWriting);
 router.get('/pg-writing/history', toeicController.listPgWritingHistory);
 
+// Speech BR-04 Pronunciation Scorer & Pluggable STT Adapter Frame (UC-21)
+router.get('/speech/provider', toeicController.getSpeechProvider);
+router.post('/speech/score-pronunciation', toeicController.scorePronunciation);
+router.post('/speech/transcribe', toeicController.transcribeSpeech);
+
 export default router;

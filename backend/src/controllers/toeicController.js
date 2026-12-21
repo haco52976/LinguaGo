@@ -1,5 +1,7 @@
 import { pgRepository } from '../repositories/pgRepository.js';
 import { evaluateSentenceTranslation } from '../services/translationEvaluator.js';
+import { scorePronunciationBR04 } from '../services/pronunciationScorer.js';
+import { getSttProviderInfo, transcribeAudioAdapter } from '../services/sttProviderAdapter.js';
 
 export const toeicController = {
   async getSummary(_req, res, next) {
@@ -173,6 +175,23 @@ export const toeicController = {
   async listPgWritingHistory(req, res, next) {
     try {
       res.json(await pgRepository.listPgWritingHistory(req.query.limit));
+    } catch (e) { next(e); }
+  },
+
+  // Speech / BR-04 Pronunciation Scorer & Pluggable STT Adapter Frame (UC-21)
+  async getSpeechProvider(_req, res) {
+    res.json(getSttProviderInfo());
+  },
+
+  async scorePronunciation(req, res, next) {
+    try {
+      res.json(scorePronunciationBR04(req.body || {}));
+    } catch (e) { next(e); }
+  },
+
+  async transcribeSpeech(req, res, next) {
+    try {
+      res.json(await transcribeAudioAdapter(req.body || {}));
     } catch (e) { next(e); }
   },
 };

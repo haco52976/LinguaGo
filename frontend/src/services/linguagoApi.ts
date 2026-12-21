@@ -574,4 +574,43 @@ export const linguagoApi = {
       }>;
     };
   },
+
+  // Speech BR-04 Pronunciation Scorer & Pluggable STT Adapter Frame (UC-21)
+  async getSpeechProvider() {
+    const { data } = await apiClient.get('/speech/provider');
+    return data as {
+      provider: string;
+      label: string;
+      mode: 'browser_native' | 'server_adapter';
+      ready: boolean;
+      privacyNote: string;
+    };
+  },
+
+  async scorePronunciationBR04(payload: { targetText: string; spokenText: string }) {
+    const { data } = await apiClient.post('/speech/score-pronunciation', payload);
+    return data as {
+      score: number;
+      matched: number;
+      total: number;
+      wrongCount: number;
+      missingCount: number;
+      words: Array<{
+        word: string;
+        spoken: string | null;
+        status: 'matched' | 'wrong' | 'missing';
+        ok: boolean;
+      }>;
+    };
+  },
+
+  async transcribeSpeechAudio(payload: { audioBase64: string; mimeType?: string; lang?: string }) {
+    const { data } = await apiClient.post('/speech/transcribe', payload);
+    return data as {
+      provider: string;
+      fallbackToBrowser: boolean;
+      transcript: string;
+      message?: string;
+    };
+  },
 };

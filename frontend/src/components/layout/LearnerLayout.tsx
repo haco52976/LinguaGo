@@ -2,6 +2,7 @@ import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Avatar, Icon } from '@/components/common/Icons';
+import { ReminderBell } from '@/components/layout/ReminderBell';
 import { linguagoApi } from '@/services/linguagoApi';
 import type { CEFRLevel } from '@/types/linguago';
 import { getPublishedSpace } from '@/utils/learningUtils';
@@ -239,6 +240,7 @@ export function LearnerLayout({ children }: { children: React.ReactNode }) {
               <span className="badge warning" title="Chuỗi học tập hằng ngày">
                 🔥 {state.settings.streak}
               </span>
+              <ReminderBell />
               <button
                 className="btn btn-ghost btn-icon"
                 id="tb-theme"

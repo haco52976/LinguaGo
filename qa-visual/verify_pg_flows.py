@@ -183,12 +183,55 @@ def main():
         page.screenshot(path=str(OUT_DIR / "13_assessment_fullscreen_exam.png"), full_page=False)
         print("[PASS] 13_assessment_fullscreen_exam.png — Full-Screen Exam Room (0 sidebar, countdown timer, right rail, flag)")
 
+        # 14. Listen & Speak Hub (#/app/listen-speak) -> 3 Context-First Studio Cards
+        page.goto(f"{BASE_UI}/#/app/listen-speak", wait_until="networkidle")
+        page.wait_for_selector(".sp-studio-card", timeout=10000)
+        page.wait_for_timeout(400)
+        studio_cnt = page.locator(".sp-studio-card").count()
+        assert studio_cnt == 3, f"Expected 3 Context-First Studio cards on Listen & Speak Hub, got {studio_cnt}"
+        page.screenshot(path=str(OUT_DIR / "14_ls_hub.png"), full_page=False)
+        print(f"[PASS] 14_ls_hub.png — {studio_cnt} Context-First Studio cards (176 readings + 8 roleplays + listening)")
+
+        # 15. Paragraph Shadowing Studio -> Test BR-04 3-state color scoring
+        page.locator(".sp-studio-card", has_text="Shadowing theo Đoạn văn").click()
+        page.wait_for_url("**/listen-speak/stt", timeout=10000)
+        page.wait_for_selector(".sp-paragraph-box", timeout=10000)
+        page.wait_for_timeout(400)
+        target_sent = page.locator(".sp-target-text").inner_text().strip()
+        words_arr = target_sent.split()
+        # Craft a partial spoken sentence with 1 wrong word and 1 missing word
+        demo_spoken = " ".join(words_arr[:-2] + ["wrongword"]) if len(words_arr) >= 4 else "hello wrong"
+        page.get_by_role("button", name="Nhập tay dự phòng").click()
+        page.locator(".sp-manual-input").fill(demo_spoken)
+        page.get_by_role("button", name="Chấm BR-04").click()
+        page.wait_for_selector(".sp-br04-line", timeout=10000)
+        page.wait_for_timeout(300)
+        page.screenshot(path=str(OUT_DIR / "15_ls_paragraph_shadowing_br04.png"), full_page=False)
+        print("[PASS] 15_ls_paragraph_shadowing_br04.png — Paragraph Shadowing + BR-04 3-color word alignment")
+
+        # 16. Interactive Roleplay Studio (8 scenarios A1-B2 + BR-04 per turn)
+        page.goto(f"{BASE_UI}/#/app/listen-speak/roleplay", wait_until="networkidle")
+        page.wait_for_selector(".sp-chat-thread", timeout=10000)
+        page.wait_for_timeout(400)
+        page.locator(".as-btn-soft.sm").first.click()
+        page.get_by_role("button", name="Gửi →").click()
+        page.wait_for_timeout(400)
+        page.screenshot(path=str(OUT_DIR / "16_ls_roleplay_studio.png"), full_page=False)
+        print("[PASS] 16_ls_roleplay_studio.png — 8-scenario Roleplay Studio with inline BR-04 turn scoring")
+
+        # 17. Global Bell Timer (UC-25) on Topbar
+        page.locator(".reminder-bell-btn").click()
+        page.wait_for_selector(".reminder-pop", timeout=10000)
+        page.wait_for_timeout(300)
+        page.screenshot(path=str(OUT_DIR / "17_topbar_reminder_bell.png"), full_page=False)
+        print("[PASS] 17_topbar_reminder_bell.png — UC-25 Global Reminder Bell & Timer Popover")
+
         browser.close()
 
     if errors:
         print("ERRORS FOUND:", errors)
         sys.exit(1)
-    print("ALL 13 PLAYWRIGHT VISUAL & E2E CHECKS PASSED WITH 0 CONSOLE ERRORS!")
+    print("ALL 17 PLAYWRIGHT VISUAL & E2E CHECKS PASSED WITH 0 CONSOLE ERRORS!")
 
 
 if __name__ == "__main__":

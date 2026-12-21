@@ -837,6 +837,90 @@
           "request": { "method": "GET", "url": "{{baseUrl}}/pg-writing/history?limit=10" }
         }
       ]
+    },
+    {
+      "name": "9. BR-04 Pronunciation Scorer & Pluggable STT Adapter (UC-21)",
+      "item": [
+        {
+          "name": "GET /api/speech/provider (Reports active STT adapter & NFR-04 privacy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Provider ready & NFR-04 privacy note present', () => {",
+                  "  pm.expect(j.ready).to.eql(true);",
+                  "  pm.expect(j.privacyNote).to.include('NFR-04');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/speech/provider" }
+        },
+        {
+          "name": "POST /api/speech/score-pronunciation (Contraction equivalence -> 100%)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('I have matches I\\'ve with score 100', () => {",
+                  "  pm.expect(j.score).to.eql(100);",
+                  "  pm.expect(j.matched).to.eql(j.total);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"targetText\":\"I've finished my weekly report.\",\"spokenText\":\"I have finished my weekly report\"}"
+            },
+            "url": "{{baseUrl}}/speech/score-pronunciation"
+          }
+        },
+        {
+          "name": "POST /api/speech/score-pronunciation (Distinguishes matched, wrong & missing)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Detects wrong word & missing word cleanly per BR-04', () => {",
+                  "  pm.expect(j.score).to.be.below(100);",
+                  "  pm.expect(j.wrongCount).to.be.at.least(1);",
+                  "  pm.expect(j.missingCount).to.be.at.least(1);",
+                  "  pm.expect(j.words.some(w => w.status === 'wrong')).to.eql(true);",
+                  "  pm.expect(j.words.some(w => w.status === 'missing')).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"targetText\":\"I have already finished my weekly report.\",\"spokenText\":\"I have already finish airport\"}"
+            },
+            "url": "{{baseUrl}}/speech/score-pronunciation"
+          }
+        }
+      ]
     }
   ]
 }

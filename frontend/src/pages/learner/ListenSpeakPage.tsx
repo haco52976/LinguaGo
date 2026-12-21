@@ -3,6 +3,9 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { UnifiedAudioPlayer } from '@/components/common/AudioPlayer';
 import { Icon } from '@/components/common/Icons';
+import { ParagraphShadowingStudio } from '@/features/listen-speak/ParagraphShadowingStudio';
+import { RoleplayStudio } from '@/features/listen-speak/RoleplayStudio';
+import { ROLEPLAY_SCENARIOS } from '@/features/listen-speak/roleplayScenarios';
 import { linguagoApi } from '@/services/linguagoApi';
 import {
   classifyScore,
@@ -101,36 +104,58 @@ export function ListenSpeakPage() {
   const pub = getPublishedSpace(s);
   const effLevel = lsLevel || s.user.level || 'A2';
 
-  // TIER 1: 2-COLUMN HUB
+  // TIER 2A: CONTEXT-FIRST PARAGRAPH SHADOWING STUDIO (176 PG Readings + BR-04)
+  if (mode === 'stt') {
+    return (
+      <ParagraphShadowingStudio
+        initialLevel={effLevel === 'ALL' ? 'A2' : effLevel}
+        soundEffects={s.settings.soundEffects}
+        onBack={() => navigate('/app/listen-speak')}
+        showToast={showToast}
+      />
+    );
+  }
+
+  // TIER 2B: INTERACTIVE ROLEPLAY STUDIO (8 Scenarios A1-B2 + BR-04 per turn)
+  if (mode === 'roleplay') {
+    return (
+      <RoleplayStudio
+        initialLevel={effLevel}
+        soundEffects={s.settings.soundEffects}
+        onBack={() => navigate('/app/listen-speak')}
+        showToast={showToast}
+      />
+    );
+  }
+
+  // TIER 1: CONTEXT-FIRST SPEAKING & LISTENING HUB (3 STUDIO CARDS)
   if (!['unit', 'dictation', 'stt', 'roleplay'].includes(mode)) {
     const luCnt = (pub.listeningUnits || []).filter(u => effLevel === 'ALL' || u.level === effLevel).length;
     const dCnt = pub.dictationItems.filter(d => effLevel === 'ALL' || d.level === effLevel).length;
-    const spCnt = pub.speakingSentences.filter(x => effLevel === 'ALL' || x.level === effLevel).length;
-    const rpCnt = pub.roleplayScenarios.filter(r => effLevel === 'ALL' || r.level === effLevel).length;
-    const lastMode = pub.progress.lastListenMode === 'quiz' ? 'unit' : pub.progress.lastListenMode || 'unit';
+    const lastMode = pub.progress.lastListenMode === 'quiz' ? 'unit' : pub.progress.lastListenMode || 'stt';
     const modeNames: Record<string, string> = {
       unit: 'Bài nghe theo Unit',
       dictation: 'Nghe chép chính tả',
-      stt: 'Nhại giọng phát âm',
-      roleplay: 'Hội thoại tình huống',
+      stt: 'Shadowing theo Đoạn văn',
+      roleplay: 'Hội thoại Nhập vai',
     };
 
     return (
       <div className="col" style={{ gap: 20 }}>
         <div className="hero-card col" style={{ padding: 24, gap: 14 }}>
-          <div className="row between">
+          <div className="row between" style={{ flexWrap: 'wrap', gap: 12 }}>
             <div>
-              <span className="badge accent">Kỹ năng Nghe &amp; Nói CEFR A1–B2</span>
-              <h1 style={{ fontSize: '1.6rem', marginTop: 6 }}>Chọn kỹ năng &amp; Trình độ luyện tập</h1>
-              <p className="muted">
-                Lọc đúng trình độ trước khi vào phòng nghe theo Unit, chép chính tả hoặc luyện nói chấm điểm phát âm.
+              <span className="badge primary">Kỹ năng Nghe &amp; Nói · Chuẩn FR-04 &amp; BR-04</span>
+              <h1 style={{ fontSize: '1.58rem', marginTop: 6 }}>Phòng Luyện Nghe &amp; Nói theo Ngữ cảnh</h1>
+              <p className="muted" style={{ marginTop: 2 }}>
+                Luyện nói Shadowing từ 176 đoạn văn thực tế có chấm điểm phát âm 0–100 (tô màu từng từ), đóng vai hội thoại 2 chiều và luyện nghe ẩn lời thoại.
               </p>
             </div>
             <button className="btn btn-primary" onClick={() => navigate(`/app/listen-speak/${lastMode}`)}>
-              Tiếp tục: {modeNames[lastMode] || 'Bài nghe theo Unit'} →
+              Tiếp tục: {modeNames[lastMode] || 'Shadowing theo Đoạn văn'} →
             </button>
           </div>
-          <div className="row">
+          <div className="row" style={{ flexWrap: 'wrap', gap: 10 }}>
             <span style={{ fontWeight: 600, fontSize: '0.86rem' }}>Trình độ luyện tập:</span>
             <div className="pill-group">
               {['A1', 'A2', 'B1', 'B2', 'ALL'].map(lv => (
@@ -142,64 +167,78 @@ export function ListenSpeakPage() {
           </div>
         </div>
 
-        <div className="grid-2" style={{ gap: 20 }}>
-          <div className="col" style={{ gap: 12 }}>
-            <div className="sec-heading">🎧 Luyện Nghe</div>
-            <div className="hub-card highlight" style={{ cursor: 'pointer' }} onClick={() => navigate('/app/listen-speak/unit')}>
-              <div className="row between">
-                <span className="badge primary">Theo Unit · Giao diện phòng nghe chuẩn</span>
-                <span className="badge neutral">{luCnt || pub.listeningUnits.length} phần</span>
-              </div>
-              <h3>Bài nghe theo Unit (Lời thoại ẩn)</h3>
-              <p className="muted" style={{ fontSize: '0.86rem' }}>
-                Chọn Phần theo Unit, theo dõi lưới câu hỏi, cắm cờ đánh dấu, điều khiển Audio Player Sky Blue và đối chiếu lời thoại.
-              </p>
-              <span style={{ color: 'var(--color-brand-primary)', fontWeight: 700, fontSize: '0.88rem' }}>
-                Vào phòng Nghe theo Unit →
-              </span>
+        <div className="sp-hub-grid">
+          {/* STUDIO 1: PARAGRAPH SHADOWING (176 PG ARTICLES) */}
+          <div className="as-portal-card sp-studio-card" onClick={() => navigate('/app/listen-speak/stt')}>
+            <div className="row between" style={{ width: '100%' }}>
+              <span className="as-icon-tile sky"><Icon name="mic" size={22} /></span>
+              <span className="badge primary">176 bài đọc · BR-04</span>
             </div>
-            <div className="hub-card" style={{ cursor: 'pointer' }} onClick={() => navigate('/app/listen-speak/dictation')}>
-              <div className="row between">
-                <span className="badge success">Chính tả theo câu</span>
-                <span className="badge neutral">{dCnt || pub.dictationItems.length} câu</span>
-              </div>
-              <h3>Nghe chép chính tả (Dictation)</h3>
-              <p className="muted" style={{ fontSize: '0.86rem' }}>
-                Nghe tốc độ 0.6×–1.25×, mở chip gợi ý từng từ và chấm khớp từng từ chính xác.
+            <div className="col" style={{ gap: 6, width: '100%' }}>
+              <h3>Shadowing theo Đoạn văn</h3>
+              <p className="muted">
+                Đọc từng câu ngay trong mạch đoạn văn đầy đủ ngữ cảnh. Nghe mẫu 0.75x/1.0x, thu âm Micro sóng âm trực tiếp và chấm phát âm tô màu 3 trạng thái (Khớp / Sai / Bỏ sót).
               </p>
-              <span style={{ color: 'var(--color-brand-primary)', fontWeight: 700, fontSize: '0.88rem' }}>
-                Vào luyện Dictation →
-              </span>
+            </div>
+            <div className="as-portal-foot">
+              <span className="muted" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Web Speech API · Bấm từ sai nghe 0.7x</span>
+              <span className="as-portal-link">Vào luyện nói →</span>
             </div>
           </div>
 
-          <div className="col" style={{ gap: 12 }}>
-            <div className="sec-heading">🎙️ Luyện Nói</div>
-            <div className="hub-card" style={{ cursor: 'pointer' }} onClick={() => navigate('/app/listen-speak/stt')}>
-              <div className="row between">
-                <span className="badge accent">Chấm điểm phát âm 0–100</span>
-                <span className="badge neutral">{spCnt || pub.speakingSentences.length} câu</span>
-              </div>
-              <h3>Nhại giọng &amp; Chấm phát âm (STT)</h3>
-              <p className="muted" style={{ fontSize: '0.86rem' }}>
-                Đọc theo câu mẫu qua Micro, tô màu từng từ đúng/cần sửa theo đúng thứ tự câu.
-              </p>
-              <span style={{ color: 'var(--color-brand-primary)', fontWeight: 700, fontSize: '0.88rem' }}>
-                Vào luyện phát âm →
-              </span>
+          {/* STUDIO 2: INTERACTIVE ROLEPLAY (8 SCENARIOS) */}
+          <div className="as-portal-card sp-studio-card" onClick={() => navigate('/app/listen-speak/roleplay')}>
+            <div className="row between" style={{ width: '100%' }}>
+              <span className="as-icon-tile indigo"><Icon name="sparkles" size={22} /></span>
+              <span className="badge purple">{ROLEPLAY_SCENARIOS.length} kịch bản A1–B2</span>
             </div>
-            <div className="hub-card" style={{ cursor: 'pointer' }} onClick={() => navigate('/app/listen-speak/roleplay')}>
-              <div className="row between">
-                <span className="badge purple">Có Micro &amp; 4 công tắc hỗ trợ</span>
-                <span className="badge neutral">{rpCnt || pub.roleplayScenarios.length} tình huống</span>
-              </div>
-              <h3>Hội thoại tình huống (Roleplay)</h3>
-              <p className="muted" style={{ fontSize: '0.86rem' }}>
-                Đóng vai họp nhóm, gọi món cà phê — nói bằng Micro hoặc nhập câu, bật/tắt IPA &amp; dịch VI.
+            <div className="col" style={{ gap: 6, width: '100%' }}>
+              <h3>Hội thoại Nhập vai Thực tế</h3>
+              <p className="muted">
+                Đóng vai công sở &amp; đời sống (họp nhóm, đặt lịch, đàm phán, phỏng vấn). Đối tác tự đọc tiếng Anh, bạn trả lời bằng Micro và nhận điểm BR-04 ngay trên từng lượt thoại.
               </p>
-              <span style={{ color: 'var(--color-brand-primary)', fontWeight: 700, fontSize: '0.88rem' }}>
-                Vào đóng vai hội thoại →
-              </span>
+            </div>
+            <div className="as-portal-foot">
+              <span className="muted" style={{ fontSize: '0.8rem', fontWeight: 600 }}>IPA · Dịch VI · Tổng hợp từ cần sửa</span>
+              <span className="as-portal-link">Vào đóng vai →</span>
+            </div>
+          </div>
+
+          {/* STUDIO 3: LISTENING & DICTATION (UC-18/19) */}
+          <div className="as-portal-card sp-studio-card" onClick={() => navigate('/app/listen-speak/unit')}>
+            <div className="row between" style={{ width: '100%' }}>
+              <span className="as-icon-tile emerald"><Icon name="headphones" size={22} /></span>
+              <span className="badge success">Ẩn lời thoại mặc định</span>
+            </div>
+            <div className="col" style={{ gap: 6, width: '100%' }}>
+              <h3>Nghe hiểu Unit &amp; Chép chính tả</h3>
+              <p className="muted">
+                Luyện nghe theo Unit chọn đáp án (lời thoại mặc định ẩn đúng chuẩn FR-04) hoặc chuyển sang phòng Nghe chép chính tả tốc độ 0.6×–1.25×.
+              </p>
+            </div>
+            <div className="as-portal-foot">
+              <div className="row" style={{ gap: 8 }}>
+                <button
+                  type="button"
+                  className="as-btn-soft sm"
+                  onClick={e => {
+                    e.stopPropagation();
+                    navigate('/app/listen-speak/unit');
+                  }}
+                >
+                  Bài nghe ({luCnt || pub.listeningUnits.length})
+                </button>
+                <button
+                  type="button"
+                  className="as-btn-soft sm"
+                  onClick={e => {
+                    e.stopPropagation();
+                    navigate('/app/listen-speak/dictation');
+                  }}
+                >
+                  Chép chính tả ({dCnt || pub.dictationItems.length})
+                </button>
+              </div>
             </div>
           </div>
         </div>
