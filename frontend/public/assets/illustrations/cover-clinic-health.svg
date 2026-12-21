@@ -1,0 +1,47 @@
+<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="320" height="200" fill="#FFFFFF"/>
+  <circle cx="160" cy="100" r="72" fill="#DBEAFE" opacity="0.9"/>
+    <line x1="32" y1="165" x2="288" y2="165" stroke="#1E293B" stroke-width="2.5"/>
+
+    <!-- Left prop: Stethoscope draping smoothly to y=165 -->
+    <g>
+      <!-- Earpieces & Y-arms -->
+      <path d="M56 76 C56 108 82 110 82 130 C82 146 66 156 66 165" stroke="#1E293B" stroke-width="5"/>
+      <path d="M88 76 C88 108 62 110 62 130" stroke="#1E293B" stroke-width="5"/>
+      <path d="M56 76 C56 108 82 110 82 130" stroke="#38BDF8" stroke-width="2.5"/>
+      <path d="M88 76 C88 108 62 110 62 130" stroke="#38BDF8" stroke-width="2.5"/>
+      <circle cx="56" cy="74" r="4" fill="#1D7AFC" stroke="#1E293B" stroke-width="2"/>
+      <circle cx="88" cy="74" r="4" fill="#1D7AFC" stroke="#1E293B" stroke-width="2"/>
+      <!-- Tube sweeping right to chestpiece on counter -->
+      <path d="M72 118 V142 C72 158 104 162 104 146" stroke="#1E293B" stroke-width="5"/>
+      <path d="M72 118 V142 C72 158 104 162 104 146" stroke="#38BDF8" stroke-width="2.2"/>
+      <circle cx="104" cy="144" r="10" fill="#F59E0B" stroke="#1E293B" stroke-width="2.5"/>
+      <circle cx="104" cy="144" r="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+    </g>
+
+    <!-- Main Object (center): Medical Clipboard resting cleanly on y=165 (NO red/blue cross) -->
+    <g>
+      <rect x="122" y="54" width="84" height="111" rx="10" fill="#38BDF8" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="131" y="64" width="66" height="92" rx="5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+      <!-- Top clipboard clamp -->
+      <rect x="144" y="45" width="40" height="16" rx="5" fill="#F59E0B" stroke="#1E293B" stroke-width="2.5"/>
+      <circle cx="164" cy="51" r="2.5" fill="#FFFFFF"/>
+      <!-- Heartbeat pulse wave + chart lines inside paper -->
+      <polyline points="140,94 150,94 155,80 162,106 168,88 173,94 188,94" stroke="#1D7AFC" stroke-width="2.8"/>
+      <line x1="142" y1="122" x2="184" y2="122" stroke="#DBEAFE" stroke-width="4.5"/>
+      <line x1="142" y1="134" x2="176" y2="134" stroke="#DBEAFE" stroke-width="4.5"/>
+      <line x1="142" y1="146" x2="168" y2="146" stroke="#DBEAFE" stroke-width="4.5"/>
+    </g>
+
+    <!-- Right prop: Medicine Bottle + Two-tone Pill Box resting on y=165 -->
+    <g>
+      <!-- Medicine bottle -->
+      <rect x="224" y="102" width="42" height="63" rx="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="229" y="90" width="32" height="12" rx="3" fill="#1D7AFC" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="224" y="122" width="42" height="24" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>
+      <line x1="234" y1="134" x2="256" y2="134" stroke="#F59E0B" stroke-width="3.5"/>
+      <!-- Small capsule on desk -->
+      <rect x="254" y="155" width="22" height="10" rx="5" fill="#38BDF8" stroke="#1E293B" stroke-width="2"/>
+      <path d="M265 155 H271 A5 5 0 0 1 271 165 H265 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+    </g>
+</svg>

@@ -1,11 +1,14 @@
 import { AppProvider } from '@/app/AppContext';
 import { AppRouter } from '@/app/AppRouter';
+import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 
 export function App() {
   return (
-    <AppProvider>
-      <AppRouter />
-    </AppProvider>
+    <ErrorBoundary>
+      <AppProvider>
+        <AppRouter />
+      </AppProvider>
+    </ErrorBoundary>
   );
 }
 

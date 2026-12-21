@@ -208,7 +208,7 @@ export function OverviewPage() {
               <div className="row">
                 <span className="badge primary"><Icon name="layers" size={15} /></span>
                 <div>
-                  <div style={{ fontWeight: 700 }}>Ôn từ vựng SM-2 đến hạn ({lvDue} từ cấp {lv})</div>
+                  <div style={{ fontWeight: 700 }}>Ôn từ vựng đến hạn ({lvDue} từ cấp {lv})</div>
                   <div className="muted" style={{ fontSize: '0.82rem' }}>
                     Giữ trí nhớ dài hạn chỉ với 3–5 phút lật thẻ mỗi ngày
                   </div>

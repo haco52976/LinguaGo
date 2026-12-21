@@ -1,6 +1,8 @@
 import React from 'react';
 import { HashRouter, Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
+import { GogoMascot } from '@/components/common/Illustrations';
+import { AppBootSkeleton } from '@/components/common/Skeleton';
 import { LearnerLayout } from '@/components/layout/LearnerLayout';
 import { FullScreenExamRoom } from '@/features/assessment/FullScreenExamRoom';
 import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
@@ -49,22 +51,16 @@ export function AppRouter() {
   const { loading, error, refresh } = useApp();
 
   if (loading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24 }}>
-        <div className="card col" style={{ padding: 28, alignItems: 'center', gap: 10 }}>
-          <div className="logo-mark">L</div>
-          <strong>Đang tải dữ liệu LinguaGo từ Backend API...</strong>
-        </div>
-      </div>
-    );
+    return <AppBootSkeleton />;
   }
 
   if (error) {
     return (
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24 }}>
-        <div className="card col" style={{ padding: 28, maxWidth: 460, gap: 12 }}>
-          <h3>Không thể kết nối Backend mẫu</h3>
-          <p className="muted" style={{ fontSize: '0.9rem' }}>{error}</p>
+        <div className="card col" style={{ padding: 28, maxWidth: 460, gap: 12, alignItems: 'center', textAlign: 'center' }}>
+          <GogoMascot variant="empty" size={84} alt="Linh vật Gogo thông báo mất kết nối máy chủ" />
+          <h3>Không thể kết nối máy chủ</h3>
+          <p className="muted" style={{ fontSize: '0.9rem', margin: 0 }}>{error}</p>
           <button className="btn btn-primary btn-sm" onClick={() => void refresh()}>Thử kết nối lại</button>
         </div>
       </div>

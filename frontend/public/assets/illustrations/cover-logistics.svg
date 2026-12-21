@@ -1,0 +1,38 @@
+<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="320" height="200" fill="#FFFFFF"/>
+  <circle cx="160" cy="100" r="72" fill="#DBEAFE" opacity="0.9"/>
+    <line x1="32" y1="165" x2="288" y2="165" stroke="#1E293B" stroke-width="2.5"/>
+
+    <!-- Secondary prop left: Stacked cardboard boxes resting at y=165 -->
+    <g>
+      <rect x="44" y="132" width="42" height="33" rx="4" fill="#FEF3C7" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="60" y="132" width="10" height="9" fill="#F59E0B" stroke="#1E293B" stroke-width="2"/>
+      <rect x="50" y="106" width="32" height="26" rx="4" fill="#FEF3C7" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="61" y="106" width="10" height="7" fill="#F59E0B" stroke="#1E293B" stroke-width="2"/>
+    </g>
+
+    <!-- Main Object (center): Delivery Van/Truck resting on road y=165 -->
+    <g>
+      <!-- Cargo container -->
+      <path d="M96 86 H184 V152 H96 A6 6 0 0 1 90 146 V92 A6 6 0 0 1 96 86 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="96" y="100" width="88" height="14" fill="#DBEAFE"/>
+      <rect x="110" y="122" width="46" height="6" rx="3" fill="#38BDF8"/>
+      <!-- Cab -->
+      <path d="M184 98 H216 L234 122 V152 H184 Z" fill="#38BDF8" stroke="#1E293B" stroke-width="2.5"/>
+      <path d="M194 106 H212 L224 122 H194 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+      <!-- Bumper -->
+      <rect x="228" y="138" width="8" height="7" rx="2" fill="#F59E0B" stroke="#1E293B" stroke-width="2"/>
+      <!-- Proper recessed wheels touching y=165 -->
+      <circle cx="122" cy="153" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+      <circle cx="122" cy="153" r="5" fill="#1D7AFC"/>
+      <circle cx="208" cy="153" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+      <circle cx="208" cy="153" r="5" fill="#1D7AFC"/>
+    </g>
+
+    <!-- Secondary prop top right: Map Location Pin + dashed route -->
+    <g>
+      <path d="M236 122 Q256 122 256 102" stroke="#1D7AFC" stroke-width="2.2" stroke-dasharray="4 4"/>
+      <path d="M256 44 C242 44 232 54 232 67 C232 82 256 100 256 100 C256 100 280 82 280 67 C280 54 270 44 256 44 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="2.5"/>
+      <circle cx="256" cy="67" r="9" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+    </g>
+</svg>

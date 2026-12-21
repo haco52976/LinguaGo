@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
 import { ReadingCoverIllustration } from '@/components/common/Illustrations';
+import { SkeletonGrid } from '@/components/common/Skeleton';
 import { linguagoApi } from '@/services/linguagoApi';
 
 export interface PgReadingSummaryData {
@@ -69,6 +70,9 @@ function ReadingMediaCard({
     <button type="button" className="rd-media-card" onClick={onOpen}>
       <div className="rd-thumb">
         <ReadingCoverIllustration
+          articleId={item.id}
+          title={item.title}
+          category={item.category}
           passageType={item.passage_type}
           source={item.source}
           index={index}
@@ -221,7 +225,7 @@ export function PgReadingPanel({
         setShelves(map);
       })
       .catch(() => {
-        if (active) showToast('Không thể tải kệ bài đọc từ PostgreSQL.');
+        if (active) showToast('Không thể tải kệ bài đọc.');
       })
       .finally(() => {
         if (active) setLoadingShelves(false);
@@ -263,11 +267,7 @@ export function PgReadingPanel({
 
   if (isShelfMode) {
     if (loadingShelves) {
-      return (
-        <div className="card muted" style={{ padding: 32, textAlign: 'center' }}>
-          Đang tải thư viện 176 bài đọc theo cấp độ CEFR A1–B2...
-        </div>
-      );
+      return <SkeletonGrid count={4} columns={4} />;
     }
 
     return (
@@ -340,9 +340,7 @@ export function PgReadingPanel({
       </div>
 
       {loadingGrid ? (
-        <div className="card muted" style={{ padding: 28, textAlign: 'center' }}>
-          Đang tải danh sách bài đọc từ PostgreSQL...
-        </div>
+        <SkeletonGrid count={8} columns={4} />
       ) : gridItems.length === 0 ? (
         <div className="card muted" style={{ padding: 28, textAlign: 'center' }}>
           Không tìm thấy bài đọc phù hợp.

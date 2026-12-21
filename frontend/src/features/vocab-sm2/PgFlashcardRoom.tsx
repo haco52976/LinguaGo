@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
+import { GogoMascot } from '@/components/common/Illustrations';
+import { SkeletonCard } from '@/components/common/Skeleton';
 import { linguagoApi } from '@/services/linguagoApi';
 import { playSfx, previewSM2Labels, speakText } from '@/utils/learningUtils';
 
@@ -97,7 +99,7 @@ export function PgFlashcardRoom({
         if (active && dRes) setSiblingDecks(dRes.items);
       })
       .catch(() => {
-        if (active) showToast('Không thể tải bộ thẻ từ PostgreSQL.');
+        if (active) showToast('Không thể tải bộ thẻ từ vựng.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -133,7 +135,7 @@ export function PgFlashcardRoom({
     const res = await linguagoApi.toggleSaveToeicVocab(card.id);
     setQueue((prev) => prev.map((x) => (x.id === card.id ? { ...x, saved: res.saved } : x)));
     setAllWords((prev) => prev.map((x) => (x.id === card.id ? { ...x, saved: res.saved } : x)));
-    showToast(res.saved ? `Đã lưu "${card.word}" vào sổ tay PostgreSQL.` : `Đã bỏ lưu "${card.word}".`);
+    showToast(res.saved ? `Đã lưu "${card.word}" vào sổ tay từ vựng.` : `Đã bỏ lưu "${card.word}".`);
   };
 
   const handleRate = async (q: 1 | 3 | 4 | 5) => {
@@ -159,7 +161,7 @@ export function PgFlashcardRoom({
       nextQueue = [...nextQueue, updatedCard];
       setQueue(nextQueue);
       setRetryCount((c) => c + 1);
-      showToast(`"${cur.word}" sẽ lặp lại trong phiên này (< 1 phút) · Đã lưu PostgreSQL.`);
+      showToast(`"${cur.word}" sẽ lặp lại trong phiên này (< 1 phút).`);
     } else {
       setQueue(nextQueue);
       setKnownCount((c) => c + 1);
@@ -280,7 +282,7 @@ export function PgFlashcardRoom({
               className={`pill-opt ${fcMode === 'sm2' ? 'active' : ''}`}
               onClick={() => setFcMode('sm2')}
             >
-              Ôn SM-2 (4 mức)
+              Ôn tập thông minh (4 mức)
             </button>
             <button
               type="button"
@@ -316,9 +318,7 @@ export function PgFlashcardRoom({
       </div>
 
       {loading ? (
-        <div className="card muted" style={{ padding: 36, textAlign: 'center' }}>
-          Đang tải bộ thẻ Flashcard 3D từ PostgreSQL...
-        </div>
+        <SkeletonCard rows={4} />
       ) : showList ? (
         <div className="grid-2">
           {allWords.map((w) => {
@@ -360,7 +360,7 @@ export function PgFlashcardRoom({
         <div className={focusMode ? 'col' : 'split-vocab'}>
           {!queue.length ? (
             <div className="card col" style={{ padding: '36px 28px', textAlign: 'center', alignItems: 'center', gap: 12 }}>
-              <div style={{ fontSize: '2.4rem' }}>✅</div>
+              <GogoMascot variant="empty" size={76} />
               <h2>Không có thẻ nào trong danh sách này!</h2>
               <button type="button" className="btn btn-primary" onClick={() => navigate('/app/vocab')}>
                 Quay về Kho TOEIC
@@ -368,10 +368,10 @@ export function PgFlashcardRoom({
             </div>
           ) : done ? (
             <div className="fc-shell" style={{ padding: '36px 28px', textAlign: 'center' }}>
-              <div style={{ fontSize: '2.4rem' }}>🎉</div>
+              <GogoMascot variant="celebrate" size={80} />
               <h2 style={{ marginTop: 8, color: '#fff' }}>Hoàn thành phiên Flashcard 3D!</h2>
               <p style={{ color: '#94A3B8', marginTop: 6 }}>
-                Tiến độ SM-2 và hoạt động học ngày hôm nay đã được lưu trực tiếp vào PostgreSQL.
+                Tiến độ ôn tập và hoạt động học ngày hôm nay đã được lưu lại.
               </p>
               <div className="row" style={{ justifyContent: 'center', margin: '20px 0' }}>
                 <span className="badge primary">Tỷ lệ nhớ: {retentionPct}%</span>
@@ -401,7 +401,7 @@ export function PgFlashcardRoom({
                     </span>
                     <span
                       style={{ fontSize: '0.8rem', color: '#CBD5E1' }}
-                      title={`PostgreSQL SM-2: EF ${cur.ef} · n=${cur.n} · iv=${cur.iv}d`}
+                      title={`Lịch ôn tập thông minh: Độ dễ ${cur.ef} · ${cur.n} lượt nhớ · Lặp lại sau ${cur.iv} ngày`}
                     >
                       {friendlyMemory} ⓘ
                     </span>
@@ -604,7 +604,7 @@ export function PgFlashcardRoom({
               </div>
 
               <div className="fc-shortcut-bar">
-                Phím tắt: <kbd>Space</kbd> lật 3D · <kbd>1</kbd>–<kbd>4</kbd> chấm SM-2 (lưu PostgreSQL) · <kbd>C</kbd> lưu ·{' '}
+                Phím tắt: <kbd>Space</kbd> lật 3D · <kbd>1</kbd>–<kbd>4</kbd> chọn mức độ nhớ · <kbd>C</kbd> lưu ·{' '}
                 <kbd>R</kbd> nghe audio
               </div>
 

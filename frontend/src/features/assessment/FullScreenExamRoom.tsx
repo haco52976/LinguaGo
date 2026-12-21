@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
+import { GogoMascot } from '@/components/common/Illustrations';
+import { SkeletonCard } from '@/components/common/Skeleton';
 import { linguagoApi } from '@/services/linguagoApi';
 import { classifyScore, getPublishedSpace, playSfx, speakText } from '@/utils/learningUtils';
 import {
@@ -331,9 +333,10 @@ export function FullScreenExamRoom() {
   if (loading) {
     return (
       <div className="ex-shell ex-center">
-        <div className="card col" style={{ padding: 28, alignItems: 'center', gap: 10 }}>
-          <div className="logo-mark">L</div>
-          <strong>Đang chuẩn bị Phòng thi Toàn màn hình...</strong>
+        <div className="col" style={{ width: 'min(480px, 92vw)', gap: 14, alignItems: 'center' }}>
+          <GogoMascot variant="study" size={64} />
+          <SkeletonCard rows={3} />
+          <span className="muted" style={{ fontSize: '0.88rem' }}>Đang chuẩn bị phòng thi...</span>
         </div>
       </div>
     );

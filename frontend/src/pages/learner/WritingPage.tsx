@@ -163,7 +163,7 @@ export function WritingPage() {
           setState(lRes.state);
         }
         playSfx(res.analysis.suggestions.length ? 'err' : 'ok', s.settings.soundEffects);
-        showToast(`Đã nộp bài viết (${res.analysis.words} từ · ${res.analysis.scorePct}%) & lưu PostgreSQL!`);
+        showToast(`Đã nộp bài viết (${res.analysis.words} từ · ${res.analysis.scorePct}%)!`);
       } catch (err) {
         showToast(err instanceof Error ? err.message : 'Lỗi khi nộp bài viết.');
       }
@@ -180,7 +180,7 @@ export function WritingPage() {
         setPgSavedId(pgRes.id);
         setSavedAt(pgRes.updated_at);
         void loadPgHistory();
-        showToast(`Đã lưu bản nháp vào PostgreSQL (#${pgRes.id} · ${pgRes.word_count} từ).`);
+        showToast(`Đã lưu bản nháp bài #${pgRes.id} (${pgRes.word_count} từ).`);
       } catch (err) {
         showToast(err instanceof Error ? err.message : 'Không thể lưu bản nháp.');
       }
@@ -213,7 +213,7 @@ export function WritingPage() {
             <strong>{prompt.title}</strong>
           </div>
           <div className="row" style={{ gap: 8 }}>
-            {pgSavedId && <span className="badge success">PostgreSQL BAI_VIET #{pgSavedId}</span>}
+            {pgSavedId && <span className="badge success">Bài viết #{pgSavedId}</span>}
             {prompt.isCustom && <span className="badge purple">Cá nhân</span>}
             <span className="badge neutral">
               Tự lưu mỗi 30 giây{savedAt ? ` · Đã lưu ${savedAt}` : ''}
@@ -242,14 +242,14 @@ export function WritingPage() {
               />
               <div className="row between" style={{ flexWrap: 'wrap', gap: 10 }}>
                 <span className="muted" style={{ fontSize: '0.82rem' }}>
-                  {enough ? '✅ Đã đạt tối thiểu 50 từ (BR-03) — sẵn sàng nộp bài!' : `⚠️ Cần thêm ${50 - words} từ nữa để đủ điều kiện nộp bài (BR-03).`}
+                  {enough ? '✅ Đã đạt tối thiểu 50 từ — sẵn sàng nộp bài!' : `⚠️ Cần thêm ${50 - words} từ nữa để đủ yêu cầu tối thiểu 50 từ.`}
                 </span>
                 <div className="row" style={{ gap: 8 }}>
                   <button className="btn btn-ghost btn-sm" onClick={() => { setDraftText(''); setFeedback(null); }}>
                     Xóa nháp
                   </button>
                   <button className="btn btn-secondary btn-sm" disabled={!draftText.trim()} onClick={handleSavePgDraft}>
-                    Lưu nháp PG
+                    Lưu bản nháp
                   </button>
                   <button className="btn btn-primary" disabled={!enough} onClick={handleSubmit}>
                     <Icon name="check" size={16} /> Nộp bài &amp; Soát lỗi
@@ -267,7 +267,7 @@ export function WritingPage() {
                 }}
               >
                 <div className="row between">
-                  <h3>Kết quả soát lỗi &amp; đánh giá (BR-03)</h3>
+                  <h3>Kết quả soát lỗi &amp; đánh giá bài viết</h3>
                   <span className={`badge ${feedback.suggestions.length ? 'warning' : 'success'}`}>
                     {feedback.suggestions.length
                       ? `Phát hiện ${feedback.suggestions.length} gợi ý · ${feedback.scorePct}%`
@@ -297,7 +297,7 @@ export function WritingPage() {
                   ))
                 ) : (
                   <p className="muted" style={{ fontSize: '0.86rem' }}>
-                    Bài viết đã được ghi nhận vào tiến độ kỹ năng Viết và lưu vào bảng PostgreSQL <code>BAI_VIET</code>.
+                    Bài viết đã được ghi nhận vào tiến độ kỹ năng Viết và lưu vào lịch sử bài viết của bạn.
                   </p>
                 )}
               </div>
@@ -358,7 +358,7 @@ export function WritingPage() {
               </div>
             ) : (
               <ul className="muted" style={{ paddingLeft: 18, fontSize: '0.88rem', display: 'flex', flexDirection: 'column', gap: 6, margin: 0 }}>
-                <li>Độ dài tối thiểu 50 từ (quy định BR-03).</li>
+                <li>Độ dài yêu cầu tối thiểu 50 từ.</li>
                 <li>Có lời chào mở đầu &amp; lời cảm ơn kết thúc rõ ràng.</li>
                 <li>Dùng đúng cấu trúc ngữ pháp của trình độ {prompt.level}.</li>
                 <li>Kiểm tra viết hoa đại từ &quot;I&quot; và dấu câu cuối dòng.</li>
@@ -414,10 +414,10 @@ export function WritingPage() {
       <div className="hero-card col" style={{ padding: 22, gap: 14 }}>
         <div className="row between" style={{ flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <span className="badge primary">Luyện dịch từng câu · Viết bài &amp; Email (BR-03 ≥ 50 từ)</span>
+            <span className="badge primary">Luyện dịch từng câu · Viết bài &amp; Email (tối thiểu 50 từ)</span>
             <h1 style={{ fontSize: '1.58rem', marginTop: 6 }}>Phòng Luyện viết &amp; Phản xạ Dịch câu</h1>
             <p className="muted" style={{ marginTop: 2 }}>
-              Luyện dịch hội thoại/đoạn văn Việt → Anh có chấm điểm thang 10 &amp; gợi ý câu cải thiện, hoặc viết Email/Essay chuẩn TOEIC lưu trực tiếp vào PostgreSQL.
+              Luyện dịch hội thoại/đoạn văn Việt → Anh có chấm điểm thang 10 &amp; gợi ý câu cải thiện, hoặc viết Email/Essay chuẩn TOEIC và lưu lịch sử bài viết.
             </p>
           </div>
           <div className="row" style={{ gap: 8 }}>
@@ -649,7 +649,7 @@ export function WritingPage() {
                     <p className="muted" style={{ fontSize: '0.86rem', flex: 1 }}>{p.instruction}</p>
                     <div className="row between" style={{ marginTop: 4 }}>
                       <span className="muted" style={{ fontSize: '0.8rem' }}>
-                        Tối thiểu 50 từ (BR-03) · {p.grammarTips.length} mẫu gợi ý
+                        Yêu cầu tối thiểu 50 từ · {p.grammarTips.length} mẫu gợi ý
                       </span>
                       <div className="row">
                         {p.isCustom && (
@@ -691,8 +691,8 @@ export function WritingPage() {
       {pgHistory.length > 0 && (
         <div className="card col" style={{ gap: 12 }}>
           <div className="row between">
-            <h3 style={{ margin: 0 }}>Lịch sử bài viết đã lưu trên PostgreSQL ({pgHistory.length})</h3>
-            <span className="badge neutral">Bảng BAI_VIET · GOI_Y_SUA_LOI</span>
+            <h3 style={{ margin: 0 }}>Lịch sử bài viết của bạn ({pgHistory.length})</h3>
+            <span className="badge neutral">Đã lưu bài viết &amp; gợi ý sửa lỗi</span>
           </div>
           <div className="col" style={{ gap: 8 }}>
             {pgHistory.map(h => (

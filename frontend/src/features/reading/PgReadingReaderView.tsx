@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { UnifiedAudioPlayer } from '@/components/common/AudioPlayer';
 import { Icon } from '@/components/common/Icons';
+import { SkeletonCard } from '@/components/common/Skeleton';
 import { linguagoApi } from '@/services/linguagoApi';
 import { playSfx, speakText, stopAllSpeech } from '@/utils/learningUtils';
 
@@ -59,7 +60,7 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
         if (active) setArticle(res);
       })
       .catch(() => {
-        if (active) showToast('Không thể tải chi tiết bài đọc từ PostgreSQL.');
+        if (active) showToast('Không thể tải chi tiết bài đọc.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -75,11 +76,7 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
   const s = state;
 
   if (loading) {
-    return (
-      <div className="card muted" style={{ padding: 36, textAlign: 'center' }}>
-        Đang tải bài đọc từ PostgreSQL...
-      </div>
-    );
+    return <SkeletonCard rows={5} />;
   }
   if (!article) {
     return (
@@ -128,7 +125,7 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
     try {
       const res = await linguagoApi.completeReadingArticle(article.id, pct);
       setArticle((prev) => (prev ? { ...prev, completed: res.completed, best_score: res.best_score } : prev));
-      showToast(`Đúng ${correct}/${total} (${pct}%) — Đã lưu tiến độ vào PostgreSQL!`);
+      showToast(`Đúng ${correct}/${total} (${pct}%) — Đã lưu kết quả!`);
     } catch {
       showToast('Không thể lưu tiến độ bài đọc.');
     }
@@ -138,7 +135,7 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
     try {
       const res = await linguagoApi.completeReadingArticle(article.id, 100);
       setArticle((prev) => (prev ? { ...prev, completed: res.completed, best_score: res.best_score } : prev));
-      showToast('Đã đánh dấu hoàn thành bài đọc trong PostgreSQL!');
+      showToast('Đã đánh dấu hoàn thành bài đọc!');
     } catch {
       showToast('Không thể cập nhật tiến độ.');
     }
@@ -208,7 +205,7 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
               </div>
               {c.questions.length === 0 && (
                 <button type="button" className="btn btn-primary btn-sm" onClick={handleMarkRead}>
-                  <Icon name="check" size={14} /> {article.completed ? 'Đã đọc xong ✓' : 'Đánh dấu đã đọc (Lưu DB)'}
+                  <Icon name="check" size={14} /> {article.completed ? 'Đã đọc xong ✓' : 'Đánh dấu đã đọc'}
                 </button>
               )}
             </div>
@@ -224,7 +221,7 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
                       padding: '6px 10px',
                       borderRadius: 8,
                       cursor: 'pointer',
-                      background: isAct ? 'var(--color-bg-focus)' : 'transparent',
+                      background: isAct ? 'var(--color-brand-primary-soft)' : 'transparent',
                       borderLeft: isAct ? '3px solid var(--color-brand-primary)' : '3px solid transparent',
                     }}
                     title="Chạm câu để nghe phát âm"
@@ -332,7 +329,7 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
               </span>
               {!submitted ? (
                 <button type="button" className="btn btn-primary" onClick={handleSubmitQuiz}>
-                  Chấm bài &amp; Lưu PostgreSQL
+                  Chấm bài &amp; Lưu kết quả
                 </button>
               ) : (
                 <button

@@ -98,7 +98,7 @@ export function PgGrammarPanel({
       {/* Overall PostgreSQL Grammar Progress */}
       <div className="card col" style={{ gap: 8 }}>
         <div className="row between">
-          <strong>Tiến độ tổng Ngữ pháp TOEIC (PostgreSQL)</strong>
+          <strong>Tiến độ tổng Ngữ pháp TOEIC</strong>
           <span>
             {totalCompleted}/{totalLessons} chuyên đề · <strong>{overallPct}%</strong>
           </span>

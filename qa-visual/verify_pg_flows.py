@@ -203,7 +203,7 @@ def main():
         demo_spoken = " ".join(words_arr[:-2] + ["wrongword"]) if len(words_arr) >= 4 else "hello wrong"
         page.get_by_role("button", name="Nhập tay dự phòng").click()
         page.locator(".sp-manual-input").fill(demo_spoken)
-        page.get_by_role("button", name="Chấm BR-04").click()
+        page.get_by_role("button", name="Chấm phát âm").click()
         page.wait_for_selector(".sp-br04-line", timeout=10000)
         page.wait_for_timeout(300)
         page.screenshot(path=str(OUT_DIR / "15_ls_paragraph_shadowing_br04.png"), full_page=False)

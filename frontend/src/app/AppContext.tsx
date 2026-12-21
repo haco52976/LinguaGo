@@ -54,7 +54,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setLanguageSpaces(res.meta.languageSpaces);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không thể kết nối Backend API (http://localhost:3000)');
+      setError(err instanceof Error ? err.message : 'Không thể kết nối máy chủ — vui lòng kiểm tra kết nối và thử lại.');
     } finally {
       setLoading(false);
     }

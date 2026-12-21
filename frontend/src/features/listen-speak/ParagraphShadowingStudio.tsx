@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/common/Icons';
+import { SkeletonCard, SkeletonLine } from '@/components/common/Skeleton';
 import { linguagoApi } from '@/services/linguagoApi';
 import { createDefaultSTTAdapter } from '@/services/sttAdapter';
 import { playSfx } from '@/utils/learningUtils';
@@ -81,7 +82,7 @@ export function ParagraphShadowingStudio({
   const [scores, setScores] = useState<Record<number, BR04Score>>({});
   const [scoring, setScoring] = useState(false);
   const [showManualInput, setShowManualInput] = useState(false);
-  const [providerLabel, setProviderLabel] = useState('Web Speech API (Trình duyệt)');
+  const [providerLabel, setProviderLabel] = useState('Nhận dạng giọng nói (Trình duyệt)');
 
   const adapterRef = useRef(createDefaultSTTAdapter());
 
@@ -192,7 +193,7 @@ export function ParagraphShadowingStudio({
       setScores(prev => ({ ...prev, [activeIdx]: res }));
       playSfx(res.score >= 80 ? 'ok' : 'err', soundEffects);
     } catch {
-      showToast('Không thể chấm điểm phát âm BR-04.');
+      showToast('Không thể chấm điểm phát âm lúc này.');
     } finally {
       setScoring(false);
     }
@@ -242,7 +243,7 @@ export function ParagraphShadowingStudio({
               <Icon name="arrowLeft" size={14} /> Hub Nghe &amp; Nói
             </button>
             <span>/</span>
-            <strong>Shadowing theo Đoạn văn (BR-04)</strong>
+            <strong>Shadowing theo Đoạn văn</strong>
           </div>
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
             <span className="badge neutral" title="Khung STT Adapter sẵn sàng nâng cấp Whisper AI">
@@ -269,7 +270,7 @@ export function ParagraphShadowingStudio({
           />
           <div className="sp-article-pills">
             {loadingList ? (
-              <span className="muted" style={{ fontSize: '0.84rem' }}>Đang tải kho 176 bài đọc...</span>
+              <SkeletonLine width="260px" height={28} />
             ) : (
               articles.slice(0, 6).map(art => (
                 <button
@@ -288,7 +289,7 @@ export function ParagraphShadowingStudio({
 
       {/* MAIN 2-COLUMN SHADOWING STUDIO (65% / 35%) */}
       {loadingArticle || !article ? (
-        <div className="card" style={{ padding: 32, textAlign: 'center' }}>Đang tải đoạn văn luyện nói...</div>
+        <SkeletonCard rows={5} />
       ) : (
         <div className="sp-studio">
           {/* LEFT COLUMN: FULL CONTEXT PARAGRAPH + RECORDING STUDIO + BR-04 WORD DIFF */}
@@ -354,7 +355,7 @@ export function ParagraphShadowingStudio({
 
                 {/* Either raw sentence OR BR-04 3-Color Interactive Diff */}
                 {currentScore ? (
-                  <div className="sp-br04-line" aria-label="Kết quả đối chiếu phát âm BR-04">
+                  <div className="sp-br04-line" aria-label="Kết quả đối chiếu phát âm từng từ">
                     {currentScore.words.map((w, i) => (
                       <button
                         key={i}
@@ -436,7 +437,7 @@ export function ParagraphShadowingStudio({
                       style={{ flex: 1 }}
                       value={currentSpoken}
                       onChange={e => setSpokenInputs(prev => ({ ...prev, [activeIdx]: e.target.value }))}
-                      placeholder="Nhập câu bạn vừa đọc để test chấm điểm BR-04..."
+                      placeholder="Nhập câu bạn vừa đọc để kiểm tra phát âm..."
                     />
                     <button
                       type="button"
@@ -444,23 +445,23 @@ export function ParagraphShadowingStudio({
                       disabled={scoring || !currentSpoken.trim()}
                       onClick={() => void runScore(currentSpoken)}
                     >
-                      {scoring ? 'Đang chấm...' : 'Chấm BR-04'}
+                      {scoring ? 'Đang chấm...' : 'Chấm phát âm'}
                     </button>
                   </div>
                 )}
 
                 <div className="muted" style={{ fontSize: '0.76rem' }}>
-                  🔒 Âm thanh xử lý trực tiếp trên trình duyệt, không lưu trữ tệp ghi âm của học viên (NFR-04). Bấm vào bất kỳ từ đỏ/vàng nào để nghe đọc chậm 0.7x.
+                  🔒 Âm thanh xử lý riêng tư trên trình duyệt, không lưu trữ tệp ghi âm của bạn. Bấm vào bất kỳ từ đỏ/vàng nào để nghe đọc chậm 0.7x.
                 </div>
               </div>
             </div>
           </div>
 
-          {/* RIGHT COLUMN: BR-04 SCORE RING + WORDS TO FIX + GLOSSARY */}
+          {/* RIGHT COLUMN: SCORE RING + WORDS TO FIX + GLOSSARY */}
           <div className="col" style={{ gap: 14 }}>
             <div className="card col" style={{ gap: 14, padding: 18 }}>
               <div className="row between">
-                <strong style={{ fontSize: '0.96rem' }}>Chấm phát âm BR-04</strong>
+                <strong style={{ fontSize: '0.96rem' }}>Đánh giá phát âm</strong>
                 {avgScore !== null && <span className="badge primary">TB đoạn: {avgScore}/100</span>}
               </div>
 

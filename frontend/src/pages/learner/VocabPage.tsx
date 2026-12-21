@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
-import { TopicIllustration } from '@/components/common/Illustrations';
+import { GogoMascot, TopicIllustration } from '@/components/common/Illustrations';
 import { PgFlashcardRoom } from '@/features/vocab-sm2/PgFlashcardRoom';
 import { PgVocabLevelPage } from '@/features/vocab-sm2/PgVocabLevelPage';
 import { ToeicBankPanel, type ToeicSummaryData } from '@/features/vocab-sm2/ToeicBankPanel';
@@ -231,7 +231,7 @@ export function VocabPage() {
           <div className="row">
             <div className="pill-group">
               <button className={`pill-opt ${fcMode === 'sm2' ? 'active' : ''}`} onClick={() => setFcMode('sm2')}>
-                Ôn SM-2 (4 mức)
+                Ôn tập thông minh (4 mức)
               </button>
               <button className={`pill-opt ${fcMode === 'quick' ? 'active' : ''}`} onClick={() => setFcMode('quick')}>
                 Học nhanh (✕/✓)
@@ -255,7 +255,7 @@ export function VocabPage() {
         <div className={focusMode ? 'col' : 'split-vocab'}>
           {!queue.length ? (
             <div className="card col" style={{ padding: '36px 28px', textAlign: 'center', alignItems: 'center', gap: 12 }}>
-              <div style={{ fontSize: '2.4rem' }}>{deckId === 'due' ? '✅' : '⭐'}</div>
+              <GogoMascot variant="empty" size={76} />
               <h2>
                 {deckId === 'due'
                   ? `Hôm nay bạn đã ôn xong toàn bộ từ đến hạn (${dueLv === 'ALL' ? 'A1–B2' : `Cấp ${dueLv}`})!`
@@ -277,10 +277,10 @@ export function VocabPage() {
             </div>
           ) : done ? (
             <div className="fc-shell" style={{ padding: '36px 28px', textAlign: 'center' }}>
-              <div style={{ fontSize: '2.4rem' }}>🎉</div>
+              <GogoMascot variant="celebrate" size={80} />
               <h2 style={{ marginTop: 8, color: '#fff' }}>Hoàn thành phiên ôn tập!</h2>
               <p style={{ color: '#94A3B8', marginTop: 6 }}>
-                Đã cộng +3 phút vào mục tiêu hằng ngày và cập nhật lịch lặp lại SM-2.
+                Đã cộng +3 phút vào mục tiêu hằng ngày và cập nhật lịch ôn tập thông minh.
               </p>
               <div className="row" style={{ justifyContent: 'center', margin: '20px 0' }}>
                 <span className="badge primary">Tỷ lệ nhớ: {retentionPct}%</span>
@@ -305,7 +305,7 @@ export function VocabPage() {
                     <span className="badge" id="fc-face-badge" style={{ background: '#263452', color: '#93C5FD' }}>
                       {flipped ? 'Mặt sau · Đáp án & Ví dụ' : 'Mặt trước · Chạm thẻ để lật 3D'}
                     </span>
-                    <span style={{ fontSize: '0.8rem', color: '#CBD5E1' }} title={`Thông số SM-2: EF ${cur.ef} · n=${cur.n} · iv=${cur.iv}d`}>
+                    <span style={{ fontSize: '0.8rem', color: '#CBD5E1' }} title={`Chu kỳ ôn tập: Độ dễ ${cur.ef} · ${cur.n} lượt nhớ · Lặp lại sau ${cur.iv} ngày`}>
                       {friendlyMemory} ⓘ
                     </span>
                   </div>
@@ -496,7 +496,7 @@ export function VocabPage() {
                 Phím tắt: <kbd>Space</kbd> lật 3D ·{' '}
                 {fcMode === 'sm2' ? (
                   <>
-                    <kbd>1</kbd>–<kbd>4</kbd> chấm SM-2 ·{' '}
+                    <kbd>1</kbd>–<kbd>4</kbd> chọn mức độ nhớ ·{' '}
                   </>
                 ) : (
                   <>
@@ -599,7 +599,7 @@ export function VocabPage() {
       <div className="hero-card col" style={{ padding: 24, gap: 14 }}>
         <div className="row between">
           <div>
-            <span className="badge primary">Từ vựng Tiếng Anh CEFR A1–B2 · Lật thẻ 3D SM-2</span>
+            <span className="badge primary">Từ vựng Tiếng Anh CEFR A1–B2 · Lật thẻ 3D</span>
             <h1 style={{ fontSize: '1.65rem', marginTop: 6 }}>Sổ tay Từ vựng theo Chủ đề</h1>
             <p className="muted" style={{ fontSize: '0.92rem', marginTop: 4 }}>
               Chọn một chủ đề bên dưới để mở Flashcard lật 3D hoặc ôn ngay các từ đến hạn trình độ {s.user.level}.
