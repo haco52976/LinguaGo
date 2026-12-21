@@ -117,7 +117,9 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
             <Icon name="arrowLeft" size={14} /> Sổ tay Ngữ pháp
           </button>
           <span>/</span>
-          <span className="badge primary">TOEIC {lesson.level}</span>
+          <button type="button" onClick={() => navigate(`/app/grammar/pg-level/${lesson.level}`)}>
+            Ngữ pháp {lesson.level}
+          </button>
           <span>/</span>
           <strong>Chuyên đề {String(curIdx + 1).padStart(2, '0')}</strong>
         </div>

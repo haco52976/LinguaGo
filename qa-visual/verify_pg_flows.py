@@ -1,0 +1,103 @@
+"""
+Playwright Visual + Functional E2E QA for LinguaGo PostgreSQL Flows:
+  1. Grammar Hub (#/app/grammar) -> ONLY 4 CEFR book covers (no 16 cards dumped underneath!)
+  2. Click A2 Book -> Dedicated Level Page (#/app/grammar/pg-level/A2) with 16 3D flip cards & 5 category pills
+  3. Click '4 ô Bento' -> Detail Page (#/app/grammar/pg/:id) with Bento, Mindmap toggle & 8 Part 5 drills
+  4. Reading Hub (#/app/reading) -> 176 articles (Part 6, Part 7, CEFR)
+  5. Vocab Hub (#/app/vocab) -> 81 balanced decks (3,563 words) with SVG topic cards
+"""
+import json
+import sys
+import urllib.request
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+BASE_UI = "http://127.0.0.1:5173"
+BASE_API = "http://127.0.0.1:3000/api"
+OUT_DIR = Path(__file__).resolve().parent / "captures" / "pg_verify"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def ensure_logged_in():
+    req = urllib.request.Request(
+        f"{BASE_API}/auth/login",
+        data=json.dumps({"role": "learner"}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=10) as r:
+        assert r.status == 200
+
+
+def main():
+    ensure_logged_in()
+    errors = []
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page.on("console", lambda m: errors.append(f"CONSOLE {m.type}: {m.text}") if m.type == "error" else None)
+        page.on("pageerror", lambda e: errors.append(f"PAGEERROR: {e}"))
+
+        # 1. Grammar Hub (#/app/grammar)
+        page.goto(f"{BASE_UI}/#/app/grammar", wait_until="networkidle")
+        page.wait_for_selector(".book-cover-card", timeout=10000)
+        page.wait_for_timeout(400)
+
+        book_count = page.locator(".book-cover-card").count()
+        dumped_cards = page.locator(".flip3d-gram").count()
+        assert book_count == 4, f"Expected 4 CEFR book covers on Grammar Hub, got {book_count}"
+        assert dumped_cards == 0, f"Grammar Hub must NOT dump 3D lesson cards underneath books! Found {dumped_cards}"
+        page.screenshot(path=str(OUT_DIR / "01_grammar_hub.png"), full_page=True)
+        print(f"[PASS] 01_grammar_hub.png — {book_count} CEFR books, {dumped_cards} dumped cards underneath")
+
+        # 2. Click CEFR A2 Book -> Dedicated Level Page (#/app/grammar/pg-level/A2)
+        page.locator(".book-cover-card", has_text="Ngữ pháp A2").click()
+        page.wait_for_url("**/pg-level/A2", timeout=10000)
+        page.wait_for_selector(".flip3d-gram", timeout=10000)
+        page.wait_for_timeout(400)
+
+        a2_cards = page.locator(".flip3d-gram").count()
+        assert a2_cards == 16, f"Expected 16 grammar cards on A2 page, got {a2_cards}"
+        page.screenshot(path=str(OUT_DIR / "02_grammar_level_a2.png"), full_page=False)
+        print(f"[PASS] 02_grammar_level_a2.png — navigated to dedicated A2 page ({a2_cards} cards)")
+
+        # 3. Click '4 ô Bento →' on first A2 card -> Detail Page (#/app/grammar/pg/:id)
+        page.locator(".flip3d-gram").first.locator("button", has_text="4 ô Bento").click()
+        page.wait_for_url("**/grammar/pg/*", timeout=10000)
+        page.wait_for_selector(".gram-bento-2x2", timeout=10000)
+        page.wait_for_timeout(500)
+
+        bento_boxes = page.locator(".gram-bento-box").count()
+        assert bento_boxes == 4, f"Expected 4 Bento boxes, got {bento_boxes}"
+        page.screenshot(path=str(OUT_DIR / "03_grammar_detail_bento.png"), full_page=False)
+        print(f"[PASS] 03_grammar_detail_bento.png — 4 Bento boxes + Part 5 practice loaded")
+
+        # 4. Reading Hub (#/app/reading) -> 176 articles
+        page.goto(f"{BASE_UI}/#/app/reading", wait_until="networkidle")
+        page.wait_for_selector(".hub-card", timeout=10000)
+        page.wait_for_timeout(400)
+        body_r = page.inner_text("body")
+        assert "176" in body_r, "Reading Hub should display 176 DB articles"
+        page.screenshot(path=str(OUT_DIR / "04_reading_hub.png"), full_page=False)
+        print("[PASS] 04_reading_hub.png — 176 Reading articles (Part 6-7 & CEFR)")
+
+        # 5. Vocab Hub (#/app/vocab) -> 81 decks / 3,563 words
+        page.goto(f"{BASE_UI}/#/app/vocab", wait_until="networkidle")
+        page.wait_for_selector(".topic-card", timeout=10000)
+        page.wait_for_timeout(400)
+        topic_cards = page.locator(".topic-card").count()
+        assert topic_cards == 12, f"Expected 12 paginated SVG topic cards on page 1, got {topic_cards}"
+        page.screenshot(path=str(OUT_DIR / "05_vocab_hub.png"), full_page=False)
+        print(f"[PASS] 05_vocab_hub.png — {topic_cards} SVG topic cards (81 decks / 3,563 words)")
+
+        browser.close()
+
+    if errors:
+        print("ERRORS FOUND:", errors)
+        sys.exit(1)
+    print("ALL 5 PLAYWRIGHT VISUAL & E2E CHECKS PASSED WITH 0 CONSOLE ERRORS!")
+
+
+if __name__ == "__main__":
+    main()

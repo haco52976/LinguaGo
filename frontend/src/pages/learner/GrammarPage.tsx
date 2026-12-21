@@ -4,6 +4,7 @@ import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
 import { GrammarBookIllustration } from '@/components/common/Illustrations';
 import { PgGrammarDetailView } from '@/features/grammar/PgGrammarDetailView';
+import { PgGrammarLevelPage } from '@/features/grammar/PgGrammarLevelPage';
 import {
   PgGrammarPanel,
   type PgGrammarLesson,
@@ -19,7 +20,6 @@ export function GrammarPage() {
   const [searchParams] = useSearchParams();
 
   const [gramTab, setGramTab] = useState<'toeic' | 'mock'>('toeic');
-  const [pgLevel, setPgLevel] = useState('A2');
   const [pgSummary, setPgSummary] = useState<PgGrammarSummaryData | null>(null);
   const [nextPgLesson, setNextPgLesson] = useState<PgGrammarLesson | null>(null);
   const [gramSearch, setGramSearch] = useState('');
@@ -58,7 +58,12 @@ export function GrammarPage() {
     );
   };
 
-  // TIER 4-PG: POSTGRESQL GRAMMAR DETAIL (4-Bento ⇄ Mindmap + Mini-Quiz)
+  // TIER 2-PG: DEDICATED CEFR BOOK PAGE (16 topics + category pills + 3D Flip)
+  if (mode === 'pg-level' && id) {
+    return <PgGrammarLevelPage level={id} />;
+  }
+
+  // TIER 4-PG: POSTGRESQL GRAMMAR DETAIL (4-Bento ⇄ Mindmap + Mini-Quiz + 8 Part 5)
   if (mode === 'pg' && id) {
     return <PgGrammarDetailView lessonId={Number(id)} />;
   }
@@ -597,8 +602,7 @@ export function GrammarPage() {
       {gramTab === 'toeic' ? (
         <PgGrammarPanel
           searchQuery={gramSearch}
-          selectedLevel={pgLevel}
-          onSelectLevel={setPgLevel}
+          userLevel={s.user.level || 'A2'}
           onSummaryLoaded={setPgSummary}
           onFirstUncompleted={setNextPgLesson}
         />
