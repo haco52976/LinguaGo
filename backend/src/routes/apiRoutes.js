@@ -91,4 +91,9 @@ router.get('/reading/articles', toeicController.listReadingArticles);
 router.get('/reading/articles/:id', toeicController.getReadingArticle);
 router.post('/reading/articles/:id/complete', toeicController.completeReadingArticle);
 
+// PostgreSQL Writing Studio (Sentence Translation Evaluator + BAI_VIET / GOI_Y_SUA_LOI)
+router.post('/writing/evaluate-sentence', toeicController.evaluateTranslationSentence);
+router.post('/pg-writing/save', toeicController.savePgWriting);
+router.get('/pg-writing/history', toeicController.listPgWritingHistory);
+
 export default router;

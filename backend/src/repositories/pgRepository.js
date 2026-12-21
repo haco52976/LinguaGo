@@ -1005,4 +1005,95 @@ export const pgRepository = {
 
     return rows[0];
   },
+
+  // =========================================================================
+  // WRITING SUBMISSIONS (BAI_VIET + GOI_Y_SUA_LOI — BR-03: >= 50 words to submit)
+  // =========================================================================
+  async savePgWriting({ title = 'Bài luyện viết', content = '', status = 'BanNhap', suggestions = [], learnerEmail = 'minhanh@gmail.com' } = {}) {
+    const learner = await this.getLearnerAccount(learnerEmail);
+    if (!learner) throw Object.assign(new Error('Không tìm thấy học viên.'), { status: 404 });
+
+    const cleanContent = String(content || '').trim();
+    const wordCount = cleanContent ? cleanContent.split(/\s+/).length : 0;
+    const safeStatus = status === 'DaNop' ? 'DaNop' : 'BanNhap';
+
+    if (safeStatus === 'DaNop' && wordCount < 50) {
+      throw Object.assign(
+        new Error(`BR-03: Bài viết nộp phải đạt tối thiểu 50 từ (hiện tại: ${wordCount} từ).`),
+        { status: 400 }
+      );
+    }
+
+    // Link to the Writing lesson in BAI_HOC (fallback to first lesson)
+    const { rows: bhRows } = await pool.query(
+      `SELECT MaBH FROM BAI_HOC WHERE LoaiKyNang = 'Viet' ORDER BY MaBH LIMIT 1`
+    );
+    const maBH = bhRows[0]?.mabh || 1;
+    const storedBody = title ? `[${title}]\n\n${cleanContent}` : cleanContent;
+
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const { rows } = await client.query(
+        `INSERT INTO BAI_VIET (MaND, MaBH, NoiDung, SoTu, TrangThai, ThoiDiemCapNhat)
+         VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)
+         RETURNING MaBV AS id, SoTu AS word_count, TrangThai AS status,
+                   TO_CHAR(ThoiDiemCapNhat, 'DD/MM/YYYY HH24:MI') AS updated_at`,
+        [learner.mand, maBH, storedBody, wordCount, safeStatus]
+      );
+      const maBV = rows[0].id;
+
+      for (const sug of (suggestions || []).slice(0, 10)) {
+        const loai = ['ChinhTa', 'NguPhap', 'TuVung'].includes(sug.type) ? sug.type : 'NguPhap';
+        await client.query(
+          `INSERT INTO GOI_Y_SUA_LOI (MaBV, ViTriBatDau, DoanGoc, DeXuatSua, LoaiLoi, DaApDung)
+           VALUES ($1, $2, $3, $4, $5, FALSE)`,
+          [
+            maBV,
+            Math.max(0, Number(sug.pos) || 0),
+            String(sug.original || '').slice(0, 195),
+            String(sug.fix || '').slice(0, 195),
+            loai,
+          ]
+        );
+      }
+
+      if (safeStatus === 'DaNop') {
+        await client.query(
+          `INSERT INTO HOAT_DONG_NGAY (MaND, NgayHoc, SoPhutHoc, SoTheDaOn, DatMucTieu)
+           VALUES ($1, CURRENT_DATE, 5, 0, (5 >= $2))
+           ON CONFLICT (MaND, NgayHoc) DO UPDATE SET
+             SoPhutHoc = HOAT_DONG_NGAY.SoPhutHoc + 5,
+             DatMucTieu = ((HOAT_DONG_NGAY.SoPhutHoc + 5) >= $2)`,
+          [learner.mand, learner.muctieuphut]
+        );
+      }
+      await client.query('COMMIT');
+      return rows[0];
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  },
+
+  async listPgWritingHistory(limit = 15, learnerEmail = 'minhanh@gmail.com') {
+    const learner = await this.getLearnerAccount(learnerEmail);
+    const maND = learner ? learner.mand : 0;
+    const { rows } = await pool.query(
+      `SELECT bv.MaBV AS id, bv.SoTu AS word_count, bv.TrangThai AS status,
+              LEFT(bv.NoiDung, 180) AS preview,
+              TO_CHAR(bv.ThoiDiemCapNhat, 'DD/MM/YYYY HH24:MI') AS updated_at,
+              COUNT(gy.MaGoiY)::int AS suggestion_count
+       FROM BAI_VIET bv
+       LEFT JOIN GOI_Y_SUA_LOI gy ON gy.MaBV = bv.MaBV
+       WHERE bv.MaND = $1
+       GROUP BY bv.MaBV
+       ORDER BY bv.MaBV DESC
+       LIMIT $2`,
+      [maND, Math.min(30, Number(limit) || 15)]
+    );
+    return { items: rows };
+  },
 };

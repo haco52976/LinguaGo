@@ -1,4 +1,5 @@
 import { pgRepository } from '../repositories/pgRepository.js';
+import { evaluateSentenceTranslation } from '../services/translationEvaluator.js';
 
 export const toeicController = {
   async getSummary(_req, res, next) {
@@ -153,6 +154,25 @@ export const toeicController = {
   async completeReadingArticle(req, res, next) {
     try {
       res.json(await pgRepository.completeReadingArticle(req.params.id, req.body?.scorePct));
+    } catch (e) { next(e); }
+  },
+
+  // Writing Translation Evaluator & PostgreSQL BAI_VIET persistence
+  async evaluateTranslationSentence(req, res, next) {
+    try {
+      res.json(evaluateSentenceTranslation(req.body || {}));
+    } catch (e) { next(e); }
+  },
+
+  async savePgWriting(req, res, next) {
+    try {
+      res.json(await pgRepository.savePgWriting(req.body || {}));
+    } catch (e) { next(e); }
+  },
+
+  async listPgWritingHistory(req, res, next) {
+    try {
+      res.json(await pgRepository.listPgWritingHistory(req.query.limit));
     } catch (e) { next(e); }
   },
 };

@@ -118,12 +118,32 @@ def main():
         page.screenshot(path=str(OUT_DIR / "07_vocab_flashcard_3d.png"), full_page=False)
         print("[PASS] 07_vocab_flashcard_3d.png — 3D Flashcard SM-2 Room opened cleanly")
 
+        # 8. Writing Hub (#/app/writing) -> 8 curated Translation scenarios + Essay tab + Custom Paste CTA
+        page.goto(f"{BASE_UI}/#/app/writing", wait_until="networkidle")
+        page.wait_for_selector(".tr-scenario-card", timeout=10000)
+        page.wait_for_timeout(400)
+        sc_cnt = page.locator(".tr-scenario-card").count()
+        assert sc_cnt == 8, f"Expected 8 curated Translation scenarios on Writing Hub, got {sc_cnt}"
+        page.screenshot(path=str(OUT_DIR / "08_writing_hub.png"), full_page=False)
+        print(f"[PASS] 08_writing_hub.png — {sc_cnt} curated Translation scenarios + dual-mode tabs")
+
+        # 9. Open 'Khám bác sĩ và sức khỏe' Translation Studio -> Check sentence with typos -> Verify Evaluation panel
+        page.locator(".tr-scenario-card", has_text="Khám bác sĩ và sức khỏe").click()
+        page.wait_for_selector(".tr-studio", timeout=10000)
+        page.locator(".tr-textarea").fill("helllo doctors, I want to book a meeting")
+        page.get_by_role("button", name="Kiểm tra", exact=True).click()
+        page.wait_for_selector(".tr-eval-score", timeout=10000)
+        page.wait_for_selector(".tr-improved-box", timeout=10000)
+        page.wait_for_timeout(400)
+        page.screenshot(path=str(OUT_DIR / "09_writing_translation_eval.png"), full_page=False)
+        print("[PASS] 09_writing_translation_eval.png — Translation Studio evaluated sentence & showed improved suggestion")
+
         browser.close()
 
     if errors:
         print("ERRORS FOUND:", errors)
         sys.exit(1)
-    print("ALL 7 PLAYWRIGHT VISUAL & E2E CHECKS PASSED WITH 0 CONSOLE ERRORS!")
+    print("ALL 9 PLAYWRIGHT VISUAL & E2E CHECKS PASSED WITH 0 CONSOLE ERRORS!")
 
 
 if __name__ == "__main__":

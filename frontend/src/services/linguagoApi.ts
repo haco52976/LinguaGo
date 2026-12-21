@@ -525,4 +525,53 @@ export const linguagoApi = {
     const { data } = await apiClient.post(`/reading/articles/${id}/complete`, { scorePct });
     return data as { id: number; completed: boolean; best_score: number };
   },
+
+  // Writing Translation Evaluator & PostgreSQL BAI_VIET Persistence
+  async evaluateTranslationSentence(payload: {
+    userText: string;
+    refEn?: string;
+    structureHint?: string;
+    vocabHints?: Array<{ en: string; vi: string }>;
+    speakerEn?: string;
+  }) {
+    const { data } = await apiClient.post('/writing/evaluate-sentence', payload);
+    return data as {
+      score10: number;
+      status: 'excellent' | 'good' | 'needs_work';
+      statusLabel: string;
+      overview: string;
+      structureHint: string;
+      improvements: string[];
+      improvedSentence: string;
+    };
+  },
+
+  async savePgWriting(payload: {
+    title: string;
+    content: string;
+    status: 'BanNhap' | 'DaNop';
+    suggestions?: Array<{ type?: string; pos?: number; original: string; fix: string }>;
+  }) {
+    const { data } = await apiClient.post('/pg-writing/save', payload);
+    return data as {
+      id: number;
+      word_count: number;
+      status: 'BanNhap' | 'DaNop';
+      updated_at: string;
+    };
+  },
+
+  async listPgWritingHistory(limit = 12) {
+    const { data } = await apiClient.get('/pg-writing/history', { params: { limit } });
+    return data as {
+      items: Array<{
+        id: number;
+        word_count: number;
+        status: 'BanNhap' | 'DaNop';
+        preview: string;
+        updated_at: string;
+        suggestion_count: number;
+      }>;
+    };
+  },
 };

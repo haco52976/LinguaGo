@@ -701,6 +701,139 @@
           }
         }
       ]
+    },
+    {
+      "name": "8. Writing Translation Evaluator & PostgreSQL BAI_VIET (BR-03)",
+      "item": [
+        {
+          "name": "POST /api/writing/evaluate-sentence (Detects typos & plural mismatch)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Detects errors and gives low score + improvedSentence', () => {",
+                  "  pm.expect(j.score10).to.be.below(7);",
+                  "  pm.expect(j.improvements.length).to.be.at.least(2);",
+                  "  pm.expect(j.improvedSentence).to.include('appointment');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userText\":\"helllo doctors, I want to book a meeting\",\"refEn\":\"Hello doctor, I would like to schedule an appointment.\",\"structureHint\":\"Greeting + I would like to + V0\",\"speakerEn\":\"Patient\"}"
+            },
+            "url": "{{baseUrl}}/writing/evaluate-sentence"
+          }
+        },
+        {
+          "name": "POST /api/writing/evaluate-sentence (Clean natural translation -> Excellent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Scores >= 8.5 with status excellent', () => {",
+                  "  pm.expect(j.score10).to.be.at.least(8.5);",
+                  "  pm.expect(j.status).to.eql('excellent');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userText\":\"Hello doctor, I would like to schedule an appointment.\",\"refEn\":\"Hello doctor, I would like to schedule an appointment.\",\"structureHint\":\"Greeting + I would like to + V0\",\"speakerEn\":\"Patient\"}"
+            },
+            "url": "{{baseUrl}}/writing/evaluate-sentence"
+          }
+        },
+        {
+          "name": "POST /api/pg-writing/save (BR-03 Negative: DaNop < 50 words -> 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('BR-03 rejects DaNop < 50 words with HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Short essay test\",\"content\":\"This essay is too short to pass BR-03.\",\"status\":\"DaNop\"}"
+            },
+            "url": "{{baseUrl}}/pg-writing/save"
+          }
+        },
+        {
+          "name": "POST /api/pg-writing/save (Valid DaNop >= 50 words -> BAI_VIET + GOI_Y_SUA_LOI)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Persisted into PostgreSQL BAI_VIET with >= 50 words', () => {",
+                  "  pm.expect(j.id).to.be.above(0);",
+                  "  pm.expect(j.word_count).to.be.at.least(50);",
+                  "  pm.expect(j.status).to.eql('DaNop');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Postman BR-03 Verification\",\"content\":\"Dear Ms. Lan, thank you for confirming our upcoming project review meeting scheduled for Thursday afternoon at our headquarters. Our engineering team has completed over eighty percent of the milestone deliverables and thoroughly reviewed all testing documentation. I have attached the updated quotation and timeline for your reference before the session. Please let me know if you need any additional details. Best regards, Minh Anh.\",\"status\":\"DaNop\",\"suggestions\":[{\"type\":\"NguPhap\",\"original\":\"upcoming project review\",\"fix\":\"upcoming quarterly review\"}]}"
+            },
+            "url": "{{baseUrl}}/pg-writing/save"
+          }
+        },
+        {
+          "name": "GET /api/pg-writing/history (Lists saved BAI_VIET rows)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Returns at least 1 saved writing row', () => {",
+                  "  pm.expect(j.items.length).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/pg-writing/history?limit=10" }
+        }
+      ]
     }
   ]
 }
