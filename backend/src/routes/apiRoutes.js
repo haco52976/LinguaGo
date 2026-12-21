@@ -5,6 +5,7 @@ import { stateController } from '../controllers/stateController.js';
 import { learningController } from '../controllers/learningController.js';
 import { adminController } from '../controllers/adminController.js';
 import { toeicController } from '../controllers/toeicController.js';
+import { syncController } from '../controllers/syncController.js';
 
 const router = Router();
 
@@ -24,7 +25,7 @@ router.post('/state/reset', stateController.resetState);
 router.post('/auth/login', authController.loginLearner);
 router.post('/auth/admin/login', authController.loginAdmin);
 router.post('/auth/logout', authController.logout);
-router.patch('/profile', authController.updateProfile);
+router.patch('/profile', syncController.persistProfile, authController.updateProfile);
 router.patch('/settings', authController.updateSettings);
 
 // Learning & Progress (HocLieu, TuVungSM2, LuyenKyNang, KiemTra, TienDoNhac)
@@ -100,5 +101,13 @@ router.get('/pg-writing/history', toeicController.listPgWritingHistory);
 router.get('/speech/provider', toeicController.getSpeechProvider);
 router.post('/speech/score-pronunciation', toeicController.scorePronunciation);
 router.post('/speech/transcribe', toeicController.transcribeSpeech);
+
+// Data Sync (Nhóm 2)
+router.get('/sync/overview', syncController.overview);
+router.get('/sync/path', syncController.path);
+router.get('/sync/progress', syncController.progress);
+router.post('/sync/speaking-log', syncController.speakingLog);
+router.get('/sync/reminders', syncController.reminders);
+router.post('/sync/reminders/snooze', syncController.snooze);
 
 export default router;
