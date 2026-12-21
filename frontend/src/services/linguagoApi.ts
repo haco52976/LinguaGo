@@ -620,6 +620,11 @@ export const linguagoApi = {
     return data as SyncOverview;
   },
 
+  async getSyncPath() {
+    const { data } = await apiClient.get('/sync/path');
+    return data as SyncPath;
+  },
+
   async saveDailyGoal(dailyGoalMin: 5 | 10 | 15) {
     await apiClient.patch('/profile', { dailyGoalMin });
   },
@@ -648,4 +653,28 @@ export interface SyncOverview {
     percent: number;
     skills: Array<{ type: 'vocab' | 'grammar' | 'reading' | 'exam'; done: number; total: number; nextHref: string | null }>;
   } | null;
+}
+
+export type SyncSkillType = 'vocab' | 'grammar' | 'reading' | 'exam';
+
+export interface SyncPathSkill {
+  total: number;
+  done: number;
+  percent: number;
+  items: Array<{ id: number; title: string; completed: boolean; href: string }>;
+}
+
+export interface SyncPathUnit {
+  id: number;
+  sort_order: number;
+  title: string;
+  level: string;
+  course_title: string;
+  percent: number;
+  skills: Partial<Record<SyncSkillType, SyncPathSkill>>;
+}
+
+export interface SyncPath {
+  currentLevel: string;
+  levels: Array<{ level: string; percent: number; units: SyncPathUnit[] }>;
 }
