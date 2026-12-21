@@ -1,32 +1,37 @@
-# React + TypeScript + Vite
+# LinguaGo Frontend (Vite + React + TypeScript)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Ứng dụng giao diện người dùng (Presentation Layer) của **LinguaGo** với hệ thống thiết kế **Sky Notebook** (Light/Dark Mode, Responsive ≥ `360px`).
 
-Currently, two official plugins are available:
+## Cấu trúc thư mục `src/`
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```text
+src/
+├── app/                   # AppContext.tsx (state, toast, modal), AppRouter.tsx (HashRouter + Guards)
+├── components/
+│   ├── common/            # Icons.tsx, Illustrations.tsx (Topic/Grammar/Vocab SVG covers), AudioPlayer.tsx
+│   └── layout/            # LearnerLayout.tsx (10-item Sidebar + Mobile 5-Tab + More Sheet)
+├── features/
+│   ├── vocab-sm2/         # ToeicBankPanel (4 cuốn), PgVocabLevelPage (81 bài), PgFlashcardRoom (3D SM-2)
+│   ├── grammar/           # PgGrammarPanel (4 cuốn), PgGrammarLevelPage (16 bài + 5 nhóm), PgGrammarDetailView (4-Bento ⇄ Mindmap + 8 câu Part 5)
+│   ├── reading/           # PgReadingPanel (176 bài Part 6–7 & CEFR), PgReadingReaderView (Audio Player + Glossary + Quiz)
+│   ├── assessment/        # PgAssessmentPanel (16 đề thi + Kho 2.258 câu Part 5 phân trang)
+│   └── admin/             # AdminPgToeicPanel (CRUD 3.563 từ PostgreSQL + Xóa tạm 6s + Audit Log)
+├── pages/                 # public/, learner/, admin/
+├── services/linguagoApi.ts # Axios client kết nối /api (Vite proxy -> http://localhost:3000)
+├── styles/styles.css      # Sky Notebook Design System
+├── types/linguago.ts      # TypeScript interfaces
+└── utils/learningUtils.ts # SM-2 preview, Web Speech API (TTS), SFX, score grading
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Lệnh phát triển & build
+
+```powershell
+# Chạy Dev server (cổng 5173, tự proxy /api -> localhost:3000)
+npm run dev -- --host 127.0.0.1 --port 5173
+
+# Kiểm tra TypeScript & build production (dist/)
+npm run build
+
+# Đóng gói Docker production (Multi-stage Vite -> Nginx alpine)
+docker build -t linguago-frontend .
+```
