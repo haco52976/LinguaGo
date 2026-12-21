@@ -45,6 +45,8 @@ def main():
     run_cmd(["docker", "exec", CONTAINER, "pg_isready", "-U", DB_USER, "-d", DB_NAME])
     load_seed("003_seed_grammar_toeic.sql")
     load_seed("004_seed_part5_bank.sql")
+    if (SEEDS_DIR / "005_seed_reading_bank.sql").exists():
+        load_seed("005_seed_reading_bank.sql")
     print("[PG-LOAD] All Gold seeds applied cleanly.")
 
 

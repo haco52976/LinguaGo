@@ -85,4 +85,10 @@ router.get('/pg-assessments', toeicController.listAssessments);
 router.get('/pg-assessments/:id/questions', toeicController.getAssessmentQuestions);
 router.post('/pg-assessments/:id/submit', toeicController.submitAssessmentAttempt);
 
+// PostgreSQL Reading Bank (BAI_HOC DocHieu: 51 Part 6 + 65 Part 7 + 60 CEFR A1-B2)
+router.get('/reading/summary', toeicController.getReadingSummary);
+router.get('/reading/articles', toeicController.listReadingArticles);
+router.get('/reading/articles/:id', toeicController.getReadingArticle);
+router.post('/reading/articles/:id/complete', toeicController.completeReadingArticle);
+
 export default router;

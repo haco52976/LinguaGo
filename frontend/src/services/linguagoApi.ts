@@ -453,4 +453,76 @@ export const linguagoApi = {
       }>;
     };
   },
+
+  // PostgreSQL Reading Bank (51 Part 6 + 65 Part 7 + 60 CEFR A1-B2)
+  async getReadingSummary() {
+    const { data } = await apiClient.get('/reading/summary');
+    return data as {
+      totals: { articles: number; completed: number };
+      bySource: Array<{ source: string; count: number; completed: number }>;
+      byLevel: Array<{ level: string; count: number; completed: number }>;
+    };
+  },
+
+  async listReadingArticles(params: {
+    source?: string;
+    level?: string;
+    q?: string;
+    page?: number;
+    limit?: number;
+  } = {}) {
+    const { data } = await apiClient.get('/reading/articles', { params });
+    return data as {
+      items: Array<{
+        id: number;
+        level: string;
+        title: string;
+        sort_order: number;
+        source: string;
+        category: string;
+        passage_type: string;
+        word_count: number;
+        duration: string;
+        question_count: number;
+        glossary_count: number;
+        completed: boolean;
+        best_score: number | null;
+      }>;
+      pagination: { page: number; limit: number; total: number; totalPages: number };
+    };
+  },
+
+  async getReadingArticle(id: number) {
+    const { data } = await apiClient.get(`/reading/articles/${id}`);
+    return data as {
+      id: number;
+      level: string;
+      title: string;
+      audio_url: string | null;
+      image_url: string | null;
+      completed: boolean;
+      best_score: number | null;
+      content: {
+        source: string;
+        category: string;
+        passageType: string;
+        wordCount: number;
+        duration: string;
+        passage: string;
+        sentences: string[];
+        glossary: Array<{ word: string; ipa: string; meaning: string }>;
+        questions: Array<{
+          question: string;
+          options: string[];
+          answerIndex: number;
+          explanation: string;
+        }>;
+      };
+    };
+  },
+
+  async completeReadingArticle(id: number, scorePct = 100) {
+    const { data } = await apiClient.post(`/reading/articles/${id}/complete`, { scorePct });
+    return data as { id: number; completed: boolean; best_score: number };
+  },
 };

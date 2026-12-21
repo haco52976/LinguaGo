@@ -606,6 +606,101 @@
           }
         }
       ]
+    },
+    {
+      "name": "7. TOEIC Part 6-7 & CEFR Reading Bank (176 articles)",
+      "item": [
+        {
+          "name": "GET /api/reading/summary (176 articles: 51 P6 + 65 P7 + 60 CEFR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Total reading articles = 176', () => pm.expect(j.totals.articles).to.eql(176));",
+                  "pm.test('All 3 sources present (P6=51, P7=65, CEFR=60)', () => {",
+                  "  const m = Object.fromEntries(j.bySource.map(x => [x.source, x.count]));",
+                  "  pm.expect(m.toeic_part6).to.eql(51);",
+                  "  pm.expect(m.toeic_part7).to.eql(65);",
+                  "  pm.expect(m.cefr_leveled).to.eql(60);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/reading/summary" }
+        },
+        {
+          "name": "GET /api/reading/articles?source=toeic_part7&page=1&limit=12",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Returns 12 Part 7 articles out of 65', () => {",
+                  "  pm.expect(j.items.length).to.eql(12);",
+                  "  pm.expect(j.pagination.total).to.eql(65);",
+                  "});",
+                  "pm.environment.set('testReadingId', j.items[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/reading/articles?source=toeic_part7&page=1&limit=12" }
+        },
+        {
+          "name": "GET /api/reading/articles/:id (Full passage, glossary & questions)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Article has sentences, glossary and Part 7 questions', () => {",
+                  "  pm.expect(j.content.sentences.length).to.be.at.least(2);",
+                  "  pm.expect(j.content.glossary.length).to.be.at.least(1);",
+                  "  pm.expect(j.content.questions.length).to.be.at.least(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/reading/articles/{{testReadingId}}" }
+        },
+        {
+          "name": "POST /api/reading/articles/:id/complete (Save progress to TIEN_DO_BAI_HOC)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Saved completed=true & best_score=85', () => {",
+                  "  pm.expect(j.completed).to.eql(true);",
+                  "  pm.expect(j.best_score).to.be.at.least(85);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"scorePct\": 85}" },
+            "url": "{{baseUrl}}/reading/articles/{{testReadingId}}/complete"
+          }
+        }
+      ]
     }
   ]
 }

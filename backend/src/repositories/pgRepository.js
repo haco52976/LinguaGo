@@ -821,4 +821,188 @@ export const pgRepository = {
       client.release();
     }
   },
+
+  // =========================================================================
+  // READING BANK (BAI_HOC LoaiKyNang = 'DocHieu' — Part 6, Part 7, CEFR A1-B2)
+  // =========================================================================
+  async getReadingSummary(learnerEmail = 'minhanh@gmail.com') {
+    const learner = await this.getLearnerAccount(learnerEmail);
+    const maND = learner ? learner.mand : 0;
+
+    const { rows } = await pool.query(
+      `SELECT k.CapDo AS level,
+              (b.NoiDung::jsonb ->> 'source') AS source,
+              COUNT(b.MaBH)::int AS count,
+              COUNT(td.MaBH) FILTER (WHERE td.TrangThai = 'HoanThanh')::int AS completed
+       FROM BAI_HOC b
+       JOIN KHOA_HOC k ON k.MaKH = b.MaKH
+       LEFT JOIN TIEN_DO_BAI_HOC td ON td.MaBH = b.MaBH AND td.MaND = $1
+       WHERE b.LoaiKyNang = 'DocHieu' AND b.TrangThai = 'DaXuatBan' AND b.NoiDung LIKE '{%'
+       GROUP BY k.CapDo, (b.NoiDung::jsonb ->> 'source')`,
+      [maND]
+    );
+
+    const bySourceMap = new Map();
+    const byLevelMap = new Map(['A1', 'A2', 'B1', 'B2'].map((lv) => [lv, { level: lv, count: 0, completed: 0 }]));
+    let total = 0;
+    let completed = 0;
+
+    for (const r of rows) {
+      total += r.count;
+      completed += r.completed;
+      const s = bySourceMap.get(r.source) || { source: r.source, count: 0, completed: 0 };
+      s.count += r.count;
+      s.completed += r.completed;
+      bySourceMap.set(r.source, s);
+
+      const lv = byLevelMap.get(r.level);
+      if (lv) {
+        lv.count += r.count;
+        lv.completed += r.completed;
+      }
+    }
+
+    return {
+      totals: { articles: total, completed },
+      bySource: Array.from(bySourceMap.values()),
+      byLevel: Array.from(byLevelMap.values()),
+    };
+  },
+
+  async listReadingArticles({ source = 'ALL', level = 'ALL', q = '', page = 1, limit = 12, learnerEmail = 'minhanh@gmail.com' } = {}) {
+    const learner = await this.getLearnerAccount(learnerEmail);
+    const maND = learner ? learner.mand : 0;
+    const safeLimit = Math.min(30, Math.max(4, Number(limit) || 12));
+    const safePage = Math.max(1, Number(page) || 1);
+    const offset = (safePage - 1) * safeLimit;
+
+    const where = [`b.LoaiKyNang = 'DocHieu'`, `b.TrangThai = 'DaXuatBan'`, `b.NoiDung LIKE '{%'`];
+    const params = [maND];
+
+    if (source && source !== 'ALL') {
+      params.push(source);
+      where.push(`(b.NoiDung::jsonb ->> 'source') = $${params.length}`);
+    }
+    if (level && level !== 'ALL') {
+      params.push(level.toUpperCase());
+      where.push(`k.CapDo = $${params.length}`);
+    }
+    if (q && q.trim()) {
+      params.push(`%${q.trim()}%`);
+      where.push(`(b.TieuDe ILIKE $${params.length} OR b.NoiDung ILIKE $${params.length})`);
+    }
+    const whereSql = where.join(' AND ');
+    const countParams = params.slice(1);
+    let countWhere = whereSql;
+    for (let i = 2; i <= params.length; i++) {
+      countWhere = countWhere.replace(`$${i}`, `$${i - 1}`);
+    }
+    const cRes = await pool.query(
+      `SELECT COUNT(*)::int AS total FROM BAI_HOC b JOIN KHOA_HOC k ON k.MaKH = b.MaKH WHERE ${countWhere}`,
+      countParams
+    );
+    const total = cRes.rows[0]?.total || 0;
+
+    params.push(safeLimit, offset);
+    const { rows } = await pool.query(
+      `SELECT b.MaBH AS id, k.CapDo AS level, b.TieuDe AS title, b.ThuTu AS sort_order,
+              b.AudioURL AS audio_url, b.HinhAnhURL AS image_url,
+              (b.NoiDung::jsonb ->> 'source') AS source,
+              (b.NoiDung::jsonb ->> 'category') AS category,
+              (b.NoiDung::jsonb ->> 'passageType') AS passage_type,
+              COALESCE((b.NoiDung::jsonb ->> 'wordCount')::int, 0) AS word_count,
+              COALESCE(b.NoiDung::jsonb ->> 'duration', '~2 phút') AS duration,
+              jsonb_array_length(COALESCE(b.NoiDung::jsonb -> 'questions', '[]'::jsonb))::int AS question_count,
+              jsonb_array_length(COALESCE(b.NoiDung::jsonb -> 'glossary', '[]'::jsonb))::int AS glossary_count,
+              (td.TrangThai = 'HoanThanh') AS completed,
+              td.DiemCaoNhat::float AS best_score
+       FROM BAI_HOC b
+       JOIN KHOA_HOC k ON k.MaKH = b.MaKH
+       LEFT JOIN TIEN_DO_BAI_HOC td ON td.MaBH = b.MaBH AND td.MaND = $1
+       WHERE ${whereSql}
+       ORDER BY k.CapDo, b.ThuTu, b.MaBH
+       LIMIT $${params.length - 1} OFFSET $${params.length}`,
+      params
+    );
+
+    return {
+      items: rows.map((r) => ({ ...r, completed: Boolean(r.completed) })),
+      pagination: {
+        page: safePage,
+        limit: safeLimit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / safeLimit)),
+      },
+    };
+  },
+
+  async getReadingArticle(maBH, learnerEmail = 'minhanh@gmail.com') {
+    const learner = await this.getLearnerAccount(learnerEmail);
+    const maND = learner ? learner.mand : 0;
+
+    const { rows } = await pool.query(
+      `SELECT b.MaBH AS id, k.CapDo AS level, b.TieuDe AS title, b.NoiDung AS raw_content,
+              b.AudioURL AS audio_url, b.HinhAnhURL AS image_url,
+              (td.TrangThai = 'HoanThanh') AS completed,
+              td.DiemCaoNhat::float AS best_score
+       FROM BAI_HOC b
+       JOIN KHOA_HOC k ON k.MaKH = b.MaKH
+       LEFT JOIN TIEN_DO_BAI_HOC td ON td.MaBH = b.MaBH AND td.MaND = $1
+       WHERE b.MaBH = $2 AND b.LoaiKyNang = 'DocHieu'`,
+      [maND, Number(maBH)]
+    );
+    if (!rows.length) throw Object.assign(new Error('Không tìm thấy bài đọc hiểu.'), { status: 404 });
+
+    const r = rows[0];
+    let content = {};
+    try {
+      content = JSON.parse(r.raw_content);
+    } catch {
+      content = { passage: r.raw_content, sentences: [r.raw_content], glossary: [], questions: [] };
+    }
+    return {
+      id: r.id,
+      level: r.level,
+      title: r.title,
+      audio_url: r.audio_url,
+      image_url: r.image_url,
+      completed: Boolean(r.completed),
+      best_score: r.best_score,
+      content,
+    };
+  },
+
+  async completeReadingArticle(maBH, scorePct = 100, learnerEmail = 'minhanh@gmail.com') {
+    const learner = await this.getLearnerAccount(learnerEmail);
+    if (!learner) throw Object.assign(new Error('Không tìm thấy học viên.'), { status: 404 });
+
+    const { rows: exists } = await pool.query(
+      `SELECT MaBH FROM BAI_HOC WHERE MaBH = $1 AND LoaiKyNang = 'DocHieu'`,
+      [Number(maBH)]
+    );
+    if (!exists.length) throw Object.assign(new Error('Không tìm thấy bài đọc hiểu.'), { status: 404 });
+
+    const safeScore = Math.min(100, Math.max(0, Number(scorePct) || 100));
+    const { rows } = await pool.query(
+      `INSERT INTO TIEN_DO_BAI_HOC (MaND, MaBH, TrangThai, DiemCaoNhat, CapNhatCuoi)
+       VALUES ($1, $2, 'HoanThanh', $3, CURRENT_TIMESTAMP)
+       ON CONFLICT (MaND, MaBH) DO UPDATE SET
+         TrangThai = 'HoanThanh',
+         DiemCaoNhat = GREATEST(COALESCE(TIEN_DO_BAI_HOC.DiemCaoNhat, 0), EXCLUDED.DiemCaoNhat),
+         CapNhatCuoi = CURRENT_TIMESTAMP
+       RETURNING MaBH AS id, (TrangThai = 'HoanThanh') AS completed, DiemCaoNhat::float AS best_score`,
+      [learner.mand, Number(maBH), safeScore]
+    );
+
+    await pool.query(
+      `INSERT INTO HOAT_DONG_NGAY (MaND, NgayHoc, SoPhutHoc, SoTheDaOn, DatMucTieu)
+       VALUES ($1, CURRENT_DATE, 4, 0, (4 >= $2))
+       ON CONFLICT (MaND, NgayHoc) DO UPDATE SET
+         SoPhutHoc = HOAT_DONG_NGAY.SoPhutHoc + 4,
+         DatMucTieu = ((HOAT_DONG_NGAY.SoPhutHoc + 4) >= $2)`,
+      [learner.mand, learner.muctieuphut]
+    );
+
+    return rows[0];
+  },
 };

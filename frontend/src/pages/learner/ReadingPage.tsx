@@ -3,6 +3,8 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { UnifiedAudioPlayer } from '@/components/common/AudioPlayer';
 import { Icon } from '@/components/common/Icons';
+import { PgReadingPanel, type PgReadingSummaryData } from '@/features/reading/PgReadingPanel';
+import { PgReadingReaderView } from '@/features/reading/PgReadingReaderView';
 import { linguagoApi } from '@/services/linguagoApi';
 import type { ReadingWord } from '@/types/linguago';
 import {
@@ -19,7 +21,8 @@ export function ReadingPage() {
   const { articleId } = useParams();
   const [searchParams] = useSearchParams();
 
-  const [hubTab, setHubTab] = useState<'library' | 'mine'>('library');
+  const [hubTab, setHubTab] = useState<'pg' | 'library' | 'mine'>('pg');
+  const [pgSummary, setPgSummary] = useState<PgReadingSummaryData | null>(null);
   const [levelFilter, setLevelFilter] = useState('ALL');
 
   // Reader state
@@ -61,6 +64,9 @@ export function ReadingPage() {
 
   // TIER 2: READING ARTICLE DETAIL WITH SKY BLUE AUDIO PLAYER
   if (articleId) {
+    if (articleId.startsWith('pg-')) {
+      return <PgReadingReaderView articleId={Number(articleId.replace('pg-', ''))} />;
+    }
     const art = allReadings.find(r => r.id === articleId) || pub.readings[0];
     const relatedGrammar = (art.grammarIds || [])
       .map(id => pub.grammarPatterns.find(g => g.id === id))
@@ -502,10 +508,13 @@ export function ReadingPage() {
             <Icon name="sparkles" size={16} /> Tạo bài đọc / Dán văn bản
           </button>
         </div>
-        <div className="row between">
+        <div className="row between wrap" style={{ gap: 10 }}>
           <div className="tabs" style={{ border: 0, padding: 0 }}>
+            <button className={`tab-btn ${hubTab === 'pg' ? 'active' : ''}`} onClick={() => setHubTab('pg')}>
+              Kho TOEIC &amp; CEFR ({pgSummary?.totals.articles ?? 176} bài · DB)
+            </button>
             <button className={`tab-btn ${hubTab === 'library' ? 'active' : ''}`} onClick={() => setHubTab('library')}>
-              Thư viện chuẩn ({pub.readings.length})
+              Bài mẫu song ngữ ({pub.readings.length})
             </button>
             <button className={`tab-btn ${hubTab === 'mine' ? 'active' : ''}`} onClick={() => setHubTab('mine')}>
               Bài của bạn ({pub.customReadings.length})
@@ -521,7 +530,9 @@ export function ReadingPage() {
         </div>
       </div>
 
-      {hubTab === 'library' ? (
+      {hubTab === 'pg' ? (
+        <PgReadingPanel levelFilter={levelFilter} onSummaryLoaded={setPgSummary} />
+      ) : hubTab === 'library' ? (
         <div className="col" style={{ gap: 22 }}>
           {levelsToShow.map(lv => {
             const items = pub.readings.filter(r => r.level === lv);

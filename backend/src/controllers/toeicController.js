@@ -129,4 +129,30 @@ export const toeicController = {
       res.json(await pgRepository.submitAssessmentAttempt(req.params.id, req.body?.answers || {}));
     } catch (e) { next(e); }
   },
+
+  // Reading Bank PostgreSQL APIs
+  async getReadingSummary(_req, res, next) {
+    try {
+      res.json(await pgRepository.getReadingSummary());
+    } catch (e) { next(e); }
+  },
+
+  async listReadingArticles(req, res, next) {
+    try {
+      const { source, level, q, page, limit } = req.query;
+      res.json(await pgRepository.listReadingArticles({ source, level, q, page, limit }));
+    } catch (e) { next(e); }
+  },
+
+  async getReadingArticle(req, res, next) {
+    try {
+      res.json(await pgRepository.getReadingArticle(req.params.id));
+    } catch (e) { next(e); }
+  },
+
+  async completeReadingArticle(req, res, next) {
+    try {
+      res.json(await pgRepository.completeReadingArticle(req.params.id, req.body?.scorePct));
+    } catch (e) { next(e); }
+  },
 };
