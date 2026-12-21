@@ -320,7 +320,7 @@ export const linguagoApi = {
     };
   },
 
-  async listGrammarLessons(params: { level?: string; q?: string } = {}) {
+  async listGrammarLessons(params: { level?: string; category?: string; q?: string } = {}) {
     const { data } = await apiClient.get('/grammar/lessons', { params });
     return data as {
       items: Array<{
@@ -328,11 +328,16 @@ export const linguagoApi = {
         level: string;
         course_title: string;
         title: string;
+        category: string;
+        grammar_key: string;
         sort_order: number;
         audio_url: string | null;
         image_url: string | null;
         completed: boolean;
         content: {
+          category?: string;
+          grammarKey?: string;
+          cefrjRef?: string;
           formula?: string;
           summary?: string;
           usage?: string[];
@@ -343,6 +348,40 @@ export const linguagoApi = {
         };
       }>;
       total: number;
+      totalInLevel?: number;
+      categories?: string[];
+    };
+  },
+
+  async getGrammarPracticeQuestions(id: number, limit = 8) {
+    const { data } = await apiClient.get(`/grammar/lessons/${id}/practice`, { params: { limit } });
+    return data as {
+      lesson_id: number;
+      level: string;
+      grammar_key: string;
+      items: Array<{
+        id: number;
+        level: string;
+        stem: string;
+        explanation: string | null;
+        options: Array<{ id: number; order: number; text: string; is_correct: boolean }>;
+      }>;
+    };
+  },
+
+  async listPgQuestions(params: { level?: string; q?: string; page?: number; limit?: number } = {}) {
+    const { data } = await apiClient.get('/pg-questions', { params });
+    return data as {
+      items: Array<{
+        id: number;
+        level: string;
+        stem: string;
+        explanation: string;
+        audio_url: string | null;
+        image_url: string | null;
+        options: Array<{ id: number; order: number; text: string; is_correct: boolean }>;
+      }>;
+      pagination: { page: number; limit: number; total: number; totalPages: number };
     };
   },
 

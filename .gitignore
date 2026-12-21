@@ -13,8 +13,9 @@ build/
 # Visual QA generated captures & reports
 qa-visual/captures/
 
-# Raw downloaded datasets (keep ETL scripts & clean seeds in git)
+# Raw downloaded datasets & Silver staging (keep ETL scripts & clean seeds in git)
 database/datasets/
+database/staging/
 *.sqlite
 *.db
 
@@ -22,3 +23,5 @@ database/datasets/
 *.log
 .DS_Store
 Thumbs.db
+__pycache__/
+*.pyc

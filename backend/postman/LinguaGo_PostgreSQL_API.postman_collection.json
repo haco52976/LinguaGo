@@ -406,7 +406,7 @@
       "name": "5. TOEIC Grammar Bank & Media URLs (BAI_HOC NguPhap)",
       "item": [
         {
-          "name": "GET /api/grammar/summary (25 lessons across A1-B2)",
+          "name": "GET /api/grammar/summary (64 lessons across A1-B2)",
           "event": [
             {
               "listen": "test",
@@ -415,10 +415,10 @@
                 "exec": [
                   "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test('Total grammar lessons >= 24', () => pm.expect(j.totals.lessons).to.be.at.least(24));",
-                  "pm.test('All 4 CEFR levels A1-B2 have >= 6 lessons', () => {",
+                  "pm.test('Total grammar lessons = 64', () => pm.expect(j.totals.lessons).to.eql(64));",
+                  "pm.test('All 4 CEFR levels A1-B2 have exactly 16 lessons', () => {",
                   "  pm.expect(j.byLevel.length).to.eql(4);",
-                  "  pm.expect(j.byLevel.every(x => x.lessons >= 6)).to.eql(true);",
+                  "  pm.expect(j.byLevel.every(x => x.lessons === 16)).to.eql(true);",
                   "});"
                 ]
               }
@@ -427,7 +427,7 @@
           "request": { "method": "GET", "url": "{{baseUrl}}/grammar/summary" }
         },
         {
-          "name": "GET /api/grammar/lessons?level=B2 (Structured formula + miniQuiz + media fields)",
+          "name": "GET /api/grammar/lessons?level=B2 (16 B2 lessons + categories + media fields)",
           "event": [
             {
               "listen": "test",
@@ -436,7 +436,10 @@
                 "exec": [
                   "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test('Returns 6 B2 grammar lessons', () => pm.expect(j.items.length).to.eql(6));",
+                  "pm.test('Returns 16 B2 grammar lessons & >=4 categories', () => {",
+                  "  pm.expect(j.items.length).to.eql(16);",
+                  "  pm.expect(j.categories.length).to.be.at.least(4);",
+                  "});",
                   "pm.test('Contains parsed formula, examples, miniQuiz & media URL keys', () => {",
                   "  const first = j.items[0];",
                   "  pm.expect(first).to.have.property('audio_url');",
@@ -451,6 +454,26 @@
             }
           ],
           "request": { "method": "GET", "url": "{{baseUrl}}/grammar/lessons?level=B2" }
+        },
+        {
+          "name": "GET /api/grammar/lessons/:id/practice?limit=8 (Real Part 5 drill for topic)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Returns 8 practice Part 5 questions with 4 options each', () => {",
+                  "  pm.expect(j.items.length).to.eql(8);",
+                  "  pm.expect(j.items.every(q => q.options.length === 4)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/grammar/lessons/{{testGrammarId}}/practice?limit=8" }
         },
         {
           "name": "POST /api/grammar/lessons/:id/complete (Toggle 1 -> TIEN_DO_BAI_HOC)",
@@ -489,7 +512,7 @@
       "name": "6. TOEIC Assessments & Grading (BAI_KIEM_TRA -> LUOT_LAM_BAI)",
       "item": [
         {
-          "name": "GET /api/pg-assessments (6 exams, 58 questions total)",
+          "name": "GET /api/pg-questions?page=1&limit=20 (Paginated 2,250+ Part 5 bank)",
           "event": [
             {
               "listen": "test",
@@ -498,8 +521,29 @@
                 "exec": [
                   "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test('Returns 6 published assessments', () => pm.expect(j.items.length).to.eql(6));",
-                  "const b1 = j.items.find(x => x.level === 'B1') || j.items[0];",
+                  "pm.test('Returns 20 Part 5 questions & total >= 2200', () => {",
+                  "  pm.expect(j.items.length).to.eql(20);",
+                  "  pm.expect(j.pagination.total).to.be.at.least(2200);",
+                  "  pm.expect(j.items.every(q => q.options.length === 4)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/pg-questions?page=1&limit=20" }
+        },
+        {
+          "name": "GET /api/pg-assessments (>= 10 published exams)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Returns >= 10 published assessments', () => pm.expect(j.items.length).to.be.at.least(10));",
+                  "const b1 = j.items.find(x => x.level === 'B1' && x.question_count >= 12) || j.items[0];",
                   "pm.environment.set('testAssessmentId', b1.id);"
                 ]
               }
@@ -508,7 +552,7 @@
           "request": { "method": "GET", "url": "{{baseUrl}}/pg-assessments" }
         },
         {
-          "name": "GET /api/pg-assessments/:id/questions (12 MCQs x 4 options + media URLs)",
+          "name": "GET /api/pg-assessments/:id/questions (MCQs x 4 options + media URLs)",
           "event": [
             {
               "listen": "test",
@@ -517,8 +561,8 @@
                 "exec": [
                   "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test('Returns 12 questions with 4 options each', () => {",
-                  "  pm.expect(j.questions.length).to.eql(12);",
+                  "pm.test('Returns >= 12 questions with 4 options each', () => {",
+                  "  pm.expect(j.questions.length).to.be.at.least(12);",
                   "  pm.expect(j.questions.every(q => q.options.length === 4)).to.eql(true);",
                   "  pm.expect(j.questions[0]).to.have.property('audio_url');",
                   "  pm.expect(j.questions[0]).to.have.property('image_url');",
@@ -545,7 +589,7 @@
                   "  pm.expect(j.attempt_id).to.be.a('number');",
                   "  pm.expect(j.score10).to.be.at.least(0).and.at.most(10);",
                   "  pm.expect(['Gioi', 'Kha', 'TrungBinh', 'CanOn']).to.include(j.grade);",
-                  "  pm.expect(j.details.length).to.eql(12);",
+                  "  pm.expect(j.details.length).to.be.at.least(12);",
                   "});"
                 ]
               }

@@ -1,642 +1,512 @@
 -- ============================================================================
--- Seed 003: TOEIC/CEFR A1-B2 Grammar Lessons (24) & Exam Questions (48 MCQs)
--- Idempotent PostgreSQL seed obeying BR-02 (1 correct option per question)
+-- GOLD Seed 003: 64 TOEIC/CEFR A1-B2 Grammar Lessons & 10 TOEIC Assessments
+-- Generated from database/staging/silver/grammar_lessons_silver.jsonl
 -- ============================================================================
 BEGIN;
 
--- Clean legacy plain-text grammar stub so all 24 lessons use structured JSON
+-- Clean legacy plain-text grammar stub so all 64 lessons use structured JSON
 DELETE FROM BAI_HOC WHERE LoaiKyNang = 'NguPhap' AND NoiDung NOT LIKE '{%';
 
--- 1. Insert 24 Grammar Lessons into BAI_HOC (6 per CEFR level A1-B2)
+-- 1. Upsert 64 Grammar Lessons into BAI_HOC (16 per CEFR level A1-B2)
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Thì Hiện tại đơn (Present Simple) trong lịch trình & quy định', 'NguPhap', '{"formula": "S + V(s/es) / S + do(es) not + V0", "summary": "Diễn tả thói quen, lịch trình cố định, sự thật hiển nhiên và quy định công ty.", "usage": ["Lịch tàu xe, giờ làm việc cố định (The office opens at 8:30 AM).", "Sự thật chung và quy trình vận hành chuẩn trong doanh nghiệp."], "signalWords": ["always", "usually", "every day", "often", "quarterly", "regularly"], "commonMistake": "Quên thêm -s/-es với chủ ngữ ngôi thứ 3 số ít (he/she/it/the company).", "examples": [{"en": "Our department holds a briefing every Monday morning.", "vi": "Phòng ban chúng tôi tổ chức họp giao ban vào mỗi sáng thứ Hai."}, {"en": "The shuttle bus departs from the main gate at 7:45 AM.", "vi": "Xe buýt đưa đón khởi hành từ cổng chính lúc 7:45 sáng."}], "miniQuiz": {"q": "The customer service desk _____ at 6:00 PM on weekdays.", "opts": ["close", "closes", "closing", "closed"], "ans": 1, "exp": "Chủ ngữ số ít ''The customer service desk'' + lịch trình cố định -> dùng Hiện tại đơn ''closes''."}}', 101, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'A1' LIMIT 1
+SELECT MaKH, 'Động từ To Be & Cấu trúc There is / There are', 'NguPhap', '{"category": "Các thì & Động từ cốt lõi", "grammarKey": "verb_tense", "cefrjRef": "PP.I_am / EX.there_is", "formula": "S + am/is/are + N/Adj | There is + N(số ít) / There are + N(số nhiều)", "summary": "Giới thiệu chức danh, trạng thái, vị trí văn phòng và mô tả số lượng vật hiện diện.", "usage": ["Giới thiệu nhân sự, phòng ban, trạng thái dự án (The report is ready).", "Mô tả cơ sở vật chất bằng There is/There are (There are 3 meeting rooms)."], "signalWords": ["am/is/are", "there is", "there are", "here is"], "commonMistake": "Dùng ''There is'' trước danh từ số nhiều hoặc quên ''be'' trước tính từ (sai: The office busy).", "examples": [{"en": "There are twelve workstations in the new design studio.", "vi": "Có mười hai bàn làm việc trong phòng thiết kế mới."}, {"en": "Our reception desk is right next to the main elevator.", "vi": "Quầy lễ tân của chúng tôi nằm ngay cạnh thang máy chính."}], "miniQuiz": {"q": "There _____ several brochures on the reception counter.", "opts": ["is", "are", "be", "was"], "ans": 1, "exp": "Danh từ số nhiều ''several brochures'' nên đi với ''There are''."}}', 101, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Thì Hiện tại tiếp diễn (Present Continuous) cho kế hoạch gần', 'NguPhap', '{"formula": "S + am/is/are + V-ing", "summary": "Diễn tả hành động đang diễn ra lúc nói hoặc dự án tạm thời đang triển khai.", "usage": ["Sự việc đang diễn ra ngay tại thời điểm nói (currently, at the moment).", "Kế hoạch đã sắp xếp chắc chắn trong tương lai gần."], "signalWords": ["now", "currently", "at the moment", "this week", "right now"], "commonMistake": "Dùng V-ing với động từ trạng thái (know, believe, belong, own).", "examples": [{"en": "We are currently upgrading the warehouse inventory software.", "vi": "Chúng tôi hiện đang nâng cấp phần mềm quản lý kho."}, {"en": "Ms. Tran is meeting the supplier tomorrow afternoon.", "vi": "Cô Trần sẽ gặp nhà cung cấp vào chiều mai."}], "miniQuiz": {"q": "The IT team _____ the server room right now.", "opts": ["inspect", "inspects", "is inspecting", "inspected"], "ans": 2, "exp": "Có dấu hiệu ''right now'' -> chia Hiện tại tiếp diễn ''is inspecting''."}}', 102, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'A1' LIMIT 1
+SELECT MaKH, 'Thì Hiện tại đơn (Present Simple) trong lịch trình & quy định', 'NguPhap', '{"category": "Các thì & Động từ cốt lõi", "grammarKey": "verb_tense", "cefrjRef": "TA.pres_simple", "formula": "S + V(s/es) | S + do/does not + V0", "summary": "Diễn tả lịch trình cố định, thói quen làm việc, sự thật hiển nhiên và nội quy doanh nghiệp.", "usage": ["Giờ mở cửa, lịch tàu xe, lịch họp định kỳ (The office opens at 8:30 AM).", "Mô tả nhiệm vụ thường xuyên của phòng ban hoặc cá nhân."], "signalWords": ["always", "usually", "every day", "quarterly", "regularly"], "commonMistake": "Quên chia -s/-es với chủ ngữ ngôi thứ 3 số ít (he/she/it/the company).", "examples": [{"en": "Our department holds a briefing every Monday morning.", "vi": "Phòng ban chúng tôi tổ chức họp giao ban vào mỗi sáng thứ Hai."}, {"en": "The shuttle bus departs from the main gate at 7:45 AM.", "vi": "Xe buýt đưa đón khởi hành từ cổng chính lúc 7:45 sáng."}], "miniQuiz": {"q": "The customer service desk _____ at 6:00 PM on weekdays.", "opts": ["close", "closes", "closing", "closed"], "ans": 1, "exp": "Chủ ngữ số ít ''The customer service desk'' + lịch trình cố định → dùng Hiện tại đơn ''closes''."}}', 102, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Danh từ đếm được, không đếm được & Mạo từ (a/an/the)', 'NguPhap', '{"formula": "a/an + N(số ít) | the + N(xác định) | much/little + N(không đếm được)", "summary": "Phân biệt danh từ đếm được và không đếm được thường gặp trong TOEIC (equipment, information, advice).", "usage": ["Dùng ''a/an'' trước danh từ đếm được số ít nhắc lần đầu.", "Không thêm -s vào danh từ không đếm được như information, equipment, luggage, furniture."], "signalWords": ["a/an", "the", "many / few", "much / little", "a piece of"], "commonMistake": "Viết sai ''informations'' hoặc ''equipments'' trong bài thi TOEIC Part 5.", "examples": [{"en": "Please submit an updated resume before Friday.", "vi": "Vui lòng nộp sơ yếu lý lịch đã cập nhật trước thứ Sáu."}, {"en": "The lab purchased new testing equipment last month.", "vi": "Phòng thí nghiệm đã mua thiết bị kiểm thử mới vào tháng trước."}], "miniQuiz": {"q": "Could you send me _____ information about the training schedule?", "opts": ["an", "many", "some", "a few"], "ans": 2, "exp": "''information'' là danh từ không đếm được nên chỉ đi với ''some'' (không dùng an/many/a few)."}}', 103, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'A1' LIMIT 1
+SELECT MaKH, 'Thì Hiện tại tiếp diễn (Present Continuous) cho kế hoạch gần', 'NguPhap', '{"category": "Các thì & Động từ cốt lõi", "grammarKey": "verb_tense", "cefrjRef": "TA.pres_prog", "formula": "S + am/is/are + V-ing", "summary": "Diễn tả hành động đang diễn ra lúc nói, dự án tạm thời hoặc lịch hẹn chắc chắn sắp tới.", "usage": ["Hành động đang diễn ra ngay lúc này (currently, right now).", "Kế hoạch đã ấn định thời gian trong tương lai gần (tomorrow, next week)."], "signalWords": ["now", "currently", "at the moment", "this week", "right now"], "commonMistake": "Chia V-ing với động từ trạng thái (know, own, belong, believe).", "examples": [{"en": "We are currently upgrading the warehouse inventory software.", "vi": "Chúng tôi hiện đang nâng cấp phần mềm quản lý kho."}, {"en": "Ms. Tran is meeting the supplier tomorrow afternoon.", "vi": "Cô Trần sẽ gặp nhà cung cấp vào chiều mai."}], "miniQuiz": {"q": "The IT team _____ the server room right now.", "opts": ["inspect", "inspects", "is inspecting", "inspected"], "ans": 2, "exp": "Có dấu hiệu ''right now'' → dùng Hiện tại tiếp diễn ''is inspecting''."}}', 103, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Đại từ nhân xưng, Sở hữu & Phản thân (Pronouns)', 'NguPhap', '{"formula": "Subject (I/he) | Object (me/him) | Possessive Adj (my/his) + N | Reflexive (myself/himself)", "summary": "Chọn đúng dạng đại từ theo vị trí trong câu — dạng bài xuất hiện đều đặn 2-3 câu mỗi đề TOEIC.", "usage": ["Tính từ sở hữu (their, its, our) luôn đứng trước danh từ.", "Đại từ phản thân (themselves, himself) dùng khi chủ ngữ và tân ngữ là cùng một đối tượng hoặc để nhấn mạnh."], "signalWords": ["by oneself", "on one''s own", "their + N", "theirs"], "commonMistake": "Nhầm lẫn giữa ''its'' (của nó) và ''it''s'' (it is).", "examples": [{"en": "All employees must wear their identification badges inside the building.", "vi": "Tất cả nhân viên phải đeo thẻ nhận diện của họ trong tòa nhà."}, {"en": "The director himself reviewed every budget proposal.", "vi": "Chính giám đốc đã xem xét từng bản đề xuất ngân sách."}], "miniQuiz": {"q": "The company announced that _____ new branch will open in Da Nang.", "opts": ["it", "its", "it''s", "itself"], "ans": 1, "exp": "Trước cụm danh từ ''new branch'' cần tính từ sở hữu ''its''."}}', 104, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'A1' LIMIT 1
+SELECT MaKH, 'Thì Quá khứ đơn (Past Simple) tường thuật sự kiện đã kết thúc', 'NguPhap', '{"category": "Các thì & Động từ cốt lõi", "grammarKey": "verb_tense", "cefrjRef": "TA.past_simple", "formula": "S + V2/ed | S + did not + V0", "summary": "Diễn tả hành động, giao dịch hoặc cuộc họp đã hoàn tất tại mốc thời gian xác định trong quá khứ.", "usage": ["Báo cáo số liệu tuần/tháng/quý trước (last month, yesterday, in 2024).", "Kể lại chuỗi sự việc đã xảy ra theo trình tự thời gian."], "signalWords": ["yesterday", "last week", "ago", "in 2023", "last quarter"], "commonMistake": "Vẫn chia V2/ed sau trợ động từ ''did/didn''t'' (sai: didn''t received → đúng: didn''t receive).", "examples": [{"en": "Mr. Park flew to Singapore for a trade conference last week.", "vi": "Ông Park đã bay sang Singapore dự hội chợ thương mại tuần trước."}, {"en": "The supplier delivered the spare parts two days ago.", "vi": "Nhà cung cấp đã giao linh kiện thay thế hai ngày trước."}], "miniQuiz": {"q": "Our branch _____ a new customer loyalty program last month.", "opts": ["launch", "launches", "launched", "launching"], "ans": 2, "exp": "Mốc quá khứ xác định ''last month'' → chia Quá khứ đơn ''launched''."}}', 104, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Giới từ chỉ thời gian & nơi chốn (in / on / at)', 'NguPhap', '{"formula": "at (giờ/điểm cụ thể) | on (ngày/thứ/bề mặt) | in (tháng/năm/không gian kín)", "summary": "Dùng chuẩn 3 giới từ cốt lõi in, on, at cho lịch họp, hạn chót và địa điểm.", "usage": ["at + giờ (at 9:00 AM), địa điểm cụ thể (at the reception desk).", "on + ngày cụ thể (on May 15), thứ (on Tuesday), tầng (on the 3rd floor).", "in + tháng/quý/năm (in October, in 2026), thành phố (in Hanoi)."], "signalWords": ["at 9 AM", "on Monday", "on the 2nd floor", "in Q3"], "commonMistake": "Dùng ''in'' thay vì ''on'' trước ngày có kèm tháng (đúng: on June 10).", "examples": [{"en": "The quarterly audit begins on April 12 at 9:00 AM.", "vi": "Đợt kiểm toán quý bắt đầu vào ngày 12 tháng 4 lúc 9:00 sáng."}, {"en": "Conference Room B is located on the fourth floor.", "vi": "Phòng họp B nằm ở tầng bốn."}], "miniQuiz": {"q": "The annual shareholders'' meeting will take place _____ Friday morning.", "opts": ["in", "at", "on", "to"], "ans": 2, "exp": "Trước thứ trong tuần (dù có thêm morning) luôn dùng giới từ ''on''."}}', 105, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'A1' LIMIT 1
+SELECT MaKH, 'Thì Tương lai đơn: Will vs Be Going To', 'NguPhap', '{"category": "Tương lai & Động từ khuyết thiếu", "grammarKey": "verb_tense", "cefrjRef": "TA.future_will", "formula": "S + will + V0 | S + am/is/are going to + V0", "summary": "Diễn tả thông báo, quyết định ngay lúc nói (will) và kế hoạch đã định trước (be going to).", "usage": ["''will + V0'' dùng trong thông báo chính thức, cam kết dịch vụ, dự đoán.", "''be going to + V0'' dùng cho kế hoạch đã chuẩn bị sẵn hoặc dấu hiệu rõ ràng."], "signalWords": ["tomorrow", "next month", "soon", "in the future", "shortly"], "commonMistake": "Thêm ''to'' sau ''will'' hoặc chia động từ có -s sau ''will''.", "examples": [{"en": "The accounting team will release the payroll report tomorrow.", "vi": "Nhóm kế toán sẽ phát hành báo cáo bảng lương vào ngày mai."}, {"en": "We are going to renovate the second-floor lounge next quarter.", "vi": "Chúng tôi dự định cải tạo phòng chờ tầng hai vào quý tới."}], "miniQuiz": {"q": "The technician _____ inspect the air conditioner this afternoon.", "opts": ["will", "is", "has", "going"], "ans": 0, "exp": "Trước động từ nguyên mẫu ''inspect'' dùng trợ động từ tương lai ''will''."}}', 105, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Động từ khuyết thiếu cơ bản (can / must / should / may)', 'NguPhap', '{"formula": "S + Modal Verb + V0 (nguyên mẫu không to)", "summary": "Diễn tả khả năng, nghĩa vụ, lời khuyên và sự cho phép trong thông báo văn phòng.", "usage": ["must / have to: quy định bắt buộc (Visitors must sign in).", "should: lời khuyên, khuyến nghị (You should back up your files).", "may / can: sự cho phép hoặc khả năng."], "signalWords": ["must", "should", "may", "can", "cannot"], "commonMistake": "Chia động từ có -s hoặc thêm ''to'' sau động từ khuyết thiếu (sai: must to submit).", "examples": [{"en": "All expense receipts must be submitted within five business days.", "vi": "Mọi hóa đơn chi phí phải được nộp trong vòng năm ngày làm việc."}, {"en": "Staff members may use the lounge during lunch breaks.", "vi": "Nhân viên có thể sử dụng phòng chờ trong giờ nghỉ trưa."}], "miniQuiz": {"q": "Applicants must _____ the online form before the deadline.", "opts": ["completes", "complete", "completing", "to complete"], "ans": 1, "exp": "Sau động từ khuyết thiếu ''must'' luôn dùng động từ nguyên mẫu không to ''complete''."}}', 106, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'A1' LIMIT 1
+SELECT MaKH, 'Động từ khuyết thiếu chỉ khả năng & xin phép (Can / Could / May)', 'NguPhap', '{"category": "Tương lai & Động từ khuyết thiếu", "grammarKey": "verb_tense", "cefrjRef": "MD.can_may", "formula": "S + can/could/may + V0", "summary": "Diễn tả năng lực, đề nghị lịch sự và sự cho phép trong giao tiếp công sở.", "usage": ["''May / Could'' dùng cho yêu cầu lịch sự với khách hàng và cấp trên.", "''Can / Cannot'' diễn tả khả năng vận hành hoặc điều được phép."], "signalWords": ["can", "could", "may", "might", "be able to"], "commonMistake": "Dùng ''can'' chung với ''will'' (sai: will can → đúng: will be able to).", "examples": [{"en": "Staff members may use the lounge during lunch breaks.", "vi": "Nhân viên có thể sử dụng phòng chờ trong giờ nghỉ trưa."}, {"en": "Could you forward the updated invoice to the client?", "vi": "Bạn có thể chuyển tiếp hóa đơn cập nhật cho khách hàng không?"}], "miniQuiz": {"q": "Visitors _____ park in the guest area near the east entrance.", "opts": ["may", "are", "have", "were"], "ans": 0, "exp": "Diễn tả sự cho phép trước động từ nguyên mẫu ''park'' → dùng ''may''."}}', 106, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Thì Quá khứ đơn vs Hiện tại hoàn thành trong báo cáo', 'NguPhap', '{"formula": "Past Simple: S + V2/ed | Present Perfect: S + have/has + V3/ed", "summary": "Phân biệt mốc thời gian đã chấm dứt trong quá khứ với kết quả kéo dài tới hiện tại.", "usage": ["Quá khứ đơn đi với mốc thời gian xác định (yesterday, last year, in 2024, ago).", "Hiện tại hoàn thành đi với since, for, already, yet, recently, over the past 3 years."], "signalWords": ["last quarter", "ago", "since", "for", "recently", "so far"], "commonMistake": "Dùng Hiện tại hoàn thành với mốc quá khứ cụ thể như ''yesterday'' hoặc ''last month''.", "examples": [{"en": "Sales rose by 12% last quarter.", "vi": "Doanh số đã tăng 12% vào quý trước."}, {"en": "Our company has expanded into four new markets since 2023.", "vi": "Công ty chúng tôi đã mở rộng sang bốn thị trường mới kể từ năm 2023."}], "miniQuiz": {"q": "Ms. Linh _____ as the regional manager since 2022.", "opts": ["worked", "works", "has worked", "is working"], "ans": 2, "exp": "Có ''since 2022'' chỉ hành động kéo dài từ quá khứ đến hiện tại -> dùng ''has worked''."}}', 101, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'A2' LIMIT 1
+SELECT MaKH, 'Nghĩa vụ & Lời khuyên (Must / Have to / Should)', 'NguPhap', '{"category": "Tương lai & Động từ khuyết thiếu", "grammarKey": "verb_tense", "cefrjRef": "MD.must_should", "formula": "S + must/should + V0 | S + have/has to + V0", "summary": "Phân biệt quy định bắt buộc (must/have to) với khuyến nghị (should) trong nội quy công ty.", "usage": ["''must'' / ''must not'': quy định bắt buộc hoặc điều nghiêm cấm.", "''should'' / ''ought to'': lời khuyên hữu ích, khuyến nghị thao tác tốt."], "signalWords": ["must", "have to", "should", "must not", "don''t have to"], "commonMistake": "Nhầm ''must not'' (cấm tuyệt đối) với ''don''t have to'' (không cần thiết phải làm).", "examples": [{"en": "All employees must wear their identification badges inside the building.", "vi": "Tất cả nhân viên phải đeo thẻ nhận diện trong tòa nhà."}, {"en": "You should back up your project files before updating the system.", "vi": "Bạn nên sao lưu tệp dự án trước khi cập nhật hệ thống."}], "miniQuiz": {"q": "Applicants must _____ the online registration form before Friday.", "opts": ["completes", "complete", "completing", "to complete"], "ans": 1, "exp": "Sau động từ khuyết thiếu ''must'' luôn dùng động từ nguyên mẫu không to ''complete''."}}', 107, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'So sánh hơn & So sánh nhất (Comparatives & Superlatives)', 'NguPhap', '{"formula": "adj-er / more + adj + than | the + adj-est / the most + adj", "summary": "So sánh hiệu suất, chi phí và sản phẩm — rất phổ biến trong TOEIC Part 5 và Part 7.", "usage": ["Tính từ ngắn thêm -er/-est; tính từ dài dùng more/most.", "Nhấn mạnh mức độ so sánh hơn bằng ''much / far / significantly + comparative''."], "signalWords": ["than", "the most", "much more", "by far", "of all"], "commonMistake": "Dùng ''more'' cùng lúc với đuôi ''-er'' (sai: more faster) hoặc dùng ''very'' trước so sánh hơn.", "examples": [{"en": "The new printer is significantly faster than the previous model.", "vi": "Máy in mới nhanh hơn đáng kể so với mẫu trước đó."}, {"en": "This is the most cost-effective logistics route available.", "vi": "Đây là tuyến vận tải tiết kiệm chi phí nhất hiện có."}], "miniQuiz": {"q": "The revised software runs _____ efficiently than the older version.", "opts": ["most", "more", "very", "too"], "ans": 1, "exp": "Có ''than'' và trạng từ dài ''efficiently'' -> dùng so sánh hơn ''more''."}}', 102, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'A2' LIMIT 1
+SELECT MaKH, 'Danh từ đếm được & Không đếm được kinh điển trong TOEIC', 'NguPhap', '{"category": "Danh từ, Mạo từ & Lượng từ", "grammarKey": "quantifier", "cefrjRef": "DT.uncountable", "formula": "Countable: a/an + N(số ít), N-s | Uncountable: NO a/an, NO -s", "summary": "Nhận diện nhóm danh từ không đếm được thường hay gài bẫy nhất trong TOEIC.", "usage": ["Danh từ không đếm được hay gặp: information, equipment, furniture, luggage, advice, staff, news.", "Luôn chia động từ số ít với danh từ không đếm được."], "signalWords": ["information", "equipment", "furniture", "luggage", "advice"], "commonMistake": "Thêm -s vào ''equipments'', ''informations'', ''furnitures'' hoặc đặt ''a/an'' phía trước.", "examples": [{"en": "The lab purchased new testing equipment last month.", "vi": "Phòng thí nghiệm đã mua thiết bị kiểm thử mới vào tháng trước."}, {"en": "We need to order office furniture for the new branch.", "vi": "Chúng ta cần đặt mua nội thất văn phòng cho chi nhánh mới."}], "miniQuiz": {"q": "The brochure provides useful _____ about our warranty policy.", "opts": ["information", "informations", "an information", "many information"], "ans": 0, "exp": "''information'' là danh từ không đếm được → không thêm -s, không dùng ''an'' hay ''many''."}}', 108, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Danh động từ (V-ing) vs Động từ nguyên mẫu (To-V)', 'NguPhap', '{"formula": "enjoy/avoid/consider/recommend + V-ing | decide/plan/expect/agree + to-V", "summary": "Nhận diện nhanh động từ nào theo sau bởi V-ing và động từ nào theo sau bởi To-V.", "usage": ["Sau mọi giới từ (by, for, without, in addition to, look forward to) luôn dùng V-ing.", "Nhóm động từ mục đích/dự định (plan, decide, promise, fail, offer) đi với to-V."], "signalWords": ["consider + V-ing", "look forward to + V-ing", "decide + to V", "in order to + V"], "commonMistake": "Dùng ''look forward to hear'' thay vì ''look forward to hearing'' (vì ''to'' ở đây là giới từ).", "examples": [{"en": "We are considering relocating our regional warehouse.", "vi": "Chúng tôi đang cân nhắc di dời kho khu vực."}, {"en": "The board agreed to approve the additional marketing budget.", "vi": "Hội đồng quản trị đã đồng ý phê duyệt ngân sách tiếp thị bổ sung."}], "miniQuiz": {"q": "We look forward to _____ with your engineering team next month.", "opts": ["collaborate", "collaborating", "collaborated", "collaboration"], "ans": 1, "exp": "Cụm ''look forward to'' kết thúc bằng giới từ ''to'' -> theo sau bởi V-ing ''collaborating''."}}', 103, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'A2' LIMIT 1
+SELECT MaKH, 'Mạo từ (a / an / the / Ø)', 'NguPhap', '{"category": "Danh từ, Mạo từ & Lượng từ", "grammarKey": "quantifier", "cefrjRef": "DT.articles", "formula": "a/an + N(đếm được số ít chưa xác định) | the + N(đã xác định / duy nhất)", "summary": "Dùng đúng mạo từ theo âm đầu (a university / an hour) và ngữ cảnh xác định.", "usage": ["''an'' đứng trước âm nguyên âm (an hour, an email, an honest review).", "''the'' dùng khi cả người nói và người nghe đều biết rõ đối tượng hoặc trước so sánh nhất."], "signalWords": ["a/an", "the", "an hour", "a uniform", "the first"], "commonMistake": "Chọn ''a/an'' theo chữ cái viết thay vì âm đọc (đúng: an MBA, a university).", "examples": [{"en": "Please submit an updated resume before the Friday deadline.", "vi": "Vui lòng nộp sơ yếu lý lịch đã cập nhật trước hạn thứ Sáu."}, {"en": "The manager approved the travel request this morning.", "vi": "Người quản lý đã phê duyệt yêu cầu công tác sáng nay."}], "miniQuiz": {"q": "Ms. Rivera will give _____ opening speech at the annual summit.", "opts": ["a", "an", "many", "few"], "ans": 1, "exp": "Trước cụm danh từ số ít bắt đầu bằng âm nguyên âm ''opening'' dùng ''an''."}}', 109, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Từ loại (Word Families): Danh – Động – Tính – Trạng', 'NguPhap', '{"formula": "Det + Adv + Adj + Noun | Verb + Adv", "summary": "Dạng câu hỏi chiếm tỷ trọng cao nhất trong TOEIC Part 5 (khoảng 25-30% đề).", "usage": ["Sau mạo từ (a/an/the) hoặc tính từ sở hữu (our/their) cần Danh từ (hoặc Adj + Noun).", "Trạng từ (-ly) bổ nghĩa cho động từ, tính từ, hoặc cả câu."], "signalWords": ["-tion/-ment (N)", "-ive/-al/-able (Adj)", "-ly (Adv)", "-ize/-ate (V)"], "commonMistake": "Chọn tính từ thay vì trạng từ khi đứng trước một tính từ khác (đúng: highly competitive).", "examples": [{"en": "The team delivered an impressively detailed presentation.", "vi": "Nhóm đã trình bày một bài thuyết trình chi tiết đầy ấn tượng."}, {"en": "Regular maintenance ensures the reliability of all machines.", "vi": "Bảo trì định kỳ đảm bảo độ tin cậy của toàn bộ máy móc."}], "miniQuiz": {"q": "Please review the contract _____ before signing the final copy.", "opts": ["care", "careful", "carefully", "carefulness"], "ans": 2, "exp": "Cần trạng từ bổ nghĩa cho động từ ''review'' -> chọn ''carefully''."}}', 104, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'A2' LIMIT 1
+SELECT MaKH, 'Lượng từ cơ bản (some / any / many / much / a few / a little)', 'NguPhap', '{"category": "Danh từ, Mạo từ & Lượng từ", "grammarKey": "quantifier", "cefrjRef": "DT.some_any_much", "formula": "many / a few + N(đếm được số nhiều) | much / a little + N(không đếm được)", "summary": "Chọn đúng lượng từ đi kèm danh từ đếm được hoặc không đếm được trong câu khẳng định/phủ định.", "usage": ["''some'' dùng trong câu khẳng định và câu mời/đề nghị lịch sự; ''any'' dùng trong phủ định và nghi vấn.", "''a few / a little'' mang nghĩa tích cực (một vài/một ít), còn ''few / little'' mang nghĩa rất ít, hầu như không đủ."], "signalWords": ["some", "any", "many", "much", "a few", "a little"], "commonMistake": "Dùng ''many'' hoặc ''a few'' trước danh từ không đếm được như time, money, budget.", "examples": [{"en": "Could you send me some information about the training schedule?", "vi": "Bạn có thể gửi cho tôi một ít thông tin về lịch đào tạo không?"}, {"en": "There are only a few seats left for the afternoon seminar.", "vi": "Chỉ còn lại vài chỗ ngồi cho buổi hội thảo buổi chiều."}], "miniQuiz": {"q": "We do not have _____ time left before the client arrives.", "opts": ["many", "much", "a few", "several"], "ans": 1, "exp": "''time'' là danh từ không đếm được trong câu phủ định → dùng ''much''."}}', 110, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Liên từ đẳng lập & Tương quan (Conjunctions)', 'NguPhap', '{"formula": "both A and B | either A or B | neither A nor B | not only A but also B", "summary": "Kết nối các thành phần song song trong câu hợp đồng và email công việc.", "usage": ["Cấu trúc song song: hai vế A và B phải cùng loại từ hoặc cấu trúc ngữ pháp.", "Với either...or / neither...nor, động từ chia theo chủ ngữ gần nhất (B)."], "signalWords": ["both...and", "either...or", "neither...nor", "not only...but also"], "commonMistake": "Ghép sai cặp như ''either...and'' hoặc ''neither...or''.", "examples": [{"en": "The package includes both free installation and a two-year warranty.", "vi": "Gói dịch vụ bao gồm cả lắp đặt miễn phí và bảo hành hai năm."}, {"en": "Neither the manager nor the assistants were informed of the delay.", "vi": "Cả quản lý lẫn các trợ lý đều không được thông báo về sự chậm trễ."}], "miniQuiz": {"q": "Customers may pay _____ by credit card or via bank transfer.", "opts": ["both", "either", "neither", "not only"], "ans": 1, "exp": "Có ''or'' phía sau -> đi theo cặp tương quan ''either ... or''."}}', 105, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'A2' LIMIT 1
+SELECT MaKH, 'Đại từ nhân xưng, Sở hữu & Phản thân (Pronouns)', 'NguPhap', '{"category": "Đại từ, Tính từ & Trạng từ", "grammarKey": "pronoun", "cefrjRef": "PP.pronouns", "formula": "Subject (I/they) | Object (me/them) | Poss. Adj (my/their) + N | Reflexive (themselves)", "summary": "Xác định đúng dạng đại từ theo vị trí ngữ pháp — dạng câu ăn điểm đều đặn mỗi đề TOEIC.", "usage": ["Tính từ sở hữu (its, their, our) luôn bắt buộc có danh từ đứng sau.", "Đại từ phản thân (himself, themselves) dùng khi chủ ngữ và tân ngữ trùng nhau hoặc đi với ''by oneself''."], "signalWords": ["their + N", "theirs", "its vs it''s", "by oneself"], "commonMistake": "Nhầm ''its'' (của nó) với ''it''s'' (= it is), hoặc dùng đại từ sở hữu ''theirs'' trước danh từ.", "examples": [{"en": "The company announced that its new branch will open in Da Nang.", "vi": "Công ty thông báo chi nhánh mới của mình sẽ mở tại Đà Nẵng."}, {"en": "The director himself inspected every warehouse shipment.", "vi": "Chính giám đốc đã kiểm tra từng lô hàng trong kho."}], "miniQuiz": {"q": "Please bring _____ employee badge when entering the secure lab.", "opts": ["you", "your", "yours", "yourself"], "ans": 1, "exp": "Trước cụm danh từ ''employee badge'' cần tính từ sở hữu ''your''."}}', 111, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Sự hòa hợp giữa Chủ ngữ và Động từ (Subject-Verb Agreement)', 'NguPhap', '{"formula": "N1 + prep + N2 -> V chia theo N1 | Each/Every + N(số ít) -> V(số ít)", "summary": "Xác định đúng chủ ngữ chính khi câu có cụm giới từ dài xen giữa.", "usage": ["Bỏ qua cụm giới từ (of..., in..., with...) để tìm danh từ làm chủ ngữ chính.", "''A number of + N(số nhiều)'' chia số nhiều, nhưng ''The number of + N(số nhiều)'' chia số ít."], "signalWords": ["each of", "every", "the number of", "a number of", "along with"], "commonMistake": "Chia động từ theo danh từ đứng ngay trước động từ thay vì chủ ngữ chính.", "examples": [{"en": "The list of approved vendors is updated every Friday.", "vi": "Danh sách các nhà cung cấp được duyệt được cập nhật mỗi thứ Sáu."}, {"en": "The number of online orders has doubled this quarter.", "vi": "Số lượng đơn hàng trực tuyến đã tăng gấp đôi trong quý này."}], "miniQuiz": {"q": "Each of the conference rooms _____ equipped with a smart projector.", "opts": ["are", "is", "were", "have"], "ans": 1, "exp": "Chủ ngữ ''Each of + N(số nhiều)'' luôn chia động từ số ít -> ''is''."}}', 106, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'A2' LIMIT 1
+SELECT MaKH, 'Vị trí cơ bản của Tính từ & Trạng từ', 'NguPhap', '{"category": "Đại từ, Tính từ & Trạng từ", "grammarKey": "word_form", "cefrjRef": "ADJ.position", "formula": "Adj + Noun | Be + Adj | Verb + Adv | Adv + Adj", "summary": "Nhận biết nhanh vị trí đứng của tính từ (bổ nghĩa danh từ) và trạng từ (bổ nghĩa động từ/tính từ).", "usage": ["Tính từ đứng trước danh từ (a reliable partner) hoặc sau động từ to be.", "Trạng từ thường kết thúc bằng -ly và bổ nghĩa cho động từ thường (work efficiently)."], "signalWords": ["Adj + N", "V + Adv", "-ly", "very + Adj"], "commonMistake": "Đặt tính từ bổ nghĩa cho động từ thường (sai: He spoke clear → đúng: He spoke clearly).", "examples": [{"en": "Our technicians solved the network issue quickly.", "vi": "Các kỹ thuật viên của chúng tôi đã xử lý sự cố mạng rất nhanh chóng."}, {"en": "This is a convenient location for international visitors.", "vi": "Đây là một địa điểm thuận tiện cho khách quốc tế."}], "miniQuiz": {"q": "The receptionist greeted every visitor _____ at the front desk.", "opts": ["polite", "politely", "politeness", "politer"], "ans": 1, "exp": "Cần trạng từ bổ nghĩa cho động từ ''greeted'' → chọn ''politely''."}}', 112, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Câu bị động (Passive Voice) trong thông báo & quy trình', 'NguPhap', '{"formula": "S + be + V3/ed (+ by Agent)", "summary": "Nhấn mạnh đối tượng chịu tác động — cấu trúc cực phổ biến trong thông báo nội bộ TOEIC.", "usage": ["Nhận diện bị động: sau chỗ trống thường KHÔNG có tân ngữ trực tiếp (thay vào đó là giới từ/trạng từ).", "Bị động với Modal Verbs: must/should/will + be + V3/ed."], "signalWords": ["by", "be + V3/ed", "is scheduled to", "was approved"], "commonMistake": "Dùng bị động cho nội động từ như happen, occur, arrive, consist.", "examples": [{"en": "All defective units will be replaced free of charge.", "vi": "Mọi sản phẩm lỗi sẽ được thay thế miễn phí."}, {"en": "The merger agreement was signed by both CEOs yesterday.", "vi": "Thỏa thuận sáp nhập đã được ký bởi hai CEO vào hôm qua."}], "miniQuiz": {"q": "The updated employee handbook _____ to all staff tomorrow.", "opts": ["will distribute", "will be distributed", "distributes", "is distributing"], "ans": 1, "exp": "Chủ ngữ ''handbook'' (vật) không tự phân phát và sau chỗ trống là giới từ ''to'' -> bị động ''will be distributed''."}}', 101, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'B1' LIMIT 1
+SELECT MaKH, 'Trạng từ tần suất (always / usually / often / rarely / never)', 'NguPhap', '{"category": "Đại từ, Tính từ & Trạng từ", "grammarKey": "word_form", "cefrjRef": "INTF.freq_adv", "formula": "S + be + Adv(tần suất) | S + Adv(tần suất) + V(thường)", "summary": "Đặt đúng vị trí trạng từ tần suất khi mô tả quy trình làm việc và lịch kiểm tra.", "usage": ["Đứng SAU động từ to be (She is always punctual).", "Đứng TRƯỚC động từ thường và giữa trợ động từ với động từ chính (We usually review reports on Friday)."], "signalWords": ["always", "usually", "often", "sometimes", "rarely", "never"], "commonMistake": "Đặt trạng từ tần suất sau động từ thường (sai: We check always → đúng: We always check).", "examples": [{"en": "The quality team always checks shipments before dispatch.", "vi": "Nhóm chất lượng luôn kiểm tra lô hàng trước khi xuất kho."}, {"en": "Direct flights to Osaka are rarely delayed in spring.", "vi": "Các chuyến bay thẳng đến Osaka hiếm khi bị trễ vào mùa xuân."}], "miniQuiz": {"q": "Our regional office _____ hosts client briefings on Tuesday mornings.", "opts": ["usually", "usual", "unusual", "use"], "ans": 0, "exp": "Trước động từ thường ''hosts'' cần trạng từ tần suất ''usually''."}}', 113, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Câu điều kiện loại 1, 2, 3 (Conditionals)', 'NguPhap', '{"formula": "Type 1: If + Present, will + V0 | Type 2: If + V2/were, would + V0 | Type 3: If + had V3, would have V3", "summary": "Diễn tả điều kiện thương mại, giả định kinh doanh và tình huống không có thật trong quá khứ.", "usage": ["Loại 1: điều kiện có thể xảy ra (If you order 50 units, we will offer a 10% discount).", "Loại 2: giả định trái hiện tại (If we had more staff, we would finish earlier).", "Loại 3: giả định trái quá khứ (If they had checked the invoice, they would have noticed the error)."], "signalWords": ["if", "unless", "provided that", "as long as", "in case"], "commonMistake": "Dùng ''will'' ngay trong mệnh đề ''if'' (sai: If it will rain).", "examples": [{"en": "If the shipment arrives before noon, we will dispatch it today.", "vi": "Nếu lô hàng đến trước trưa, chúng tôi sẽ gửi đi ngay hôm nay."}, {"en": "Unless you submit the claim by Friday, it will not be processed.", "vi": "Trừ khi bạn nộp yêu cầu trước thứ Sáu, hồ sơ sẽ không được xử lý."}], "miniQuiz": {"q": "If the client _____ the proposal earlier, we would have started production.", "opts": ["approves", "approved", "had approved", "would approve"], "ans": 2, "exp": "Mệnh đề chính dùng ''would have started'' (Điều kiện loại 3) -> mệnh đề If dùng Quá khứ hoàn thành ''had approved''."}}', 102, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'B1' LIMIT 1
+SELECT MaKH, 'Giới từ chỉ thời gian & nơi chốn (in / on / at)', 'NguPhap', '{"category": "Giới từ & Cấu trúc câu cơ bản", "grammarKey": "preposition", "cefrjRef": "PREP.in_on_at", "formula": "at (giờ/điểm cụ thể) | on (ngày/thứ/tầng) | in (tháng/năm/không gian kín)", "summary": "Dùng chuẩn bộ 3 giới từ cốt lõi in, on, at cho lịch họp, ngày tháng và địa chỉ văn phòng.", "usage": ["''at'' + giờ (at 9:00 AM), địa điểm cụ thể (at the entrance).", "''on'' + thứ/ngày cụ thể (on May 15, on Friday morning), tầng lầu (on the 4th floor).", "''in'' + tháng/quý/năm (in Q2, in 2026), thành phố/quốc gia."], "signalWords": ["at 9 AM", "on Monday", "on the 4th floor", "in October"], "commonMistake": "Dùng ''in'' trước ngày có kèm tháng (đúng: on June 10, on Monday morning).", "examples": [{"en": "The quarterly audit begins on April 12 at 9:00 AM.", "vi": "Đợt kiểm toán quý bắt đầu vào ngày 12 tháng 4 lúc 9:00 sáng."}, {"en": "Conference Room B is located on the fourth floor.", "vi": "Phòng họp B nằm ở tầng bốn."}], "miniQuiz": {"q": "The annual shareholders'' meeting will take place _____ Friday morning.", "opts": ["in", "at", "on", "to"], "ans": 2, "exp": "Trước thứ trong tuần (kể cả có kèm morning/afternoon) luôn dùng giới từ ''on''."}}', 114, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Mệnh đề quan hệ (Relative Clauses: who / which / whose / where)', 'NguPhap', '{"formula": "N(người) + who/whom | N(vật) + which | N + whose + N | N(nơi) + where + S + V", "summary": "Bổ nghĩa chính xác cho danh từ trong câu dài của TOEIC Part 5–7.", "usage": ["''whose + N'' diễn tả sở hữu cho cả người và vật.", "Không dùng ''that'' sau dấu phẩy (mệnh đề quan hệ không xác định) hoặc sau giới từ."], "signalWords": ["who", "whom", "which", "whose", "where", "in which"], "commonMistake": "Dùng ''that'' sau dấu phẩy hoặc nhầm ''which'' với ''where'' (where + mệnh đề đủ S-V-O).", "examples": [{"en": "The candidate whose portfolio impressed the panel was hired immediately.", "vi": "Ứng viên có hồ sơ năng lực gây ấn tượng với hội đồng đã được tuyển ngay lập tức."}, {"en": "The summit, which was originally set for May, has been postponed.", "vi": "Hội nghị thượng đỉnh, vốn dự kiến vào tháng 5, đã bị hoãn."}], "miniQuiz": {"q": "We are looking for a consultant _____ experience covers international tax law.", "opts": ["who", "whom", "whose", "which"], "ans": 2, "exp": "Trước danh từ ''experience'' cần đại từ quan hệ sở hữu ''whose''."}}', 103, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'B1' LIMIT 1
+SELECT MaKH, 'Câu hỏi Wh- & Câu hỏi Yes/No (Nền tảng TOEIC Part 2)', 'NguPhap', '{"category": "Giới từ & Cấu trúc câu cơ bản", "grammarKey": "pronoun", "cefrjRef": "INT.wh_questions", "formula": "Wh-word + Aux (do/does/did/is/will) + S + V?", "summary": "Nhận diện từ để hỏi (Who/When/Where/Why/How long/How much) để bắt đúng trọng tâm câu hỏi Part 2.", "usage": ["Who → tên người/chức danh; Where → địa điểm; When → thời gian; How long → khoảng thời gian.", "Đảo trợ động từ lên trước chủ ngữ trong câu hỏi trực tiếp."], "signalWords": ["Who", "Where", "When", "How long", "How often", "Which"], "commonMistake": "Nhầm giữa ''How long'' (bao lâu - khoảng thời gian) và ''How often'' (bao lâu một lần - tần suất).", "examples": [{"en": "Where will the product orientation workshop be held?", "vi": "Hội thảo định hướng sản phẩm sẽ được tổ chức ở đâu?"}, {"en": "How long does it take to process a refund request?", "vi": "Mất bao lâu để xử lý một yêu cầu hoàn tiền?"}], "miniQuiz": {"q": "_____ is responsible for approving the travel expenses?", "opts": ["Who", "Where", "When", "Why"], "ans": 0, "exp": "Hỏi người chịu trách nhiệm (''is responsible for'') → dùng ''Who''."}}', 115, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Liên từ vs Giới từ chỉ nhượng bộ & nguyên nhân', 'NguPhap', '{"formula": "Although / Because + S + V | Despite / Because of / Due to + Noun/V-ing", "summary": "Cặp bẫy kinh điển xuất hiện gần như trong MỌI đề thi TOEIC.", "usage": ["Nhượng bộ: Although / Even though / Whereas + Mệnh đề vs Despite / In spite of + Cụm danh từ.", "Nguyên nhân: Because / Since / As + Mệnh đề vs Because of / Due to / Owing to + Cụm danh từ."], "signalWords": ["although vs despite", "because vs due to", "while vs during"], "commonMistake": "Viết ''Despite of'' (thừa ''of'') hoặc dùng ''Despite'' trước cả mệnh đề có chủ ngữ + động từ.", "examples": [{"en": "Despite the heavy rain, the outdoor trade fair drew over 2,000 visitors.", "vi": "Mặc dù mưa lớn, hội chợ thương mại ngoài trời vẫn thu hút hơn 2.000 khách."}, {"en": "The flight was delayed because technical checks took longer than expected.", "vi": "Chuyến bay bị trễ vì công tác kiểm tra kỹ thuật kéo dài hơn dự kiến."}], "miniQuiz": {"q": "_____ the tight deadline, the design team delivered all mockups on time.", "opts": ["Although", "Despite", "Even though", "Because"], "ans": 1, "exp": "Phía sau là cụm danh từ ''the tight deadline'' (không có động từ chia thì) -> chọn giới từ ''Despite''."}}', 104, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'B1' LIMIT 1
+SELECT MaKH, 'Câu mệnh lệnh & Liên từ cơ bản (and / but / or / so / because)', 'NguPhap', '{"category": "Giới từ & Cấu trúc câu cơ bản", "grammarKey": "conjunction", "cefrjRef": "CONJ.basic_coord", "formula": "(Please) + V0 ... | Clause 1 + and/but/or/so/because + Clause 2", "summary": "Hiểu câu hướng dẫn/thông báo (mệnh lệnh thức) và cách nối 2 ý cơ bản trong email.", "usage": ["Câu mệnh lệnh bắt đầu bằng V0 (Please attach, Do not leave) — rất nhiều trong bảng thông báo TOEIC.", "''and'' (bổ sung), ''but'' (tương phản), ''or'' (lựa chọn), ''so'' (kết quả), ''because'' (nguyên nhân)."], "signalWords": ["Please + V0", "and", "but", "or", "so", "because"], "commonMistake": "Dùng cả ''Because'' và ''so'' trong cùng một câu (sai: Because it rained, so we stayed).", "examples": [{"en": "Please turn off all monitors before leaving the office.", "vi": "Vui lòng tắt tất cả màn hình trước khi rời văn phòng."}, {"en": "The printer ran out of ink, so I emailed the IT desk.", "vi": "Máy in hết mực nên tôi đã gửi email cho bộ phận IT."}], "miniQuiz": {"q": "Please _____ the attached itinerary and let me know if any changes are needed.", "opts": ["review", "reviews", "reviewing", "reviewed"], "ans": 0, "exp": "Câu mệnh lệnh lịch sự sau ''Please'' luôn bắt đầu bằng động từ nguyên mẫu ''review''."}}', 116, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A1' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Phân từ hiện tại (V-ing) & Phân từ quá khứ (V-ed) làm tính từ', 'NguPhap', '{"formula": "V-ing (gây ra cảm giác / chủ động) | V-ed (cảm thấy / bị động)", "summary": "Phân biệt cặp tính từ phân từ (interested/interesting, attached/attaching, enclosed).", "usage": ["V-ing mô tả bản chất sự vật/sự việc (an encouraging report, a demanding schedule).", "V-ed mô tả cảm xúc con người hoặc trạng thái bị động (satisfied customers, enclosed documents)."], "signalWords": ["attached", "enclosed", "satisfied", "challenging", "revised"], "commonMistake": "Nhầm lẫn giữa ''attaching file'' (sai) và ''attached file'' (tệp được đính kèm - đúng).", "examples": [{"en": "Please find the revised contract attached to this email.", "vi": "Vui lòng xem hợp đồng đã chỉnh sửa được đính kèm trong email này."}, {"en": "The quarterly results were very encouraging for investors.", "vi": "Kết quả quý rất đáng khích lệ đối với các nhà đầu tư."}], "miniQuiz": {"q": "All _____ passengers should proceed immediately to Gate 14.", "opts": ["delay", "delaying", "delayed", "delays"], "ans": 2, "exp": "Hành khách bị trễ chuyến (mang nghĩa bị động) -> dùng quá khứ phân từ ''delayed''."}}', 105, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'B1' LIMIT 1
+SELECT MaKH, 'Thì Quá khứ đơn vs Hiện tại hoàn thành trong báo cáo', 'NguPhap', '{"category": "Các thì nâng cấp", "grammarKey": "verb_tense", "cefrjRef": "TA.pres_perf", "formula": "Past Simple: S + V2/ed | Present Perfect: S + have/has + V3/ed", "summary": "Phân biệt hành động đã chấm dứt hoàn toàn với hành động kéo dài hoặc còn ảnh hưởng đến hiện tại.", "usage": ["Quá khứ đơn đi với mốc thời gian đã đóng (yesterday, last year, in 2022, ago).", "Hiện tại hoàn thành đi với since, for, already, yet, recently, over the past 5 years."], "signalWords": ["since", "for", "recently", "so far", "over the past"], "commonMistake": "Dùng Hiện tại hoàn thành với mốc quá khứ cụ thể như ''last quarter'' hay ''yesterday''.", "examples": [{"en": "Sales rose by 12% last quarter.", "vi": "Doanh số đã tăng 12% vào quý trước."}, {"en": "Our company has expanded into four new markets since 2023.", "vi": "Công ty chúng tôi đã mở rộng sang bốn thị trường mới kể từ năm 2023."}], "miniQuiz": {"q": "Ms. Linh _____ as the regional sales manager since 2022.", "opts": ["worked", "works", "has worked", "is working"], "ans": 2, "exp": "Có ''since 2022'' chỉ quá trình từ quá khứ đến hiện tại → dùng Hiện tại hoàn thành ''has worked''."}}', 101, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Thì Quá khứ hoàn thành & Tương lai hoàn thành', 'NguPhap', '{"formula": "Past Perfect: S + had + V3/ed (before + Past) | Future Perfect: S + will have + V3/ed (by + Future)", "summary": "Diễn tả trình tự 2 mốc thời gian trong quá khứ hoặc cột mốc hoàn tất trong tương lai.", "usage": ["Quá khứ hoàn thành: hành động xảy ra TRƯỚC một hành động quá khứ khác.", "Tương lai hoàn thành: hành động sẽ hoàn tất TRƯỚC một mốc tương lai (''by next Friday'', ''by the end of Q4'')."], "signalWords": ["by the time", "prior to", "by next year", "already...before"], "commonMistake": "Dùng Hiện tại hoàn thành thay vì Tương lai hoàn thành khi có mốc tương lai ''by next month''.", "examples": [{"en": "By the time the auditor arrived, the team had compiled all ledgers.", "vi": "Vào lúc kiểm toán viên đến, nhóm đã tổng hợp xong toàn bộ sổ cái."}, {"en": "By December, we will have trained 500 regional technicians.", "vi": "Tính đến tháng 12, chúng tôi sẽ đã đào tạo xong 500 kỹ thuật viên khu vực."}], "miniQuiz": {"q": "By the end of this year, the factory _____ over one million units.", "opts": ["produces", "produced", "will have produced", "has produced"], "ans": 2, "exp": "Có mốc hoàn tất tương lai ''By the end of this year'' -> dùng Tương lai hoàn thành ''will have produced''."}}', 106, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'B1' LIMIT 1
+SELECT MaKH, 'Thì Quá khứ tiếp diễn (Past Continuous) & Mệnh đề While / When', 'NguPhap', '{"category": "Các thì nâng cấp", "grammarKey": "verb_tense", "cefrjRef": "TA.past_prog", "formula": "S + was/were + V-ing | While + Past Cont., Past Simple", "summary": "Diễn tả hành động đang xảy ra trong quá khứ thì có một sự việc khác xen vào.", "usage": ["Hành động nền đang diễn ra dùng ''was/were + V-ing''; sự việc cắt ngang dùng Quá khứ đơn.", "Hai hành động xảy ra song song trong quá khứ đều dùng Quá khứ tiếp diễn."], "signalWords": ["while", "when", "at 3 PM yesterday", "as"], "commonMistake": "Dùng Quá khứ đơn cho cả 2 vế khi cần nhấn mạnh 1 hành động đang dang dở lúc sự cố xảy ra.", "examples": [{"en": "The team was presenting the budget when the projector shut off.", "vi": "Nhóm đang trình bày ngân sách thì máy chiếu bị tắt."}, {"en": "While the engineers were testing the server, power went out.", "vi": "Trong lúc các kỹ sư đang kiểm thử máy chủ thì mất điện."}], "miniQuiz": {"q": "The accountant _____ the invoices when the client called.", "opts": ["reviews", "was reviewing", "has reviewed", "will review"], "ans": 1, "exp": "Hành động đang diễn ra thì ''the client called'' xen vào → dùng Quá khứ tiếp diễn ''was reviewing''."}}', 102, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Đảo ngữ Câu điều kiện (Should / Were / Had)', 'NguPhap', '{"formula": "Should + S + V0 | Were + S + (to V) | Had + S + V3/ed", "summary": "Bỏ ''If'' và đảo trợ động từ lên đầu câu — văn phong trang trọng chuẩn TOEIC 800+.", "usage": ["Should you have any questions, please contact us (= If you should have...).", "Had we known about the shortage, we would have ordered earlier (= If we had known...)."], "signalWords": ["Should you...", "Were we to...", "Had the team..."], "commonMistake": "Dùng ''If'' cùng lúc với đảo ngữ (sai: If should you need...).", "examples": [{"en": "Should you require further assistance, please dial extension 204.", "vi": "Nếu quý khách cần hỗ trợ thêm, vui lòng bấm số máy lẻ 204."}, {"en": "Had the shipment left on schedule, it would have cleared customs yesterday.", "vi": "Giá như lô hàng rời cảng đúng lịch, nó đã thông quan hôm qua rồi."}], "miniQuiz": {"q": "_____ you wish to cancel your subscription, please notify us 14 days in advance.", "opts": ["Should", "Had", "Were", "Unless"], "ans": 0, "exp": "Sau chủ ngữ là động từ nguyên mẫu ''wish'' (điều kiện loại 1 đảo ngữ) -> dùng ''Should''."}}', 101, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'B2' LIMIT 1
+SELECT MaKH, 'Phân biệt Used to V0 vs Be / Get used to V-ing', 'NguPhap', '{"category": "Các thì nâng cấp", "grammarKey": "gerund_infinitive", "cefrjRef": "VP.used_to", "formula": "S + used to + V0 (đã từng) | S + be/get used to + N/V-ing (quen với)", "summary": "Phân biệt thói quen cũ trong quá khứ (used to V0) với trạng thái đã quen việc ở hiện tại (be used to V-ing).", "usage": ["''used to + V0'': từng làm trong quá khứ nhưng nay không còn làm nữa.", "''be/get used to + V-ing/N'': đã quen hoặc đang dần thích nghi với quy trình mới."], "signalWords": ["used to + V0", "be used to + V-ing", "get used to + V-ing"], "commonMistake": "Nhầm chia V0 sau ''be used to'' (sai: is used to work → đúng: is used to working).", "examples": [{"en": "Our branch used to process all orders manually on paper.", "vi": "Chi nhánh chúng tôi trước đây từng xử lý mọi đơn hàng thủ công trên giấy."}, {"en": "New hires quickly get used to using the cloud CRM platform.", "vi": "Nhân viên mới nhanh chóng quen với việc sử dụng nền tảng CRM đám mây."}], "miniQuiz": {"q": "The support team is now used to _____ international inquiries overnight.", "opts": ["handle", "handling", "handled", "handles"], "ans": 1, "exp": "Cấu trúc ''be used to + V-ing'' (quen với việc gì) → chọn ''handling''."}}', 103, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Thức giả định (Subjunctive Mood) trong đề xuất & yêu cầu', 'NguPhap', '{"formula": "suggest / recommend / insist / require / essential + that + S + (should) + V0", "summary": "Động từ sau ''that'' luôn ở dạng nguyên mẫu không chia (kể cả với he/she/it hay bị động ''be + V3'').", "usage": ["Động từ: recommend, suggest, propose, request, demand, insist, stipulate.", "Tính từ: essential, imperative, mandatory, advisable, crucial + that + S + V0."], "signalWords": ["recommend that", "essential that", "insist that", "be + V3"], "commonMistake": "Chia ''-s'' hoặc ''is'' sau ''that'' trong câu giả định (sai: recommend that he submits -> đúng: submit).", "examples": [{"en": "The safety committee recommended that every lab technician wear goggles.", "vi": "Ủy ban an toàn khuyến nghị mọi kỹ thuật viên phòng thí nghiệm phải đeo kính bảo hộ."}, {"en": "It is imperative that the final report be submitted before 5:00 PM.", "vi": "Điều bắt buộc là báo cáo cuối cùng phải được nộp trước 5 giờ chiều."}], "miniQuiz": {"q": "The legal department requested that the clause _____ revised immediately.", "opts": ["is", "was", "be", "being"], "ans": 2, "exp": "Cấu trúc thức giả định ''requested that + S + (should) be + V3'' -> chọn ''be''."}}', 102, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'B2' LIMIT 1
+SELECT MaKH, 'So sánh hơn & So sánh nhất (Comparatives & Superlatives)', 'NguPhap', '{"category": "So sánh & Mức độ", "grammarKey": "comparison", "cefrjRef": "ADJ.comp_super", "formula": "adj-er / more + adj + than | the + adj-est / the most + adj", "summary": "So sánh hiệu suất, chi phí, tốc độ sản phẩm — cực kỳ phổ biến trong TOEIC Part 5 và Part 7.", "usage": ["Tính từ/trạng từ ngắn thêm -er/-est; tính từ dài dùng more/most.", "Nhấn mạnh mức độ so sánh hơn bằng ''much / far / even / significantly'' (không dùng ''very'')."], "signalWords": ["than", "the most", "much more", "significantly", "of all"], "commonMistake": "Dùng ''more'' kèm đuôi ''-er'' (sai: more faster) hoặc dùng ''very'' trước so sánh hơn.", "examples": [{"en": "The new printer is significantly faster than the previous model.", "vi": "Máy in mới nhanh hơn đáng kể so với mẫu trước đó."}, {"en": "This is the most cost-effective shipping route available.", "vi": "Đây là tuyến vận chuyển tiết kiệm chi phí nhất hiện có."}], "miniQuiz": {"q": "The revised software runs _____ efficiently than the older version.", "opts": ["most", "more", "very", "too"], "ans": 1, "exp": "Có ''than'' và trạng từ dài ''efficiently'' → dùng so sánh hơn ''more''."}}', 104, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Rút gọn Mệnh đề quan hệ & Mệnh đề phân từ', 'NguPhap', '{"formula": "Chủ động: V-ing | Bị động: V3/ed | Mục đích/Số thứ tự: to-V", "summary": "Rút gọn câu dài trong báo cáo tài chính và hợp đồng để đọc hiểu nhanh ở TOEIC Part 6–7.", "usage": ["Rút gọn mệnh đề quan hệ: The staff (who are) working overtime -> working overtime.", "Rút gọn mệnh đề trạng ngữ cùng chủ ngữ: Having reviewed the data, the CFO approved the deal."], "signalWords": ["V-ing...", "V3/ed...", "Having + V3...", "the first to V"], "commonMistake": "Tạo phân từ lơ lửng (dangling participle) khi 2 vế không cùng chủ ngữ.", "examples": [{"en": "Applications received after June 30 will not be considered.", "vi": "Các hồ sơ nhận được sau ngày 30 tháng 6 sẽ không được xem xét."}, {"en": "Having secured Series B funding, the startup opened two new offices.", "vi": "Sau khi huy động thành công vòng Series B, công ty khởi nghiệp đã mở thêm hai văn phòng."}], "miniQuiz": {"q": "Any expenses _____ during the business trip will be reimbursed.", "opts": ["incur", "incurring", "incurred", "incurs"], "ans": 2, "exp": "Rút gọn mệnh đề quan hệ bị động ''which are incurred'' -> chọn ''incurred''."}}', 103, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'B2' LIMIT 1
+SELECT MaKH, 'So sánh bằng & Bội số (as...as / the same as / twice as...as)', 'NguPhap', '{"category": "So sánh & Mức độ", "grammarKey": "comparison", "cefrjRef": "ADJ.as_as", "formula": "as + Adj/Adv(nguyên mẫu) + as | twice/half + as + Adj + as", "summary": "So sánh sự tương đương hoặc tỷ lệ gấp đôi/một nửa trong báo cáo số liệu kinh doanh.", "usage": ["Giữa ''as ... as'' luôn là tính từ/trạng từ nguyên mẫu (không chia so sánh hơn).", "So sánh gấp lần: ''twice as fast as'', ''three times as large as''."], "signalWords": ["as ... as", "not as ... as", "the same ... as", "twice as ... as"], "commonMistake": "Đặt dạng so sánh hơn vào giữa ''as ... as'' (sai: as faster as → đúng: as fast as).", "examples": [{"en": "Our new battery lasts twice as long as the standard unit.", "vi": "Pin mới của chúng tôi có thời lượng gấp đôi loại tiêu chuẩn."}, {"en": "Please deliver the revised draft as soon as possible.", "vi": "Vui lòng gửi bản thảo đã chỉnh sửa sớm nhất có thể."}], "miniQuiz": {"q": "The compact scanner is just as _____ as the desktop model.", "opts": ["reliable", "more reliable", "most reliable", "reliably"], "ans": 0, "exp": "Sau ''is'' và giữa cặp ''as ... as'' cần tính từ nguyên mẫu ''reliable''."}}', 105, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Đảo ngữ với Trạng từ phủ định (Not only / Rarely / Seldom)', 'NguPhap', '{"formula": "Negative Adv + Auxiliary + S + V", "summary": "Nhấn mạnh ý trong bài diễn văn, thông cáo báo chí và báo cáo phân tích cấp B2.", "usage": ["Not only did the product boost revenue, but it also cut support costs.", "Rarely / Seldom / Never / Little / Only after + Trợ động từ + S + V."], "signalWords": ["Not only", "Rarely", "Seldom", "Never", "Under no circumstances"], "commonMistake": "Quên đảo trợ động từ (do/does/did/have) lên trước chủ ngữ sau ''Not only''.", "examples": [{"en": "Not only did the campaign exceed its target, but it also won an industry award.", "vi": "Chiến dịch không chỉ vượt mục tiêu mà còn giành giải thưởng ngành."}, {"en": "Under no circumstances should confidential client data be shared externally.", "vi": "Trong mọi trường hợp tuyệt đối không được chia sẻ dữ liệu khách hàng mật ra bên ngoài."}], "miniQuiz": {"q": "Rarely _____ such strong demand for eco-friendly packaging.", "opts": ["we have seen", "have we seen", "we saw", "did we saw"], "ans": 1, "exp": "Trạng từ phủ định ''Rarely'' đứng đầu câu -> đảo trợ động từ ''have'' lên trước chủ ngữ ''we''."}}', 104, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'B2' LIMIT 1
+SELECT MaKH, 'Cấu trúc Too ... to & Enough ... to', 'NguPhap', '{"category": "So sánh & Mức độ", "grammarKey": "comparison", "cefrjRef": "INTF.too_enough", "formula": "too + Adj/Adv + (for O) + to V | Adj/Adv + enough + to V | enough + N + to V", "summary": "Diễn tả mức độ quá mức (không thể làm gì) hoặc vừa đủ điều kiện thực hiện.", "usage": ["''enough'' đứng SAU tính từ/trạng từ (large enough) nhưng đứng TRƯỚC danh từ (enough space).", "''too + Adj + to V'' mang nghĩa phủ định (quá ... đến nỗi không thể)."], "signalWords": ["too ... to", "Adj + enough", "enough + N", "enough to V"], "commonMistake": "Đặt ''enough'' trước tính từ (sai: enough strong → đúng: strong enough).", "examples": [{"en": "The conference hall is large enough to seat 300 delegates.", "vi": "Hội trường đủ rộng để chứa 300 đại biểu."}, {"en": "The prototype was too expensive to manufacture at scale.", "vi": "Nguyên mẫu quá đắt để sản xuất hàng loạt."}], "miniQuiz": {"q": "Do we have _____ copies of the agenda for all attendees?", "opts": ["enough", "too", "very", "much"], "ans": 0, "exp": "Đứng trước danh từ số nhiều ''copies'' chỉ sự đủ dùng → chọn ''enough''."}}', 106, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Trạng từ liên kết (However / Therefore / Nevertheless / Moreover)', 'NguPhap', '{"formula": "Clause 1; however, Clause 2. | Clause 1. Therefore, Clause 2.", "summary": "Phân biệt trạng từ liên kết (đi với dấu chấm/chấm phẩy) với liên từ phụ thuộc (nối 2 mệnh đề trong 1 câu).", "usage": ["Tương phản: however, nevertheless, nonetheless, conversely.", "Hệ quả: therefore, consequently, accordingly, thus.", "Bổ sung: furthermore, moreover, in addition."], "signalWords": ["; however,", ". Therefore,", ". Nevertheless,", ". Furthermore,"], "commonMistake": "Dùng dấu phẩy đơn nối 2 mệnh đề với ''however'' (comma splice) thay vì dấu chấm phẩy hoặc dấu chấm.", "examples": [{"en": "Raw material costs rose sharply; nevertheless, retail prices remained unchanged.", "vi": "Chi phí nguyên liệu tăng mạnh; tuy nhiên, giá bán lẻ vẫn giữ nguyên."}, {"en": "Demand surged in Q3. Consequently, we expanded night-shift production.", "vi": "Nhu cầu tăng vọt trong quý 3. Do đó, chúng tôi đã mở rộng sản xuất ca đêm."}], "miniQuiz": {"q": "The prototype passed all stress tests; _____, mass production will begin in July.", "opts": ["although", "therefore", "despite", "unless"], "ans": 1, "exp": "Đứng sau dấu chấm phẩy và trước dấu phẩy chỉ kết quả -> dùng trạng từ liên kết ''therefore''."}}', 105, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'B2' LIMIT 1
+SELECT MaKH, 'Từ loại TOEIC (Word Families): Danh – Động – Tính – Trạng', 'NguPhap', '{"category": "Từ loại & Cấu trúc động từ TOEIC", "grammarKey": "word_form", "cefrjRef": "WF.noun_verb_adj_adv", "formula": "Det + Adv + Adj + Noun | Verb + Adv | Prep + Noun/V-ing", "summary": "Dạng câu hỏi chiếm tỷ trọng cao nhất trong TOEIC Part 5 (~25–30% đề thi thật).", "usage": ["Sau mạo từ (a/an/the), sở hữu (our/their) hoặc giới từ cần Danh từ (hoặc cụm Adv + Adj + N).", "Nhận diện hậu tố nhanh: -tion/-ment/-ity (Danh), -ive/-al/-able/-ous (Tính), -ly (Trạng), -ize/-ate (Động)."], "signalWords": ["-tion / -ment", "-ive / -able", "-ly", "-ize / -ate"], "commonMistake": "Chọn tính từ thay vì trạng từ khi từ đó đứng trước một tính từ khác (đúng: highly competitive).", "examples": [{"en": "The team delivered an impressively detailed proposal.", "vi": "Nhóm đã trình bày một bản đề xuất chi tiết đầy ấn tượng."}, {"en": "Regular maintenance ensures the reliability of all machines.", "vi": "Bảo trì định kỳ đảm bảo độ tin cậy của toàn bộ máy móc."}], "miniQuiz": {"q": "Please review the lease agreement _____ before signing the final copy.", "opts": ["care", "careful", "carefully", "carefulness"], "ans": 2, "exp": "Bổ nghĩa cho động từ ''review'' cần trạng từ ''carefully''."}}', 107, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
-SELECT MaKH, 'Mệnh đề danh ngữ (Noun Clauses: that / whether / what / whoever)', 'NguPhap', '{"formula": "What + V / Whether + S + V + (or not) / Whoever + V -> đóng vai trò Chủ ngữ hoặc Tân ngữ", "summary": "Phân biệt chính xác ''what'' (= the thing that), ''that'' (mệnh đề đủ), và ''whether'' (liệu có... hay không).", "usage": ["Dùng ''whether'' (không dùng ''if'') khi đứng đầu câu làm chủ ngữ, sau giới từ, hoặc đi ngay với ''or not''.", "Dùng ''what'' khi mệnh đề thiếu chủ ngữ hoặc tân ngữ; dùng ''that'' khi mệnh đề đã đầy đủ thành phần."], "signalWords": ["whether ... or not", "what matters is", "whoever", "that + S + V + O"], "commonMistake": "Dùng ''that'' thay vì ''what'' khi phía sau thiếu tân ngữ (sai: I heard that he said -> đúng: what he said).", "examples": [{"en": "Whether the merger proceeds depends on regulatory approval.", "vi": "Liệu thương vụ sáp nhập có tiếp tục hay không phụ thuộc vào sự phê duyệt của cơ quan quản lý."}, {"en": "Please forward the invoice to whoever handles vendor payments.", "vi": "Vui lòng chuyển hóa đơn cho bất kỳ ai phụ trách thanh toán nhà cung cấp."}], "miniQuiz": {"q": "The committee has not yet decided _____ to renew the lease for another five years.", "opts": ["that", "what", "whether", "which"], "ans": 2, "exp": "Chỉ sự phân vân lựa chọn trước ''to-V'' -> chỉ dùng ''whether'' (không dùng if/that trước to-V)."}}', 106, 'DaXuatBan'
-FROM KHOA_HOC WHERE CapDo = 'B2' LIMIT 1
+SELECT MaKH, 'Danh động từ (V-ing) vs Động từ nguyên mẫu (To-V)', 'NguPhap', '{"category": "Từ loại & Cấu trúc động từ TOEIC", "grammarKey": "gerund_infinitive", "cefrjRef": "VG.gerund_inf", "formula": "consider/avoid/recommend/finish + V-ing | decide/plan/expect/agree + to-V", "summary": "Nhớ nhóm động từ kinh điển trong TOEIC đi kèm V-ing và nhóm đi kèm To-V.", "usage": ["Sau mọi giới từ (by, for, without, prior to, look forward to) luôn dùng V-ing.", "Nhóm mục đích/kế hoạch (plan, decide, fail, offer, manage, promise) đi với to-V."], "signalWords": ["consider + V-ing", "look forward to + V-ing", "decide + to V", "in order to + V"], "commonMistake": "Chia V0 sau ''look forward to'' hoặc ''be committed to'' (vì ''to'' ở đây là giới từ → phải dùng V-ing).", "examples": [{"en": "We are considering relocating our regional distribution hub.", "vi": "Chúng tôi đang cân nhắc di dời trung tâm phân phối khu vực."}, {"en": "The board agreed to approve the additional marketing budget.", "vi": "Hội đồng quản trị đã đồng ý phê duyệt ngân sách tiếp thị bổ sung."}], "miniQuiz": {"q": "We look forward to _____ with your engineering team next month.", "opts": ["collaborate", "collaborating", "collaborated", "collaboration"], "ans": 1, "exp": "Cụm ''look forward to'' kết thúc bằng giới từ ''to'' → theo sau bởi V-ing ''collaborating''."}}', 108, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Cụm động từ công sở thông dụng (Office Phrasal Verbs)', 'NguPhap', '{"category": "Từ loại & Cấu trúc động từ TOEIC", "grammarKey": "vocabulary", "cefrjRef": "VP.phrasal_verbs", "formula": "Verb + Particle (call off / carry out / fill out / put off / turn down)", "summary": "Nắm chắc nhóm cụm động từ xuất hiện dày đặc trong email và hội thoại TOEIC.", "usage": ["call off (= cancel), put off (= postpone), carry out (= conduct), turn down (= reject).", "fill out/in (điền đơn), hand in (nộp), look into (điều tra/xem xét), set up (thiết lập)."], "signalWords": ["carry out", "call off", "put off", "fill out", "look into"], "commonMistake": "Dịch nghĩa từng từ rời thay vì nghĩa thành ngữ của cả cụm động từ.", "examples": [{"en": "The committee decided to put off the merger vote until Friday.", "vi": "Ủy ban quyết định hoãn cuộc bỏ phiếu sáp nhập đến thứ Sáu."}, {"en": "Our analysts will look into the sudden drop in web traffic.", "vi": "Các chuyên viên phân tích sẽ xem xét sự sụt giảm đột ngột lưu lượng web."}], "miniQuiz": {"q": "Due to severe weather, the outdoor exhibition had to be _____.", "opts": ["called off", "filled out", "carried on", "turned up"], "ans": 0, "exp": "''call off'' mang nghĩa hủy bỏ (cancel) — phù hợp với ngữ cảnh thời tiết xấu."}}', 109, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Động từ nối (Linking Verbs: remain / seem / become / appear + Adj)', 'NguPhap', '{"category": "Từ loại & Cấu trúc động từ TOEIC", "grammarKey": "word_form", "cefrjRef": "VP.linking_verbs", "formula": "S + remain / become / seem / appear / stay / look + Adjective", "summary": "Bẫy Part 5 cực hay: sau nhóm động từ nối phải dùng TÍNH TỪ chứ không dùng trạng từ (-ly).", "usage": ["remain competitive, become profitable, seem reasonable, stay focused.", "Phân biệt ''look + Adj'' (trông có vẻ) với ''look at + N + Adv'' (nhìn chăm chú)."], "signalWords": ["remain + Adj", "become + Adj", "seem + Adj", "stay + Adj"], "commonMistake": "Thấy động từ là tự động chọn trạng từ -ly (sai: remain competitively → đúng: remain competitive).", "examples": [{"en": "Despite higher shipping rates, our retail prices remain competitive.", "vi": "Mặc dù cước vận chuyển tăng, giá bán lẻ của chúng tôi vẫn giữ mức cạnh tranh."}, {"en": "The revised timeline seems realistic for the entire engineering group.", "vi": "Tiến độ điều chỉnh có vẻ thực tế đối với toàn bộ nhóm kỹ sư."}], "miniQuiz": {"q": "Thanks to automation, the assembly line has become far more _____.", "opts": ["product", "produce", "productive", "productively"], "ans": 2, "exp": "Sau động từ nối ''become'' cần tính từ ''productive''."}}', 110, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Sự hòa hợp giữa Chủ ngữ và Động từ (Subject-Verb Agreement)', 'NguPhap', '{"category": "Hòa hợp & Liên từ", "grammarKey": "verb_tense", "cefrjRef": "VP.sv_agreement", "formula": "N1 + prep + N2 → V chia theo N1 | Each/Every + N → V(số ít)", "summary": "Xác định đúng danh từ chủ ngữ chính khi câu có cụm giới từ hoặc mệnh đề chen giữa.", "usage": ["Bỏ qua cụm giới từ (of..., in..., along with...) để tìm chủ ngữ thật.", "''The number of + N(số nhiều)'' chia số ít, nhưng ''A number of + N(số nhiều)'' chia số nhiều."], "signalWords": ["each of", "every", "the number of", "a number of", "along with"], "commonMistake": "Chia động từ theo danh từ đứng sát ngay trước động từ thay vì chủ ngữ chính.", "examples": [{"en": "The list of approved vendors is updated every Friday.", "vi": "Danh sách các nhà cung cấp được duyệt được cập nhật mỗi thứ Sáu."}, {"en": "The number of online orders has doubled this quarter.", "vi": "Số lượng đơn hàng trực tuyến đã tăng gấp đôi trong quý này."}], "miniQuiz": {"q": "Each of the conference rooms _____ equipped with a smart projector.", "opts": ["are", "is", "were", "have"], "ans": 1, "exp": "Chủ ngữ ''Each of + N(số nhiều)'' luôn chia động từ số ít → ''is''."}}', 111, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Liên từ đẳng lập & Tương quan (Correlative Conjunctions)', 'NguPhap', '{"category": "Hòa hợp & Liên từ", "grammarKey": "conjunction", "cefrjRef": "CONJ.correlative", "formula": "both A and B | either A or B | neither A nor B | not only A but also B", "summary": "Kết nối cặp thành phần song song trong câu hợp đồng, chính sách và thông báo.", "usage": ["Hai vế A và B phải cùng từ loại/cấu trúc (song song).", "Với either...or / neither...nor / not only...but also, động từ chia theo chủ ngữ gần nhất (B)."], "signalWords": ["both...and", "either...or", "neither...nor", "not only...but also"], "commonMistake": "Ghép sai cặp như ''either...and'', ''neither...or'', hoặc ''both...as well as''.", "examples": [{"en": "The package includes both free installation and a two-year warranty.", "vi": "Gói dịch vụ bao gồm cả lắp đặt miễn phí và bảo hành hai năm."}, {"en": "Neither the manager nor the assistants were informed of the delay.", "vi": "Cả quản lý lẫn các trợ lý đều không được thông báo về sự chậm trễ."}], "miniQuiz": {"q": "Customers may pay _____ by credit card or via bank transfer.", "opts": ["both", "either", "neither", "not only"], "ans": 1, "exp": "Có ''or'' phía sau → đi đúng cặp tương quan ''either ... or''."}}', 112, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Giới từ chỉ thời hạn & phương tiện (by / until / during / for / within)', 'NguPhap', '{"category": "Hòa hợp & Liên từ", "grammarKey": "preposition", "cefrjRef": "PREP.time_deadline", "formula": "by (chậm nhất là) vs until (kéo dài đến) | during + N vs for + khoảng thời gian", "summary": "Phân biệt cực chuẩn các cặp giới từ thời gian rất hay hỏi trong email hạn chót TOEIC.", "usage": ["''by Friday'': hạn chót hoàn thành (1 hành động); ''until Friday'': trạng thái kéo dài liên tục.", "''during + danh từ sự kiện'' (during the meeting); ''for + số lượng thời gian'' (for two hours)."], "signalWords": ["by vs until", "during vs for", "within", "via / through"], "commonMistake": "Dùng ''until'' cho hạn chót nộp bài (sai: submit until Friday → đúng: submit by Friday).", "examples": [{"en": "Please submit your expense report by 5:00 PM on Thursday.", "vi": "Vui lòng nộp báo cáo chi phí chậm nhất trước 5:00 chiều thứ Năm."}, {"en": "The downtown showroom will remain open until 9:00 PM.", "vi": "Phòng trưng bày trung tâm sẽ mở cửa liên tục đến 9:00 tối."}], "miniQuiz": {"q": "All travel reimbursement claims must be submitted _____ ten business days.", "opts": ["until", "during", "within", "between"], "ans": 2, "exp": "Chỉ khoảng giới hạn tối đa ''trong vòng 10 ngày làm việc'' → dùng ''within''."}}', 113, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Câu bị động cơ bản (Hiện tại đơn & Quá khứ đơn)', 'NguPhap', '{"category": "Mở đầu Câu phức & Bị động", "grammarKey": "passive_voice", "cefrjRef": "PASS.basic", "formula": "S + am/is/are/was/were + V3/ed (+ by Agent)", "summary": "Diễn tả quy trình sản xuất, thông báo dịch vụ và sự kiện đã thực hiện ở thể bị động.", "usage": ["Dấu hiệu nhanh: chủ ngữ là vật và sau chỗ trống là giới từ/trạng từ (không có tân ngữ trực tiếp).", "Quá khứ bị động: was/were + V3/ed (was founded in 2010)."], "signalWords": ["is/are + V3", "was/were + V3", "by", "be located in"], "commonMistake": "Thiếu trợ động từ ''be'' hoặc quên chuyển động từ về cột 3 (V3/ed).", "examples": [{"en": "All outgoing packages are scanned at the central depot.", "vi": "Mọi kiện hàng xuất đi đều được quét mã tại kho trung tâm."}, {"en": "The downtown headquarters was renovated last summer.", "vi": "Trụ sở trung tâm đã được cải tạo vào mùa hè năm ngoái."}], "miniQuiz": {"q": "The quarterly newsletter _____ to all subscribers every March.", "opts": ["sends", "is sent", "sending", "sent"], "ans": 1, "exp": "Chủ ngữ ''newsletter'' (vật) + tần suất ''every March'' → bị động Hiện tại đơn ''is sent''."}}', 114, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Câu điều kiện loại 0 & loại 1 (Real Conditionals)', 'NguPhap', '{"category": "Mở đầu Câu phức & Bị động", "grammarKey": "conditionals", "cefrjRef": "COND.type0_1", "formula": "Type 0: If + Present, Present | Type 1: If + Present, will/can/should + V0", "summary": "Diễn tả quy tắc mặc định (loại 0) và điều kiện thương mại/khuyến mãi có thể xảy ra (loại 1).", "usage": ["Loại 0: quy trình tự động, hướng dẫn sử dụng (If the light blinks, reset the device).", "Loại 1: chính sách giảm giá, điều kiện giao hàng (If you order 50 units, we will offer 10% off)."], "signalWords": ["if", "will + V0", "can + V0", "please + V0"], "commonMistake": "Dùng ''will'' ngay bên trong mệnh đề If (sai: If the package will arrive → đúng: arrives).", "examples": [{"en": "If the shipment arrives before noon, we will dispatch it today.", "vi": "Nếu lô hàng đến trước trưa, chúng tôi sẽ gửi đi ngay hôm nay."}, {"en": "If you experience login issues, please contact the help desk.", "vi": "Nếu bạn gặp sự cố đăng nhập, vui lòng liên hệ bộ phận hỗ trợ."}], "miniQuiz": {"q": "If the supplier _____ the discount, we will place a bulk order.", "opts": ["confirm", "confirms", "will confirm", "confirmed"], "ans": 1, "exp": "Điều kiện loại 1: mệnh đề If chia Hiện tại đơn theo chủ ngữ số ít ''supplier'' → ''confirms''."}}', 115, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Mệnh đề quan hệ cơ bản (who / which / that)', 'NguPhap', '{"category": "Mở đầu Câu phức & Bị động", "grammarKey": "relative_clause", "cefrjRef": "RC.who_which_that", "formula": "N(người) + who/that | N(vật) + which/that", "summary": "Nối câu bổ nghĩa cho người hoặc sản phẩm/dịch vụ trong mô tả công việc và quảng cáo.", "usage": ["''who'' thay cho danh từ chỉ người; ''which'' thay cho danh từ chỉ vật.", "''that'' có thể thay cho cả who và which trong mệnh đề quan hệ xác định (không có dấu phẩy)."], "signalWords": ["who", "which", "that"], "commonMistake": "Dùng ''which'' để thay thế cho danh từ chỉ người (như employee, customer, candidate).", "examples": [{"en": "The engineer who designed this sensor won an innovation award.", "vi": "Kỹ sư người đã thiết kế cảm biến này đã giành giải thưởng sáng tạo."}, {"en": "We purchased software which automates monthly tax filings.", "vi": "Chúng tôi đã mua phần mềm giúp tự động hóa việc khai thuế hằng tháng."}], "miniQuiz": {"q": "Applicants _____ have three years of accounting experience are preferred.", "opts": ["which", "who", "what", "where"], "ans": 1, "exp": "Thay thế cho danh từ chỉ người ''Applicants'' làm chủ ngữ → chọn ''who''."}}', 116, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'A2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Câu bị động nâng cao (Modal / Hoàn thành / Tiếp diễn)', 'NguPhap', '{"category": "Bị động & Truyền khiến", "grammarKey": "passive_voice", "cefrjRef": "PASS.advanced", "formula": "Modal + be + V3 | have/has been + V3 | is/are being + V3", "summary": "Dùng trong thông báo nội bộ, tiến độ xây dựng và văn bản hành chính chuẩn TOEIC.", "usage": ["Modal bị động: must/should/will + be + V3 (All receipts must be attached).", "Hiện tại hoàn thành bị động: has/have been + V3; Tiếp diễn bị động: is/are being + V3."], "signalWords": ["will be + V3", "has been + V3", "is being + V3", "must be + V3"], "commonMistake": "Quên ''be'' hoặc ''been'' trong cụm bị động (sai: will distributed / has approved).", "examples": [{"en": "All defective units will be replaced free of charge.", "vi": "Mọi sản phẩm lỗi sẽ được thay thế miễn phí."}, {"en": "The lobby is currently being repainted for the opening ceremony.", "vi": "Sảnh chính hiện đang được sơn lại cho lễ khai trương."}], "miniQuiz": {"q": "The updated employee handbook _____ to all staff tomorrow.", "opts": ["will distribute", "will be distributed", "distributes", "is distributing"], "ans": 1, "exp": "Chủ ngữ ''handbook'' (vật) + không có tân ngữ sau chỗ trống → bị động ''will be distributed''."}}', 101, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Câu truyền khiến (Causative: have/get sth done & make/let)', 'NguPhap', '{"category": "Bị động & Truyền khiến", "grammarKey": "passive_voice", "cefrjRef": "VP.causative", "formula": "have/get + vật + V3/ed | have + người + V0 | get + người + to-V | make/let + O + V0", "summary": "Diễn tả việc thuê dịch vụ sửa chữa/in ấn hoặc yêu cầu nhân viên thực hiện công việc.", "usage": ["Chủ động với người: have sb do sth, get sb to do sth, make/let sb do sth.", "Bị động với vật: have/get sth done (We had the brochures printed yesterday)."], "signalWords": ["have sth done", "get sth done", "make sb V0", "get sb to V"], "commonMistake": "Dùng V0 hoặc V-ing sau ''have/get + vật'' (sai: have the car repair → đúng: repaired).", "examples": [{"en": "We need to have the conference room audio system checked.", "vi": "Chúng ta cần cho kiểm tra hệ thống âm thanh phòng họp."}, {"en": "The manager had the intern organize the archival files.", "vi": "Quản lý đã nhờ thực tập sinh sắp xếp hồ sơ lưu trữ."}], "miniQuiz": {"q": "The marketing department will have 5,000 catalogs _____ by Monday.", "opts": ["print", "printing", "printed", "to print"], "ans": 2, "exp": "Cấu trúc truyền khiến bị động ''have + vật (5,000 catalogs) + V3/ed'' → chọn ''printed''."}}', 102, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Phân biệt Chủ động vs Bị động & Bẫy Nội động từ', 'NguPhap', '{"category": "Bị động & Truyền khiến", "grammarKey": "passive_voice", "cefrjRef": "PASS.intransitive_trap", "formula": "Nội động từ (happen, occur, arrive, consist, rise) → KHÔNG chia bị động", "summary": "Tránh bẫy kinh điển ở Part 5: một số động từ không bao giờ có dạng bị động.", "usage": ["Kiểm tra xem sau chỗ trống có tân ngữ trực tiếp không để phân biệt chủ động/bị động.", "Các nội động từ tuyệt đối không dùng bị động: happen, occur, arrive, emerge, disappear, consist of."], "signalWords": ["occur", "happen", "arrive", "consist of", "take place"], "commonMistake": "Chia bị động cho ''occur'' hoặc ''arrive'' (sai: was occurred / was arrived).", "examples": [{"en": "A brief network outage occurred during the overnight upgrade.", "vi": "Một sự cố mất mạng ngắn đã xảy ra trong quá trình nâng cấp ban đêm."}, {"en": "The committee consists of six senior directors from Asia.", "vi": "Ủy ban bao gồm sáu giám đốc cấp cao từ châu Á."}], "miniQuiz": {"q": "An unexpected delay _____ at the customs checkpoint yesterday morning.", "opts": ["was occurred", "occurred", "is occurring", "has been occurred"], "ans": 1, "exp": "''occur'' là nội động từ nên không bao giờ chia bị động → dùng Quá khứ đơn chủ động ''occurred''."}}', 103, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Câu điều kiện loại 2 & loại 3 (Unreal Conditionals)', 'NguPhap', '{"category": "Điều kiện & Giả ước", "grammarKey": "conditionals", "cefrjRef": "COND.type2_3", "formula": "Type 2: If + V2/were, would/could + V0 | Type 3: If + had V3, would have V3", "summary": "Diễn tả giả định trái thực tế hiện tại (loại 2) và tình huống tiếc nuối trong quá khứ (loại 3).", "usage": ["Loại 2: dùng ''were'' cho mọi ngôi trong văn phong trang trọng (If I were the director).", "Loại 3: nhấn mạnh kết quả đã khác nếu quá khứ làm khác (had checked → would have noticed)."], "signalWords": ["would + V0", "were", "had + V3", "would have + V3"], "commonMistake": "Dùng ''would'' ở cả hai vế của câu điều kiện (sai: If we would have...).", "examples": [{"en": "If we had more engineers, we would finish the release earlier.", "vi": "Nếu có thêm kỹ sư, chúng tôi sẽ hoàn thành bản phát hành sớm hơn."}, {"en": "If the team had reviewed the invoice, they would have caught the error.", "vi": "Nếu nhóm đã rà soát hóa đơn, họ đã phát hiện ra lỗi rồi."}], "miniQuiz": {"q": "If the client _____ the proposal earlier, we would have started production.", "opts": ["approves", "approved", "had approved", "would approve"], "ans": 2, "exp": "Mệnh đề chính dùng ''would have started'' (loại 3) → mệnh đề If dùng Quá khứ hoàn thành ''had approved''."}}', 104, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Biến thể điều kiện (Unless / Provided that / As long as / In case)', 'NguPhap', '{"category": "Điều kiện & Giả ước", "grammarKey": "conjunction", "cefrjRef": "COND.variants", "formula": "Unless (= If...not) | Provided (that) / As long as (miễn là) | In case (phòng khi)", "summary": "Mở rộng vốn liên từ điều kiện trang trọng trong hợp đồng và điều khoản dịch vụ TOEIC.", "usage": ["''Unless'' mang nghĩa phủ định (= if not) nên mệnh đề sau nó chia khẳng định.", "''In case + S + V'' (phòng khi) khác ''In case of + N'' (trong trường hợp có)."], "signalWords": ["unless", "provided that", "as long as", "in case", "in case of"], "commonMistake": "Dùng phủ định kép sau ''Unless'' (sai: Unless you don''t pay → đúng: Unless you pay).", "examples": [{"en": "Unless you submit the claim by Friday, it will not be processed.", "vi": "Trừ khi bạn nộp yêu cầu trước thứ Sáu, hồ sơ sẽ không được xử lý."}, {"en": "We will waive the delivery fee provided that the order exceeds $500.", "vi": "Chúng tôi sẽ miễn phí giao hàng với điều kiện đơn vượt 500 đô."}], "miniQuiz": {"q": "Employees may work remotely _____ they attend the Monday morning stand-up.", "opts": ["unless", "as long as", "despite", "due to"], "ans": 1, "exp": "Mang nghĩa ''miễn là / với điều kiện là'' trước mệnh đề → chọn ''as long as''."}}', 105, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Câu ước Wish / If only', 'NguPhap', '{"category": "Điều kiện & Giả ước", "grammarKey": "subjunctive", "cefrjRef": "SUBJ.wish", "formula": "Wish + Past Simple (hiện tại) | Wish + Past Perfect (quá khứ) | Wish + would V0 (tương lai)", "summary": "Lùi một thì sau ''wish / if only'' để diễn tả mong muốn trái với thực tại hoặc quá khứ.", "usage": ["Ước trái hiện tại: I wish we had a larger warehouse.", "Ước tiếc nuối quá khứ: She wishes she had attended the summit."], "signalWords": ["wish + V2/were", "wish + had V3", "if only"], "commonMistake": "Không lùi thì sau ''wish'' (sai: I wish I have more time → đúng: had).", "examples": [{"en": "We wish the new accounting software were easier to configure.", "vi": "Chúng tôi ước phần mềm kế toán mới dễ cấu hình hơn."}, {"en": "He wished he had backed up the presentation before the crash.", "vi": "Anh ấy ước mình đã sao lưu bài thuyết trình trước khi máy sập."}], "miniQuiz": {"q": "The project lead wishes the team _____ more time for final testing.", "opts": ["has", "had", "will have", "having"], "ans": 1, "exp": "Ước trái với thực tế hiện tại → lùi về Quá khứ đơn ''had''."}}', 106, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Mệnh đề quan hệ đầy đủ (whose / whom / where / giới từ + which)', 'NguPhap', '{"category": "Mệnh đề quan hệ & Phân từ", "grammarKey": "relative_clause", "cefrjRef": "RC.whose_where_nondef", "formula": "N + whose + N | N(nơi) + where + S + V | N, which/who ... (không dùng that)", "summary": "Xử lý chuẩn xác mọi biến thể mệnh đề quan hệ trong câu dài TOEIC Part 5–7.", "usage": ["''whose + N'' diễn tả sở hữu cho cả người lẫn vật (a consultant whose experience...).", "Không bao giờ dùng ''that'' sau dấu phẩy hoặc ngay sau giới từ (in which, for whom)."], "signalWords": ["whose + N", "in which", "where + S + V", ", which"], "commonMistake": "Dùng ''that'' sau dấu phẩy hoặc nhầm ''which'' với ''where'' (where cần mệnh đề đủ S-V-O).", "examples": [{"en": "The candidate whose portfolio impressed the panel was hired immediately.", "vi": "Ứng viên có hồ sơ năng lực gây ấn tượng với hội đồng đã được tuyển ngay."}, {"en": "The summit, which was originally set for May, has been postponed.", "vi": "Hội nghị thượng đỉnh, vốn dự kiến vào tháng 5, đã bị hoãn."}], "miniQuiz": {"q": "We are seeking a consultant _____ background covers international tax law.", "opts": ["who", "whom", "whose", "which"], "ans": 2, "exp": "Trước danh từ ''background'' chỉ sở hữu của consultant → dùng ''whose''."}}', 107, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Tính từ phân từ: V-ing vs V-ed (Participle Adjectives)', 'NguPhap', '{"category": "Mệnh đề quan hệ & Phân từ", "grammarKey": "word_form", "cefrjRef": "ADJ.participles", "formula": "V-ing (bản chất / chủ động) | V-ed (cảm xúc / bị động)", "summary": "Phân biệt các cặp tính từ phân từ xuất hiện liên tục trong email TOEIC (attached, enclosed, satisfied, demanding).", "usage": ["V-ing mô tả tính chất sự vật (an encouraging forecast, a challenging project).", "V-ed mô tả cảm xúc con người hoặc trạng thái bị tác động (satisfied clients, enclosed documents)."], "signalWords": ["attached", "enclosed", "revised", "satisfied", "encouraging"], "commonMistake": "Nhầm ''attaching file'' (sai) với ''attached file'' (tệp được đính kèm - đúng).", "examples": [{"en": "Please find the revised contract attached to this email.", "vi": "Vui lòng xem hợp đồng đã chỉnh sửa được đính kèm trong email này."}, {"en": "The quarterly results were very encouraging for investors.", "vi": "Kết quả quý rất đáng khích lệ đối với các nhà đầu tư."}], "miniQuiz": {"q": "All _____ passengers should proceed immediately to Gate 14.", "opts": ["delay", "delaying", "delayed", "delays"], "ans": 2, "exp": "Hành khách bị trễ chuyến (nghĩa bị động) → chọn quá khứ phân từ ''delayed''."}}', 108, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Cấu trúc song song (Parallelism)', 'NguPhap', '{"category": "Mệnh đề quan hệ & Phân từ", "grammarKey": "conjunction", "cefrjRef": "CONJ.parallelism", "formula": "A, B, and C phải CÙNG dạng từ loại (N/N/N, V-ing/V-ing/V-ing, to-V/to-V)", "summary": "Đảm bảo tính đối xứng ngữ pháp khi liệt kê nhiệm vụ, tính năng hoặc tiêu chí trong câu dài.", "usage": ["Kiểm tra các mục nối bằng ''and / or / but / as well as / than''.", "Dấu hiệu rất rõ trong mô tả công việc (responsible for planning, budgeting, and reporting)."], "signalWords": ["A, B, and C", "not only...but also", "as well as", "rather than"], "commonMistake": "Lẫn lộn dạng từ trong chuỗi liệt kê (sai: planning, to budget, and reporting).", "examples": [{"en": "The new app is designed to be fast, intuitive, and secure.", "vi": "Ứng dụng mới được thiết kế để nhanh, trực quan và bảo mật."}, {"en": "Her role involves recruiting staff, managing schedules, and auditing costs.", "vi": "Vai trò của cô ấy gồm tuyển dụng, quản lý lịch và kiểm toán chi phí."}], "miniQuiz": {"q": "Our logistics software tracks shipments, calculates tariffs, and _____ invoices.", "opts": ["generate", "generating", "generates", "generation"], "ans": 2, "exp": "Song song với hai động từ chia số ít ''tracks'' và ''calculates'' → chọn ''generates''."}}', 109, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Nhượng bộ: Although / Even though vs Despite / In spite of', 'NguPhap', '{"category": "Liên từ vs Giới từ bẫy TOEIC", "grammarKey": "conjunction", "cefrjRef": "CONJ.concession", "formula": "Although / Even though / Though + S + V | Despite / In spite of + Noun / V-ing", "summary": "Cặp bẫy kinh điển nhất TOEIC: phân biệt Liên từ (đi với mệnh đề) và Giới từ (đi với cụm danh từ).", "usage": ["Nhìn ngay phía sau chỗ trống: có Động từ chia thì → chọn Liên từ (Although); chỉ có Cụm danh từ/V-ing → chọn Giới từ (Despite).", "Không bao giờ viết ''Despite of'' (sai) — chỉ có ''Despite'' hoặc ''In spite of''."], "signalWords": ["although", "even though", "despite", "in spite of"], "commonMistake": "Dùng ''Despite'' trước một mệnh đề đầy đủ S+V, hoặc thêm thừa ''of'' sau ''Despite''.", "examples": [{"en": "Despite the heavy rain, the outdoor trade fair drew 2,000 visitors.", "vi": "Mặc dù mưa lớn, hội chợ ngoài trời vẫn thu hút 2.000 khách."}, {"en": "Although raw material costs rose, retail prices remained steady.", "vi": "Mặc dù chi phí nguyên liệu tăng, giá bán lẻ vẫn ổn định."}], "miniQuiz": {"q": "_____ the tight deadline, the design team delivered all mockups on time.", "opts": ["Although", "Despite", "Even though", "Because"], "ans": 1, "exp": "Phía sau là cụm danh từ ''the tight deadline'' (không có động từ chia thì) → dùng giới từ ''Despite''."}}', 110, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Nguyên nhân: Because / Since / As vs Because of / Due to / Owing to', 'NguPhap', '{"category": "Liên từ vs Giới từ bẫy TOEIC", "grammarKey": "conjunction", "cefrjRef": "CONJ.cause", "formula": "Because / Since / As / Now that + S + V | Because of / Due to / Owing to + Noun", "summary": "Phân biệt nhóm liên từ và giới từ chỉ nguyên nhân trong thông báo hoãn/thay đổi lịch.", "usage": ["''Since'' và ''As'' đứng đầu câu thường mang nghĩa ''Bởi vì'' (tương đương Because).", "''Due to'', ''Owing to'', ''Thanks to'', ''Because of'' luôn đi với cụm danh từ."], "signalWords": ["because", "since", "now that", "due to", "owing to", "because of"], "commonMistake": "Dùng ''Because'' trước cụm danh từ không có động từ (sai: because the storm → đúng: due to the storm).", "examples": [{"en": "The flight was postponed due to severe weather conditions.", "vi": "Chuyến bay bị hoãn do điều kiện thời tiết khắc nghiệt."}, {"en": "Since the keynote speaker arrived early, we started the session ahead of time.", "vi": "Vì diễn giả chính đến sớm, chúng tôi đã bắt đầu phiên họp trước giờ."}], "miniQuiz": {"q": "The plant temporarily halted production _____ a shortage of semiconductors.", "opts": ["because", "since", "owing to", "although"], "ans": 2, "exp": "Theo sau là cụm danh từ ''a shortage of semiconductors'' → dùng cụm giới từ ''owing to''."}}', 111, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Mục đích & Kết quả (so that / in order to / so...that / such...that)', 'NguPhap', '{"category": "Liên từ vs Giới từ bẫy TOEIC", "grammarKey": "conjunction", "cefrjRef": "CONJ.purpose_result", "formula": "in order to / so as to + V0 | so that + S + V | so + Adj/Adv + that | such + (a/an) Adj + N + that", "summary": "Diễn tả mục đích hành động và kết quả mức độ trong báo cáo và hướng dẫn kỹ thuật.", "usage": ["''in order to + V0'' (để làm gì) vs ''so that + S + can/will + V0''.", "''so + tính từ + that'' vs ''such + cụm danh từ + that''."], "signalWords": ["in order to", "so that", "so ... that", "such ... that"], "commonMistake": "Nhầm ''so'' với ''such'' khi phía sau có danh từ (đúng: such a high demand that).", "examples": [{"en": "We upgraded the servers in order to handle peak holiday traffic.", "vi": "Chúng tôi nâng cấp máy chủ nhằm xử lý lưu lượng cao điểm ngày lễ."}, {"en": "The workshop received such positive feedback that we added a second session.", "vi": "Hội thảo nhận được phản hồi tích cực đến mức chúng tôi mở thêm buổi thứ hai."}], "miniQuiz": {"q": "Please arrive fifteen minutes early _____ we can verify all security passes.", "opts": ["in order to", "so that", "because of", "due to"], "ans": 1, "exp": "Phía sau là một mệnh đề đầy đủ ''we can verify...'' chỉ mục đích → dùng ''so that''."}}', 112, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Cụm giới từ công sở TOEIC (in accordance with / prior to / in charge of)', 'NguPhap', '{"category": "Liên từ vs Giới từ bẫy TOEIC", "grammarKey": "preposition", "cefrjRef": "PREP.business_phrases", "formula": "prior to + N/V-ing | in accordance with + N | regardless of + N | in charge of + N", "summary": "Làm chủ bộ cụm giới từ trang trọng xuất hiện dày đặc ở Part 5–7.", "usage": ["prior to (= before), in accordance with (= following), regardless of (= without considering).", "in charge of (phụ trách), on behalf of (thay mặt cho), in addition to (ngoài ra)."], "signalWords": ["prior to", "in accordance with", "regardless of", "on behalf of", "in charge of"], "commonMistake": "Dùng V0 sau ''prior to'' hoặc ''in addition to'' (sai: prior to depart → đúng: prior to departing/departure).", "examples": [{"en": "All financial disclosures are prepared in accordance with local regulations.", "vi": "Mọi công bố tài chính đều được lập tuân theo quy định địa phương."}, {"en": "Passengers must check in at least two hours prior to departure.", "vi": "Hành khách phải làm thủ tục ít nhất hai giờ trước khi khởi hành."}], "miniQuiz": {"q": "_____ the board of directors, I would like to thank everyone for a record year.", "opts": ["In charge of", "On behalf of", "Prior to", "Regardless of"], "ans": 1, "exp": "''On behalf of'' mang nghĩa ''Thay mặt cho'' — chuẩn văn phong diễn văn/thông báo."}}', 113, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Thì Quá khứ hoàn thành & Tương lai hoàn thành', 'NguPhap', '{"category": "Thì hoàn thành & Tường thuật", "grammarKey": "verb_tense", "cefrjRef": "TA.past_future_perf", "formula": "Past Perfect: S + had + V3 (before + Past) | Future Perfect: S + will have + V3 (by + Future)", "summary": "Xác định chuẩn trình tự 2 mốc thời gian trong quá khứ hoặc cột mốc hoàn tất trong tương lai.", "usage": ["Quá khứ hoàn thành: hành động xảy ra TRƯỚC một hành động quá khứ khác (''by the time + Past'').", "Tương lai hoàn thành: hoàn tất TRƯỚC một mốc tương lai (''by next Friday'', ''by the end of Q4'')."], "signalWords": ["by the time", "prior to", "by next year", "by the end of"], "commonMistake": "Dùng Hiện tại hoàn thành khi có mốc tương lai ''by next month'' (phải dùng ''will have + V3'').", "examples": [{"en": "By the time the auditor arrived, the team had compiled all ledgers.", "vi": "Vào lúc kiểm toán viên đến, nhóm đã tổng hợp xong toàn bộ sổ cái."}, {"en": "By December, we will have trained 500 regional technicians.", "vi": "Tính đến tháng 12, chúng tôi sẽ đã đào tạo xong 500 kỹ thuật viên khu vực."}], "miniQuiz": {"q": "By the end of this year, the factory _____ over one million units.", "opts": ["produces", "produced", "will have produced", "has produced"], "ans": 2, "exp": "Có mốc hoàn tất trong tương lai ''By the end of this year'' → dùng Tương lai hoàn thành ''will have produced''."}}', 114, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Tương lai tiếp diễn & Kế hoạch dự kiến (be scheduled to / be expected to)', 'NguPhap', '{"category": "Thì hoàn thành & Tường thuật", "grammarKey": "verb_tense", "cefrjRef": "TA.future_prog_sched", "formula": "S + will be + V-ing | S + be scheduled / expected / set + to V0", "summary": "Diễn tả hành động đang diễn ra tại thời điểm tương lai hoặc lịch trình chính thức trong thông cáo.", "usage": ["''will be + V-ing'' dùng với giờ cụ thể trong tương lai (At 10 AM tomorrow, we will be touring the plant).", "''be scheduled to / be expected to / be due to + V0'' là cụm cực phổ biến trong thông cáo báo chí TOEIC."], "signalWords": ["at 10 AM tomorrow", "be scheduled to", "be expected to", "be due to"], "commonMistake": "Dùng V-ing sau ''be scheduled to'' (đúng: is scheduled to open).", "examples": [{"en": "At this time next week, our executives will be attending the Tokyo expo.", "vi": "Vào giờ này tuần tới, ban lãnh đạo sẽ đang dự triển lãm ở Tokyo."}, {"en": "The new logistics center is scheduled to open in early September.", "vi": "Trung tâm hậu cần mới dự kiến khai trương vào đầu tháng 9."}], "miniQuiz": {"q": "The software update is scheduled _____ automatically at midnight.", "opts": ["install", "to install", "installing", "installed"], "ans": 1, "exp": "Cấu trúc ''be scheduled to + V0'' → chọn ''to install''."}}', 115, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Câu tường thuật & Đại từ bất định (anyone / whoever / neither of)', 'NguPhap', '{"category": "Thì hoàn thành & Tường thuật", "grammarKey": "pronoun", "cefrjRef": "VP.reported_indef", "formula": "said/told/announced that + S + V(lùi thì) | anyone/everyone/nobody + V(số ít)", "summary": "Tường thuật lại thông báo họp và chia đúng động từ với các đại từ bất định.", "usage": ["Sau động từ tường thuật quá khứ (announced, confirmed, stated), lùi thì trong mệnh đề that.", "Mọi đại từ bất định (-one, -body, -thing) và ''neither of / either of'' đều chia động từ số ít trong văn phong chuẩn."], "signalWords": ["announced that", "everyone", "anyone", "neither of", "nothing"], "commonMistake": "Chia động từ số nhiều cho ''everyone'' hoặc ''anyone'' (sai: Everyone are → đúng: Everyone is).", "examples": [{"en": "The spokesperson confirmed that the branch would relocate in June.", "vi": "Người phát ngôn xác nhận chi nhánh sẽ chuyển địa điểm vào tháng 6."}, {"en": "Anyone interested in the mentorship program is encouraged to apply.", "vi": "Bất kỳ ai quan tâm đến chương trình cố vấn đều được khuyến khích đăng ký."}], "miniQuiz": {"q": "Everyone on the project committee _____ invited to the milestone dinner.", "opts": ["are", "is", "were", "have been"], "ans": 1, "exp": "Đại từ bất định ''Everyone'' luôn đi với động từ số ít → chọn ''is''."}}', 116, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B1' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Đảo ngữ Câu điều kiện (Should / Were / Had)', 'NguPhap', '{"category": "Đảo ngữ nâng cao", "grammarKey": "inversion", "cefrjRef": "COND.inversion", "formula": "Should + S + V0 | Were + S + (to V) | Had + S + V3/ed", "summary": "Bỏ ''If'' và đảo trợ động từ lên đầu câu — cấu trúc trang trọng chuẩn TOEIC 800+.", "usage": ["Loại 1: Should you need assistance, please contact us.", "Loại 2: Were we to expand today, costs would rise. Loại 3: Had they ordered earlier, stock would have arrived."], "signalWords": ["Should you...", "Were we to...", "Had the team..."], "commonMistake": "Giữ lại ''If'' cùng lúc với đảo ngữ (sai: If should you need → đúng: Should you need).", "examples": [{"en": "Should you require further assistance, please dial extension 204.", "vi": "Nếu quý khách cần hỗ trợ thêm, vui lòng bấm số máy lẻ 204."}, {"en": "Had the shipment left on schedule, it would have cleared customs yesterday.", "vi": "Giá như lô hàng rời cảng đúng lịch, nó đã thông quan hôm qua rồi."}], "miniQuiz": {"q": "_____ you wish to cancel your subscription, please notify us 14 days in advance.", "opts": ["Should", "Had", "Were", "Unless"], "ans": 0, "exp": "Sau chủ ngữ là động từ nguyên mẫu ''wish'' (đảo ngữ điều kiện loại 1) → dùng ''Should''."}}', 101, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Đảo ngữ với Trạng từ phủ định (Not only / Rarely / Seldom / Under no circumstances)', 'NguPhap', '{"category": "Đảo ngữ nâng cao", "grammarKey": "inversion", "cefrjRef": "INV.negative_adv", "formula": "Negative Adv + Auxiliary (do/did/have/should) + S + V", "summary": "Nhấn mạnh ý trong thông cáo báo chí, diễn văn lãnh đạo và chính sách bảo mật cấp B2.", "usage": ["Not only did the campaign boost sales, but it also cut costs.", "Rarely / Seldom / Never / Little / Under no circumstances + Trợ động từ + S + V."], "signalWords": ["Not only", "Rarely", "Seldom", "Never", "Under no circumstances"], "commonMistake": "Quên đảo trợ động từ lên trước chủ ngữ sau ''Not only'' hoặc ''Rarely''.", "examples": [{"en": "Not only did the campaign exceed its target, but it also won an award.", "vi": "Chiến dịch không chỉ vượt mục tiêu mà còn giành giải thưởng."}, {"en": "Under no circumstances should confidential client data be shared externally.", "vi": "Trong mọi trường hợp tuyệt đối không được chia sẻ dữ liệu khách hàng mật ra ngoài."}], "miniQuiz": {"q": "Rarely _____ such strong demand for eco-friendly packaging.", "opts": ["we have seen", "have we seen", "we saw", "did we saw"], "ans": 1, "exp": "Trạng từ phủ định ''Rarely'' đứng đầu câu → đảo trợ động từ ''have'' lên trước ''we''."}}', 102, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Đảo ngữ với Only after / Only when / So ... that', 'NguPhap', '{"category": "Đảo ngữ nâng cao", "grammarKey": "inversion", "cefrjRef": "INV.only_so_that", "formula": "Only after/when/by + cụm/mệnh đề + Aux + S + V | So + Adj + be + S + that...", "summary": "Nhấn mạnh điều kiện tiên quyết hoặc mức độ ấn tượng trong báo cáo phân tích cấp cao.", "usage": ["Với ''Only after/when + mệnh đề phụ'', việc đảo ngữ diễn ra ở MỆNH ĐỀ CHÍNH phía sau.", "So successful was the launch that inventory sold out in 48 hours."], "signalWords": ["Only after", "Only when", "Only by", "So + Adj + be + S"], "commonMistake": "Đảo ngữ nhầm ngay trong mệnh đề phụ sau ''Only when'' thay vì đảo ở mệnh đề chính.", "examples": [{"en": "Only after the audit finished did the board release the dividend.", "vi": "Chỉ sau khi kiểm toán xong, hội đồng quản trị mới công bố cổ tức."}, {"en": "Only by reducing waste can the factory meet its carbon targets.", "vi": "Chỉ bằng cách giảm rác thải, nhà máy mới đạt mục tiêu carbon."}], "miniQuiz": {"q": "Only after reviewing the final blueprints _____ to approve the budget.", "opts": ["the committee agreed", "did the committee agree", "agreed the committee", "was the committee agree"], "ans": 1, "exp": "Đứng đầu là ''Only after...'' → đảo trợ động từ quá khứ ''did'' ở mệnh đề chính: ''did the committee agree''."}}', 103, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Thức giả định (Subjunctive Mood) trong đề xuất & quy định', 'NguPhap', '{"category": "Giả định & Điều kiện nâng cao", "grammarKey": "subjunctive", "cefrjRef": "SUBJ.mandative", "formula": "recommend / suggest / insist / require / essential + that + S + (should) + V0", "summary": "Động từ sau ''that'' luôn giữ nguyên mẫu không chia (kể cả ngôi thứ 3 số ít hay bị động ''be + V3'').", "usage": ["Động từ: recommend, suggest, insist, demand, request, propose, stipulate.", "Tính từ: essential, imperative, mandatory, vital, crucial + that + S + V0."], "signalWords": ["recommend that", "essential that", "insist that", "be + V3"], "commonMistake": "Chia ''-s'' hoặc ''is/was'' sau ''that'' trong câu giả định (đúng: requested that the clause be revised).", "examples": [{"en": "The safety committee recommended that every lab technician wear goggles.", "vi": "Ủy ban an toàn khuyến nghị mọi kỹ thuật viên phòng thí nghiệm đeo kính bảo hộ."}, {"en": "It is imperative that the final report be submitted before 5:00 PM.", "vi": "Điều bắt buộc là báo cáo cuối cùng phải được nộp trước 5 giờ chiều."}], "miniQuiz": {"q": "The legal department requested that the clause _____ revised immediately.", "opts": ["is", "was", "be", "being"], "ans": 2, "exp": "Thức giả định bị động ''requested that + S + be + V3'' → chọn ''be''."}}', 104, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Câu điều kiện hỗn hợp (Mixed Conditionals)', 'NguPhap', '{"category": "Giả định & Điều kiện nâng cao", "grammarKey": "conditionals", "cefrjRef": "COND.mixed", "formula": "If + Past Perfect (quá khứ), S + would + V0 + now/today (hiện tại)", "summary": "Kết nối nguyên nhân trong quá khứ (loại 3) với hệ quả còn tồn tại ở hiện tại (loại 2).", "usage": ["Nhận diện cực dễ nhờ trạng từ chỉ hiện tại (now, today, still) ở mệnh đề chính.", "Hoặc ngược lại: bản chất hiện tại (loại 2) ảnh hưởng đến sự việc quá khứ (loại 3)."], "signalWords": ["If + had V3, ... would V0 now", "today", "still"], "commonMistake": "Thấy ''had + V3'' là tự động chọn ''would have + V3'' mà bỏ qua từ ''now'' ở cuối câu.", "examples": [{"en": "If we had invested in cloud storage earlier, our operating costs would be lower now.", "vi": "Giá như chúng ta đầu tư lưu trữ đám mây sớm hơn, chi phí hiện tại đã thấp hơn rồi."}, {"en": "Had she accepted the regional post, she would be leading the Hanoi office today.", "vi": "Giá như cô ấy nhận vị trí khu vực, hôm nay cô ấy đã đang dẫn dắt văn phòng Hà Nội."}], "miniQuiz": {"q": "If the firm had upgraded its machinery last year, output _____ much higher today.", "opts": ["will be", "would be", "would have been", "is"], "ans": 1, "exp": "Giả định quá khứ (had upgraded) + kết quả hiện tại (''today'') → điều kiện hỗn hợp ''would be''."}}', 105, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Cấu trúc Would rather & It is (high) time', 'NguPhap', '{"category": "Giả định & Điều kiện nâng cao", "grammarKey": "subjunctive", "cefrjRef": "SUBJ.would_rather_time", "formula": "would rather + S + V2/ed (hiện tại) | It is high time + S + V2/ed", "summary": "Diễn tả mong muốn người khác làm gì hoặc lời nhắc đã đến lúc cần hành động ngay.", "usage": ["''would rather + V0'' (chính mình làm) vs ''would rather + S + V2/ed'' (muốn người khác làm).", "''It is (high/about) time + S + V2/ed'' luôn chia động từ lùi về quá khứ đơn."], "signalWords": ["would rather + S + V2", "It is high time", "It is about time"], "commonMistake": "Dùng hiện tại đơn sau ''It is high time + S'' (sai: It is high time we review → đúng: reviewed).", "examples": [{"en": "The client would rather we sent the revised quote before noon.", "vi": "Khách hàng muốn chúng tôi gửi báo giá sửa đổi trước trưa hơn."}, {"en": "It is high time the company modernized its legacy billing platform.", "vi": "Đã đến lúc công ty cần hiện đại hóa nền tảng thanh toán cũ kỹ rồi."}], "miniQuiz": {"q": "It is high time our logistics team _____ a backup carrier for peak season.", "opts": ["select", "selects", "selected", "will select"], "ans": 2, "exp": "Cấu trúc ''It is high time + S + V2/ed'' → chọn ''selected''."}}', 106, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Rút gọn Mệnh đề quan hệ (V-ing / V3 / to-V)', 'NguPhap', '{"category": "Rút gọn & Phân từ", "grammarKey": "relative_clause", "cefrjRef": "RC.reduced", "formula": "Chủ động: V-ing | Bị động: V3/ed | Sau the first/last/only/so sánh nhất: to-V", "summary": "Rút gọn câu dài trong hợp đồng và báo cáo tài chính để đọc nhanh Part 5–7.", "usage": ["The staff (who are) working overtime → working overtime.", "Orders (which are) placed before 3 PM → placed before 3 PM."], "signalWords": ["V-ing (chủ động)", "V3/ed (bị động)", "the first to V"], "commonMistake": "Dùng V-ing thay vì V3/ed cho danh từ chịu tác động bị động (sai: expenses incurring → đúng: incurred).", "examples": [{"en": "Applications received after June 30 will not be considered.", "vi": "Các hồ sơ nhận được sau ngày 30 tháng 6 sẽ không được xem xét."}, {"en": "Ms. Sato was the first director to propose the green supply chain.", "vi": "Bà Sato là giám đốc đầu tiên đề xuất chuỗi cung ứng xanh."}], "miniQuiz": {"q": "Any travel expenses _____ during the conference will be reimbursed.", "opts": ["incur", "incurring", "incurred", "incurs"], "ans": 2, "exp": "Rút gọn mệnh đề quan hệ bị động ''which are incurred'' → chọn ''incurred''."}}', 107, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Mệnh đề phân từ hoàn thành (Having + V3 / Being + V3)', 'NguPhap', '{"category": "Rút gọn & Phân từ", "grammarKey": "clauses", "cefrjRef": "CL.participle_having", "formula": "Having + V3, S + V (chủ động xảy ra trước) | Having been + V3 / V3, S + V (bị động)", "summary": "Gộp 2 mệnh đề cùng chủ ngữ để văn phong báo cáo mạch lạc, chuyên nghiệp.", "usage": ["''Having + V3'' nhấn mạnh hành động ở vế đầu đã hoàn tất TRƯỚC hành động ở mệnh đề chính.", "Chủ ngữ ở mệnh đề chính BẮT BUỘC phải là chủ thể thực hiện phân từ đứng đầu câu."], "signalWords": ["Having + V3", "Having been + V3", "Built in...", "Facing..."], "commonMistake": "Lỗi phân từ lơ lửng (dangling participle) khi 2 vế không cùng chủ ngữ.", "examples": [{"en": "Having secured Series B funding, the startup opened two new offices.", "vi": "Sau khi huy động xong vòng Series B, công ty khởi nghiệp đã mở thêm hai văn phòng."}, {"en": "Founded in 1998, the firm now serves clients across thirty countries.", "vi": "Được thành lập năm 1998, công ty nay phục vụ khách hàng tại ba mươi quốc gia."}], "miniQuiz": {"q": "_____ the market survey, the directors approved the new product line.", "opts": ["Having reviewed", "Reviewed", "Reviewing of", "To review"], "ans": 0, "exp": "Chủ ngữ ''the directors'' chủ động xem xét khảo sát trước khi phê duyệt → ''Having reviewed''."}}', 108, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Bị động khách quan (It is reported that / S is believed to V)', 'NguPhap', '{"category": "Rút gọn & Phân từ", "grammarKey": "passive_voice", "cefrjRef": "PASS.impersonal", "formula": "It is said/reported/expected that + S + V | S + be believed/expected + to V / to have V3", "summary": "Trích dẫn dự báo thị trường, báo cáo tài chính và nhận định chuyên gia theo văn phong báo chí.", "usage": ["Dạng 1: It is estimated that sales will climb 15%.", "Dạng 2: Sales are expected to climb 15% (hoặc ''to have climbed'' nếu việc đã xảy ra)."], "signalWords": ["It is reported that", "is expected to", "is believed to have V3"], "commonMistake": "Dùng ''to V0'' khi sự việc được cho là đã xảy ra trong quá khứ (phải dùng ''to have + V3'').", "examples": [{"en": "The new tariff policy is expected to boost domestic manufacturing.", "vi": "Chính sách thuế quan mới được kỳ vọng sẽ thúc đẩy sản xuất trong nước."}, {"en": "The founder is believed to have drafted the original patent in 2005.", "vi": "Nhà sáng lập được cho là đã thảo bằng sáng chế gốc vào năm 2005."}], "miniQuiz": {"q": "Regional demand for solar panels is projected _____ by 20 percent next year.", "opts": ["grow", "to grow", "growing", "grown"], "ans": 1, "exp": "Cấu trúc bị động khách quan ''be projected to + V0'' → chọn ''to grow''."}}', 109, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Mệnh đề danh ngữ (that / whether / what / whoever)', 'NguPhap', '{"category": "Mệnh đề danh ngữ & Liên kết văn bản", "grammarKey": "clauses", "cefrjRef": "CL.noun_clauses", "formula": "Whether + S + V + (or not) | What + V (cái mà) | Whoever + V (bất kỳ ai)", "summary": "Phân biệt cực chuẩn ''what'' (thiếu S/O), ''that'' (mệnh đề đủ) và ''whether'' (liệu có... hay không).", "usage": ["Dùng ''whether'' (không dùng ''if'') khi đứng đầu câu làm chủ ngữ, sau giới từ, hoặc trước ''to-V / or not''.", "''whoever'' đóng vai trò chủ ngữ của mệnh đề sau; ''whomever'' đóng vai trò tân ngữ."], "signalWords": ["whether ... or not", "whether to V", "what matters", "whoever"], "commonMistake": "Dùng ''that'' khi phía sau thiếu tân ngữ (sai: I heard that he said → đúng: what he said).", "examples": [{"en": "Whether the merger proceeds depends on regulatory approval.", "vi": "Liệu thương vụ sáp nhập có tiếp tục hay không phụ thuộc vào cơ quan quản lý."}, {"en": "Please forward the invoice to whoever handles vendor payments.", "vi": "Vui lòng chuyển hóa đơn cho bất kỳ ai phụ trách thanh toán nhà cung cấp."}], "miniQuiz": {"q": "The committee has not yet decided _____ to renew the lease for five years.", "opts": ["that", "what", "whether", "which"], "ans": 2, "exp": "Trước ''to-V'' diễn tả sự phân vân lựa chọn → bắt buộc dùng ''whether''."}}', 110, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Trạng từ liên kết (However / Therefore / Nevertheless / Consequently / Moreover)', 'NguPhap', '{"category": "Mệnh đề danh ngữ & Liên kết văn bản", "grammarKey": "conjunction", "cefrjRef": "CONJ.adv_connectors", "formula": "Clause 1; however, Clause 2. | Clause 1. Therefore, Clause 2.", "summary": "Phân biệt trạng từ liên kết (đi với dấu chấm/chấm phẩy) với liên từ nối 2 mệnh đề.", "usage": ["Tương phản: however, nevertheless, nonetheless, conversely.", "Hệ quả: therefore, consequently, accordingly, thus. Bổ sung: moreover, furthermore."], "signalWords": ["; however,", "; therefore,", "; nevertheless,", "; consequently,"], "commonMistake": "Nhầm dùng ''although'' hoặc ''despite'' vào vị trí giữa dấu chấm phẩy và dấu phẩy (; _____,).", "examples": [{"en": "Raw material costs rose sharply; nevertheless, retail prices remained unchanged.", "vi": "Chi phí nguyên liệu tăng mạnh; tuy nhiên, giá bán lẻ vẫn giữ nguyên."}, {"en": "Demand surged in Q3. Consequently, we expanded night-shift production.", "vi": "Nhu cầu tăng vọt trong quý 3. Do đó, chúng tôi mở rộng sản xuất ca đêm."}], "miniQuiz": {"q": "The prototype passed all stress tests; _____, mass production will begin in July.", "opts": ["although", "therefore", "despite", "unless"], "ans": 1, "exp": "Nằm giữa dấu chấm phẩy và dấu phẩy chỉ hệ quả → dùng trạng từ liên kết ''therefore''."}}', 111, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Liên từ & Giới từ trang trọng (Whereas / Albeit / Notwithstanding / Given)', 'NguPhap', '{"category": "Mệnh đề danh ngữ & Liên kết văn bản", "grammarKey": "conjunction", "cefrjRef": "CONJ.formal_connectors", "formula": "Whereas + S + V (trong khi đó) | Albeit + Adj/Adv | Notwithstanding / Given + N", "summary": "Đọc hiểu và giải quyết chính xác các câu nối ý nâng cao trong hợp đồng và TOEIC Part 6–7.", "usage": ["''Whereas'' dùng để đối chiếu trực tiếp hai số liệu/nhóm khác nhau.", "''Given + N'' (= xét đến việc); ''Notwithstanding + N'' (= bất chấp, tương đương Despite)."], "signalWords": ["whereas", "albeit", "notwithstanding", "given that", "inasmuch as"], "commonMistake": "Nhầm ''whereas'' (tương phản) với ''whereby'' (nhờ đó mà / theo phương thức đó).", "examples": [{"en": "Online sales grew by 18%, whereas in-store revenue dipped slightly.", "vi": "Doanh số trực tuyến tăng 18%, trong khi doanh thu tại cửa hàng giảm nhẹ."}, {"en": "Given the tight budget, the engineering division achieved remarkable results.", "vi": "Xét đến ngân sách eo hẹp, bộ phận kỹ thuật đã đạt kết quả đáng nể."}], "miniQuiz": {"q": "_____ the current supply constraints, our factory met every quarterly target.", "opts": ["Whereas", "Notwithstanding", "Although", "Moreover"], "ans": 1, "exp": "Trước cụm danh từ ''the current supply constraints'' mang nghĩa nhượng bộ → dùng ''Notwithstanding''."}}', 112, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Đại từ thay thế & Mạch văn TOEIC Part 6 (those / one / the former / the latter)', 'NguPhap', '{"category": "Mệnh đề danh ngữ & Liên kết văn bản", "grammarKey": "pronoun", "cefrjRef": "PP.substitution_part6", "formula": "that of (thay N số ít) | those of (thay N số nhiều) | those who (những người mà)", "summary": "Tránh lặp danh từ trong câu so sánh học thuật và nối mạch đoạn văn TOEIC Part 6.", "usage": ["So sánh 2 đối tượng: ''The revenue of Branch A exceeded that of Branch B'' (that = revenue).", "''those who + V(số nhiều)'' chỉ nhóm người (Those who register early receive a discount)."], "signalWords": ["that of", "those of", "those who", "the former / the latter"], "commonMistake": "Quên dùng ''that of / those of'' khi so sánh 2 thuộc tính (sai: Sales of 2025 beat 2024).", "examples": [{"en": "The warranty terms of the Pro line are longer than those of the basic series.", "vi": "Điều khoản bảo hành của dòng Pro dài hơn so với dòng cơ bản."}, {"en": "Those who register before May 1 will receive a complimentary pass.", "vi": "Những ai đăng ký trước ngày 1 tháng 5 sẽ nhận được vé miễn phí."}], "miniQuiz": {"q": "This quarter''s export figures surpassed _____ of the same period last year.", "opts": ["that", "those", "them", "they"], "ans": 1, "exp": "Thay thế cho danh từ số nhiều ''export figures'' trong cấu trúc so sánh → chọn ''those''."}}', 113, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Động từ khuyết thiếu hoàn thành (must have / should have / might have + V3)', 'NguPhap', '{"category": "Nhấn mạnh, Khuyết thiếu hoàn thành & Học thuật", "grammarKey": "verb_tense", "cefrjRef": "MD.perfect_modals", "formula": "must have V3 (chắc hẳn đã) | should have V3 (lẽ ra nên) | might/could have V3 (có lẽ đã)", "summary": "Suy đoán nguyên nhân sự cố quá khứ hoặc đánh giá điều đáng lẽ phải làm trong báo cáo hậu kiểm.", "usage": ["''must have + V3'': suy luận logic chắc chắn cao về quá khứ.", "''should have + V3'': phê bình/tiếc nuối việc lẽ ra nên làm nhưng đã không làm."], "signalWords": ["must have + V3", "should have + V3", "might have + V3", "could not have + V3"], "commonMistake": "Dùng ''must not have V3'' thay vì ''can''t have V3'' cho suy luận phủ định chắc chắn.", "examples": [{"en": "The courier must have delivered the parcel to the wrong loading bay.", "vi": "Chắc hẳn nhân viên giao hàng đã giao kiện đến nhầm kho nhận hàng."}, {"en": "We should have tested the payment gateway before launching the sale.", "vi": "Lẽ ra chúng ta nên kiểm thử cổng thanh toán trước khi mở đợt khuyến mãi."}], "miniQuiz": {"q": "The shipment is still missing; the label _____ been damaged in transit.", "opts": ["must", "might have", "should", "has to"], "ans": 1, "exp": "Suy đoán khả năng đã xảy ra trong quá khứ trước ''been damaged'' → chọn ''might have''."}}', 114, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Câu chẻ nhấn mạnh (Cleft Sentences: It is ... that / What ... is)', 'NguPhap', '{"category": "Nhấn mạnh, Khuyết thiếu hoàn thành & Học thuật", "grammarKey": "clauses", "cefrjRef": "CL.cleft_sentences", "formula": "It is/was + [Thành phần nhấn mạnh] + that/who + ... | What + S + V + is ...", "summary": "Nhấn mạnh đúng tác nhân, thời điểm hoặc yếu tố cốt lõi trong lập luận kinh doanh.", "usage": ["It was the new pricing model that attracted enterprise clients.", "What distinguishes our platform is its zero-downtime architecture."], "signalWords": ["It is ... that", "It was ... who", "What + S + V + is"], "commonMistake": "Dùng ''which'' thay vì ''that'' trong câu chẻ (chuẩn nhất luôn dùng ''that'', hoặc ''who'' cho người).", "examples": [{"en": "It was the regional director who initiated the sustainability audit.", "vi": "Chính giám đốc khu vực là người đã khởi xướng đợt kiểm toán bền vững."}, {"en": "What customers value most is rapid after-sales technical support.", "vi": "Điều khách hàng đánh giá cao nhất là hỗ trợ kỹ thuật sau bán hàng nhanh chóng."}], "miniQuiz": {"q": "It was the sudden rise in fuel prices _____ forced airlines to revise fares.", "opts": ["what", "that", "whom", "where"], "ans": 1, "exp": "Cấu trúc câu chẻ nhấn mạnh ''It was + N + that + V'' → chọn ''that''."}}', 115, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
+ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
+  TieuDe = EXCLUDED.TieuDe,
+  NoiDung = EXCLUDED.NoiDung,
+  TrangThai = 'DaXuatBan';
+INSERT INTO BAI_HOC (MaKH, TieuDe, LoaiKyNang, NoiDung, ThuTu, TrangThai)
+SELECT MaKH, 'Tỉnh lược (Ellipsis) & Collocations kinh doanh TOEIC 800+', 'NguPhap', '{"category": "Nhấn mạnh, Khuyết thiếu hoàn thành & Học thuật", "grammarKey": "vocabulary", "cefrjRef": "CL.ellipsis_collocations", "formula": "When / While / Once / If + V-ing / V3 / Adj | Collocations: reach a consensus, incur costs", "summary": "Nhận diện cấu trúc rút gọn chủ ngữ sau liên từ thời gian/điều kiện và cụm từ cố định điểm cao.", "usage": ["Tỉnh lược chủ ngữ + be sau liên từ: ''Once approved, the policy takes effect immediately'' (= Once it is approved).", "Collocations TOEIC: reach an agreement, draw a conclusion, meet a deadline, incur expenses, comply with regulations."], "signalWords": ["Once + V3", "If necessary", "When + V-ing", "comply with", "meet a deadline"], "commonMistake": "Dịch từng từ theo tiếng Việt (sai: do a decision → đúng: make a decision; keep a deadline → meet a deadline).", "examples": [{"en": "Once approved by legal counsel, the partnership agreement will be signed.", "vi": "Một khi được bộ phận pháp chế phê duyệt, thỏa thuận đối tác sẽ được ký."}, {"en": "All contractors must comply with the updated workplace safety standards.", "vi": "Tất cả nhà thầu phải tuân thủ các tiêu chuẩn an toàn lao động cập nhật."}], "miniQuiz": {"q": "Once _____ by the quality inspector, the batch is cleared for export.", "opts": ["certify", "certifying", "certified", "certification"], "ans": 2, "exp": "Tỉnh lược bị động ''Once (it is) certified'' → chọn quá khứ phân từ ''certified''."}}', 116, 'DaXuatBan'
+FROM KHOA_HOC WHERE CapDo = 'B2' ORDER BY MaKH LIMIT 1
 ON CONFLICT (MaKH, ThuTu) DO UPDATE SET
   TieuDe = EXCLUDED.TieuDe,
   NoiDung = EXCLUDED.NoiDung,
   TrangThai = 'DaXuatBan';
 
--- 2. Insert 4 CEFR TOEIC Assessments + 48 MCQs + 192 Options (idempotent)
-DO $$
-DECLARE
-    v_qtv INT;
-    v_bkt INT;
-    v_ch  INT;
-BEGIN
-    SELECT MaND INTO v_qtv FROM QUAN_TRI_NOI_DUNG LIMIT 1;
-    -- Level A1 Exam
-    SELECT MaBKT INTO v_bkt FROM BAI_KIEM_TRA WHERE TieuDe = 'Đề TOEIC Part 5 — Nền tảng Ngữ pháp A1 (12 câu)' LIMIT 1;
-    IF v_bkt IS NULL THEN
-        INSERT INTO BAI_KIEM_TRA (MaNN, MaQTV, TieuDe, CapDo, LoaiKiemTra, ThoiGianPhut, TrangThai) VALUES ('en', v_qtv, 'Đề TOEIC Part 5 — Nền tảng Ngữ pháp A1 (12 câu)', 'A1', 'DayDu', 10, 'DaXuatBan') RETURNING MaBKT INTO v_bkt;
-    END IF;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'The reception desk _____ at 8:00 AM from Monday to Friday.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A1', 'The reception desk _____ at 8:00 AM from Monday to Friday.', 'Chủ ngữ số ít ''The reception desk'' + lịch cố định -> Hiện tại đơn ''opens''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'open', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'opens', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'opening', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'opened', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 1) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Ms. Lan is _____ an email to the client right now.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A1', 'Ms. Lan is _____ an email to the client right now.', 'Có ''right now'' và ''is'' -> Hiện tại tiếp diễn ''writing''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'write', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'writes', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'writing', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'written', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 2) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'We need to buy new office _____ for the conference room.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A1', 'We need to buy new office _____ for the conference room.', '''furniture'' là danh từ không đếm được -> không thêm -s hoặc a/many.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'furniture', TRUE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'furnitures', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'a furniture', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'many furniture', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 3) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Please bring _____ employee badge to the security gate.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A1', 'Please bring _____ employee badge to the security gate.', 'Trước danh từ ''employee badge'' cần tính từ sở hữu ''your''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'you', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'your', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'yours', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'yourself', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 4) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'The training workshop starts _____ 2:30 PM in Room 402.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A1', 'The training workshop starts _____ 2:30 PM in Room 402.', 'Trước giờ cụ thể luôn dùng giới từ ''at''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'in', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'on', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'at', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'by', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 5) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'All visitors must _____ at the front desk upon arrival.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A1', 'All visitors must _____ at the front desk upon arrival.', 'Sau động từ khuyết thiếu ''must'' dùng động từ nguyên mẫu ''register''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'register', TRUE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'registers', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'registering', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'to register', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 6) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Our new warehouse is located _____ the industrial park.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A1', 'Our new warehouse is located _____ the industrial park.', 'Bên trong một khu vực rộng (industrial park) -> dùng ''in''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'on', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'at', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'in', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'to', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 7) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'There _____ twelve computers in the training lab.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A1', 'There _____ twelve computers in the training lab.', 'Danh từ số nhiều ''twelve computers'' -> dùng ''are''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'is', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'are', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'was', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'be', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 8) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Mr. Park _____ to Singapore for a conference last week.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A1', 'Mr. Park _____ to Singapore for a conference last week.', 'Mốc quá khứ ''last week'' -> Quá khứ đơn ''flew''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'fly', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'flies', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'flew', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'flying', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 9) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Could you give _____ a copy of the quarterly report?' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A1', 'Could you give _____ a copy of the quarterly report?', 'Sau động từ ''give'' cần đại từ tân ngữ ''me''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'I', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'my', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'me', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'mine', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 10) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'The store is closed _____ Sundays.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A1', 'The store is closed _____ Sundays.', 'Trước thứ trong tuần luôn dùng ''on''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'in', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'at', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'on', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'for', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 11) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'She _____ her own business five years ago.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A1', 'She _____ her own business five years ago.', 'Có ''five years ago'' -> chia Quá khứ đơn ''started''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'start', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'starts', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'started', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'starting', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 12) ON CONFLICT DO NOTHING;
-    -- Level A2 Exam
-    SELECT MaBKT INTO v_bkt FROM BAI_KIEM_TRA WHERE TieuDe = 'Đề TOEIC Part 5 — Thì & Từ loại công sở A2 (12 câu)' LIMIT 1;
-    IF v_bkt IS NULL THEN
-        INSERT INTO BAI_KIEM_TRA (MaNN, MaQTV, TieuDe, CapDo, LoaiKiemTra, ThoiGianPhut, TrangThai) VALUES ('en', v_qtv, 'Đề TOEIC Part 5 — Thì & Từ loại công sở A2 (12 câu)', 'A2', 'DayDu', 10, 'DaXuatBan') RETURNING MaBKT INTO v_bkt;
-    END IF;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Our company _____ over 200 engineers since it opened in 2020.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A2', 'Our company _____ over 200 engineers since it opened in 2020.', 'Có ''since 2020'' -> dùng Hiện tại hoàn thành ''has hired''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'hired', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'hires', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'has hired', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'is hiring', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 1) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'The new laptop model is much _____ than the previous version.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A2', 'The new laptop model is much _____ than the previous version.', 'Tính từ ngắn 1 âm tiết + ''than'' -> so sánh hơn ''lighter''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'light', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'lighter', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'lightest', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'more light', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 2) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'We are considering _____ our customer support hours.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A2', 'We are considering _____ our customer support hours.', 'Động từ ''consider'' luôn đi với V-ing -> ''extending''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'extend', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'to extend', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'extending', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'extended', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 3) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'The marketing team prepared a very _____ presentation.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A2', 'The marketing team prepared a very _____ presentation.', 'Trước danh từ ''presentation'' cần tính từ ''impressive''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'impress', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'impression', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'impressive', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'impressively', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 4) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Customers can choose _____ express delivery or standard shipping.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A2', 'Customers can choose _____ express delivery or standard shipping.', 'Cặp liên từ tương quan ''either ... or''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'both', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'either', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'neither', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'not only', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 5) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'The number of international clients _____ increased this year.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A2', 'The number of international clients _____ increased this year.', 'Cụm ''The number of + N số nhiều'' luôn chia động từ số ít ''has''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'have', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'has', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'are', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'were', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 6) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Please check the invoice _____ before approving the payment.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A2', 'Please check the invoice _____ before approving the payment.', 'Bổ nghĩa cho động từ ''check'' cần trạng từ ''carefully''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'care', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'careful', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'carefully', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'carefulness', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 7) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'The director decided _____ the product launch until October.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A2', 'The director decided _____ the product launch until October.', 'Động từ ''decide'' đi với ''to-V'' -> ''to postpone''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'postpone', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'to postpone', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'postponing', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'postponed', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 8) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'This hotel offers the _____ conference facilities in the city.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A2', 'This hotel offers the _____ conference facilities in the city.', 'Có ''the'' và phạm vi ''in the city'' -> so sánh nhất ''best''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'good', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'better', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'best', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'most good', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 9) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'We look forward to _____ your feedback on the draft.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A2', 'We look forward to _____ your feedback on the draft.', 'Sau ''look forward to'' dùng V-ing -> ''receiving''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'receive', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'receiving', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'received', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'reception', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 10) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Each of the applicants _____ required to take a short test.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A2', 'Each of the applicants _____ required to take a short test.', 'Chủ ngữ ''Each of + N số nhiều'' chia động từ số ít ''is''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'are', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'is', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'were', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'have', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 11) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Neither the CEO nor the vice presidents _____ attending the dinner.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'A2', 'Neither the CEO nor the vice presidents _____ attending the dinner.', 'Với ''neither...nor'', động từ chia theo chủ ngữ gần nhất ''vice presidents'' (số nhiều) -> ''are''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'is', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'are', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'was', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'has been', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 12) ON CONFLICT DO NOTHING;
-    -- Level B1 Exam
-    SELECT MaBKT INTO v_bkt FROM BAI_KIEM_TRA WHERE TieuDe = 'Đề TOEIC Part 5–6 — Bị động, Điều kiện & Mệnh đề B1 (12 câu)' LIMIT 1;
-    IF v_bkt IS NULL THEN
-        INSERT INTO BAI_KIEM_TRA (MaNN, MaQTV, TieuDe, CapDo, LoaiKiemTra, ThoiGianPhut, TrangThai) VALUES ('en', v_qtv, 'Đề TOEIC Part 5–6 — Bị động, Điều kiện & Mệnh đề B1 (12 câu)', 'B1', 'DayDu', 12, 'DaXuatBan') RETURNING MaBKT INTO v_bkt;
-    END IF;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'All travel expenses will _____ within ten working days.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B1', 'All travel expenses will _____ within ten working days.', 'Chủ ngữ ''expenses'' (vật) -> câu bị động ''will be reimbursed''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'reimburse', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'be reimbursed', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'reimbursing', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'have reimbursed', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 1) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'If the shipment _____ on time, we will notify the warehouse.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B1', 'If the shipment _____ on time, we will notify the warehouse.', 'Điều kiện loại 1: mệnh đề If chia Hiện tại đơn ''arrives''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'arrive', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'arrives', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'arrived', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'will arrive', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 2) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'The engineer _____ designed this sensor won a national award.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B1', 'The engineer _____ designed this sensor won a national award.', 'Đại từ quan hệ làm chủ ngữ chỉ người -> ''who''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'which', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'whom', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'who', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'whose', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 3) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = '_____ the budget cuts, the R&D lab completed the prototype.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B1', '_____ the budget cuts, the R&D lab completed the prototype.', 'Theo sau là cụm danh từ ''the budget cuts'' -> dùng giới từ ''Despite''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Although', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Even though', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Despite', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Because', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 4) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Please review the _____ schedule before booking your flight.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B1', 'Please review the _____ schedule before booking your flight.', 'Lịch trình được đính kèm (bị động) -> dùng quá khứ phân từ ''attached''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'attach', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'attaching', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'attached', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'attachment', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 5) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'By the time the CEO arrived, the board _____ the resolution.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B1', 'By the time the CEO arrived, the board _____ the resolution.', 'Xảy ra trước một hành động quá khứ khác -> Quá khứ hoàn thành ''had signed''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'signed', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'has signed', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'had signed', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'will sign', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 6) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'The conference was postponed _____ severe weather conditions.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B1', 'The conference was postponed _____ severe weather conditions.', 'Trước cụm danh từ ''severe weather conditions'' -> dùng ''due to''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'because', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'since', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'due to', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'although', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 7) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'We are hiring a specialist _____ background includes cloud security.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B1', 'We are hiring a specialist _____ background includes cloud security.', 'Chỉ sở hữu trước danh từ ''background'' -> ''whose''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'who', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'whom', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'whose', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'which', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 8) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'By next quarter, the company _____ three new retail stores.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B1', 'By next quarter, the company _____ three new retail stores.', 'Có mốc hoàn tất tương lai ''By next quarter'' -> Tương lai hoàn thành ''will have opened''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'opens', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'opened', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'will have opened', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'is opening', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 9) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'If we had checked the figures earlier, we _____ the error.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B1', 'If we had checked the figures earlier, we _____ the error.', 'Điều kiện loại 3 -> mệnh đề chính dùng ''would have caught''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'would catch', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'would have caught', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'caught', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'will catch', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 10) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Customers were very _____ with the speed of the repair service.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B1', 'Customers were very _____ with the speed of the repair service.', 'Diễn tả cảm xúc của khách hàng (người) -> tính từ đuôi -ed ''satisfied''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'satisfy', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'satisfying', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'satisfied', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'satisfaction', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 11) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'The proposal, _____ was drafted in March, needs minor edits.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B1', 'The proposal, _____ was drafted in March, needs minor edits.', 'Mệnh đề quan hệ không xác định (sau dấu phẩy) chỉ vật -> bắt buộc dùng ''which''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'that', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'which', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'what', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'who', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 12) ON CONFLICT DO NOTHING;
-    -- Level B2 Exam
-    SELECT MaBKT INTO v_bkt FROM BAI_KIEM_TRA WHERE TieuDe = 'Đề TOEIC Part 5–6 — Đảo ngữ, Giả định & Liên từ B2 (12 câu)' LIMIT 1;
-    IF v_bkt IS NULL THEN
-        INSERT INTO BAI_KIEM_TRA (MaNN, MaQTV, TieuDe, CapDo, LoaiKiemTra, ThoiGianPhut, TrangThai) VALUES ('en', v_qtv, 'Đề TOEIC Part 5–6 — Đảo ngữ, Giả định & Liên từ B2 (12 câu)', 'B2', 'DayDu', 15, 'DaXuatBan') RETURNING MaBKT INTO v_bkt;
-    END IF;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = '_____ you need any clarification regarding the contract, please email us.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B2', '_____ you need any clarification regarding the contract, please email us.', 'Đảo ngữ điều kiện loại 1 với động từ nguyên mẫu ''need'' -> ''Should''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Should', TRUE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Had', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Were', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Unless', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 1) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'The auditor insisted that the financial statement _____ revised today.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B2', 'The auditor insisted that the financial statement _____ revised today.', 'Thức giả định ''insisted that + S + (should) be + V3'' -> ''be''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'is', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'was', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'be', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'being', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 2) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Orders _____ before 3:00 PM qualify for same-day dispatch.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B2', 'Orders _____ before 3:00 PM qualify for same-day dispatch.', 'Rút gọn mệnh đề quan hệ bị động ''which are placed'' -> ''placed''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'place', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'placing', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'placed', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'to place', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 3) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Not only _____ the deadline, but the team also stayed under budget.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B2', 'Not only _____ the deadline, but the team also stayed under budget.', 'Đảo ngữ sau ''Not only'' ở quá khứ -> ''did they meet''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'they met', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'did they meet', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'met they', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'have they meet', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 4) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Shipping costs rose sharply; _____, our profit margin remained stable.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B2', 'Shipping costs rose sharply; _____, our profit margin remained stable.', 'Trạng từ liên kết đứng sau dấu chấm phẩy chỉ sự tương phản -> ''nevertheless''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'although', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'despite', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'nevertheless', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'because', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 5) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'The board has not decided _____ to acquire the regional distributor.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B2', 'The board has not decided _____ to acquire the regional distributor.', 'Trước ''to-V'' chỉ sự phân vân -> dùng ''whether''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'if', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'that', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'whether', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'what', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 6) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = '_____ the firm invested in automation earlier, costs would be lower now.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B2', '_____ the firm invested in automation earlier, costs would be lower now.', 'Đảo ngữ điều kiện hỗn hợp (loại 3 + loại 2): ''Had + S + V3''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Should', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Had', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Were', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Did', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 7) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'It is essential that every applicant _____ two letters of reference.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B2', 'It is essential that every applicant _____ two letters of reference.', 'Thức giả định ''It is essential that + S + V0'' -> ''submit''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'submits', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'submit', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'submitted', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'submitting', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 8) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = '_____ the market survey, the directors approved the new product line.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B2', '_____ the market survey, the directors approved the new product line.', 'Rút gọn mệnh đề phân từ hoàn thành chủ động (xảy ra trước hành động chính) -> ''Having reviewed''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Having reviewed', TRUE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Reviewed', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'Reviewing of', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'To review', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 9) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Seldom _____ such a rapid turnaround in quarterly earnings.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B2', 'Seldom _____ such a rapid turnaround in quarterly earnings.', 'Đảo ngữ với trạng từ phủ định ''Seldom'' -> ''have analysts witnessed''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'analysts witness', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'have analysts witnessed', TRUE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'analysts have witnessed', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'did analysts witnessed', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 10) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'Please forward any billing inquiries to _____ manages corporate accounts.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B2', 'Please forward any billing inquiries to _____ manages corporate accounts.', 'Mệnh đề danh ngữ sau giới từ ''to'' đóng vai trò chủ ngữ của ''manages'' -> ''whoever''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'who', FALSE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'whom', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'whoever', TRUE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'whichever', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 11) ON CONFLICT DO NOTHING;
-    SELECT MaCH INTO v_ch FROM CAU_HOI WHERE NoiDungCH = 'The merger was approved; _____, both companies will unify their IT systems.' LIMIT 1;
-    IF v_ch IS NULL THEN
-        INSERT INTO CAU_HOI (MaNN, MaQTV, CapDo, NoiDungCH, GiaiThich) VALUES ('en', v_qtv, 'B2', 'The merger was approved; _____, both companies will unify their IT systems.', 'Trạng từ liên kết chỉ hệ quả đứng sau dấu chấm phẩy -> ''consequently''.') RETURNING MaCH INTO v_ch;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'consequently', TRUE, 1) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'even though', FALSE, 2) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'whereas', FALSE, 3) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-        INSERT INTO PHUONG_AN (MaCH, NoiDungPA, LaDapAnDung, ThuTu) VALUES (v_ch, 'in spite of', FALSE, 4) ON CONFLICT (MaCH, ThuTu) DO NOTHING;
-    END IF;
-    INSERT INTO BAI_KIEM_TRA_CAU_HOI (MaBKT, MaCH, ThuTu) VALUES (v_bkt, v_ch, 12) ON CONFLICT DO NOTHING;
-END $$;
+-- 2. Ensure 10 TOEIC Assessments exist in BAI_KIEM_TRA (idempotent)
+INSERT INTO BAI_KIEM_TRA (MaNN, MaQTV, TieuDe, CapDo, LoaiKiemTra, ThoiGianPhut, TrangThai)
+SELECT 'en', q.MaND, 'Đề TOEIC Part 5 — Nền tảng Ngữ pháp A1 (15 câu)', 'A1', 'DayDu', 12, 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q
+WHERE NOT EXISTS (SELECT 1 FROM BAI_KIEM_TRA b WHERE b.TieuDe = 'Đề TOEIC Part 5 — Nền tảng Ngữ pháp A1 (15 câu)')
+LIMIT 1;
+INSERT INTO BAI_KIEM_TRA (MaNN, MaQTV, TieuDe, CapDo, LoaiKiemTra, ThoiGianPhut, TrangThai)
+SELECT 'en', q.MaND, 'Đề TOEIC Part 5 — Thì & Từ loại công sở A2 (15 câu)', 'A2', 'DayDu', 12, 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q
+WHERE NOT EXISTS (SELECT 1 FROM BAI_KIEM_TRA b WHERE b.TieuDe = 'Đề TOEIC Part 5 — Thì & Từ loại công sở A2 (15 câu)')
+LIMIT 1;
+INSERT INTO BAI_KIEM_TRA (MaNN, MaQTV, TieuDe, CapDo, LoaiKiemTra, ThoiGianPhut, TrangThai)
+SELECT 'en', q.MaND, 'Đề TOEIC Part 5–6 — Bị động, Điều kiện & Mệnh đề B1 (15 câu)', 'B1', 'DayDu', 15, 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q
+WHERE NOT EXISTS (SELECT 1 FROM BAI_KIEM_TRA b WHERE b.TieuDe = 'Đề TOEIC Part 5–6 — Bị động, Điều kiện & Mệnh đề B1 (15 câu)')
+LIMIT 1;
+INSERT INTO BAI_KIEM_TRA (MaNN, MaQTV, TieuDe, CapDo, LoaiKiemTra, ThoiGianPhut, TrangThai)
+SELECT 'en', q.MaND, 'Đề TOEIC Part 5–6 — Đảo ngữ, Giả định & Liên từ B2 (15 câu)', 'B2', 'DayDu', 15, 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q
+WHERE NOT EXISTS (SELECT 1 FROM BAI_KIEM_TRA b WHERE b.TieuDe = 'Đề TOEIC Part 5–6 — Đảo ngữ, Giả định & Liên từ B2 (15 câu)')
+LIMIT 1;
+INSERT INTO BAI_KIEM_TRA (MaNN, MaQTV, TieuDe, CapDo, LoaiKiemTra, ThoiGianPhut, TrangThai)
+SELECT 'en', q.MaND, 'Chuyên đề TOEIC Part 5 · Từ loại (Word Families — 20 câu)', 'A2', 'DayDu', 15, 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q
+WHERE NOT EXISTS (SELECT 1 FROM BAI_KIEM_TRA b WHERE b.TieuDe = 'Chuyên đề TOEIC Part 5 · Từ loại (Word Families — 20 câu)')
+LIMIT 1;
+INSERT INTO BAI_KIEM_TRA (MaNN, MaQTV, TieuDe, CapDo, LoaiKiemTra, ThoiGianPhut, TrangThai)
+SELECT 'en', q.MaND, 'Chuyên đề TOEIC Part 5 · Chia Thì & Động từ (20 câu)', 'A2', 'DayDu', 15, 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q
+WHERE NOT EXISTS (SELECT 1 FROM BAI_KIEM_TRA b WHERE b.TieuDe = 'Chuyên đề TOEIC Part 5 · Chia Thì & Động từ (20 câu)')
+LIMIT 1;
+INSERT INTO BAI_KIEM_TRA (MaNN, MaQTV, TieuDe, CapDo, LoaiKiemTra, ThoiGianPhut, TrangThai)
+SELECT 'en', q.MaND, 'Chuyên đề TOEIC Part 5 · Giới từ Công sở (20 câu)', 'B1', 'DayDu', 15, 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q
+WHERE NOT EXISTS (SELECT 1 FROM BAI_KIEM_TRA b WHERE b.TieuDe = 'Chuyên đề TOEIC Part 5 · Giới từ Công sở (20 câu)')
+LIMIT 1;
+INSERT INTO BAI_KIEM_TRA (MaNN, MaQTV, TieuDe, CapDo, LoaiKiemTra, ThoiGianPhut, TrangThai)
+SELECT 'en', q.MaND, 'Chuyên đề TOEIC Part 5 · Liên từ & Mệnh đề (20 câu)', 'B1', 'DayDu', 15, 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q
+WHERE NOT EXISTS (SELECT 1 FROM BAI_KIEM_TRA b WHERE b.TieuDe = 'Chuyên đề TOEIC Part 5 · Liên từ & Mệnh đề (20 câu)')
+LIMIT 1;
+INSERT INTO BAI_KIEM_TRA (MaNN, MaQTV, TieuDe, CapDo, LoaiKiemTra, ThoiGianPhut, TrangThai)
+SELECT 'en', q.MaND, 'Chuyên đề TOEIC Part 5 · Bị động & Mệnh đề quan hệ (20 câu)', 'B1', 'DayDu', 15, 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q
+WHERE NOT EXISTS (SELECT 1 FROM BAI_KIEM_TRA b WHERE b.TieuDe = 'Chuyên đề TOEIC Part 5 · Bị động & Mệnh đề quan hệ (20 câu)')
+LIMIT 1;
+INSERT INTO BAI_KIEM_TRA (MaNN, MaQTV, TieuDe, CapDo, LoaiKiemTra, ThoiGianPhut, TrangThai)
+SELECT 'en', q.MaND, 'Chuyên đề TOEIC Part 5 · Đại từ & So sánh (20 câu)', 'A2', 'DayDu', 15, 'DaXuatBan'
+FROM QUAN_TRI_NOI_DUNG q
+WHERE NOT EXISTS (SELECT 1 FROM BAI_KIEM_TRA b WHERE b.TieuDe = 'Chuyên đề TOEIC Part 5 · Đại từ & So sánh (20 câu)')
+LIMIT 1;
 
 COMMIT;

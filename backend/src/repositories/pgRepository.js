@@ -436,7 +436,7 @@ export const pgRepository = {
     return { totals, byLevel: rows };
   },
 
-  async listGrammarLessons({ level = 'ALL', q = '', learnerEmail = 'minhanh@gmail.com' } = {}) {
+  async listGrammarLessons({ level = 'ALL', category = 'ALL', q = '', learnerEmail = 'minhanh@gmail.com' } = {}) {
     const learner = await this.getLearnerAccount(learnerEmail);
     const maND = learner ? learner.mand : 0;
 
@@ -466,7 +466,7 @@ export const pgRepository = {
       params
     );
 
-    const items = rows.map((r) => {
+    const allItems = rows.map((r) => {
       let parsed = null;
       try {
         parsed = JSON.parse(r.raw_content);
@@ -478,6 +478,8 @@ export const pgRepository = {
         level: r.level,
         course_title: r.course_title,
         title: r.title,
+        category: parsed?.category || 'Chuyên đề chung',
+        grammar_key: parsed?.grammarKey || 'verb_tense',
         sort_order: r.sort_order,
         audio_url: r.audio_url,
         image_url: r.image_url,
@@ -486,7 +488,147 @@ export const pgRepository = {
       };
     });
 
-    return { items, total: items.length };
+    // Preserve natural curriculum order of categories
+    const categories = [];
+    for (const it of allItems) {
+      if (!categories.includes(it.category)) categories.push(it.category);
+    }
+
+    const items =
+      category && category !== 'ALL'
+        ? allItems.filter((it) => it.category.toLowerCase() === category.toLowerCase())
+        : allItems;
+
+    return { items, total: items.length, totalInLevel: allItems.length, categories };
+  },
+
+  async getGrammarPracticeQuestions(maBH, limit = 8) {
+    const safeLimit = Math.min(20, Math.max(3, Number(limit) || 8));
+    const { rows: lessonRows } = await pool.query(
+      `SELECT b.MaBH AS id, k.CapDo AS level, b.TieuDe AS title, b.NoiDung AS raw_content
+       FROM BAI_HOC b JOIN KHOA_HOC k ON k.MaKH = b.MaKH
+       WHERE b.MaBH = $1 AND b.LoaiKyNang = 'NguPhap'`,
+      [Number(maBH)]
+    );
+    if (!lessonRows.length) throw Object.assign(new Error('Không tìm thấy bài ngữ pháp.'), { status: 404 });
+
+    let gkey = '';
+    try {
+      gkey = JSON.parse(lessonRows[0].raw_content)?.grammarKey || '';
+    } catch {
+      gkey = '';
+    }
+    const level = lessonRows[0].level;
+
+    // Map grammarKey to matching thematic exam title keyword to prioritize topic-exact Part 5 questions
+    const KEY_EXAM_HINT = {
+      word_form: '%Word Families%',
+      verb_tense: '%Chia Thì%',
+      preposition: '%Giới từ%',
+      conjunction: '%Liên từ%',
+      passive_voice: '%Bị động%',
+      relative_clause: '%Bị động%',
+      pronoun: '%Đại từ%',
+      comparison: '%Đại từ%',
+      quantifier: '%Đại từ%',
+    };
+    const examPattern = KEY_EXAM_HINT[gkey] || null;
+
+    let qRows = [];
+    if (examPattern) {
+      const res = await pool.query(
+        `SELECT ch.MaCH AS id, ch.CapDo AS level, ch.NoiDungCH AS stem, ch.GiaiThich AS explanation,
+                json_agg(
+                  json_build_object('id', pa.MaPA, 'order', pa.ThuTu, 'text', pa.NoiDungPA, 'is_correct', pa.LaDapAnDung)
+                  ORDER BY pa.ThuTu
+                ) AS options
+         FROM BAI_KIEM_TRA bkt
+         JOIN BAI_KIEM_TRA_CAU_HOI bc ON bc.MaBKT = bkt.MaBKT
+         JOIN CAU_HOI ch ON ch.MaCH = bc.MaCH
+         JOIN PHUONG_AN pa ON pa.MaCH = ch.MaCH
+         WHERE bkt.TieuDe ILIKE $1
+         GROUP BY ch.MaCH, bc.ThuTu
+         ORDER BY (CASE WHEN ch.CapDo = $2 THEN 0 ELSE 1 END), bc.ThuTu
+         LIMIT $3`,
+        [examPattern, level, safeLimit]
+      );
+      qRows = res.rows;
+    }
+
+    if (qRows.length < safeLimit) {
+      const existingIds = qRows.map((x) => x.id);
+      const res = await pool.query(
+        `SELECT ch.MaCH AS id, ch.CapDo AS level, ch.NoiDungCH AS stem, ch.GiaiThich AS explanation,
+                json_agg(
+                  json_build_object('id', pa.MaPA, 'order', pa.ThuTu, 'text', pa.NoiDungPA, 'is_correct', pa.LaDapAnDung)
+                  ORDER BY pa.ThuTu
+                ) AS options
+         FROM CAU_HOI ch
+         JOIN PHUONG_AN pa ON pa.MaCH = ch.MaCH
+         WHERE ch.CapDo = $1 AND NOT (ch.MaCH = ANY($2::int[]))
+         GROUP BY ch.MaCH
+         ORDER BY ch.MaCH
+         LIMIT $3`,
+        [level, existingIds, safeLimit - qRows.length]
+      );
+      qRows = [...qRows, ...res.rows];
+    }
+
+    return {
+      lesson_id: lessonRows[0].id,
+      level,
+      grammar_key: gkey,
+      items: qRows,
+    };
+  },
+
+  async listPgQuestions({ level = 'ALL', q = '', page = 1, limit = 20 } = {}) {
+    const safeLimit = Math.min(50, Math.max(5, Number(limit) || 20));
+    const safePage = Math.max(1, Number(page) || 1);
+    const offset = (safePage - 1) * safeLimit;
+
+    const where = ['1=1'];
+    const params = [];
+    if (level && level !== 'ALL') {
+      params.push(level.toUpperCase());
+      where.push(`ch.CapDo = $${params.length}`);
+    }
+    if (q && q.trim()) {
+      params.push(`%${q.trim()}%`);
+      where.push(`(ch.NoiDungCH ILIKE $${params.length} OR COALESCE(ch.GiaiThich, '') ILIKE $${params.length})`);
+    }
+    const whereSql = where.join(' AND ');
+
+    const countRes = await pool.query(`SELECT COUNT(*)::int AS total FROM CAU_HOI ch WHERE ${whereSql}`, params);
+    const total = countRes.rows[0]?.total || 0;
+
+    params.push(safeLimit, offset);
+    const { rows } = await pool.query(
+      `SELECT ch.MaCH AS id, ch.CapDo AS level, ch.NoiDungCH AS stem,
+              COALESCE(ch.GiaiThich, '') AS explanation,
+              ch.AudioURL AS audio_url, ch.HinhAnhURL AS image_url,
+              json_agg(
+                json_build_object('id', pa.MaPA, 'order', pa.ThuTu, 'text', pa.NoiDungPA, 'is_correct', pa.LaDapAnDung)
+                ORDER BY pa.ThuTu
+              ) AS options
+       FROM CAU_HOI ch
+       JOIN PHUONG_AN pa ON pa.MaCH = ch.MaCH
+       WHERE ${whereSql}
+       GROUP BY ch.MaCH
+       ORDER BY ch.MaCH
+       LIMIT $${params.length - 1} OFFSET $${params.length}`,
+      params
+    );
+
+    return {
+      items: rows,
+      pagination: {
+        page: safePage,
+        limit: safeLimit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / safeLimit)),
+      },
+    };
   },
 
   async toggleGrammarComplete(maBH, learnerEmail = 'minhanh@gmail.com') {

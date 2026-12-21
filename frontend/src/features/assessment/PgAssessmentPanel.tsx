@@ -48,6 +48,25 @@ export function PgAssessmentPanel() {
   const [tests, setTests] = useState<PgTestItem[]>([]);
   const [history, setHistory] = useState<PgHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [panelTab, setPanelTab] = useState<'exams' | 'bank'>('exams');
+
+  // Paginated Part 5 Question Bank state (2,258+ questions)
+  const [bankLevel, setBankLevel] = useState('ALL');
+  const [bankSearch, setBankSearch] = useState('');
+  const [bankPage, setBankPage] = useState(1);
+  const [bankTotal, setBankTotal] = useState(0);
+  const [bankTotalPages, setBankTotalPages] = useState(1);
+  const [bankItems, setBankItems] = useState<
+    Array<{
+      id: number;
+      level: string;
+      stem: string;
+      explanation: string;
+      options: Array<{ id: number; order: number; text: string; is_correct: boolean }>;
+    }>
+  >([]);
+  const [bankAnswers, setBankAnswers] = useState<Record<number, number>>({});
+  const [bankLoading, setBankLoading] = useState(false);
 
   const [activeTest, setActiveTest] = useState<{
     id: number;
@@ -90,6 +109,23 @@ export function PgAssessmentPanel() {
   useEffect(() => {
     loadList();
   }, []);
+
+  useEffect(() => {
+    if (panelTab !== 'bank') return;
+    const t = setTimeout(() => {
+      setBankLoading(true);
+      linguagoApi
+        .listPgQuestions({ level: bankLevel, q: bankSearch.trim(), page: bankPage, limit: 15 })
+        .then((res) => {
+          setBankItems(res.items);
+          setBankTotal(res.pagination.total);
+          setBankTotalPages(res.pagination.totalPages);
+        })
+        .catch(() => showToast('Không thể tải ngân hàng câu hỏi Part 5.'))
+        .finally(() => setBankLoading(false));
+    }, 200);
+    return () => clearTimeout(t);
+  }, [panelTab, bankLevel, bankSearch, bankPage]);
 
   const startPgTest = async (testId: number) => {
     try {
@@ -214,16 +250,136 @@ export function PgAssessmentPanel() {
 
   return (
     <section className="col" style={{ gap: 14 }}>
-      <div className="row between wrap" style={{ gap: 8 }}>
+      <div className="row between wrap" style={{ gap: 10 }}>
         <div>
-          <div className="sec-heading">Ngân hàng Đề thi TOEIC Part 5–6 (PostgreSQL · {tests.length} đề)</div>
+          <div className="sec-heading">Ngân hàng Đề thi &amp; Câu hỏi TOEIC Part 5 (PostgreSQL)</div>
           <div className="muted" style={{ fontSize: '0.84rem' }}>
-            Chấm điểm thang 10 (`BR-02`) và lưu lịch sử thực tế vào bảng LUOT_LAM_BAI &amp; CHI_TIET_TRA_LOI.
+            Chấm điểm thang 10 (`BR-02`) lưu vào `LUOT_LAM_BAI` hoặc luyện nhanh phân trang trong hơn 2.250 câu Part 5.
           </div>
+        </div>
+        <div className="tabs" style={{ border: 0, padding: 0 }}>
+          <button
+            type="button"
+            className={`tab-btn ${panelTab === 'exams' ? 'active' : ''}`}
+            onClick={() => setPanelTab('exams')}
+          >
+            Bộ đề thi ({tests.length} đề)
+          </button>
+          <button
+            type="button"
+            className={`tab-btn ${panelTab === 'bank' ? 'active' : ''}`}
+            onClick={() => setPanelTab('bank')}
+          >
+            Kho Part 5 phân trang ({bankTotal ? bankTotal.toLocaleString('vi-VN') : '2.258'} câu)
+          </button>
         </div>
       </div>
 
-      {loading ? (
+      {panelTab === 'bank' ? (
+        <div className="col" style={{ gap: 12 }}>
+          <div className="card row between wrap" style={{ gap: 10, padding: '12px 16px' }}>
+            <div className="row wrap" style={{ gap: 8 }}>
+              <input
+                className="input"
+                style={{ width: 280 }}
+                value={bankSearch}
+                onChange={(e) => {
+                  setBankSearch(e.target.value);
+                  setBankPage(1);
+                }}
+                placeholder="Tìm câu hỏi TOEIC Part 5..."
+              />
+              <div className="pill-group">
+                {['ALL', 'A1', 'A2', 'B1', 'B2'].map((lv) => (
+                  <button
+                    key={lv}
+                    type="button"
+                    className={`pill-opt ${bankLevel === lv ? 'active' : ''}`}
+                    onClick={() => {
+                      setBankLevel(lv);
+                      setBankPage(1);
+                    }}
+                  >
+                    {lv === 'ALL' ? 'Mọi cấp' : lv}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="row" style={{ gap: 8 }}>
+              <span className="muted" style={{ fontSize: '0.84rem' }}>
+                Trang {bankPage}/{bankTotalPages} · {bankTotal.toLocaleString('vi-VN')} câu
+              </span>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={bankPage <= 1}
+                onClick={() => setBankPage((p) => p - 1)}
+              >
+                ← Trước
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={bankPage >= bankTotalPages}
+                onClick={() => setBankPage((p) => p + 1)}
+              >
+                Sau →
+              </button>
+            </div>
+          </div>
+
+          {bankLoading ? (
+            <div className="card muted" style={{ textAlign: 'center', padding: 24 }}>
+              Đang tải câu hỏi TOEIC Part 5 từ PostgreSQL...
+            </div>
+          ) : (
+            <div className="col" style={{ gap: 10 }}>
+              {bankItems.map((q, idx) => {
+                const picked = bankAnswers[q.id];
+                const answered = picked !== undefined;
+                const correctOpt = q.options.find((o) => o.is_correct);
+                return (
+                  <div key={q.id} className="card col" style={{ gap: 10, padding: 14 }}>
+                    <div className="row between" style={{ gap: 8 }}>
+                      <strong style={{ fontSize: '0.94rem' }}>
+                        #{(bankPage - 1) * 15 + idx + 1}. {q.stem}
+                      </strong>
+                      <span className="badge primary">{q.level}</span>
+                    </div>
+                    <div className="grid-2" style={{ gap: 8 }}>
+                      {q.options.map((opt) => {
+                        let cls = 'opt-btn';
+                        if (answered) {
+                          if (opt.is_correct) cls += ' correct';
+                          else if (picked === opt.id) cls += ' wrong';
+                        }
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            className={cls}
+                            onClick={() => {
+                              if (!answered) setBankAnswers((prev) => ({ ...prev, [q.id]: opt.id }));
+                            }}
+                          >
+                            <strong>{String.fromCharCode(64 + opt.order)}.</strong> {opt.text}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {answered && (
+                      <div className="muted" style={{ fontSize: '0.84rem' }}>
+                        <strong>{picked === correctOpt?.id ? '✓ Chính xác! ' : `✗ Đáp án đúng (${correctOpt?.text}): `}</strong>
+                        {q.explanation}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ) : loading ? (
         <div className="card muted" style={{ textAlign: 'center', padding: 20 }}>
           Đang tải danh sách đề thi từ PostgreSQL...
         </div>

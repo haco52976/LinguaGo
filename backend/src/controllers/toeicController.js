@@ -87,8 +87,21 @@ export const toeicController = {
 
   async listGrammarLessons(req, res, next) {
     try {
-      const { level, q } = req.query;
-      res.json(await pgRepository.listGrammarLessons({ level, q }));
+      const { level, category, q } = req.query;
+      res.json(await pgRepository.listGrammarLessons({ level, category, q }));
+    } catch (e) { next(e); }
+  },
+
+  async getGrammarPracticeQuestions(req, res, next) {
+    try {
+      res.json(await pgRepository.getGrammarPracticeQuestions(req.params.id, req.query.limit));
+    } catch (e) { next(e); }
+  },
+
+  async listPgQuestions(req, res, next) {
+    try {
+      const { level, q, page, limit } = req.query;
+      res.json(await pgRepository.listPgQuestions({ level, q, page, limit }));
     } catch (e) { next(e); }
   },
 

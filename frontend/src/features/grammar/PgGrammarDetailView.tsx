@@ -19,6 +19,16 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
   const navigate = useNavigate();
 
   const [allLessons, setAllLessons] = useState<PgGrammarLesson[]>([]);
+  const [practiceQs, setPracticeQs] = useState<
+    Array<{
+      id: number;
+      level: string;
+      stem: string;
+      explanation: string | null;
+      options: Array<{ id: number; order: number; text: string; is_correct: boolean }>;
+    }>
+  >([]);
+  const [practiceAnswers, setPracticeAnswers] = useState<Record<number, number>>({});
   const [loading, setLoading] = useState(true);
   const [detailView, setDetailView] = useState<'bento' | 'mindmap'>('bento');
   const [quizChoice, setQuizChoice] = useState<Record<number, number>>({});
@@ -26,10 +36,16 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    linguagoApi
-      .listGrammarLessons({ level: 'ALL' })
-      .then((res) => {
-        if (active) setAllLessons(res.items);
+    setPracticeAnswers({});
+    Promise.all([
+      linguagoApi.listGrammarLessons({ level: 'ALL' }),
+      linguagoApi.getGrammarPracticeQuestions(lessonId, 8).catch(() => ({ items: [] })),
+    ])
+      .then(([res, pRes]) => {
+        if (active) {
+          setAllLessons(res.items);
+          setPracticeQs(pRes.items || []);
+        }
       })
       .catch(() => {
         if (active) showToast('Không thể tải chi tiết bài Ngữ pháp từ PostgreSQL.');
@@ -386,6 +402,71 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
               <strong>Giải thích:</strong> {mq.exp}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Real TOEIC Part 5 Practice Drill from PostgreSQL (8 questions) */}
+      {practiceQs.length > 0 && (
+        <div className="card col" style={{ gap: 14 }}>
+          <div className="row between wrap" style={{ gap: 8 }}>
+            <div>
+              <div className="sec-heading">Luyện tập thực chiến TOEIC Part 5 ({practiceQs.length} câu từ PostgreSQL)</div>
+              <div className="muted" style={{ fontSize: '0.84rem' }}>
+                Chọn đáp án từng câu để chấm ngay &amp; xem giải thích chuẩn.
+              </div>
+            </div>
+            <span className="badge primary">
+              Đã làm {Object.keys(practiceAnswers).length}/{practiceQs.length} câu
+            </span>
+          </div>
+
+          <div className="col" style={{ gap: 12 }}>
+            {practiceQs.map((pq, pIdx) => {
+              const pickedOptId = practiceAnswers[pq.id];
+              const answered = pickedOptId !== undefined;
+              const correctOpt = pq.options.find((o) => o.is_correct);
+              const right = answered && correctOpt?.id === pickedOptId;
+              return (
+                <div key={pq.id} className="card subtle col" style={{ gap: 10, padding: 14 }}>
+                  <div className="row between" style={{ gap: 8 }}>
+                    <strong style={{ fontSize: '0.94rem' }}>
+                      Câu {pIdx + 1}. {pq.stem}
+                    </strong>
+                    <span className="badge neutral">{pq.level}</span>
+                  </div>
+                  <div className="grid-2" style={{ gap: 8 }}>
+                    {pq.options.map((opt) => {
+                      let cls = 'opt-btn';
+                      if (answered) {
+                        if (opt.is_correct) cls += ' correct';
+                        else if (pickedOptId === opt.id) cls += ' wrong';
+                      }
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          className={cls}
+                          onClick={() => {
+                            if (answered) return;
+                            setPracticeAnswers((prev) => ({ ...prev, [pq.id]: opt.id }));
+                            playSfx(opt.is_correct ? 'ok' : 'err', s.settings.soundEffects);
+                          }}
+                        >
+                          <strong>{String.fromCharCode(64 + opt.order)}.</strong> {opt.text}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {answered && (
+                    <div className="muted" style={{ fontSize: '0.84rem' }}>
+                      <strong>{right ? '✓ Chính xác! ' : `✗ Đáp án đúng (${correctOpt?.text}): `}</strong>
+                      {pq.explanation}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 

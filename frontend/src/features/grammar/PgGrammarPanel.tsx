@@ -16,11 +16,16 @@ export interface PgGrammarLesson {
   level: string;
   course_title: string;
   title: string;
+  category?: string;
+  grammar_key?: string;
   sort_order: number;
   audio_url: string | null;
   image_url: string | null;
   completed: boolean;
   content: {
+    category?: string;
+    grammarKey?: string;
+    cefrjRef?: string;
     formula?: string;
     summary?: string;
     usage?: string[];
@@ -57,10 +62,16 @@ export function PgGrammarPanel({
 
   const [summary, setSummary] = useState<PgGrammarSummaryData | null>(null);
   const [lessons, setLessons] = useState<PgGrammarLesson[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [flippedMap, setFlippedMap] = useState<Record<number, boolean>>({});
   const [loading, setLoading] = useState(true);
 
   const trimmedSearch = searchQuery.trim();
+
+  useEffect(() => {
+    setSelectedCategory('ALL');
+  }, [selectedLevel]);
 
   useEffect(() => {
     linguagoApi
@@ -78,11 +89,13 @@ export function PgGrammarPanel({
       linguagoApi
         .listGrammarLessons({
           level: trimmedSearch ? 'ALL' : selectedLevel,
+          category: trimmedSearch ? 'ALL' : selectedCategory,
           q: trimmedSearch,
         })
         .then((res) => {
           setLessons(res.items);
-          if (!trimmedSearch) {
+          setCategories(res.categories || []);
+          if (!trimmedSearch && selectedCategory === 'ALL') {
             const next = res.items.find((x) => !x.completed) || res.items[0] || null;
             onFirstUncompleted?.(next);
           }
@@ -91,10 +104,10 @@ export function PgGrammarPanel({
         .finally(() => setLoading(false));
     }, 180);
     return () => clearTimeout(t);
-  }, [selectedLevel, trimmedSearch]);
+  }, [selectedLevel, selectedCategory, trimmedSearch]);
 
   const totalCompleted = summary?.totals.completed ?? 0;
-  const totalLessons = summary?.totals.lessons ?? 24;
+  const totalLessons = summary?.totals.lessons ?? 64;
   const overallPct = totalLessons ? Math.round((totalCompleted / totalLessons) * 100) : 0;
 
   return (
@@ -118,7 +131,7 @@ export function PgGrammarPanel({
           <div className="row between wrap" style={{ gap: 8 }}>
             <div className="sec-heading">Chọn cuốn Sổ tay Ngữ pháp TOEIC (CEFR A1–B2)</div>
             <span className="muted" style={{ fontSize: '0.84rem' }}>
-              Mỗi cấp gồm <strong>6 chuyên đề trọng tâm</strong> · Chạm thẻ để lật 3D hoặc mở <strong>4 ô Bento &amp; Mindmap</strong>
+              Mỗi cấp gồm <strong>16 chuyên đề chia theo nhóm chủ điểm</strong> · Chạm thẻ lật 3D hoặc mở <strong>4 ô Bento &amp; Mindmap</strong>
             </span>
           </div>
           <div className="grid-4">
@@ -163,6 +176,29 @@ export function PgGrammarPanel({
           <span className="badge primary">Chạm thẻ để lật 3D xem ví dụ &amp; lỗi hay sai</span>
         </div>
 
+        {/* Category Filter Pills inside the selected CEFR level */}
+        {!trimmedSearch && categories.length > 1 && (
+          <div className="pill-group" style={{ flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className={`pill-opt ${selectedCategory === 'ALL' ? 'active' : ''}`}
+              onClick={() => setSelectedCategory('ALL')}
+            >
+              Tất cả ({summary?.byLevel.find((x) => x.level === selectedLevel)?.lessons ?? lessons.length})
+            </button>
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`pill-opt ${selectedCategory === cat ? 'active' : ''}`}
+                onClick={() => setSelectedCategory(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
+
         {loading ? (
           <div className="card muted" style={{ padding: 28, textAlign: 'center' }}>
             Đang tải chuyên đề ngữ pháp từ PostgreSQL...
@@ -194,11 +230,18 @@ export function PgGrammarPanel({
                   >
                     {/* FRONT FACE */}
                     <div className="flip3d-face flip3d-front">
-                      <div className="row between" style={{ width: '100%' }}>
-                        <span className="badge primary">
-                          Chuyên đề {numStr}
-                          {trimmedSearch ? ` · ${lesson.level}` : ''}
-                        </span>
+                      <div className="row between" style={{ width: '100%', gap: 6 }}>
+                        <div className="row wrap" style={{ gap: 6 }}>
+                          <span className="badge primary">
+                            Chuyên đề {numStr}
+                            {trimmedSearch ? ` · ${lesson.level}` : ''}
+                          </span>
+                          {(lesson.category || c.category) && (
+                            <span className="muted" style={{ fontSize: '0.75rem', fontWeight: 600 }}>
+                              {lesson.category || c.category}
+                            </span>
+                          )}
+                        </div>
                         {lesson.completed ? (
                           <span className="badge success">Đã thuộc ✓</span>
                         ) : (

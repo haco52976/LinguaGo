@@ -77,8 +77,10 @@ router.get('/admin/pg/audit', toeicController.adminAuditLogs);
 // PostgreSQL Grammar & Assessment Bank (BAI_HOC NguPhap, BAI_KIEM_TRA, CAU_HOI, PHUONG_AN, LUOT_LAM_BAI)
 router.get('/grammar/summary', toeicController.getGrammarSummary);
 router.get('/grammar/lessons', toeicController.listGrammarLessons);
+router.get('/grammar/lessons/:id/practice', toeicController.getGrammarPracticeQuestions);
 router.post('/grammar/lessons/:id/complete', toeicController.toggleGrammarComplete);
 
+router.get('/pg-questions', toeicController.listPgQuestions);
 router.get('/pg-assessments', toeicController.listAssessments);
 router.get('/pg-assessments/:id/questions', toeicController.getAssessmentQuestions);
 router.post('/pg-assessments/:id/submit', toeicController.submitAssessmentAttempt);
