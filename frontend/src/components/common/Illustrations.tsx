@@ -83,3 +83,90 @@ export function GrammarBookIllustration({ level = 'A2' }: { level?: string }) {
     </svg>
   );
 }
+
+const VOCAB_BOOK_PALETTE: Record<
+  string,
+  { g1: string; g2: string; pill: string; pillText: string; cardTint: string; sub: string }
+> = {
+  A1: {
+    g1: '#10B981',
+    g2: '#047857',
+    pill: '#D1FAE5',
+    pillText: '#065F46',
+    cardTint: '#A7F3D0',
+    sub: 'Khởi đầu · 521 từ',
+  },
+  A2: {
+    g1: '#0EA5E9',
+    g2: '#0369A1',
+    pill: '#E0F2FE',
+    pillText: '#075985',
+    cardTint: '#BAE6FD',
+    sub: 'Công sở · 795 từ',
+  },
+  B1: {
+    g1: '#F59E0B',
+    g2: '#B45309',
+    pill: '#FEF3C7',
+    pillText: '#92400E',
+    cardTint: '#FDE68A',
+    sub: 'Kinh doanh · 1.061 từ',
+  },
+  B2: {
+    g1: '#F43F5E',
+    g2: '#9F1239',
+    pill: '#FFE4E6',
+    pillText: '#9F1239',
+    cardTint: '#FECDD3',
+    sub: 'Chuyên sâu · 1.186 từ',
+  },
+};
+
+export function VocabBookIllustration({ level = 'A2' }: { level?: string }) {
+  const p = VOCAB_BOOK_PALETTE[level] || VOCAB_BOOK_PALETTE.A2;
+  return (
+    <svg className="book-cover-svg" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id={`vbk-${level}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor={p.g1} />
+          <stop offset="100%" stopColor={p.g2} />
+        </linearGradient>
+      </defs>
+      <rect width="220" height="124" fill={`url(#vbk-${level})`} />
+      {/* Subtle decorative rings */}
+      <circle cx="24" cy="110" r="32" fill="#FFFFFF" opacity="0.08" />
+      <circle cx="198" cy="18" r="28" fill="#FFFFFF" opacity="0.1" />
+      {/* Stacked Flashcard Motif neatly tucked on the right with zero text overlap */}
+      <g transform="translate(164, 24) rotate(8)">
+        <rect x="0" y="0" width="42" height="56" rx="8" fill={p.cardTint} opacity="0.45" />
+      </g>
+      <g transform="translate(158, 30) rotate(-4)">
+        <rect x="0" y="0" width="42" height="56" rx="8" fill="#FFFFFF" opacity="0.95" />
+        <rect x="8" y="11" width="18" height="4.5" rx="2.2" fill={p.g1} />
+        <rect x="8" y="20" width="26" height="3.5" rx="1.7" fill="#CBD5E1" />
+        <rect x="8" y="27" width="21" height="3.5" rx="1.7" fill="#E2E8F0" />
+        <circle cx="29" cy="43" r="7.5" fill={p.pill} />
+        <path d="M27 40.5l5 2.5-5 2.5z" fill={p.pillText} />
+      </g>
+      {/* Left typography with clean breathing space */}
+      <rect x="16" y="18" width="88" height="21" rx="10.5" fill={p.pill} />
+      <text
+        x="60"
+        y="32"
+        textAnchor="middle"
+        fontFamily="Be Vietnam Pro,sans-serif"
+        fontSize="10"
+        fontWeight="800"
+        fill={p.pillText}
+      >
+        FLASHCARD {level}
+      </text>
+      <text x="16" y="72" fontFamily="Be Vietnam Pro,sans-serif" fontSize="24" fontWeight="800" fill="#FFFFFF">
+        TOEIC {level}
+      </text>
+      <text x="16" y="95" fontFamily="Be Vietnam Pro,sans-serif" fontSize="11" fontWeight="600" fill="#FFFFFF" opacity="0.94">
+        {p.sub}
+      </text>
+    </svg>
+  );
+}

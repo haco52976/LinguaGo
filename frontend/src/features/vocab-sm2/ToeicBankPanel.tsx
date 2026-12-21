@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
-import { TopicIllustration } from '@/components/common/Illustrations';
+import { VocabBookIllustration } from '@/components/common/Illustrations';
 import { linguagoApi } from '@/services/linguagoApi';
 import { speakText } from '@/utils/learningUtils';
 
@@ -16,16 +16,6 @@ export interface ToeicSummaryData {
     saved: number;
     due: number;
   }>;
-}
-
-interface ToeicDeckItem {
-  id: number;
-  title: string;
-  level: string;
-  topic: string;
-  word_count: number;
-  mastered_count: number;
-  due_count: number;
 }
 
 interface ToeicVocabItem {
@@ -46,49 +36,23 @@ interface ToeicVocabItem {
   mastered: boolean;
 }
 
-const CORE_ARTS = ['office', 'schedule', 'greeting', 'analytics', 'negotiate', 'travel', 'cafe', 'tech'];
-
-function pickArtKey(topic: string, idx: number): string {
-  const t = (topic || '').toLowerCase();
-  if (t.includes('part 1-2')) return 'greeting';
-  if (t.includes('part 3-4')) return 'schedule';
-  if (t.includes('part 5-6')) return 'office';
-  if (t.includes('part 7')) return 'tech';
-  if (t.includes('kinh doanh')) return 'negotiate';
-  if (t.includes('tài chính')) return 'analytics';
-  if (t.includes('du lịch')) return 'travel';
-  if (t.includes('đời sống')) return 'cafe';
-  if (t.includes('công sở') || t.includes('văn phòng')) return 'office';
-  return CORE_ARTS[idx % CORE_ARTS.length];
-}
-
 export function ToeicBankPanel({
   searchQuery,
-  selectedLevel,
-  onSelectLevel,
+  userLevel,
   onSummaryLoaded,
 }: {
   searchQuery: string;
-  selectedLevel: string;
-  onSelectLevel: (lv: string) => void;
+  userLevel: string;
   onSummaryLoaded?: (data: ToeicSummaryData) => void;
 }) {
   const { state, showToast } = useApp();
   const navigate = useNavigate();
 
   const [summary, setSummary] = useState<ToeicSummaryData | null>(null);
-  const [decks, setDecks] = useState<ToeicDeckItem[]>([]);
-  const [deckPage, setDeckPage] = useState(1);
-  const [deckTotalPages, setDeckTotalPages] = useState(1);
-  const [deckTotal, setDeckTotal] = useState(0);
-
-  // Optional quick list view (for inspecting a deck's words or searching globally)
-  const [previewDeck, setPreviewDeck] = useState<ToeicDeckItem | null>(null);
   const [words, setWords] = useState<ToeicVocabItem[]>([]);
   const [wordPage, setWordPage] = useState(1);
   const [wordTotalPages, setWordTotalPages] = useState(1);
   const [wordTotal, setWordTotal] = useState(0);
-  const [loadingDecks, setLoadingDecks] = useState(false);
   const [loadingWords, setLoadingWords] = useState(false);
 
   const trimmedSearch = searchQuery.trim();
@@ -104,44 +68,27 @@ export function ToeicBankPanel({
   }, []);
 
   useEffect(() => {
-    setDeckPage(1);
-    setPreviewDeck(null);
-  }, [selectedLevel]);
-
-  useEffect(() => {
-    setLoadingDecks(true);
-    linguagoApi
-      .listToeicDecks({ level: selectedLevel, page: deckPage, limit: 12 })
-      .then((res) => {
-        setDecks(res.items);
-        setDeckTotalPages(res.pagination.totalPages);
-        setDeckTotal(res.pagination.total);
-      })
-      .finally(() => setLoadingDecks(false));
-  }, [selectedLevel, deckPage]);
-
-  useEffect(() => {
-    if (!previewDeck && !trimmedSearch) return;
-    setLoadingWords(true);
-    linguagoApi
-      .listToeicVocab({
-        level: previewDeck ? 'ALL' : 'ALL',
-        deckId: previewDeck?.id ?? null,
-        q: trimmedSearch,
-        page: wordPage,
-        limit: 20,
-      })
-      .then((res) => {
-        setWords(res.items);
-        setWordTotal(res.pagination.total);
-        setWordTotalPages(res.pagination.totalPages);
-      })
-      .finally(() => setLoadingWords(false));
-  }, [previewDeck, trimmedSearch, wordPage]);
-
-  useEffect(() => {
     setWordPage(1);
-  }, [trimmedSearch, previewDeck]);
+  }, [trimmedSearch]);
+
+  useEffect(() => {
+    if (!trimmedSearch) {
+      setWords([]);
+      return;
+    }
+    const t = setTimeout(() => {
+      setLoadingWords(true);
+      linguagoApi
+        .listToeicVocab({ level: 'ALL', q: trimmedSearch, page: wordPage, limit: 20 })
+        .then((res) => {
+          setWords(res.items);
+          setWordTotal(res.pagination.total);
+          setWordTotalPages(res.pagination.totalPages);
+        })
+        .finally(() => setLoadingWords(false));
+    }, 180);
+    return () => clearTimeout(t);
+  }, [trimmedSearch, wordPage]);
 
   const handleToggleSave = async (w: ToeicVocabItem) => {
     const res = await linguagoApi.toggleSaveToeicVocab(w.id);
@@ -149,91 +96,33 @@ export function ToeicBankPanel({
     showToast(res.saved ? `Đã lưu "${w.word}" vào sổ tay PostgreSQL!` : `Đã bỏ lưu "${w.word}".`);
   };
 
+  const totalWords = summary?.totals.words ?? 3563;
+  const totalMastered = summary?.totals.mastered ?? 0;
+  const overallPct = totalWords ? Math.round((totalMastered / totalWords) * 100) : 0;
+
   return (
     <div className="col" style={{ gap: 18 }}>
-      {/* 4 TOEIC CEFR Level Selector Cards */}
-      {summary && (
-        <div className="col" style={{ gap: 10 }}>
-          <div className="row between wrap" style={{ gap: 8 }}>
-            <div className="sec-heading">
-              Chọn cấp độ TOEIC ({summary.totals.decks} bài · {summary.totals.words.toLocaleString('vi-VN')} từ)
-            </div>
-            <span className="muted" style={{ fontSize: '0.84rem' }}>
-              Mỗi bài gồm 31–55 từ · Bấm vào bài bất kỳ để mở <strong>Flashcard 3D SM-2</strong>
-            </span>
-          </div>
-          <div className="grid-4">
-            {summary.byLevel.map((lv) => {
-              const active = selectedLevel === lv.level && !trimmedSearch;
-              const pct = lv.words ? Math.round((lv.mastered / lv.words) * 100) : 0;
-              return (
-                <button
-                  key={lv.level}
-                  type="button"
-                  className="card col"
-                  style={{
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                    gap: 8,
-                    padding: '16px 18px',
-                    border: active
-                      ? '2px solid var(--color-brand-primary)'
-                      : '1px solid var(--color-border-default)',
-                    background: active ? 'var(--color-bg-focus)' : 'var(--color-bg-surface)',
-                  }}
-                  onClick={() => onSelectLevel(lv.level)}
-                >
-                  <div className="row between" style={{ width: '100%' }}>
-                    <span className="badge primary">TOEIC {lv.level}</span>
-                    <span className="badge success">{lv.mastered} thuộc</span>
-                  </div>
-                  <div style={{ fontWeight: 800, fontSize: '1.05rem' }}>Từ vựng TOEIC {lv.level}</div>
-                  <div className="row between" style={{ width: '100%', fontSize: '0.82rem' }}>
-                    <span className="muted">
-                      {lv.decks} bài · <strong>{lv.words.toLocaleString('vi-VN')}</strong> từ
-                    </span>
-                    <strong>{pct}%</strong>
-                  </div>
-                  <div className="prog-track" style={{ width: '100%' }}>
-                    <div className={`prog-fill ${pct === 100 ? 'success' : ''}`} style={{ width: `${pct}%` }} />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+      {/* Overall Vocabulary Progress Bar */}
+      <div className="card col" style={{ gap: 8 }}>
+        <div className="row between">
+          <strong>Tiến độ tổng Từ vựng TOEIC (PostgreSQL · {summary?.totals.decks ?? 81} bài)</strong>
+          <span>
+            {totalMastered.toLocaleString('vi-VN')}/{totalWords.toLocaleString('vi-VN')} từ · <strong>{overallPct}%</strong>
+          </span>
         </div>
-      )}
+        <div className="prog-track">
+          <div className={`prog-fill ${overallPct === 100 ? 'success' : ''}`} style={{ width: `${overallPct}%` }} />
+        </div>
+      </div>
 
-      {/* MODE A: Live Search Results OR Deck Word-List Inspection */}
-      {trimmedSearch || previewDeck ? (
+      {/* Live Search Results vs Clean 4 Vocab Book Covers Hub */}
+      {trimmedSearch ? (
         <div className="col" style={{ gap: 14 }}>
           <div className="row between wrap" style={{ gap: 10 }}>
-            <div className="row wrap" style={{ gap: 10 }}>
-              {previewDeck && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => setPreviewDeck(null)}
-                >
-                  <Icon name="arrowLeft" size={14} /> Quay lại các bài {selectedLevel}
-                </button>
-              )}
-              <strong style={{ fontSize: '1.02rem' }}>
-                {previewDeck
-                  ? `${previewDeck.title} (${wordTotal} từ)`
-                  : `Tìm thấy ${wordTotal.toLocaleString('vi-VN')} từ khớp "${trimmedSearch}"`}
-              </strong>
-            </div>
+            <strong style={{ fontSize: '1.02rem' }}>
+              Tìm thấy {wordTotal.toLocaleString('vi-VN')} từ khớp &quot;{trimmedSearch}&quot;
+            </strong>
             <div className="row" style={{ gap: 8 }}>
-              {previewDeck && (
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() => navigate(`/app/vocab/review/pg-${previewDeck.id}`)}
-                >
-                  <Icon name="play" size={14} /> Học Flashcard 3D bài này
-                </button>
-              )}
               <span className="muted" style={{ fontSize: '0.84rem' }}>
                 Trang {wordPage}/{wordTotalPages}
               </span>
@@ -258,7 +147,7 @@ export function ToeicBankPanel({
 
           {loadingWords ? (
             <div className="card muted" style={{ padding: 24, textAlign: 'center' }}>
-              Đang tải từ vựng từ PostgreSQL...
+              Đang tìm trong 3.563 từ TOEIC...
             </div>
           ) : words.length === 0 ? (
             <div className="card muted" style={{ padding: 24, textAlign: 'center' }}>
@@ -272,7 +161,7 @@ export function ToeicBankPanel({
                     <div className="row wrap" style={{ gap: 6 }}>
                       <strong style={{ fontSize: '1.08rem' }}>{w.word}</strong>
                       {w.ipa && <span className="mono muted" style={{ fontSize: '0.82rem' }}>{w.ipa}</span>}
-                      {trimmedSearch && <span className="badge neutral">{w.level}</span>}
+                      <span className="badge primary">{w.level}</span>
                       {w.mastered ? (
                         <span className="badge success">Đã thuộc</span>
                       ) : (
@@ -311,108 +200,51 @@ export function ToeicBankPanel({
           )}
         </div>
       ) : (
-        /* MODE B: Topic Cards Grid (Matching Image 2 Sky Notebook Visual Style) */
+        /* Clean Tier 1 Hub: ONLY 4 Distinct Vocab Book Covers (clicking opens /app/vocab/pg-level/:lv) */
         <div className="col" style={{ gap: 14 }}>
-          <div className="row between wrap" style={{ gap: 10 }}>
+          <div className="row between wrap" style={{ gap: 8 }}>
             <div className="sec-heading">
-              Danh sách bài học cấp độ {selectedLevel} ({deckTotal} bài · Trang {deckPage}/{deckTotalPages})
+              Chọn bộ Sổ tay Từ vựng TOEIC (A1–B2 · {summary?.totals.decks ?? 81} bài · {totalWords.toLocaleString('vi-VN')} từ)
             </div>
-            {deckTotalPages > 1 && (
-              <div className="row" style={{ gap: 6 }}>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  disabled={deckPage <= 1}
-                  onClick={() => setDeckPage((p) => p - 1)}
-                >
-                  ← Trang trước
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  disabled={deckPage >= deckTotalPages}
-                  onClick={() => setDeckPage((p) => p + 1)}
-                >
-                  Trang sau →
-                </button>
-              </div>
-            )}
+            <span className="muted" style={{ fontSize: '0.84rem' }}>
+              Bấm vào một cuốn Sổ tay để mở danh sách bài học &amp; <strong>Flashcard 3D SM-2</strong>
+            </span>
           </div>
 
-          {loadingDecks ? (
-            <div className="card muted" style={{ padding: 24, textAlign: 'center' }}>
-              Đang tải danh sách bài từ PostgreSQL...
-            </div>
-          ) : (
-            <div className="topic-grid">
-              {decks.map((d, i) => {
-                const absIndex = (deckPage - 1) * 12 + i + 1;
-                const numStr = String(absIndex).padStart(2, '0');
-                const pct = d.word_count ? Math.round((d.mastered_count / d.word_count) * 100) : 0;
-                const artKey = pickArtKey(d.topic, absIndex - 1);
-                return (
-                  <div
-                    key={d.id}
-                    className="topic-card"
-                    role="button"
-                    tabIndex={0}
-                    style={{ cursor: 'pointer', textAlign: 'left' }}
-                    onClick={() => navigate(`/app/vocab/review/pg-${d.id}`)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        navigate(`/app/vocab/review/pg-${d.id}`);
-                      }
-                    }}
-                  >
-                    <div className="topic-art-wrap">
-                      <TopicIllustration artKey={artKey} />
-                      <span className="topic-num-badge">{numStr}</span>
-                      <span className="badge primary topic-lv-badge">{d.word_count} từ</span>
+          <div className="grid-4">
+            {(
+              summary?.byLevel || [
+                { level: 'A1', decks: 11, words: 521, mastered: 0, saved: 0, due: 521 },
+                { level: 'A2', decks: 18, words: 795, mastered: 0, saved: 0, due: 795 },
+                { level: 'B1', decks: 25, words: 1061, mastered: 0, saved: 0, due: 1061 },
+                { level: 'B2', decks: 27, words: 1186, mastered: 0, saved: 0, due: 1186 },
+              ]
+            ).map((lv) => {
+              const pct = lv.words ? Math.round((lv.mastered / lv.words) * 100) : 0;
+              return (
+                <button
+                  key={lv.level}
+                  type="button"
+                  className={`book-cover-card ${lv.level === userLevel ? 'active-lv' : ''}`}
+                  onClick={() => navigate(`/app/vocab/pg-level/${lv.level}`)}
+                >
+                  <VocabBookIllustration level={lv.level} />
+                  <div className="book-cover-meta">
+                    <div className="row between">
+                      <strong>Từ vựng TOEIC {lv.level}</strong>
+                      <span className="badge primary">{pct}%</span>
                     </div>
-                    <div className="topic-body">
-                      <div className="row between" style={{ gap: 6 }}>
-                        <span className="muted" style={{ fontSize: '0.76rem', fontWeight: 600 }}>
-                          {d.topic}
-                        </span>
-                        {d.due_count > 0 ? (
-                          <span className="badge warning">{d.due_count} cần ôn</span>
-                        ) : (
-                          <span className="badge success">Xong ✓</span>
-                        )}
-                      </div>
-                      <h3 style={{ fontSize: '0.98rem', lineHeight: 1.35 }}>{d.title}</h3>
-                      <div className="row between" style={{ fontSize: '0.8rem', marginTop: 'auto' }}>
-                        <span className="muted">
-                          {d.word_count} từ · đã thuộc {d.mastered_count}
-                        </span>
-                        <strong>{pct}%</strong>
-                      </div>
-                      <div className="prog-track">
-                        <div className={`prog-fill ${pct === 100 ? 'success' : ''}`} style={{ width: `${pct}%` }} />
-                      </div>
-                      <div className="row between" style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid var(--color-border-default)' }}>
-                        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-brand-primary)' }}>
-                          Lật thẻ 3D →
-                        </span>
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-sm"
-                          style={{ padding: '2px 8px', fontSize: '0.76rem', height: 'auto' }}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setPreviewDeck(d);
-                          }}
-                        >
-                          Xem danh sách
-                        </button>
-                      </div>
+                    <div className="muted" style={{ fontSize: '0.8rem' }}>
+                      {lv.decks} bài · {lv.mastered}/{lv.words.toLocaleString('vi-VN')} từ thuộc
+                    </div>
+                    <div className="prog-track">
+                      <div className={`prog-fill ${pct === 100 ? 'success' : ''}`} style={{ width: `${pct}%` }} />
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

@@ -245,10 +245,12 @@ export function PgFlashcardRoom({
       <div className="row between wrap" style={{ gap: 10 }}>
         <div className="breadcrumb">
           <button type="button" onClick={() => navigate('/app/vocab')}>
-            <Icon name="arrowLeft" size={14} /> Bộ từ vựng TOEIC
+            <Icon name="arrowLeft" size={14} /> Sổ tay Từ vựng
           </button>
           <span>/</span>
-          <span className="badge primary">TOEIC {deckLevel}</span>
+          <button type="button" onClick={() => navigate(`/app/vocab/pg-level/${deckLevel}`)}>
+            TOEIC {deckLevel}
+          </button>
           <span>/</span>
           <strong>{deckTitle}</strong>
         </div>

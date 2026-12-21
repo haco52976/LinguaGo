@@ -82,21 +82,41 @@ def main():
         page.screenshot(path=str(OUT_DIR / "04_reading_hub.png"), full_page=False)
         print("[PASS] 04_reading_hub.png — 176 Reading articles (Part 6-7 & CEFR)")
 
-        # 5. Vocab Hub (#/app/vocab) -> 81 decks / 3,563 words
+        # 5. Vocab Hub (#/app/vocab) -> ONLY 4 distinct Vocab book covers (0 dumped topic cards)
         page.goto(f"{BASE_UI}/#/app/vocab", wait_until="networkidle")
+        page.wait_for_selector(".book-cover-card", timeout=10000)
+        page.wait_for_timeout(400)
+        v_books = page.locator(".book-cover-card").count()
+        v_dumped = page.locator(".topic-card").count()
+        assert v_books == 4, f"Expected 4 Vocab book covers on Hub, got {v_books}"
+        assert v_dumped == 0, f"Vocab Hub must NOT dump topic cards underneath books! Found {v_dumped}"
+        page.screenshot(path=str(OUT_DIR / "05_vocab_hub.png"), full_page=True)
+        print(f"[PASS] 05_vocab_hub.png — {v_books} distinct Vocab books, {v_dumped} dumped cards underneath")
+
+        # 6. Click 'Từ vựng TOEIC A2' -> Dedicated Vocab Level Page (#/app/vocab/pg-level/A2)
+        page.locator(".book-cover-card", has_text="Từ vựng TOEIC A2").click()
+        page.wait_for_url("**/vocab/pg-level/A2", timeout=10000)
         page.wait_for_selector(".topic-card", timeout=10000)
         page.wait_for_timeout(400)
         topic_cards = page.locator(".topic-card").count()
-        assert topic_cards == 12, f"Expected 12 paginated SVG topic cards on page 1, got {topic_cards}"
-        page.screenshot(path=str(OUT_DIR / "05_vocab_hub.png"), full_page=False)
-        print(f"[PASS] 05_vocab_hub.png — {topic_cards} SVG topic cards (81 decks / 3,563 words)")
+        assert topic_cards == 12, f"Expected 12 paginated SVG topic cards on A2 page 1, got {topic_cards}"
+        page.screenshot(path=str(OUT_DIR / "06_vocab_level_a2.png"), full_page=False)
+        print(f"[PASS] 06_vocab_level_a2.png — navigated to dedicated A2 vocab page ({topic_cards} cards on page 1)")
+
+        # 7. Click first topic card -> 3D Flashcard SM-2 Room (#/app/vocab/review/pg-*)
+        page.locator(".topic-card").first.click()
+        page.wait_for_url("**/vocab/review/pg-*", timeout=10000)
+        page.wait_for_selector(".flip3d-card", timeout=10000)
+        page.wait_for_timeout(400)
+        page.screenshot(path=str(OUT_DIR / "07_vocab_flashcard_3d.png"), full_page=False)
+        print("[PASS] 07_vocab_flashcard_3d.png — 3D Flashcard SM-2 Room opened cleanly")
 
         browser.close()
 
     if errors:
         print("ERRORS FOUND:", errors)
         sys.exit(1)
-    print("ALL 5 PLAYWRIGHT VISUAL & E2E CHECKS PASSED WITH 0 CONSOLE ERRORS!")
+    print("ALL 7 PLAYWRIGHT VISUAL & E2E CHECKS PASSED WITH 0 CONSOLE ERRORS!")
 
 
 if __name__ == "__main__":

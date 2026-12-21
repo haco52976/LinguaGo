@@ -4,6 +4,7 @@ import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
 import { TopicIllustration } from '@/components/common/Illustrations';
 import { PgFlashcardRoom } from '@/features/vocab-sm2/PgFlashcardRoom';
+import { PgVocabLevelPage } from '@/features/vocab-sm2/PgVocabLevelPage';
 import { ToeicBankPanel, type ToeicSummaryData } from '@/features/vocab-sm2/ToeicBankPanel';
 import { linguagoApi } from '@/services/linguagoApi';
 import {
@@ -21,7 +22,6 @@ export function VocabPage() {
   const [searchParams] = useSearchParams();
 
   const [hubTab, setHubTab] = useState<'toeic' | 'topics' | 'due' | 'saved'>('toeic');
-  const [toeicLevel, setToeicLevel] = useState('A2');
   const [toeicSummary, setToeicSummary] = useState<ToeicSummaryData | null>(null);
   const [levelFilter, setLevelFilter] = useState('ALL');
   const [dueLevel, setDueLevel] = useState('');
@@ -125,6 +125,11 @@ export function VocabPage() {
       </div>
     );
   };
+
+  // TIER 1.5-PG: DEDICATED TOEIC VOCAB BOOK PAGE (/app/vocab/pg-level/:level)
+  if (mode === 'pg-level' && id) {
+    return <PgVocabLevelPage level={id} />;
+  }
 
   // TIER 2: FLASHCARD 3D REVIEW ROOM
   if (isReview) {
@@ -603,10 +608,10 @@ export function VocabPage() {
           {hubTab === 'toeic' ? (
             <button
               className="btn btn-primary"
-              onClick={() => navigate(`/app/vocab/review/pg-due?level=${toeicLevel}`)}
+              onClick={() => navigate(`/app/vocab/review/pg-due?level=${s.user.level || 'A2'}`)}
             >
-              <Icon name="play" size={16} /> Ôn từ TOEIC {toeicLevel} (
-              {(toeicSummary?.byLevel.find(x => x.level === toeicLevel)?.due ?? 20).toLocaleString('vi-VN')} đến hạn)
+              <Icon name="play" size={16} /> Ôn từ TOEIC {s.user.level || 'A2'} (
+              {(toeicSummary?.byLevel.find(x => x.level === (s.user.level || 'A2'))?.due ?? 795).toLocaleString('vi-VN')} đến hạn)
             </button>
           ) : (
             <button
@@ -649,8 +654,7 @@ export function VocabPage() {
       {hubTab === 'toeic' ? (
         <ToeicBankPanel
           searchQuery={search}
-          selectedLevel={toeicLevel}
-          onSelectLevel={setToeicLevel}
+          userLevel={s.user.level || 'A2'}
           onSummaryLoaded={setToeicSummary}
         />
       ) : hubTab === 'topics' && !q ? (
