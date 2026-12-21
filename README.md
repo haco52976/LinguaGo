@@ -51,23 +51,7 @@ linguago-web/
 
 ---
 
-## 3. Trạng thái Production Readiness (`27%`) — Danh mục Việc Còn Thiếu cho Collaborators
-
-> Đánh giá theo chuẩn **Public Production Release** (đa người dùng, đồng bộ 100% DB, bảo mật, audio/AI thật và hạ tầng HTTPS). Nhóm có thể phân chia theo 7 mảng tồn đọng sau:
-
-| Ưu tiên | Hạng mục còn thiếu | Chi tiết cần hoàn thiện |
-| --- | --- | --- |
-| 🔴 **P0** | **Auth thật & Multi-Tenant (`5%`)** | Thay phiên RAM dùng chung (`authService.js`) bằng **JWT + Refresh Token + `bcrypt` + Đăng ký/Quên mật khẩu**; xóa 22 chỗ hardcode `minhanh@gmail.com` / `admin@linguago.vn` trong `pgRepository.js`; gắn **RBAC Middleware** bảo vệ `/api/admin/*`; xóa mật khẩu demo `Admin@123` khỏi frontend; thêm `helmet`, `rate-limit`, CORS whitelist, `zod` validation. |
-| 🔴 **P0** | **Xóa kiến trúc "Não đôi" Split-Brain & Đồng bộ Lộ trình (`25%`)** | Di chuyển toàn bộ state còn nằm trên RAM (`memoryRepository.js`) sang PostgreSQL; đồng bộ **`OverviewPage`, `PathPage` (S-Curve), `ProgressPage` (PDF), Streak/Phút học** và badge từ đến hạn với kho PG; nối 3 bảng đang trống (`LUOT_LUYEN_NOI`, `THONG_BAO_NHAC_NHO`, `NGON_NGU`) và tạo bảng `UNIT` nối Lộ trình với kho bài học thật. |
-| 🔴 **P0** | **Media, Audio TTS bản xứ & AI (`15%`)** | Hiện 100% `AudioURL`/`HinhAnhURL` của `TU_VUNG` (3.563), `BO_TU_VUNG` (81), `CAU_HO` (2.258) đang `NULL` (2 file `.mp3` trong `BAI_HOC` bị 404). Cần tích hợp Object Storage (R2/S3/Supabase), sinh audio TTS bản xứ & dữ liệu **TOEIC Listening Part 1–4**; cắm **Groq Whisper / Hugging Face `faster-whisper`** vào `sttProviderAdapter.js`; nâng cấp chấm Writing sang LLM server-side. |
-| 🔴 **P0** | **Vệ sinh UI & Lỗi tương phản (`30%`)** | Xóa sạch chuỗi kỹ thuật lộ ra UI người học (`PostgreSQL`, `PG`, `DB`, `BAI_VIET`, `LUOT_LAM_BAI`, `BR-02/03/04`, `FR-04`, `NFR-04`, `UC-25`, `Web Speech API`, `Backend mẫu`); sửa bug tương phản chữ đen trên nền navy `#1E2A45` ở `PgReadingReaderView.tsx` Light Mode; bổ sung form tạo đề viết cá nhân & xem lại lịch sử `BAI_VIET`. |
-| 🔴 **P0** | **Cổng Admin PG đầy đủ & Báo cáo PDF thật (`28%`)** | Hiện 7/8 tab Admin vẫn sửa dữ liệu RAM. Cần nối PostgreSQL CRUD cho Ngữ pháp, Bài đọc, Đề thi/Câu hỏi, Tài khoản người dùng, Khóa học/Unit; nâng cấp `ProgressPage` & xuất PDF đọc từ dữ liệu thật (`HOAT_DONG_NGAY`, `LUOT_LAM_BAI`). |
-| 🟠 **P1** | **Minh họa riêng, Dark Mode & Mobile UX (`42%–48%`)** | Thiết kế ảnh bìa/minh họa phân biệt chủ đề (thay 8 SVG lặp lại cho 176 bài đọc & 9 SVG cho 81 bộ từ; thêm minh họa cho Ngữ pháp, Roleplay, Landing); bổ sung override Dark Mode cho 47 màu hex sáng; thêm Loading Skeleton, `ErrorBoundary`, Placement Test, Sổ tay câu sai, tra/lưu từ trực tiếp trong bài đọc PG, và tối ưu thao tác vuốt/Mic trên mobile `< 768px`. |
-| 🔴 **P0** | **Hạ tầng Production & HTTPS (`20%`)** | Bổ sung **HTTPS/TLS** cho `nginx.conf` *(bắt buộc để trình duyệt không chặn Micro/STT trên domain thật)*; tạo `docker-compose.prod.yml` đủ 4 service (tắt Adminer công khai); chia nhỏ bundle JS `751 KB` bằng `React.lazy`; chuyển `HashRouter` → `BrowserRouter`; thêm DB Migration Runner, Backup, Structured Logging, Graceful Shutdown và CI/CD GitHub Actions. |
-
----
-
-## 4. Hướng dẫn chạy Local Dev (Windows PowerShell)
+## 3. Hướng dẫn chạy Local Dev (Windows PowerShell)
 
 ### Bước 1: Khởi chạy PostgreSQL 16 + Adminer bằng Docker
 ```powershell
@@ -99,7 +83,7 @@ npm run dev -- --host 127.0.0.1 --port 5173
 
 ---
 
-## 5. Kiểm thử tự động (Unit Tests · Postman · Playwright)
+## 4. Kiểm thử tự động (Unit Tests · Postman · Playwright)
 
 ### A. Kiểm thử toàn bộ REST API bằng Postman (Newman CLI — 40 requests · 86 assertions)
 ```powershell
