@@ -682,6 +682,7 @@ export const pgRepository = {
        LEFT JOIN BAI_KIEM_TRA_CAU_HOI bc ON bc.MaBKT = bkt.MaBKT
        WHERE bkt.TrangThai = 'DaXuatBan'
        GROUP BY bkt.MaBKT
+       HAVING COUNT(DISTINCT bc.MaCH) > 0
        ORDER BY bkt.CapDo, bkt.MaBKT`,
       [maND]
     );

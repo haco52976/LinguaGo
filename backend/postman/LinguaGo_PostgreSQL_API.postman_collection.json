@@ -542,7 +542,10 @@
                 "exec": [
                   "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test('Returns >= 10 published assessments', () => pm.expect(j.items.length).to.be.at.least(10));",
+                  "pm.test('Returns >= 10 published assessments with > 0 questions each', () => {",
+                  "  pm.expect(j.items.length).to.be.at.least(10);",
+                  "  pm.expect(j.items.every(x => x.question_count > 0)).to.eql(true);",
+                  "});",
                   "const b1 = j.items.find(x => x.level === 'B1' && x.question_count >= 12) || j.items[0];",
                   "pm.environment.set('testAssessmentId', b1.id);"
                 ]

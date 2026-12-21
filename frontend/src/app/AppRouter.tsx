@@ -1,7 +1,8 @@
 import React from 'react';
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { LearnerLayout } from '@/components/layout/LearnerLayout';
+import { FullScreenExamRoom } from '@/features/assessment/FullScreenExamRoom';
 import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
 import { AdminPortalPage } from '@/pages/admin/AdminPortalPage';
 import { AssessmentPage } from '@/pages/learner/AssessmentPage';
@@ -21,6 +22,21 @@ function LearnerGuard({ children }: { children: React.ReactNode }) {
   const { state } = useApp();
   if (!state?.user.loggedIn) return <Navigate to="/login" replace />;
   return <LearnerLayout>{children}</LearnerLayout>;
+}
+
+/** Distraction-free guard: requires login but exits LearnerLayout completely */
+function ExamGuard({ children }: { children: React.ReactNode }) {
+  const { state } = useApp();
+  if (!state?.user.loggedIn) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
+/** Backward-compatible redirect from /app/assessment/take/:testId -> Full-Screen /exam/local/:testId */
+function LegacyTakeRedirect() {
+  const { testId = '' } = useParams();
+  const [searchParams] = useSearchParams();
+  const qs = searchParams.toString();
+  return <Navigate to={`/exam/local/${testId}${qs ? `?${qs}` : ''}`} replace />;
 }
 
 function AdminGuard({ children }: { children: React.ReactNode }) {
@@ -88,8 +104,12 @@ export function AppRouter() {
         <Route path="/app/listen-speak/:mode/:id" element={<LearnerGuard><ListenSpeakPage /></LearnerGuard>} />
 
         <Route path="/app/assessment" element={<LearnerGuard><AssessmentPage /></LearnerGuard>} />
-        <Route path="/app/assessment/take/:testId" element={<LearnerGuard><AssessmentPage /></LearnerGuard>} />
+        <Route path="/app/assessment/take/:testId" element={<LegacyTakeRedirect />} />
         <Route path="/app/assessment/progress" element={<Navigate to="/app/progress" replace />} />
+        <Route path="/app/assessment/:section" element={<LearnerGuard><AssessmentPage /></LearnerGuard>} />
+
+        {/* Full-Screen Distraction-Free Exam Room (Exits LearnerLayout completely) */}
+        <Route path="/exam/:source/:testId" element={<ExamGuard><FullScreenExamRoom /></ExamGuard>} />
 
         <Route path="/app/progress" element={<LearnerGuard><ProgressPage /></LearnerGuard>} />
         <Route path="/app/profile" element={<LearnerGuard><ProfilePage /></LearnerGuard>} />

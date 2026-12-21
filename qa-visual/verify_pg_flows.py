@@ -138,12 +138,57 @@ def main():
         page.screenshot(path=str(OUT_DIR / "09_writing_translation_eval.png"), full_page=False)
         print("[PASS] 09_writing_translation_eval.png — Translation Studio evaluated sentence & showed improved suggestion")
 
+        # 10. Assessment Hub (#/app/assessment) -> Clean 2x2 Bento Hub (4 portals, 0 dumped exam cards, 0 DB jargon)
+        page.goto(f"{BASE_UI}/#/app/assessment", wait_until="networkidle")
+        page.wait_for_selector(".as-portal-card", timeout=10000)
+        page.wait_for_timeout(400)
+        portal_cnt = page.locator(".as-portal-card").count()
+        dumped_exams = page.locator(".as-exam-card").count()
+        hub_text = page.locator("main").inner_text()
+        assert portal_cnt == 4, f"Expected 4 symmetric Bento portal cards on Assessment Hub, got {portal_cnt}"
+        assert dumped_exams == 0, f"Assessment Hub must NOT dump exam cards directly! Found {dumped_exams}"
+        assert "PostgreSQL" not in hub_text and "0 câu" not in hub_text, "Assessment Hub must not leak DB jargon or 0-question quiz!"
+        page.screenshot(path=str(OUT_DIR / "10_assessment_hub.png"), full_page=False)
+        print(f"[PASS] 10_assessment_hub.png — {portal_cnt} Bento portals, 0 dumped cards, 0 DB jargon")
+
+        # 11. Click 'Bộ đề TOEIC & Tổng hợp CEFR' -> Dedicated Sub-page (#/app/assessment/mock-exams)
+        page.locator(".as-portal-card", has_text="Bộ đề TOEIC & Tổng hợp CEFR").click()
+        page.wait_for_url("**/assessment/mock-exams", timeout=10000)
+        page.wait_for_selector(".as-exam-card", timeout=10000)
+        page.wait_for_timeout(400)
+        mock_cnt = page.locator(".as-exam-card").count()
+        assert mock_cnt >= 15, f"Expected >= 15 valid mock exams (TOEIC + CEFR), got {mock_cnt}"
+        page.screenshot(path=str(OUT_DIR / "11_assessment_mock_exams.png"), full_page=False)
+        print(f"[PASS] 11_assessment_mock_exams.png — Dedicated Mock Exams sub-page ({mock_cnt} valid exams)")
+
+        # 12. Click first exam card -> Pre-Exam Briefing Modal
+        page.locator(".as-exam-card").first.click()
+        page.wait_for_selector(".as-modal-card", timeout=10000)
+        page.wait_for_timeout(300)
+        page.screenshot(path=str(OUT_DIR / "12_assessment_briefing_modal.png"), full_page=False)
+        print("[PASS] 12_assessment_briefing_modal.png — Pre-Exam Briefing Modal with mode selector")
+
+        # 13. Enter Full-Screen Distraction-Free Exam Room -> Verify 0 App Sidebar + Countdown + Flag + Rail
+        page.get_by_role("button", name="Vào phòng thi toàn màn hình").click()
+        page.wait_for_url("**/exam/**", timeout=10000)
+        page.wait_for_selector(".ex-shell", timeout=10000)
+        page.wait_for_selector(".ex-timer-pill", timeout=10000)
+        page.wait_for_timeout(400)
+        sidebar_cnt = page.locator(".sidebar").count()
+        assert sidebar_cnt == 0, f"Full-Screen Exam Room MUST exit AppShell (0 sidebar)! Found {sidebar_cnt}"
+        # Select option A on Q1 and flag Q2
+        page.locator(".ex-qcard").first.locator(".ex-opt-btn").first.click()
+        page.locator(".ex-qcard").nth(1).locator(".ex-flag-btn").click()
+        page.wait_for_timeout(300)
+        page.screenshot(path=str(OUT_DIR / "13_assessment_fullscreen_exam.png"), full_page=False)
+        print("[PASS] 13_assessment_fullscreen_exam.png — Full-Screen Exam Room (0 sidebar, countdown timer, right rail, flag)")
+
         browser.close()
 
     if errors:
         print("ERRORS FOUND:", errors)
         sys.exit(1)
-    print("ALL 9 PLAYWRIGHT VISUAL & E2E CHECKS PASSED WITH 0 CONSOLE ERRORS!")
+    print("ALL 13 PLAYWRIGHT VISUAL & E2E CHECKS PASSED WITH 0 CONSOLE ERRORS!")
 
 
 if __name__ == "__main__":
