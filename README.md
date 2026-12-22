@@ -26,7 +26,7 @@ linguago-web/
 │   ├── src/repositories/         # pgRepository.js (22 bảng) + memoryRepository.js (legacy demo)
 │   ├── src/controllers/          # toeicController.js, stateController.js, authController.js, ...
 │   ├── src/services/             # translationEvaluator.js, pronunciationScorer.js (BR-04), sttProviderAdapter.js
-│   └── postman/                  # Postman Collection v2.1 (40 requests · 86 assertions) + Environment
+│   └── postman/                  # Postman Collection v2.1 (52 requests · Group 10 Data Sync) + Environment
 ├── database/                     # Migrations SQL, Medallion ETL 3 tầng, Unit Test Gates & Seeds
 │   ├── migrations/               # 001_init_22_tables.sql, 002_add_media_urls.sql
 │   ├── etl/                      # Bronze -> Silver -> Gold -> PostgreSQL loader
@@ -89,6 +89,13 @@ npm run dev -- --host 127.0.0.1 --port 5173
 ```powershell
 cd backend
 npx --yes newman run "postman/LinguaGo_PostgreSQL_API.postman_collection.json" -e "postman/LinguaGo_Local.postman_environment.json"
+```
+
+### A2. Kiểm thử đồng bộ & bền vững sau khi restart Backend (Playwright)
+```powershell
+python qa-visual/verify_sync_persistence.py before   # học 1 bài ngữ pháp, 1 bài đọc, 1 câu nói
+# Restart Backend (Ctrl+C rồi npm start)
+python qa-visual/verify_sync_persistence.py after    # so sánh số liệu trước/sau restart + 3 trang UI
 ```
 
 ### B. Kiểm thử ETL & Dữ liệu PostgreSQL (7 Unit Test Quality Gates)

@@ -24,7 +24,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
         },
         {
           "name": "GET Vite Proxy /api/health (Frontend 5173 -> Backend 3000)",
@@ -41,7 +44,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{frontendProxyUrl}}/health" }
+          "request": {
+            "method": "GET",
+            "url": "{{frontendProxyUrl}}/health"
+          }
         }
       ]
     },
@@ -70,7 +76,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/toeic/summary" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/toeic/summary"
+          }
         },
         {
           "name": "GET /api/toeic/decks?page=1&limit=12 (All levels paginated)",
@@ -95,7 +104,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/toeic/decks?page=1&limit=12" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/toeic/decks?page=1&limit=12"
+          }
         },
         {
           "name": "GET /api/toeic/decks?level=A2&page=1&limit=12 (Filter CEFR A2)",
@@ -116,7 +128,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/toeic/decks?level=A2&page=1&limit=12" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/toeic/decks?level=A2&page=1&limit=12"
+          }
         }
       ]
     },
@@ -142,7 +157,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/toeic/vocab?page=1&limit=20" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/toeic/vocab?page=1&limit=20"
+          }
         },
         {
           "name": "GET /api/toeic/vocab?q=contract&page=1&limit=10 (Search)",
@@ -160,7 +178,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/toeic/vocab?q=contract&page=1&limit=10" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/toeic/vocab?q=contract&page=1&limit=10"
+          }
         },
         {
           "name": "POST /api/toeic/vocab/:id/rate (Valid SM-2 q=4)",
@@ -183,8 +204,16 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"q\": 4}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"q\": 4}"
+            },
             "url": "{{baseUrl}}/toeic/vocab/{{testVocabId}}/rate"
           }
         },
@@ -203,8 +232,16 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"q\": 99}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"q\": 99}"
+            },
             "url": "{{baseUrl}}/toeic/vocab/{{testVocabId}}/rate"
           }
         },
@@ -224,7 +261,10 @@
               }
             }
           ],
-          "request": { "method": "POST", "url": "{{baseUrl}}/toeic/vocab/{{testVocabId}}/save" }
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/toeic/vocab/{{testVocabId}}/save"
+          }
         },
         {
           "name": "POST /api/toeic/vocab/:id/save (Toggle 2 restores original)",
@@ -243,7 +283,10 @@
               }
             }
           ],
-          "request": { "method": "POST", "url": "{{baseUrl}}/toeic/vocab/{{testVocabId}}/save" }
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/toeic/vocab/{{testVocabId}}/save"
+          }
         }
       ]
     },
@@ -264,7 +307,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/admin/pg/vocab?page=1&limit=10" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/pg/vocab?page=1&limit=10"
+          }
         },
         {
           "name": "POST /api/admin/pg/vocab (Create new word in PostgreSQL)",
@@ -284,7 +330,12 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"deckId\": {{testDeckId}}, \"word\": \"postman_e2e_word\", \"ipa\": \"/ˈpoʊstmæn/\", \"meaning\": \"từ kiểm thử Postman\", \"example\": \"Postman verified our PostgreSQL API.\"}"
@@ -309,7 +360,12 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"id\": {{createdVocabId}}, \"deckId\": {{testDeckId}}, \"word\": \"postman_e2e_word\", \"ipa\": \"/ˈpoʊstmæn/\", \"meaning\": \"từ kiểm thử Postman đã cập nhật\", \"example\": \"Updated via Postman.\"}"
@@ -331,7 +387,10 @@
               }
             }
           ],
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/admin/pg/vocab/{{createdVocabId}}" }
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admin/pg/vocab/{{createdVocabId}}"
+          }
         },
         {
           "name": "POST /api/admin/pg/vocab/:id/undo (Restore within 6s)",
@@ -347,7 +406,10 @@
               }
             }
           ],
-          "request": { "method": "POST", "url": "{{baseUrl}}/admin/pg/vocab/{{createdVocabId}}/undo" }
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/pg/vocab/{{createdVocabId}}/undo"
+          }
         },
         {
           "name": "GET /api/admin/pg/audit?limit=10 (Verify NHAT_KY_NOI_DUNG)",
@@ -368,7 +430,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/admin/pg/audit?limit=10" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/pg/audit?limit=10"
+          }
         },
         {
           "name": "DELETE /api/admin/pg/vocab/:id (Cleanup test word -> auto-purged in 6s)",
@@ -383,7 +448,10 @@
               }
             }
           ],
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/admin/pg/vocab/{{createdVocabId}}" }
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admin/pg/vocab/{{createdVocabId}}"
+          }
         },
         {
           "name": "DELETE /api/admin/pg/vocab/99999999 (Negative Test: Non-existent -> 404)",
@@ -398,7 +466,10 @@
               }
             }
           ],
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/admin/pg/vocab/99999999" }
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admin/pg/vocab/99999999"
+          }
         }
       ]
     },
@@ -424,7 +495,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/grammar/summary" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/grammar/summary"
+          }
         },
         {
           "name": "GET /api/grammar/lessons?level=B2 (16 B2 lessons + categories + media fields)",
@@ -453,7 +527,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/grammar/lessons?level=B2" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/grammar/lessons?level=B2"
+          }
         },
         {
           "name": "GET /api/grammar/lessons/:id/practice?limit=8 (Real Part 5 drill for topic)",
@@ -473,7 +550,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/grammar/lessons/{{testGrammarId}}/practice?limit=8" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/grammar/lessons/{{testGrammarId}}/practice?limit=8"
+          }
         },
         {
           "name": "POST /api/grammar/lessons/:id/complete (Toggle 1 -> TIEN_DO_BAI_HOC)",
@@ -489,7 +569,10 @@
               }
             }
           ],
-          "request": { "method": "POST", "url": "{{baseUrl}}/grammar/lessons/{{testGrammarId}}/complete" }
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/grammar/lessons/{{testGrammarId}}/complete"
+          }
         },
         {
           "name": "POST /api/grammar/lessons/:id/complete (Toggle 2 restores)",
@@ -504,7 +587,10 @@
               }
             }
           ],
-          "request": { "method": "POST", "url": "{{baseUrl}}/grammar/lessons/{{testGrammarId}}/complete" }
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/grammar/lessons/{{testGrammarId}}/complete"
+          }
         }
       ]
     },
@@ -530,7 +616,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/pg-questions?page=1&limit=20" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/pg-questions?page=1&limit=20"
+          }
         },
         {
           "name": "GET /api/pg-assessments (>= 10 published exams)",
@@ -552,7 +641,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/pg-assessments" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/pg-assessments"
+          }
         },
         {
           "name": "GET /api/pg-assessments/:id/questions (MCQs x 4 options + media URLs)",
@@ -576,7 +668,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/pg-assessments/{{testAssessmentId}}/questions" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/pg-assessments/{{testAssessmentId}}/questions"
+          }
         },
         {
           "name": "POST /api/pg-assessments/:id/submit (Persist LUOT_LAM_BAI + CHI_TIET_TRA_LOI)",
@@ -600,7 +695,12 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"answers\": {\"{{firstQuestionId}}\": {{firstOptionId}}}}"
@@ -634,7 +734,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/reading/summary" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reading/summary"
+          }
         },
         {
           "name": "GET /api/reading/articles?source=toeic_part7&page=1&limit=12",
@@ -655,7 +758,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/reading/articles?source=toeic_part7&page=1&limit=12" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reading/articles?source=toeic_part7&page=1&limit=12"
+          }
         },
         {
           "name": "GET /api/reading/articles/:id (Full passage, glossary & questions)",
@@ -676,7 +782,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/reading/articles/{{testReadingId}}" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reading/articles/{{testReadingId}}"
+          }
         },
         {
           "name": "POST /api/reading/articles/:id/complete (Save progress to TIEN_DO_BAI_HOC)",
@@ -698,8 +807,16 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"scorePct\": 85}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"scorePct\": 85}"
+            },
             "url": "{{baseUrl}}/reading/articles/{{testReadingId}}/complete"
           }
         }
@@ -729,7 +846,12 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"userText\":\"helllo doctors, I want to book a meeting\",\"refEn\":\"Hello doctor, I would like to schedule an appointment.\",\"structureHint\":\"Greeting + I would like to + V0\",\"speakerEn\":\"Patient\"}"
@@ -757,7 +879,12 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"userText\":\"Hello doctor, I would like to schedule an appointment.\",\"refEn\":\"Hello doctor, I would like to schedule an appointment.\",\"structureHint\":\"Greeting + I would like to + V0\",\"speakerEn\":\"Patient\"}"
@@ -780,7 +907,12 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"title\":\"Short essay test\",\"content\":\"This essay is too short to pass BR-03.\",\"status\":\"DaNop\"}"
@@ -809,7 +941,12 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"title\":\"Postman BR-03 Verification\",\"content\":\"Dear Ms. Lan, thank you for confirming our upcoming project review meeting scheduled for Thursday afternoon at our headquarters. Our engineering team has completed over eighty percent of the milestone deliverables and thoroughly reviewed all testing documentation. I have attached the updated quotation and timeline for your reference before the session. Please let me know if you need any additional details. Best regards, Minh Anh.\",\"status\":\"DaNop\",\"suggestions\":[{\"type\":\"NguPhap\",\"original\":\"upcoming project review\",\"fix\":\"upcoming quarterly review\"}]}"
@@ -834,7 +971,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/pg-writing/history?limit=10" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/pg-writing/history?limit=10"
+          }
         }
       ]
     },
@@ -859,7 +999,10 @@
               }
             }
           ],
-          "request": { "method": "GET", "url": "{{baseUrl}}/speech/provider" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/speech/provider"
+          }
         },
         {
           "name": "POST /api/speech/score-pronunciation (Contraction equivalence -> 100%)",
@@ -881,7 +1024,12 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"targetText\":\"I've finished my weekly report.\",\"spokenText\":\"I have finished my weekly report\"}"
@@ -912,12 +1060,348 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"targetText\":\"I have already finished my weekly report.\",\"spokenText\":\"I have already finish airport\"}"
             },
             "url": "{{baseUrl}}/speech/score-pronunciation"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Data Sync: Overview, Path, Progress, Speaking Log, Reminders",
+      "item": [
+        {
+          "name": "GET /api/sync/overview (KPI, streak, 7-day minutes, recommended unit)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('KPI fields come from PostgreSQL', () => {",
+                  "  ['dueVocabCount','masteredVocabCount','totalVocabCount','completedGrammarCount','completedReadingCount','streak','learnedMinToday'].forEach(k => pm.expect(j[k], k).to.be.a('number'));",
+                  "  pm.expect(j.totalVocabCount).to.eql(3563);",
+                  "  pm.expect(j.totalGrammarCount).to.eql(64);",
+                  "  pm.expect(j.totalReadingCount).to.eql(176);",
+                  "});",
+                  "pm.test('7-day series is aligned with dates', () => {",
+                  "  pm.expect(j.weeklyMinutes).to.have.lengthOf(7);",
+                  "  pm.expect(j.weekDates).to.have.lengthOf(7);",
+                  "  pm.expect(j.vocabByLevel).to.have.all.keys('A1','A2','B1','B2');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sync/overview"
+          }
+        },
+        {
+          "name": "GET /api/sync/path (4 levels, 8 units, real deep links) + store grammar baseline",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('4 CEFR levels x 2 units', () => {",
+                  "  pm.expect(j.levels.map(l => l.level)).to.eql(['A1','A2','B1','B2']);",
+                  "  j.levels.forEach(l => pm.expect(l.units, l.level).to.have.lengthOf(2));",
+                  "});",
+                  "const a2 = j.levels[1].units[0];",
+                  "pm.test('Links point to real PostgreSQL content', () => {",
+                  "  a2.skills.vocab.items.forEach(i => pm.expect(i.href).to.match(/^\\/app\\/vocab\\/review\\/pg-\\d+$/));",
+                  "  a2.skills.grammar.items.forEach(i => pm.expect(i.href).to.match(/^\\/app\\/grammar\\/pg\\/\\d+$/));",
+                  "  a2.skills.reading.items.forEach(i => pm.expect(i.href).to.match(/^\\/app\\/reading\\/pg-\\d+$/));",
+                  "  a2.skills.exam.items.forEach(i => pm.expect(i.href).to.match(/^\\/exam\\/pg\\/\\d+$/));",
+                  "});",
+                  "pm.collectionVariables.set('syncGrammarId', a2.skills.grammar.items[0].id);",
+                  "pm.collectionVariables.set('syncGrammarDoneBefore', a2.skills.grammar.done);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sync/path"
+          }
+        },
+        {
+          "name": "POST /api/grammar/lessons/:id/complete (toggle on)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/grammar/lessons/{{syncGrammarId}}/complete",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/sync/path (grammar % changed in PostgreSQL)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const g = j.levels[1].units[0].skills.grammar;",
+                  "pm.test('Grammar progress changed after completing', () => pm.expect(g.done).to.not.eql(Number(pm.collectionVariables.get('syncGrammarDoneBefore'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sync/path"
+          }
+        },
+        {
+          "name": "POST /api/grammar/lessons/:id/complete (restore)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/grammar/lessons/{{syncGrammarId}}/complete",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/sync/path (back to baseline)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Progress restored', () => pm.expect(j.levels[1].units[0].skills.grammar.done).to.eql(Number(pm.collectionVariables.get('syncGrammarDoneBefore'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sync/path"
+          }
+        },
+        {
+          "name": "GET /api/sync/progress (skills, 7/30-day minutes, history) + store latest speaking id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Progress payload shape', () => {",
+                  "  pm.expect(j.minutes7).to.have.lengthOf(7);",
+                  "  pm.expect(j.minutes30).to.have.lengthOf(30);",
+                  "  pm.expect(j.skills.grammar.total).to.eql(64);",
+                  "  pm.expect(j.exams).to.be.an('array'); pm.expect(j.writings).to.be.an('array');",
+                  "});",
+                  "pm.collectionVariables.set('syncSpeakingBefore', j.speaking.length ? j.speaking[0].id : 0);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sync/progress"
+          }
+        },
+        {
+          "name": "POST /api/sync/speaking-log (writes LUOT_LUYEN_NOI)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Speaking attempt stored', () => {",
+                  "  pm.expect(j.id).to.be.above(Number(pm.collectionVariables.get('syncSpeakingBefore')));",
+                  "  pm.expect(j.score).to.eql(77);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sync/speaking-log",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transcript\": \"newman speaking check\", \"score\": 77, \"missedWords\": [\"check\"]}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/sync/speaking-log (score out of range -> 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400 for invalid score', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sync/speaking-log",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"transcript\": \"x\", \"score\": 150}"
+            }
+          }
+        },
+        {
+          "name": "GET /api/sync/progress (new attempt appears in history)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Latest speaking row is the Newman attempt', () => {",
+                  "  pm.expect(j.speaking[0].score).to.eql(77);",
+                  "  pm.expect(j.speaking[0].id).to.be.above(Number(pm.collectionVariables.get('syncSpeakingBefore')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sync/progress"
+          }
+        },
+        {
+          "name": "GET /api/sync/reminders (GioNhac, BatNhacNho, today's minutes)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Reminder config', () => {",
+                  "  pm.expect(j.reminderTime).to.match(/^\\d{2}:\\d{2}$/);",
+                  "  pm.expect(j.enabled).to.be.a('boolean');",
+                  "  pm.expect(j.missingMinutes).to.be.at.least(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sync/reminders"
+          }
+        },
+        {
+          "name": "POST /api/sync/reminders/snooze (THONG_BAO_NHAC_NHO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Snooze recorded or goal already met', () => {",
+                  "  pm.expect(j.snoozed).to.be.a('boolean');",
+                  "  if (j.snoozed) pm.expect(j.id).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/sync/reminders/snooze",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"minutes\": 15}"
+            }
           }
         }
       ]

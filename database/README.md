@@ -21,7 +21,8 @@ docker compose up -d
 database/
 ├── migrations/
 │   ├── 001_init_22_tables.sql        # Lược đồ chuẩn 22 bảng theo nhóm/design_pattern.html + 7 index + BR-01..06
-│   └── 002_add_media_urls.sql        # Bổ sung cột AudioURL / HinhAnhURL / AnhBiaURL (nullable, không lưu BYTEA)
+│   ├── 002_add_media_urls.sql        # Bổ sung cột AudioURL / HinhAnhURL / AnhBiaURL (nullable, không lưu BYTEA)
+│   └── 003_learning_path_units.sql   # Schema `lotrinh`: 8 chặng A1–B2 ánh xạ tới bộ từ, bài học, đề thi (public vẫn đúng 22 bảng)
 ├── datasets/                         # [BRONZE - gitignored] Dữ liệu thô tải từ GitHub/Open Datasets
 ├── staging/silver/                   # [SILVER - gitignored] JSONL đã chuẩn hóa + silver_rejected.jsonl + manifest
 ├── seeds/                            # [GOLD - tracked in git] File SQL idempotent sạch UTF-8
@@ -52,6 +53,14 @@ docker exec linguago-postgres psql -U linguago -d linguago -v ON_ERROR_STOP=1 -f
 docker cp database/seeds/002_seed_toeic.sql linguago-postgres:/tmp/002_seed_toeic.sql
 docker exec linguago-postgres psql -U linguago -d linguago -v ON_ERROR_STOP=1 -f /tmp/002_seed_toeic.sql
 ```
+
+### A2. Nạp chặng Lộ trình (BẮT BUỘC chạy SAU khi đã nạp seed)
+> Docker tự chạy `migrations/*.sql` lúc tạo database mới, khi đó chưa có seed nên chưa tạo được chặng nào (`/api/sync/path` trả `units: []`). Sau khi nạp seed, chạy lại file này (idempotent, chạy bao nhiêu lần cũng được).
+```powershell
+docker cp database/migrations/003_learning_path_units.sql linguago-postgres:/tmp/003_learning_path_units.sql
+docker exec linguago-postgres psql -U linguago -d linguago -v ON_ERROR_STOP=1 -f /tmp/003_learning_path_units.sql
+```
+Kiểm tra: `/api/sync/path` phải trả 4 cấp, mỗi cấp 2 chặng (8 chặng · 81 bộ từ · 240 bài học · 6 đề).
 
 ### B. Pipeline Medallion — Ngữ pháp (64 bài), Part 5 (2.258 câu) & Đọc hiểu (176 bài)
 ```powershell
