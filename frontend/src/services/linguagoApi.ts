@@ -1,4 +1,4 @@
-import { apiClient } from './apiClient';
+import { apiClient, clearAccessToken, setAccessToken, silentRefreshToken } from './apiClient';
 import type {
   AppSettings,
   AppState,
@@ -23,20 +23,60 @@ export const linguagoApi = {
     return data;
   },
 
-  // Auth & Profile
-  async loginLearner(payload: { email?: string; name?: string }): Promise<{ user: UserProfile; state: AppState }> {
+  // Auth & Profile (JWT Access Token in RAM + HttpOnly Refresh Cookie)
+  async getAuthConfig(): Promise<{ googleEnabled: boolean; googleClientId: string | null }> {
+    const { data } = await apiClient.get('/auth/config');
+    return data;
+  },
+
+  async registerLearner(payload: {
+    name: string;
+    email: string;
+    password: string;
+    level?: 'A1' | 'A2' | 'B1' | 'B2';
+  }): Promise<{ accessToken: string; user: UserProfile; state: AppState }> {
+    const { data } = await apiClient.post('/auth/register', payload);
+    if (data?.accessToken) setAccessToken(data.accessToken);
+    return data;
+  },
+
+  async loginLearner(payload: {
+    email: string;
+    password: string;
+  }): Promise<{ accessToken: string; user: UserProfile; state: AppState }> {
     const { data } = await apiClient.post('/auth/login', payload);
+    if (data?.accessToken) setAccessToken(data.accessToken);
     return data;
   },
 
-  async loginAdmin(payload: { email: string; password: string }): Promise<{ user: UserProfile; state: AppState }> {
+  async loginWithGoogle(payload: {
+    idToken: string;
+  }): Promise<{ accessToken: string; user: UserProfile; state: AppState }> {
+    const { data } = await apiClient.post('/auth/google', payload);
+    if (data?.accessToken) setAccessToken(data.accessToken);
+    return data;
+  },
+
+  async loginAdmin(payload: {
+    email: string;
+    password: string;
+  }): Promise<{ accessToken: string; user: UserProfile; state: AppState }> {
     const { data } = await apiClient.post('/auth/admin/login', payload);
+    if (data?.accessToken) setAccessToken(data.accessToken);
     return data;
   },
 
-  async logout(): Promise<{ ok: boolean; state: AppState }> {
-    const { data } = await apiClient.post('/auth/logout');
-    return data;
+  async refreshAuth(): Promise<string | null> {
+    return silentRefreshToken(true);
+  },
+
+  async logout(): Promise<{ ok: boolean; state?: AppState }> {
+    try {
+      const { data } = await apiClient.post('/auth/logout');
+      return data;
+    } finally {
+      clearAccessToken();
+    }
   },
 
   async updateProfile(payload: Partial<UserProfile>): Promise<{ user: UserProfile; state: AppState }> {

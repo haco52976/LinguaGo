@@ -3,24 +3,42 @@ import { evaluateSentenceTranslation } from '../services/translationEvaluator.js
 import { scorePronunciationBR04 } from '../services/pronunciationScorer.js';
 import { getSttProviderInfo, transcribeAudioAdapter } from '../services/sttProviderAdapter.js';
 
+function learnerEmailOf(req) {
+  return req.user?.email;
+}
+
+function adminEmailOf(req) {
+  return req.user?.email;
+}
+
 export const toeicController = {
-  async getSummary(_req, res, next) {
+  async getSummary(req, res, next) {
     try {
-      res.json(await pgRepository.getToeicSummary());
+      res.json(await pgRepository.getToeicSummary(learnerEmailOf(req)));
     } catch (e) { next(e); }
   },
 
   async listDecks(req, res, next) {
     try {
       const { level, q, page, limit } = req.query;
-      res.json(await pgRepository.listToeicDecks({ level, q, page, limit }));
+      res.json(await pgRepository.listToeicDecks({ level, q, page, limit, learnerEmail: learnerEmailOf(req) }));
     } catch (e) { next(e); }
   },
 
   async listVocab(req, res, next) {
     try {
       const { level, deckId, q, filter, page, limit } = req.query;
-      res.json(await pgRepository.listToeicVocab({ level, deckId, q, filter, page, limit }));
+      res.json(
+        await pgRepository.listToeicVocab({
+          level,
+          deckId,
+          q,
+          filter,
+          page,
+          limit,
+          learnerEmail: learnerEmailOf(req),
+        })
+      );
     } catch (e) { next(e); }
   },
 
@@ -30,17 +48,17 @@ export const toeicController = {
       if (![1, 3, 4, 5].includes(q)) {
         return res.status(400).json({ error: 'Giá trị đánh giá SM-2 (q) phải là 1, 3, 4 hoặc 5.' });
       }
-      res.json(await pgRepository.rateVocabSM2(req.params.id, q));
+      res.json(await pgRepository.rateVocabSM2(req.params.id, q, learnerEmailOf(req)));
     } catch (e) { next(e); }
   },
 
   async toggleSaveVocab(req, res, next) {
     try {
-      res.json(await pgRepository.toggleSaveVocab(req.params.id));
+      res.json(await pgRepository.toggleSaveVocab(req.params.id, learnerEmailOf(req)));
     } catch (e) { next(e); }
   },
 
-  // Admin PostgreSQL CRUD + 6s Soft-Delete + Audit Log
+  // Admin PostgreSQL CRUD + 6s Soft-Delete + Audit Log (Protected by requireAuth + requireAdmin)
   async adminListVocab(req, res, next) {
     try {
       const { level, deckId, q, page, limit } = req.query;
@@ -52,6 +70,7 @@ export const toeicController = {
           page,
           limit: limit || 25,
           includeDrafts: true,
+          learnerEmail: adminEmailOf(req),
         })
       );
     } catch (e) { next(e); }
@@ -59,19 +78,19 @@ export const toeicController = {
 
   async adminUpsertVocab(req, res, next) {
     try {
-      res.json(await pgRepository.adminUpsertVocab(req.body || {}));
+      res.json(await pgRepository.adminUpsertVocab(req.body || {}, adminEmailOf(req)));
     } catch (e) { next(e); }
   },
 
   async adminSoftDeleteVocab(req, res, next) {
     try {
-      res.json(await pgRepository.adminSoftDeleteVocab(req.params.id));
+      res.json(await pgRepository.adminSoftDeleteVocab(req.params.id, adminEmailOf(req)));
     } catch (e) { next(e); }
   },
 
   async adminUndoSoftDeleteVocab(req, res, next) {
     try {
-      res.json(await pgRepository.adminUndoSoftDeleteVocab(req.params.id));
+      res.json(await pgRepository.adminUndoSoftDeleteVocab(req.params.id, adminEmailOf(req)));
     } catch (e) { next(e); }
   },
 
@@ -82,16 +101,16 @@ export const toeicController = {
   },
 
   // Grammar PostgreSQL APIs
-  async getGrammarSummary(_req, res, next) {
+  async getGrammarSummary(req, res, next) {
     try {
-      res.json(await pgRepository.getGrammarSummary());
+      res.json(await pgRepository.getGrammarSummary(learnerEmailOf(req)));
     } catch (e) { next(e); }
   },
 
   async listGrammarLessons(req, res, next) {
     try {
       const { level, category, q } = req.query;
-      res.json(await pgRepository.listGrammarLessons({ level, category, q }));
+      res.json(await pgRepository.listGrammarLessons({ level, category, q, learnerEmail: learnerEmailOf(req) }));
     } catch (e) { next(e); }
   },
 
@@ -110,14 +129,14 @@ export const toeicController = {
 
   async toggleGrammarComplete(req, res, next) {
     try {
-      res.json(await pgRepository.toggleGrammarComplete(req.params.id));
+      res.json(await pgRepository.toggleGrammarComplete(req.params.id, learnerEmailOf(req)));
     } catch (e) { next(e); }
   },
 
   // Assessment PostgreSQL APIs
-  async listAssessments(_req, res, next) {
+  async listAssessments(req, res, next) {
     try {
-      res.json(await pgRepository.listAssessments());
+      res.json(await pgRepository.listAssessments(learnerEmailOf(req)));
     } catch (e) { next(e); }
   },
 
@@ -129,33 +148,48 @@ export const toeicController = {
 
   async submitAssessmentAttempt(req, res, next) {
     try {
-      res.json(await pgRepository.submitAssessmentAttempt(req.params.id, req.body?.answers || {}));
+      res.json(
+        await pgRepository.submitAssessmentAttempt(
+          req.params.id,
+          req.body?.answers || {},
+          learnerEmailOf(req)
+        )
+      );
     } catch (e) { next(e); }
   },
 
   // Reading Bank PostgreSQL APIs
-  async getReadingSummary(_req, res, next) {
+  async getReadingSummary(req, res, next) {
     try {
-      res.json(await pgRepository.getReadingSummary());
+      res.json(await pgRepository.getReadingSummary(learnerEmailOf(req)));
     } catch (e) { next(e); }
   },
 
   async listReadingArticles(req, res, next) {
     try {
       const { source, level, q, page, limit } = req.query;
-      res.json(await pgRepository.listReadingArticles({ source, level, q, page, limit }));
+      res.json(
+        await pgRepository.listReadingArticles({
+          source,
+          level,
+          q,
+          page,
+          limit,
+          learnerEmail: learnerEmailOf(req),
+        })
+      );
     } catch (e) { next(e); }
   },
 
   async getReadingArticle(req, res, next) {
     try {
-      res.json(await pgRepository.getReadingArticle(req.params.id));
+      res.json(await pgRepository.getReadingArticle(req.params.id, learnerEmailOf(req)));
     } catch (e) { next(e); }
   },
 
   async completeReadingArticle(req, res, next) {
     try {
-      res.json(await pgRepository.completeReadingArticle(req.params.id, req.body?.scorePct));
+      res.json(await pgRepository.completeReadingArticle(req.params.id, req.body?.scorePct, learnerEmailOf(req)));
     } catch (e) { next(e); }
   },
 
@@ -168,13 +202,13 @@ export const toeicController = {
 
   async savePgWriting(req, res, next) {
     try {
-      res.json(await pgRepository.savePgWriting(req.body || {}));
+      res.json(await pgRepository.savePgWriting({ ...(req.body || {}), learnerEmail: learnerEmailOf(req) }));
     } catch (e) { next(e); }
   },
 
   async listPgWritingHistory(req, res, next) {
     try {
-      res.json(await pgRepository.listPgWritingHistory(req.query.limit));
+      res.json(await pgRepository.listPgWritingHistory(req.query.limit, learnerEmailOf(req)));
     } catch (e) { next(e); }
   },
 

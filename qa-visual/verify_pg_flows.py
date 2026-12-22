@@ -18,19 +18,21 @@ OUT_DIR = Path(__file__).resolve().parent / "captures" / "pg_verify"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def ensure_logged_in():
-    req = urllib.request.Request(
-        f"{BASE_API}/auth/login",
-        data=json.dumps({"role": "learner"}).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=10) as r:
-        assert r.status == 200
+def login_via_ui(page):
+    page.goto(f"{BASE_UI}/#/login", wait_until="networkidle")
+    page.wait_for_selector("#lg-email", timeout=10000)
+    page.locator("#lg-email").fill("minhanh@gmail.com")
+    page.locator("#lg-pass").fill("Learner@123")
+    page.locator("#lg-form button[type='submit']").click()
+    page.wait_for_url("**/app", timeout=10000)
+    page.wait_for_timeout(400)
+    # Verify F5 reload preserves session via HttpOnly refresh cookie
+    page.reload(wait_until="networkidle")
+    page.wait_for_url("**/app", timeout=10000)
+    page.wait_for_timeout(300)
 
 
 def main():
-    ensure_logged_in()
     errors = []
 
     with sync_playwright() as p:
@@ -38,6 +40,8 @@ def main():
         page = browser.new_page(viewport={"width": 1440, "height": 900})
         page.on("console", lambda m: errors.append(f"CONSOLE {m.type}: {m.text}") if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(f"PAGEERROR: {e}"))
+
+        login_via_ui(page)
 
         # 1. Grammar Hub (#/app/grammar)
         page.goto(f"{BASE_UI}/#/app/grammar", wait_until="networkidle")

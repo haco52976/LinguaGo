@@ -451,8 +451,8 @@ export function ProfilePage() {
               <button
                 className="btn btn-danger btn-sm"
                 onClick={async () => {
-                  const res = await linguagoApi.logout();
-                  setState(res.state);
+                  await linguagoApi.logout();
+                  setState(prev => (prev ? { ...prev, user: { ...prev.user, loggedIn: false, role: 'learner' } } : prev));
                   showToast('Bạn đã đăng xuất.');
                   navigate('/login');
                 }}

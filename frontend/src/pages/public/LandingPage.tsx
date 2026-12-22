@@ -16,10 +16,12 @@ export function LandingPage() {
     setState(res.state);
   };
 
-  const handleStart = async () => {
-    const res = await linguagoApi.loginLearner({});
-    setState(res.state);
-    navigate('/app');
+  const handleStart = () => {
+    if (s.user.loggedIn) {
+      navigate('/app');
+    } else {
+      navigate('/login');
+    }
   };
 
   const handleOpenLang = () => {

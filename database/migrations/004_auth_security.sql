@@ -1,0 +1,31 @@
+-- Migration 004: Production Authentication, Google OAuth & Refresh Token Sessions
+-- Keeps public schema at exact 22 tables by placing PHIEN_DANG_NHAP in dedicated `auth` schema.
+BEGIN;
+
+ALTER TABLE public.NGUOI_DUNG
+  ADD COLUMN IF NOT EXISTS AuthProvider VARCHAR(20) NOT NULL DEFAULT 'local';
+
+ALTER TABLE public.NGUOI_DUNG
+  ADD COLUMN IF NOT EXISTS GoogleSub VARCHAR(128);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_nguoi_dung_google_sub
+  ON public.NGUOI_DUNG (GoogleSub)
+  WHERE GoogleSub IS NOT NULL;
+
+CREATE SCHEMA IF NOT EXISTS auth;
+
+CREATE TABLE IF NOT EXISTS auth.PHIEN_DANG_NHAP (
+  MaPhien    INTEGER      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  MaND       INTEGER      NOT NULL REFERENCES public.NGUOI_DUNG(MaND) ON DELETE CASCADE,
+  TokenHash  VARCHAR(128) NOT NULL UNIQUE,
+  UserAgent  VARCHAR(255) NOT NULL DEFAULT '',
+  HetHanLuc  TIMESTAMP    NOT NULL,
+  DaThuHoi   BOOLEAN      NOT NULL DEFAULT FALSE,
+  TaoLuc     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_phien_dang_nhap_mand
+  ON auth.PHIEN_DANG_NHAP (MaND)
+  WHERE DaThuHoi = FALSE;
+
+COMMIT;

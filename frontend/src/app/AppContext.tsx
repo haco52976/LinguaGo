@@ -47,6 +47,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
+      // Silently restore JWT session from HttpOnly cookie if present (survives F5 reload)
+      await linguagoApi.refreshAuth();
       const res = await linguagoApi.bootstrap();
       setState(res.state);
       setAvatars(res.meta.avatars);

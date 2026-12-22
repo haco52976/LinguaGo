@@ -1,0 +1,303 @@
+{
+  "info": {
+    "name": "LinguaGo Part III — Auth, RBAC & Multi-Tenant Security Suite",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Unauthenticated GET /api/toeic/summary -> 401 Unauthorized",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rejects unauthenticated learner API with 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": { "method": "GET", "url": "{{baseUrl}}/toeic/summary" }
+    },
+    {
+      "name": "2. Unauthenticated GET /api/admin/pg/vocab -> 401 Unauthorized",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rejects unauthenticated admin API with 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/pg/vocab" }
+    },
+    {
+      "name": "3. Register User A (POST /api/auth/register -> 201 + JWT + HttpOnly Cookie)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const ts = Date.now();",
+              "pm.environment.set('userAEmail', `usera_${ts}@test.linguago.vn`);",
+              "pm.environment.set('userBEmail', `userb_${ts}@test.linguago.vn`);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201 Created', () => pm.response.to.have.status(201));",
+              "const j = pm.response.json();",
+              "pm.test('Returns JWT accessToken & HocVien role', () => {",
+              "  pm.expect(j.accessToken).to.be.a('string').and.not.be.empty;",
+              "  pm.expect(j.user.role).to.eql('learner');",
+              "});",
+              "pm.environment.set('userAToken', j.accessToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Learner A\",\"email\":\"{{userAEmail}}\",\"password\":\"StrongPass123!\",\"level\":\"A2\"}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "4. Register User B (POST /api/auth/register -> 201 + JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201 Created', () => pm.response.to.have.status(201));",
+              "const j = pm.response.json();",
+              "pm.environment.set('userBToken', j.accessToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Learner B\",\"email\":\"{{userBEmail}}\",\"password\":\"StrongPass123!\",\"level\":\"B1\"}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "5. RBAC Negative: Learner A calls GET /api/admin/pg/vocab -> 403 Forbidden",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Learner blocked from Admin API with 403 Forbidden', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{userAToken}}" }],
+        "url": "{{baseUrl}}/admin/pg/vocab"
+      }
+    },
+    {
+      "name": "6. RBAC Negative: Learner A tries /api/auth/admin/login -> 403 Forbidden",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Learner blocked from Admin login with 403 Forbidden', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{userAEmail}}\",\"password\":\"StrongPass123!\"}"
+        },
+        "url": "{{baseUrl}}/auth/admin/login"
+      }
+    },
+    {
+      "name": "7. Multi-Tenant Step 1: Fetch 1 vocab ID as User A",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.environment.set('isoVocabId', j.items[0].id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{userAToken}}" }],
+        "url": "{{baseUrl}}/toeic/vocab?page=1&limit=1"
+      }
+    },
+    {
+      "name": "8. Multi-Tenant Step 2: User A saves vocab (DaLuu=TRUE)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('User A saved=true', () => pm.expect(pm.response.json().saved).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{userAToken}}" }],
+        "url": "{{baseUrl}}/toeic/vocab/{{isoVocabId}}/save"
+      }
+    },
+    {
+      "name": "9. Multi-Tenant Step 3: User B checks same vocab -> saved MUST be false!",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "const item = pm.response.json().items[0];",
+              "pm.test('100% Multi-Tenant Isolation: User B saved is false', () => {",
+              "  pm.expect(item.saved).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{userBToken}}" }],
+        "url": "{{baseUrl}}/toeic/vocab?page=1&limit=1"
+      }
+    },
+    {
+      "name": "10. Admin Login (/api/auth/admin/login -> 200 + QuanTri JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200 OK', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Admin gets role=admin & JWT', () => {",
+              "  pm.expect(j.accessToken).to.be.a('string').and.not.be.empty;",
+              "  pm.expect(j.user.role).to.eql('admin');",
+              "});",
+              "pm.environment.set('adminToken', j.accessToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"admin@linguago.vn\",\"password\":\"Admin@123\"}"
+        },
+        "url": "{{baseUrl}}/auth/admin/login"
+      }
+    },
+    {
+      "name": "11. RBAC Positive: Admin calls GET /api/admin/pg/vocab -> 200 OK",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Admin authorized with 200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/admin/pg/vocab?page=1&limit=5"
+      }
+    },
+    {
+      "name": "12. Token Refresh Rotation (POST /api/auth/refresh -> 200 + new JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Refresh succeeds with 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Issues fresh accessToken', () => pm.expect(pm.response.json().accessToken).to.be.a('string').and.not.be.empty);"
+            ]
+          }
+        }
+      ],
+      "request": { "method": "POST", "url": "{{baseUrl}}/auth/refresh" }
+    },
+    {
+      "name": "13. Logout Revokes Session (POST /api/auth/logout -> 200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Logout succeeds with 200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+    },
+    {
+      "name": "14. Post-Logout Refresh MUST FAIL (401 Unauthorized)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Revoked session rejected with 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": { "method": "POST", "url": "{{baseUrl}}/auth/refresh" }
+    }
+  ]
+}
