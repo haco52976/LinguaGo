@@ -589,6 +589,11 @@ export const linguagoApi = {
 
   async scorePronunciationBR04(payload: { targetText: string; spokenText: string }) {
     const { data } = await apiClient.post('/speech/score-pronunciation', payload);
+    // Ghi mỗi lượt chấm vào LUOT_LUYEN_NOI; lỗi ghi không làm hỏng kết quả chấm điểm
+    const missed = (data.words || []).filter((w: { status: string }) => w.status !== 'matched').map((w: { word: string }) => w.word);
+    apiClient
+      .post('/sync/speaking-log', { transcript: payload.spokenText, score: data.score, missedWords: missed })
+      .catch(() => undefined);
     return data as {
       score: number;
       matched: number;
@@ -628,6 +633,11 @@ export const linguagoApi = {
   async getSyncProgress() {
     const { data } = await apiClient.get('/sync/progress');
     return data as SyncProgress;
+  },
+
+  async getSyncReminders() {
+    const { data } = await apiClient.get('/sync/reminders');
+    return data as SyncReminders;
   },
 
   async saveDailyGoal(dailyGoalMin: 5 | 10 | 15) {
@@ -697,4 +707,13 @@ export interface SyncProgress {
   exams: Array<{ id: number; exam_id: number; title: string; level: string; score10: number; is_checkpoint: boolean; at: string }>;
   writings: Array<{ id: number; word_count: number; status: string; at: string }>;
   speaking: Array<{ id: number; score: number; missed_words: string | null; at: string }>;
+}
+
+export interface SyncReminders {
+  reminderTime: string;
+  enabled: boolean;
+  dailyGoalMin: number;
+  learnedMinToday: number;
+  streak: number;
+  missingMinutes: number;
 }

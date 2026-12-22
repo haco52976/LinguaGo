@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
-import { linguagoApi } from '@/services/linguagoApi';
+import { linguagoApi, type SyncReminders } from '@/services/linguagoApi';
 
 function getCurrentHHMM(): string {
   const now = new Date();
@@ -26,11 +26,18 @@ export function ReminderBell() {
   );
   const lastFiredKeyRef = useRef<string>('');
 
-  const reminderEnabled = state?.settings.reminderEnabled ?? true;
-  const reminderTime = state?.settings.reminderTime || '20:00';
-  const dailyGoal = state?.settings.dailyGoalMin || 15;
-  const streak = state?.settings.streak || 0;
-  const todayMins = state?.settings.learnedMinToday || 0;
+  // Cấu hình và tiến độ lấy từ PostgreSQL; chưa tải xong thì dùng tạm giá trị trong state
+  const [rem, setRem] = useState<SyncReminders | null>(null);
+  const reloadRem = () => {
+    linguagoApi.getSyncReminders().then(setRem).catch(() => undefined);
+  };
+  useEffect(reloadRem, [open, state?.settings.reminderTime, state?.settings.reminderEnabled, state?.settings.dailyGoalMin]);
+
+  const reminderEnabled = rem?.enabled ?? state?.settings.reminderEnabled ?? true;
+  const reminderTime = rem?.reminderTime || state?.settings.reminderTime || '20:00';
+  const dailyGoal = rem?.dailyGoalMin || state?.settings.dailyGoalMin || 15;
+  const streak = rem?.streak ?? state?.settings.streak ?? 0;
+  const todayMins = rem?.learnedMinToday ?? state?.settings.learnedMinToday ?? 0;
   const goalMet = todayMins >= dailyGoal;
 
   const fireBrowserNotification = (title: string, body: string) => {
@@ -104,8 +111,10 @@ export function ReminderBell() {
 
   const handleSnooze = async () => {
     try {
+      await linguagoApi.snoozeSyncReminder(15);
       const res = await linguagoApi.snoozeReminder();
       setState(res.state);
+      reloadRem();
       setUnread(false);
       setOpen(false);
       showToast('Đã hoãn nhắc nhở thêm 15 phút.');

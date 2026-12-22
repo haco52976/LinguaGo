@@ -26,7 +26,7 @@ router.post('/auth/login', authController.loginLearner);
 router.post('/auth/admin/login', authController.loginAdmin);
 router.post('/auth/logout', authController.logout);
 router.patch('/profile', syncController.persistProfile, authController.updateProfile);
-router.patch('/settings', authController.updateSettings);
+router.patch('/settings', syncController.persistProfile, authController.updateSettings);
 
 // Learning & Progress (HocLieu, TuVungSM2, LuyenKyNang, KiemTra, TienDoNhac)
 router.post('/progress/minutes', learningController.addStudyMinutes);

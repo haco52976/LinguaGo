@@ -292,8 +292,9 @@ export const pgSyncRepository = {
 
   async getReminders(email) {
     const learner = await requireLearner(email);
-    const [today, history] = await Promise.all([
+    const [today, days, history] = await Promise.all([
       dailyMinutes(learner.mand, 1),
+      streak(learner.mand),
       pool.query(
         `SELECT MaTB AS id, NoiDung AS message, PhutConThieu AS missing_minutes,
                 TO_CHAR(ThoiDiemGui, 'YYYY-MM-DD HH24:MI') AS at
@@ -302,6 +303,9 @@ export const pgSyncRepository = {
     return {
       reminderTime: String(learner.gionhac).slice(0, 5),
       enabled: learner.batnhacnho,
+      dailyGoalMin: learner.muctieuphut,
+      learnedMinToday: today[0].minutes,
+      streak: days,
       missingMinutes: Math.max(0, learner.muctieuphut - today[0].minutes),
       history: history.rows,
     };
