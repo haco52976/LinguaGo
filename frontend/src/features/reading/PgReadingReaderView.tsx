@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { UnifiedAudioPlayer } from '@/components/common/AudioPlayer';
 import { Icon } from '@/components/common/Icons';
+import { GogoMascot } from '@/components/common/Illustrations';
 import { SkeletonCard } from '@/components/common/Skeleton';
 import { linguagoApi } from '@/services/linguagoApi';
 import { playSfx, speakText, stopAllSpeech } from '@/utils/learningUtils';
@@ -272,9 +273,12 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
             <div className="row between wrap" style={{ gap: 8 }}>
               <strong>Câu hỏi Đọc hiểu ({c.questions.length} câu)</strong>
               {submitted && (
-                <span className="badge success">
-                  Đúng {c.questions.filter((q, i) => answers[i] === q.answerIndex).length}/{c.questions.length} câu
-                </span>
+                <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+                  <GogoMascot variant="celebrate" size={48} alt="Gogo chúc mừng hoàn thành bài đọc" />
+                  <span className="badge success">
+                    Đúng {c.questions.filter((q, i) => answers[i] === q.answerIndex).length}/{c.questions.length} câu
+                  </span>
+                </div>
               )}
             </div>
 

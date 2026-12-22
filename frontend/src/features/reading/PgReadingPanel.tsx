@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
-import { ReadingCoverIllustration } from '@/components/common/Illustrations';
+import {
+  pickDistinctCovers,
+  pickReadingCoverUrl,
+  ReadingCoverIllustration,
+} from '@/components/common/Illustrations';
 import { SkeletonGrid } from '@/components/common/Skeleton';
 import { linguagoApi } from '@/services/linguagoApi';
 
@@ -42,9 +46,11 @@ const LEVEL_SUBTITLE: Record<string, string> = {
 };
 
 function cleanDisplayTitle(raw: string): string {
-  return raw
+  const stripped = raw
     .replace(/^(CEFR\s+[A-Z]\d|Part\s+[67])\s*#\d+\s*·\s*/i, '')
     .trim();
+  if (!stripped) return stripped;
+  return stripped.charAt(0).toUpperCase() + stripped.slice(1);
 }
 
 function formatDurationPill(wordCount: number): string {
@@ -57,14 +63,20 @@ function formatDurationPill(wordCount: number): string {
 function ReadingMediaCard({
   item,
   index,
+  coverUrl,
   onOpen,
 }: {
   item: PgReadingCard;
   index: number;
+  coverUrl: string;
   onOpen: () => void;
 }) {
   const shortTitle = cleanDisplayTitle(item.title);
   const srcLbl = SOURCE_BADGE[item.source] || item.source;
+  const subLine =
+    item.source === 'cefr_leveled' || /chuẩn cefr/i.test(item.passage_type)
+      ? 'Bài đọc chuẩn CEFR'
+      : `${item.passage_type} · ${srcLbl}`;
 
   return (
     <button type="button" className="rd-media-card" onClick={onOpen}>
@@ -76,6 +88,7 @@ function ReadingMediaCard({
           passageType={item.passage_type}
           source={item.source}
           index={index}
+          coverUrl={coverUrl}
           imageUrl={item.image_url || null}
         />
         <span className={`rd-thumb-lv lv-${item.level}`}>CEFR {item.level}</span>
@@ -86,7 +99,7 @@ function ReadingMediaCard({
         {shortTitle}
       </div>
       <div className="rd-media-sub">
-        {item.passage_type} · {srcLbl}
+        {subLine}
       </div>
       <div className="rd-media-meta">
         {item.word_count} từ
@@ -117,6 +130,19 @@ function HorizontalLevelShelf({
     const step = Math.max(320, Math.round(el.clientWidth * 0.82));
     el.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
+
+  const covers = pickDistinctCovers(
+    items,
+    (it, idx) =>
+      pickReadingCoverUrl({
+        articleId: it.id,
+        title: it.title,
+        category: it.category,
+        passageType: it.passage_type,
+        index: idx,
+      }),
+    3
+  );
 
   return (
     <section className="rd-level-group">
@@ -152,6 +178,7 @@ function HorizontalLevelShelf({
               key={item.id}
               item={item}
               index={idx}
+              coverUrl={covers[idx]}
               onOpen={() => onOpenArticle(item.id)}
             />
           ))}
@@ -347,14 +374,29 @@ export function PgReadingPanel({
         </div>
       ) : (
         <div className="rd-media-grid">
-          {gridItems.map((item, idx) => (
-            <ReadingMediaCard
-              key={item.id}
-              item={item}
-              index={(page - 1) * 16 + idx}
-              onOpen={() => navigate(`/app/reading/pg-${item.id}`)}
-            />
-          ))}
+          {(() => {
+            const gridCovers = pickDistinctCovers(
+              gridItems,
+              (it, idx) =>
+                pickReadingCoverUrl({
+                  articleId: it.id,
+                  title: it.title,
+                  category: it.category,
+                  passageType: it.passage_type,
+                  index: (page - 1) * 16 + idx,
+                }),
+              3
+            );
+            return gridItems.map((item, idx) => (
+              <ReadingMediaCard
+                key={item.id}
+                item={item}
+                index={(page - 1) * 16 + idx}
+                coverUrl={gridCovers[idx]}
+                onOpen={() => navigate(`/app/reading/pg-${item.id}`)}
+              />
+            ));
+          })()}
         </div>
       )}
     </div>

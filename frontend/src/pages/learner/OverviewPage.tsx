@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
+import { GogoMascot } from '@/components/common/Illustrations';
 import { linguagoApi } from '@/services/linguagoApi';
 import {
   classifyScore,
@@ -66,6 +67,35 @@ export function OverviewPage() {
 
   return (
     <div className="col" style={{ gap: 18 }}>
+      <div className="card row between wrap" style={{ padding: '14px 20px', gap: 16 }}>
+        <div className="row" style={{ gap: 14, alignItems: 'center' }}>
+          <GogoMascot variant="welcome" size={80} alt="Linh vật Gogo đồng hành cùng mục tiêu hôm nay" />
+          <div className="col" style={{ gap: 4 }}>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <span className="badge primary">Xin chào, {s.user.name || 'Học viên'}</span>
+              <span className="badge accent">Trình độ CEFR {lv}</span>
+            </div>
+            <strong style={{ fontSize: '1.05rem' }}>
+              Hôm nay bạn đã học {s.settings.learnedMinToday}/{s.settings.dailyGoalMin} phút ({pctGoal}% mục tiêu)
+            </strong>
+            <span className="muted" style={{ fontSize: '0.84rem' }}>
+              {lvDue > 0
+                ? `Còn ${lvDue} từ cấp ${lv} đến hạn ôn tập và bài "${curLesson?.title || 'hiện tại'}" đang chờ.`
+                : `Bạn đã hoàn thành từ đến hạn cấp ${lv} — tiếp tục lộ trình bên dưới nhé!`}
+            </span>
+          </div>
+        </div>
+        {curUnit && nextSkill && (
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => navigate(nextSkill.route)}
+          >
+            Học tiếp ngay <Icon name="arrowRight" size={14} />
+          </button>
+        )}
+      </div>
+
       {showReminder && (
         <div className="banner-warn">
           <div className="row">

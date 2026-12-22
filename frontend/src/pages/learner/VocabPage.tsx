@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
-import { GogoMascot, TopicIllustration } from '@/components/common/Illustrations';
+import {
+  GogoMascot,
+  pickDistinctCovers,
+  pickVocabCoverUrl,
+  VocabCoverIllustration,
+} from '@/components/common/Illustrations';
 import { PgFlashcardRoom } from '@/features/vocab-sm2/PgFlashcardRoom';
 import { PgVocabLevelPage } from '@/features/vocab-sm2/PgVocabLevelPage';
 import { ToeicBankPanel, type ToeicSummaryData } from '@/features/vocab-sm2/ToeicBankPanel';
@@ -672,9 +677,20 @@ export function VocabPage() {
             </div>
           </div>
           <div className="topic-grid">
-            {curatedDecks
-              .filter(d => levelFilter === 'ALL' || d.level === levelFilter)
-              .map((d, i) => {
+            {(() => {
+              const filteredDecks = curatedDecks.filter(d => levelFilter === 'ALL' || d.level === levelFilter);
+              const deckCovers = pickDistinctCovers(
+                filteredDecks,
+                (dk, idx) =>
+                  pickVocabCoverUrl({
+                    deckId: dk.id,
+                    title: dk.title,
+                    topic: `${dk.topic} ${dk.art || ''}`,
+                    index: idx,
+                  }),
+                3
+              );
+              return filteredDecks.map((d, i) => {
                 const dWords = pub.vocab.filter(v => v.deckId === d.id);
                 const mCnt = dWords.filter(v => v.mastered).length;
                 const dDue = dWords.filter(v => v.due).length;
@@ -683,7 +699,7 @@ export function VocabPage() {
                 return (
                   <button key={d.id} className="topic-card" onClick={() => navigate(`/app/vocab/review/${d.id}`)}>
                     <div className="topic-art-wrap">
-                      <TopicIllustration artKey={d.art || 'office'} />
+                      <VocabCoverIllustration coverUrl={deckCovers[i]} alt={`Minh họa ${d.title}`} />
                       <span className="topic-num-badge">{numStr}</span>
                       <span className="badge primary topic-lv-badge">{d.level}</span>
                     </div>
@@ -705,7 +721,8 @@ export function VocabPage() {
                     </div>
                   </button>
                 );
-              })}
+              });
+            })()}
           </div>
         </div>
       ) : (
