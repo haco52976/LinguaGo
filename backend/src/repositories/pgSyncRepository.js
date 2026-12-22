@@ -222,15 +222,16 @@ export const pgSyncRepository = {
       lessonStats(id),
       dailyMinutes(id, 30),
       pool.query(
-        `SELECT l.MaLuot AS id, e.TieuDe AS title, e.CapDo AS level, l.DiemSo::float AS score10,
-                TO_CHAR(l.ThoiDiemNop, 'YYYY-MM-DD HH24:MI') AS at
+        `SELECT l.MaLuot AS id, e.MaBKT AS exam_id, e.TieuDe AS title, e.CapDo AS level, l.DiemSo::float AS score10,
+                EXISTS (SELECT 1 FROM lotrinh.CHANG_KIEM_TRA c WHERE c.MaBKT = e.MaBKT) AS is_checkpoint,
+                TO_CHAR(l.ThoiDiemNop, 'DD/MM/YYYY HH24:MI') AS at
          FROM LUOT_LAM_BAI l JOIN BAI_KIEM_TRA e ON e.MaBKT = l.MaBKT
          WHERE l.MaND = $1 AND l.ThoiDiemNop IS NOT NULL ORDER BY l.MaLuot DESC LIMIT 20`, [id]),
       pool.query(
-        `SELECT MaBV AS id, SoTu AS word_count, TrangThai AS status, TO_CHAR(ThoiDiemCapNhat, 'YYYY-MM-DD HH24:MI') AS at
+        `SELECT MaBV AS id, SoTu AS word_count, TrangThai AS status, TO_CHAR(ThoiDiemCapNhat, 'DD/MM/YYYY HH24:MI') AS at
          FROM BAI_VIET WHERE MaND = $1 ORDER BY MaBV DESC LIMIT 20`, [id]),
       pool.query(
-        `SELECT MaLN AS id, DiemPhatAm AS score, TuCanSua AS missed_words, TO_CHAR(ThoiDiem, 'YYYY-MM-DD HH24:MI') AS at
+        `SELECT MaLN AS id, DiemPhatAm AS score, TuCanSua AS missed_words, TO_CHAR(ThoiDiem, 'DD/MM/YYYY HH24:MI') AS at
          FROM LUOT_LUYEN_NOI WHERE MaND = $1 ORDER BY MaLN DESC LIMIT 20`, [id]),
     ]);
     return {
@@ -238,6 +239,7 @@ export const pgSyncRepository = {
         vocab: { done: vocab.mastered, total: vocab.total },
         grammar: lessons.grammar,
         reading: lessons.reading,
+        writing: { submitted: writings.rows.filter((w) => w.status === 'DaNop').length, total: writings.rows.length },
         speaking: { attempts: speaking.rows.length, recentAvg: speaking.rows.length
           ? Math.round(speaking.rows.reduce((s, r) => s + r.score, 0) / speaking.rows.length) : null },
       },

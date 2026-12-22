@@ -1,58 +1,123 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
-import {
-  classifyScore,
-  computeSkillMetrics,
-  getAverageTestScore,
-  getCourseProgress,
-  getCurrentActiveLesson,
-  getPublishedSpace,
-  getSpace,
-} from '@/utils/learningUtils';
+import { useSyncOverview } from '@/hooks/useSyncOverview';
+import { linguagoApi, type SyncPath, type SyncProgress } from '@/services/linguagoApi';
+import { classifyScore } from '@/utils/learningUtils';
+
+const WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const pct = (done: number, total: number) => (total ? Math.round((done / total) * 100) : 0);
+const sumMin = (rows: Array<{ minutes: number }>) => rows.reduce((n, d) => n + d.minutes, 0);
+
+interface HistoryRow {
+  id: string;
+  group: 'unit' | 'skill' | 'practice';
+  type: string;
+  badge: string;
+  title: string;
+  date: string;
+  score: string;
+  grade: string;
+  tone: string;
+  redo?: string;
+}
 
 export function ProgressPage() {
   const { state, showToast } = useApp();
   const navigate = useNavigate();
   const [progressRange, setProgressRange] = useState<'7d' | '30d'>('7d');
   const [historyFilter, setHistoryFilter] = useState<'ALL' | 'unit' | 'skill' | 'practice'>('ALL');
+  const [data, setData] = useState<SyncProgress | null>(null);
+  const [path, setPath] = useState<SyncPath | null>(null);
+  const [error, setError] = useState(false);
+  const { data: sync } = useSyncOverview(state?.user.level);
+
+  const load = useCallback(async () => {
+    try {
+      const [progress, lp] = await Promise.all([linguagoApi.getSyncProgress(), linguagoApi.getSyncPath()]);
+      setData(progress);
+      setPath(lp);
+      setError(false);
+    } catch {
+      setError(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   if (!state) return null;
-  const s = state;
-  const pub = getPublishedSpace(s);
-  const masteredVocab = pub.vocab.filter(v => v.mastered).length;
-  const masteredGram = pub.grammarPatterns.filter(g => g.mastered).length;
-  const avgScore = getAverageTestScore(getSpace(s));
-  const avgGrade = avgScore !== null ? classifyScore(avgScore) : null;
-  const active = getCurrentActiveLesson(s);
-  const curUnit = active?.unit;
-  const curLesson = active?.lesson;
-  const realSkills = computeSkillMetrics(pub);
-  const skillList = [realSkills.listening, realSkills.speaking, realSkills.reading, realSkills.writing];
+  if (!data || !path) {
+    return (
+      <div className="card col" style={{ gap: 10 }}>
+        <span>{error ? 'Không tải được báo cáo từ máy chủ.' : 'Đang tải báo cáo…'}</span>
+        {error && <button className="btn btn-secondary btn-sm" onClick={load}>Thử lại</button>}
+      </div>
+    );
+  }
 
-  const thisWeekSum = pub.progress.weeklyMin.reduce((a, b) => a + b, 0);
-  const monthlyPrev = pub.progress.monthlyWeeks || [68, 82, 91];
+  const s = state;
+  const sk = data.skills;
+  const streak = sync?.streak ?? 0;
+  const avgScore = sync?.avgExamScore10 ?? null;
+  const avgGrade = avgScore !== null ? classifyScore(avgScore) : null;
+  const curUnit = path.levels.flatMap(l => l.units).find(u => u.level === path.currentLevel && u.percent < 100)
+    || path.levels.flatMap(l => l.units).find(u => u.percent < 100);
+
+  const skillList = [
+    { label: 'Từ vựng (đã thuộc)', pct: pct(sk.vocab.done, sk.vocab.total), tone: 'primary', detail: `${sk.vocab.done}/${sk.vocab.total} từ` },
+    { label: 'Ngữ pháp', pct: pct(sk.grammar.done, sk.grammar.total), tone: 'accent', detail: `${sk.grammar.done}/${sk.grammar.total} bài hoàn thành` },
+    { label: 'Đọc hiểu', pct: pct(sk.reading.done, sk.reading.total), tone: 'success', detail: `${sk.reading.done}/${sk.reading.total} bài hoàn thành` },
+    {
+      label: 'Nói (phát âm)',
+      pct: sk.speaking.recentAvg ?? 0,
+      tone: 'warning',
+      detail: sk.speaking.attempts ? `Điểm TB ${sk.speaking.recentAvg}/100 · ${sk.speaking.attempts} lượt gần nhất` : 'Chưa có lượt luyện nói',
+    },
+  ];
+
+  const last7 = data.minutes7;
   const chartData =
     progressRange === '7d'
-      ? pub.progress.weeklyMin.map((v, i) => ({
-          lbl: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'][i],
-          val: v,
-          today: i === pub.progress.weeklyMin.length - 1,
+      ? last7.map((d, i) => ({
+          lbl: WEEKDAYS[new Date(`${d.date}T00:00:00`).getDay()],
+          val: d.minutes,
+          today: i === last7.length - 1,
         }))
-      : [
-          ...monthlyPrev.map((v, i) => ({ lbl: `Tuần ${i + 1}`, val: v, today: false })),
-          { lbl: 'Tuần này', val: thisWeekSum, today: true },
-        ];
+      : [3, 2, 1, 0].map(k => {
+          const end = data.minutes30.length - k * 7;
+          return {
+            lbl: k === 0 ? 'Tuần này' : `${k} tuần trước`,
+            val: sumMin(data.minutes30.slice(Math.max(0, end - 7), end)),
+            today: k === 0,
+          };
+        });
   const chartMax = Math.max(15, ...chartData.map(d => d.val));
 
-  const filteredHist = pub.progress.history.filter(h => {
-    if (historyFilter === 'ALL') return true;
-    if (historyFilter === 'unit') return h.examCategory === 'unit_checkpoint';
-    if (historyFilter === 'skill')
-      return h.examCategory === 'skill_test' || h.examCategory === 'level_full' || h.examCategory === 'quick5';
-    return h.type !== 'Kiểm tra';
-  });
+  const history: HistoryRow[] = [
+    ...data.exams.map(e => {
+      const g = classifyScore(e.score10);
+      return {
+        id: `e${e.id}`, group: e.is_checkpoint ? 'unit' : 'skill', type: 'Kiểm tra', badge: 'primary',
+        title: e.title, date: e.at, score: `${e.score10}/10`, grade: g.label, tone: g.tone, redo: `/exam/pg/${e.exam_id}`,
+      } as HistoryRow;
+    }),
+    ...data.writings.map(w => ({
+      id: `w${w.id}`, group: 'practice', type: 'Luyện viết', badge: 'purple',
+      title: `Bài viết #${w.id} (${w.word_count} từ)`, date: w.at, score: w.status === 'DaNop' ? 'Đã nộp' : 'Bản nháp',
+      grade: w.status === 'DaNop' ? 'Hoàn thành' : 'Nháp', tone: w.status === 'DaNop' ? 'success' : 'neutral',
+    } as HistoryRow)),
+    ...data.speaking.map(v => {
+      const g = classifyScore(v.score / 10);
+      return {
+        id: `s${v.id}`, group: 'practice', type: 'Luyện nói', badge: 'accent',
+        title: v.missed_words ? `Cần sửa: ${v.missed_words}` : 'Phát âm tốt', date: v.at, score: `${v.score}/100`, grade: g.label, tone: g.tone,
+      } as HistoryRow;
+    }),
+  ];
+  const filteredHist = history.filter(h => historyFilter === 'ALL' || h.group === historyFilter);
 
   const nowStr = new Date().toLocaleString('vi-VN');
 
@@ -66,7 +131,7 @@ export function ProgressPage() {
         </p>
         <p style={{ marginTop: 2 }}>
           Điểm TB kiểm tra: <strong>{avgScore !== null && avgGrade ? `${avgScore}/10 (${avgGrade.label})` : 'Chưa có'}</strong>{' '}
-          · Từ đã thuộc: <strong>{masteredVocab}/{pub.vocab.length}</strong> · Chuỗi học: <strong>{s.settings.streak} ngày</strong>
+          · Từ đã thuộc: <strong>{sk.vocab.done}/{sk.vocab.total}</strong> · Chuỗi học: <strong>{streak} ngày</strong>
         </p>
       </div>
 
@@ -74,7 +139,7 @@ export function ProgressPage() {
         <div>
           <span className="badge primary">Vị trí hiện tại trên Lộ trình</span>
           <h2 style={{ marginTop: 4 }}>
-            {curUnit ? `Khóa ${curUnit.level} › ${curUnit.code} · ${curLesson?.shortTitle || curUnit.title}` : 'Tiếng Anh A1–B2'}
+            {curUnit ? `Khóa ${curUnit.level} › ${curUnit.title}` : 'Tiếng Anh A1–B2'}
           </h2>
         </div>
         <div className="row">
@@ -107,15 +172,15 @@ export function ProgressPage() {
         </div>
         <div className="card col" style={{ gap: 4 }}>
           <span className="muted" style={{ fontSize: '0.82rem' }}>Từ vựng đã thuộc</span>
-          <span className="kpi-num">{masteredVocab}/{pub.vocab.length}</span>
+          <span className="kpi-num">{sk.vocab.done}/{sk.vocab.total}</span>
         </div>
         <div className="card col" style={{ gap: 4 }}>
           <span className="muted" style={{ fontSize: '0.82rem' }}>Ngữ pháp nắm vững</span>
-          <span className="kpi-num">{masteredGram}/{pub.grammarPatterns.length}</span>
+          <span className="kpi-num">{sk.grammar.done}/{sk.grammar.total}</span>
         </div>
         <div className="card col" style={{ gap: 4 }}>
           <span className="muted" style={{ fontSize: '0.82rem' }}>Chuỗi học tập</span>
-          <span className="kpi-num" style={{ color: 'var(--color-status-warning)' }}>{s.settings.streak} ngày</span>
+          <span className="kpi-num" style={{ color: 'var(--color-status-warning)' }}>{streak} ngày</span>
         </div>
       </div>
 
@@ -123,26 +188,23 @@ export function ProgressPage() {
       <div className="card col" style={{ gap: 12 }}>
         <div className="sec-heading">Tiến độ theo từng Khóa học (CEFR A1–B2)</div>
         <div className="grid-4">
-          {pub.courses.map(c => {
-            const pct = getCourseProgress(pub, c);
-            return (
-              <div
-                key={c.id}
-                className="card subtle col"
-                style={{ padding: '12px 14px', gap: 6, cursor: 'pointer' }}
-                onClick={() => navigate(`/app/path/${c.level}`)}
-              >
-                <div className="row between">
-                  <span className="badge primary">CEFR {c.level}</span>
-                  <strong>{pct}%</strong>
-                </div>
-                <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{c.name}</div>
-                <div className="prog-track">
-                  <div className={`prog-fill ${pct === 100 ? 'success' : ''}`} style={{ width: `${pct}%` }} />
-                </div>
+          {path.levels.map(l => (
+            <div
+              key={l.level}
+              className="card subtle col"
+              style={{ padding: '12px 14px', gap: 6, cursor: 'pointer' }}
+              onClick={() => navigate(`/app/path/${l.level}`)}
+            >
+              <div className="row between">
+                <span className="badge primary">CEFR {l.level}</span>
+                <strong>{l.percent}%</strong>
               </div>
-            );
-          })}
+              <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{l.units[0]?.course_title || `Cấp ${l.level}`}</div>
+              <div className="prog-track">
+                <div className={`prog-fill ${l.percent === 100 ? 'success' : ''}`} style={{ width: `${l.percent}%` }} />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -150,7 +212,7 @@ export function ProgressPage() {
         <div className="card col" style={{ gap: 14 }}>
           <div className="row between">
             <h3>Tiến độ 4 kỹ năng</h3>
-            <span className="badge neutral">Tính từ bài chuẩn đã nộp</span>
+            <span className="badge neutral">Từ PostgreSQL</span>
           </div>
           {skillList.map(sk => (
             <div key={sk.label} className="col" style={{ gap: 5 }}>
@@ -216,7 +278,7 @@ export function ProgressPage() {
             filteredHist.map(h => (
               <div key={h.id} className="card subtle row between" style={{ padding: '12px 16px' }}>
                 <div className="row">
-                  <span className={`badge ${h.type === 'Kiểm tra' ? 'primary' : h.type === 'Luyện viết' ? 'purple' : 'accent'}`}>
+                  <span className={`badge ${h.badge}`}>
                     {h.type}
                   </span>
                   <div>
@@ -225,12 +287,12 @@ export function ProgressPage() {
                   </div>
                 </div>
                 <div className="row">
-                  <strong>{h.score || h.scoreText}</strong>
-                  <span className={`badge ${h.tone || 'primary'}`}>{h.grade}</span>
-                  {h.testId && (
+                  <strong>{h.score}</strong>
+                  <span className={`badge ${h.tone}`}>{h.grade}</span>
+                  {h.redo && (
                     <button
                       className="btn btn-ghost btn-sm no-print"
-                      onClick={() => navigate(`/app/assessment/take/${h.testId}`)}
+                      onClick={() => navigate(h.redo!)}
                     >
                       Làm lại
                     </button>

@@ -625,6 +625,11 @@ export const linguagoApi = {
     return data as SyncPath;
   },
 
+  async getSyncProgress() {
+    const { data } = await apiClient.get('/sync/progress');
+    return data as SyncProgress;
+  },
+
   async saveDailyGoal(dailyGoalMin: 5 | 10 | 15) {
     await apiClient.patch('/profile', { dailyGoalMin });
   },
@@ -677,4 +682,19 @@ export interface SyncPathUnit {
 export interface SyncPath {
   currentLevel: string;
   levels: Array<{ level: string; percent: number; units: SyncPathUnit[] }>;
+}
+
+export interface SyncProgress {
+  skills: {
+    vocab: { done: number; total: number };
+    grammar: { done: number; total: number };
+    reading: { done: number; total: number };
+    writing: { submitted: number; total: number };
+    speaking: { attempts: number; recentAvg: number | null };
+  };
+  minutes7: Array<{ date: string; minutes: number }>;
+  minutes30: Array<{ date: string; minutes: number }>;
+  exams: Array<{ id: number; exam_id: number; title: string; level: string; score10: number; is_checkpoint: boolean; at: string }>;
+  writings: Array<{ id: number; word_count: number; status: string; at: string }>;
+  speaking: Array<{ id: number; score: number; missed_words: string | null; at: string }>;
 }
