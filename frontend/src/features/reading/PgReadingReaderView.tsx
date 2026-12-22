@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { UnifiedAudioPlayer } from '@/components/common/AudioPlayer';
 import { Icon } from '@/components/common/Icons';
 import { SkeletonCard } from '@/components/common/Skeleton';
 import { linguagoApi } from '@/services/linguagoApi';
-import { playSfx, speakText, stopAllSpeech } from '@/utils/learningUtils';
+import { playAudioOrSpeak, playSfx, speakText, stopAllSpeech } from '@/utils/learningUtils';
 
 interface PgReadingDetail {
   id: number;
@@ -44,6 +44,7 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
   const [loopSentence, setLoopSentence] = useState(false);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
+  const nativeAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -68,6 +69,10 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
 
     return () => {
       active = false;
+      if (nativeAudioRef.current) {
+        nativeAudioRef.current.pause();
+        nativeAudioRef.current = null;
+      }
       stopAllSpeech();
     };
   }, [articleId]);
@@ -173,8 +178,24 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
         audioUrl={article.audio_url}
         onTogglePlay={() => {
           if (playing) {
+            if (nativeAudioRef.current) {
+              nativeAudioRef.current.pause();
+            }
             stopAllSpeech();
             setPlaying(false);
+          } else if (article.audio_url) {
+            stopAllSpeech();
+            if (!nativeAudioRef.current || nativeAudioRef.current.src !== new URL(article.audio_url, window.location.origin).href) {
+              nativeAudioRef.current = new Audio(article.audio_url);
+            }
+            const audio = nativeAudioRef.current;
+            audio.playbackRate = s.settings.audioSpeed || 1.0;
+            audio.loop = loopSentence;
+            audio.onended = () => setPlaying(false);
+            setPlaying(true);
+            audio.play().catch(() => {
+              playAudioOrSpeak(article.audio_url, c.passage, s.settings, s.settings.audioSpeed, () => setPlaying(false));
+            });
           } else {
             playSentenceAt(activeSentence >= 0 ? activeSentence : 0);
           }
@@ -182,8 +203,14 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
         onPrev={() => activeSentence > 0 && playSentenceAt(activeSentence - 1)}
         onNext={() => activeSentence + 1 < segments.length && playSentenceAt(activeSentence + 1)}
         onSelectSeg={(i) => playSentenceAt(i)}
-        onToggleLoop={() => setLoopSentence((l) => !l)}
+        onToggleLoop={() =>
+          setLoopSentence((l) => {
+            if (nativeAudioRef.current) nativeAudioRef.current.loop = !l;
+            return !l;
+          })
+        }
         onSpeedChange={async (spVal) => {
+          if (nativeAudioRef.current) nativeAudioRef.current.playbackRate = spVal;
           const res = await linguagoApi.updateSettings({ audioSpeed: spVal });
           setState(res.state);
         }}
