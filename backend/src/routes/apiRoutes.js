@@ -5,6 +5,7 @@ import { stateController } from '../controllers/stateController.js';
 import { learningController } from '../controllers/learningController.js';
 import { adminController } from '../controllers/adminController.js';
 import { toeicController } from '../controllers/toeicController.js';
+import { featureController } from '../controllers/featureController.js';
 
 const router = Router();
 
@@ -102,3 +103,11 @@ router.post('/speech/score-pronunciation', toeicController.scorePronunciation);
 router.post('/speech/transcribe', toeicController.transcribeSpeech);
 
 export default router;
+
+// EdTech Core Features =====
+router.get('/features/writing/:id', featureController.getWritingDetail);
+router.get('/features/mistakes', featureController.listMistakes);
+router.get('/features/search', featureController.search);
+router.get('/features/placement', featureController.getPlacement);
+router.post('/features/placement/grade', featureController.gradePlacement);
+router.post('/features/vocab/bookmark', featureController.bookmarkVocab);

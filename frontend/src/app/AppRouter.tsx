@@ -5,6 +5,9 @@ import { GogoMascot } from '@/components/common/Illustrations';
 import { AppBootSkeleton } from '@/components/common/Skeleton';
 import { LearnerLayout } from '@/components/layout/LearnerLayout';
 import { FullScreenExamRoom } from '@/features/assessment/FullScreenExamRoom';
+import { MistakeNotebook } from '@/features/assessment/MistakeNotebook';
+import { PlacementTestModal } from '@/features/onboarding/PlacementTestModal';
+import { GlobalSearchModal } from '@/features/search/GlobalSearchModal';
 import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
 import { AdminPortalPage } from '@/pages/admin/AdminPortalPage';
 import { AssessmentPage } from '@/pages/learner/AssessmentPage';
@@ -23,7 +26,13 @@ import { LoginPage } from '@/pages/public/LoginPage';
 function LearnerGuard({ children }: { children: React.ReactNode }) {
   const { state } = useApp();
   if (!state?.user.loggedIn) return <Navigate to="/login" replace />;
-  return <LearnerLayout>{children}</LearnerLayout>;
+  return (
+    <LearnerLayout>
+      {children}
+      <GlobalSearchModal />
+      <PlacementTestModal />
+    </LearnerLayout>
+  );
 }
 
 /** Distraction-free guard: requires login but exits LearnerLayout completely */
@@ -102,6 +111,7 @@ export function AppRouter() {
         <Route path="/app/assessment" element={<LearnerGuard><AssessmentPage /></LearnerGuard>} />
         <Route path="/app/assessment/take/:testId" element={<LegacyTakeRedirect />} />
         <Route path="/app/assessment/progress" element={<Navigate to="/app/progress" replace />} />
+        <Route path="/app/assessment/mistakes" element={<LearnerGuard><MistakeNotebook /></LearnerGuard>} />
         <Route path="/app/assessment/:section" element={<LearnerGuard><AssessmentPage /></LearnerGuard>} />
 
         {/* Full-Screen Distraction-Free Exam Room (Exits LearnerLayout completely) */}
