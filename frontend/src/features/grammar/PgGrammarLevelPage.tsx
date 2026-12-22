@@ -2,16 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
+import { SkeletonGrid } from '@/components/common/Skeleton';
 import type { PgGrammarLesson, PgGrammarSummaryData } from '@/features/grammar/PgGrammarPanel';
 import { linguagoApi } from '@/services/linguagoApi';
 
-const CHIP_PALETTE: Array<[string, string]> = [
-  ['#DBEAFE', '#1D4ED8'],
-  ['#CCFBF1', '#0F766E'],
-  ['#E0E7FF', '#4338CA'],
-  ['#FEF3C7', '#B45309'],
-  ['#F3E8FF', '#7E22CE'],
-];
+const CHIP_TONE_COUNT = 5;
 
 const LEVEL_SUBTITLE: Record<string, string> = {
   A1: 'Nền tảng cơ bản · Các thì cốt lõi, Danh từ, Đại từ & Giới từ',
@@ -51,7 +46,7 @@ export function PgGrammarLevelPage({ level }: { level: string }) {
           setLessons(res.items);
           setCategories(res.categories || []);
         })
-        .catch(() => showToast('Không thể tải chuyên đề Ngữ pháp từ PostgreSQL.'))
+        .catch(() => showToast('Không thể tải chuyên đề Ngữ pháp.'))
         .finally(() => setLoading(false));
     }, 150);
     return () => clearTimeout(t);
@@ -146,9 +141,7 @@ export function PgGrammarLevelPage({ level }: { level: string }) {
 
       {/* Clean Uniform Overview Cards (Clicking anywhere opens full Lesson Detail) */}
       {loading ? (
-        <div className="card muted" style={{ padding: 28, textAlign: 'center' }}>
-          Đang tải chuyên đề Ngữ pháp {lv} từ PostgreSQL...
-        </div>
+        <SkeletonGrid count={6} columns={2} />
       ) : lessons.length === 0 ? (
         <div className="card muted" style={{ padding: 28, textAlign: 'center' }}>
           Không tìm thấy chuyên đề phù hợp.
@@ -214,14 +207,11 @@ export function PgGrammarLevelPage({ level }: { level: string }) {
 
                 {c.signalWords && c.signalWords.length > 0 && (
                   <div className="row wrap" style={{ gap: 6 }}>
-                    {c.signalWords.slice(0, 4).map((sw, ci) => {
-                      const [bg, fg] = CHIP_PALETTE[ci % CHIP_PALETTE.length];
-                      return (
-                        <span key={ci} className="f-chip" style={{ background: bg, color: fg, fontSize: '0.74rem' }}>
-                          {sw}
-                        </span>
-                      );
-                    })}
+                    {c.signalWords.slice(0, 4).map((sw, ci) => (
+                      <span key={ci} className={`f-chip tone-${ci % CHIP_TONE_COUNT}`} style={{ fontSize: '0.74rem' }}>
+                        {sw}
+                      </span>
+                    ))}
                   </div>
                 )}
 

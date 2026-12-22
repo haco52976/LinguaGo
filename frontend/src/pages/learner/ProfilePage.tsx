@@ -53,7 +53,7 @@ export function ProfilePage() {
           <button className="btn btn-ghost btn-icon" onClick={closeModal}><Icon name="x" size={17} /></button>
         </div>
         <p className="muted" style={{ fontSize: '0.9rem' }}>
-          Thao tác này sẽ đặt lại toàn bộ tiến độ lộ trình, chuỗi ngày học, lịch sử kiểm tra và trạng thái SM-2 về mặc định ban đầu.
+          Thao tác này sẽ đặt lại toàn bộ tiến độ lộ trình, chuỗi ngày học, lịch sử kiểm tra và tiến độ từ vựng về mặc định ban đầu.
         </p>
         <label className="row" style={{ fontSize: '0.86rem', cursor: 'pointer' }}>
           <input type="checkbox" defaultChecked onChange={e => { keepCustom = e.target.checked; }} /> Giữ lại các bài Đọc/Viết tự tạo của tôi (API Key luôn được giữ riêng)
@@ -441,9 +441,13 @@ export function ProfilePage() {
               </div>
             </div>
             <div className="row between" style={{ paddingTop: 8 }}>
-              <button className="btn btn-ghost btn-sm" onClick={handleOpenResetModal}>
-                <Icon name="refresh" size={15} /> Khôi phục dữ liệu mẫu
-              </button>
+              {import.meta.env.DEV ? (
+                <button className="btn btn-ghost btn-sm" onClick={handleOpenResetModal}>
+                  <Icon name="refresh" size={15} /> Đặt lại tiến độ mẫu
+                </button>
+              ) : (
+                <span />
+              )}
               <button
                 className="btn btn-danger btn-sm"
                 onClick={async () => {

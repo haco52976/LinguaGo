@@ -1,0 +1,28 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+      <clipPath id="av-clip-vip">
+        <circle cx="50" cy="50" r="50"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#av-clip-vip)">
+      <circle cx="50" cy="50" r="50" fill="#FFF7ED"/>
+      <path d="M20 46 C18 72 22 88 32 90 H68 C78 88 82 72 80 46 C80 19 20 19 20 46 Z" fill="#1E293B" stroke="#1E293B" stroke-width="3"/>
+      
+    <rect x="43" y="62" width="14" height="14" rx="5" fill="#FBE2CF" stroke="#1E293B" stroke-width="3"/>
+    <path d="M14 102 C14 78 28 70 50 70 C72 70 86 78 86 102 Z" fill="#DBEAFE" stroke="#1E293B" stroke-width="3"/>
+      
+    <circle cx="27" cy="46" r="4.5" fill="#FBE2CF" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="73" cy="46" r="4.5" fill="#FBE2CF" stroke="#1E293B" stroke-width="3"/>
+    <circle cx="50" cy="44" r="23" fill="#FBE2CF" stroke="#1E293B" stroke-width="3"/>
+      <path d="M26 41 C28 21 72 21 74 41 C62 32 48 28 26 41 Z" fill="#1E293B" stroke="#1E293B" stroke-width="3"/>
+      
+    <circle cx="41" cy="46" r="3" fill="#1E293B"/>
+    <circle cx="59" cy="46" r="3" fill="#1E293B"/>
+    <path d="M43 55 Q50 60 57 55" stroke="#1E293B" stroke-width="3"/>
+      
+    <!-- Large Bold Amber Wrap Scarf wrapping neck & cascading down chest -->
+    <path d="M56 76 L72 78 L68 102 L48 102 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="3"/>
+    <path d="M30 68 Q50 76 70 68 L68 83 Q50 90 32 83 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="3"/>
+    <path d="M36 74 Q50 80 64 74" stroke="#FEF3C7" stroke-width="2.6"/>
+    </g>
+</svg>

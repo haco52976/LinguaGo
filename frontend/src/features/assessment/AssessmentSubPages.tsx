@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '@/components/common/Icons';
+import { SkeletonGrid } from '@/components/common/Skeleton';
 import { linguagoApi } from '@/services/linguagoApi';
 import type { LanguageSpace } from '@/types/linguago';
 import { getUnitProgress } from '@/utils/learningUtils';
@@ -497,7 +498,7 @@ export function AssessmentSubPages({
         </div>
 
         {bankLoading ? (
-          <div className="card" style={{ padding: 28, textAlign: 'center' }}>Đang tải danh sách câu hỏi Part 5...</div>
+          <SkeletonGrid count={4} columns={2} />
         ) : (
           <div className="col" style={{ gap: 12 }}>
             {bankItems.map((q, idx) => {

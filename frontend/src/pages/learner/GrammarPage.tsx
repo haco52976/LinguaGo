@@ -590,7 +590,7 @@ export function GrammarPage() {
           />
           <div className="tabs" style={{ border: 0, padding: 0 }}>
             <button className={`tab-btn ${gramTab === 'toeic' ? 'active' : ''}`} onClick={() => setGramTab('toeic')}>
-              Bộ TOEIC ({pgSummary?.totals.lessons ?? 64} chuyên đề · DB)
+              Bộ TOEIC ({pgSummary?.totals.lessons ?? 64} chuyên đề)
             </button>
             <button className={`tab-btn ${gramTab === 'mock' ? 'active' : ''}`} onClick={() => setGramTab('mock')}>
               Sổ tay mẫu ({patterns.length} mẫu)

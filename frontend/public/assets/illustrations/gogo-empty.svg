@@ -1,0 +1,121 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="100" cy="108" r="72" fill="#DBEAFE" opacity="0.72"/>
+  
+  <g stroke="#FFFFFF" stroke-width="14" fill="#FFFFFF">
+    
+    <g>
+      <polygon points="64,112 38,126 46,152 70,148" fill="#DBEAFE" stroke="#FFFFFF" stroke-width="14"/>
+      <polygon points="64,112 38,126 56,132" fill="#38BDF8"/>
+      <line x1="64" y1="112" x2="46" y2="152" stroke="#FFFFFF" stroke-width="14"/>
+    </g>
+    
+    <g>
+      <polygon points="136,114 166,104 168,84 144,94" fill="#38BDF8" stroke="#FFFFFF" stroke-width="14"/>
+      <polygon points="136,114 166,104 150,118" fill="#7DD3FC"/>
+    </g>
+    <polygon points="62,110 138,110 128,162 100,170 72,162"/>
+    <path d="M84 166 L80 178 M84 172 L73 178 M84 172 L91 178"/>
+    <path d="M116 166 L120 178 M116 172 L109 178 M116 172 L127 178"/>
+    <g transform="rotate(-8 100 106)">
+      <polygon points="56,52 60,34 86,52"/>
+      <polygon points="144,52 140,34 114,52"/>
+      <polygon points="100,46 144,64 148,96 126,108 74,108 52,96 56,64"/>
+    </g>
+    
+    
+    <g>
+      <line x1="156" y1="98" x2="164" y2="78" stroke="#FFFFFF" stroke-width="14"/>
+      <line x1="156" y1="98" x2="164" y2="78" stroke="#FFFFFF" stroke-width="14"/>
+      <ellipse cx="158" cy="94" rx="6" ry="5" fill="#38BDF8" stroke="#FFFFFF" stroke-width="14"/>
+      <circle cx="171" cy="58" r="19" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="14"/>
+      <circle cx="171" cy="58" r="13" fill="#DBEAFE" stroke="#FFFFFF" stroke-width="14"/>
+      <path d="M163 53 Q166 47 173 48" stroke="#FFFFFF" stroke-width="14"/>
+    </g>
+  </g>
+  
+    
+    
+    <g>
+      <polygon points="64,112 38,126 46,152 70,148" fill="#DBEAFE" stroke="#1E293B" stroke-width="4"/>
+      <polygon points="64,112 38,126 56,132" fill="#38BDF8"/>
+      <line x1="64" y1="112" x2="46" y2="152" stroke="#1E293B" stroke-width="2.2"/>
+    </g>
+    
+    <g>
+      <polygon points="136,114 166,104 168,84 144,94" fill="#38BDF8" stroke="#1E293B" stroke-width="4"/>
+      <polygon points="136,114 166,104 150,118" fill="#7DD3FC"/>
+    </g>
+    
+    <!-- Soft ambient ground shadow -->
+    <ellipse cx="100" cy="182" rx="44" ry="6" fill="#FEF3C7"/>
+
+    <!-- Feet (y=168..180) -->
+    <g>
+      <path d="M84 166 L80 178 M84 172 L73 178 M84 172 L91 178" stroke="#F59E0B" stroke-width="5" />
+      <path d="M84 166 L80 178 M84 172 L73 178 M84 172 L91 178" stroke="#1E293B" stroke-width="2.6"/>
+      <path d="M116 166 L120 178 M116 172 L109 178 M116 172 L127 178" stroke="#F59E0B" stroke-width="5"/>
+      <path d="M116 166 L120 178 M116 172 L109 178 M116 172 L127 178" stroke="#1E293B" stroke-width="2.6"/>
+    </g>
+
+    <!-- Torso base -->
+    <polygon points="62,110 138,110 128,162 100,170 72,162" fill="#DBEAFE" stroke="#1E293B" stroke-width="4"/>
+    <!-- Right shaded origami body facet -->
+    <polygon points="100,110 138,110 128,162 100,170" fill="#38BDF8"/>
+    <!-- Crisp white folded chest diamond -->
+    <polygon points="100,118 122,136 116,162 100,168 84,162 78,136" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+    <line x1="100" y1="120" x2="100" y2="168" stroke="#DBEAFE" stroke-width="2"/>
+    <polyline points="62,110 138,110 128,162 100,170 72,162 62,110" stroke="#1E293B" stroke-width="4"/>
+
+    <!-- Blue Scarf: horizontal band y=106..120 + left-draping tail -->
+    <polygon points="66,118 84,116 78,146 62,140" fill="#1D7AFC" stroke="#1E293B" stroke-width="4"/>
+    <polygon points="66,118 76,118 71,143 62,140" fill="#38BDF8" opacity="0.4"/>
+    <polyline points="66,118 84,116 78,146 62,140 66,118" stroke="#1E293B" stroke-width="4"/>
+    <path d="M62 106 Q100 113 138 106 L134 120 Q100 125 66 120 Z" fill="#1D7AFC" stroke="#1E293B" stroke-width="4"/>
+    <path d="M72 114 Q100 119 128 114" stroke="#DBEAFE" stroke-width="2" opacity="0.7"/>
+    
+    <g transform="rotate(-8 100 106)">
+      <!-- Left & right origami ear tufts -->
+      <polygon points="56,52 60,34 86,52" fill="#DBEAFE" stroke="#1E293B" stroke-width="4"/>
+      <polygon points="60,34 73,46 86,52" fill="#7DD3FC" stroke="#1E293B" stroke-width="2.2"/>
+      <polygon points="144,52 140,34 114,52" fill="#38BDF8" stroke="#1E293B" stroke-width="4"/>
+      <polygon points="140,34 127,46 114,52" fill="#1D7AFC" opacity="0.35"/>
+
+      <!-- Main folded head geometry (y=46..108) -->
+      <polygon points="100,46 144,64 148,96 126,108 74,108 52,96 56,64" fill="#DBEAFE" stroke="#1E293B" stroke-width="4"/>
+      <!-- Right-side lighting shadow facet -->
+      <polygon points="100,46 144,64 148,96 126,108 100,108" fill="#38BDF8"/>
+      <!-- Center forehead V-fold crease -->
+      <polygon points="100,46 116,66 100,82 84,66" fill="#DBEAFE" stroke="#1E293B" stroke-width="2.2"/>
+      <polyline points="100,46 144,64 148,96 126,108 74,108 52,96 56,64 100,46" stroke="#1E293B" stroke-width="4"/>
+
+      <!-- White belly-cheek mask around eyes -->
+      <path d="M58 80 Q60 58 82 60 Q95 62 100 72 Q105 62 118 60 Q140 58 142 80 Q140 102 100 106 Q60 102 58 80 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+
+      <!-- Glasses: centers (80,78) and (120,78), r=17, with bridge -->
+      <circle cx="80" cy="78" r="17" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+      <circle cx="120" cy="78" r="17" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+      <line x1="97" y1="78" x2="103" y2="78" stroke="#1E293B" stroke-width="4"/>
+      <line x1="55" y1="76" x2="63" y2="78" stroke="#1E293B" stroke-width="4"/>
+      <line x1="145" y1="76" x2="137" y2="78" stroke="#1E293B" stroke-width="4"/>
+
+      
+    <circle cx="83" cy="78" r="5.8" fill="#1E293B"/>
+    <circle cx="81" cy="75.5" r="2.1" fill="#FFFFFF"/>
+    <circle cx="123" cy="78" r="5.8" fill="#1E293B"/>
+    <circle cx="121" cy="75.5" r="2.1" fill="#FFFFFF"/>
+
+      <!-- Folded amber origami beak: x=93..107, y=90..104 -->
+      <polygon points="100,90 107,97 100,104 93,97" fill="#F59E0B" stroke="#1E293B" stroke-width="3.2"/>
+      <polygon points="100,90 100,104 93,97" fill="#FBBF24"/>
+      <line x1="100" y1="90" x2="100" y2="104" stroke="#1E293B" stroke-width="2.2"/>
+    </g>
+    
+    <g>
+      <line x1="156" y1="98" x2="164" y2="78" stroke="#F59E0B" stroke-width="7"/>
+      <line x1="156" y1="98" x2="164" y2="78" stroke="#1E293B" stroke-width="3.2"/>
+      <ellipse cx="158" cy="94" rx="6" ry="5" fill="#38BDF8" stroke="#1E293B" stroke-width="3"/>
+      <circle cx="171" cy="58" r="19" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+      <circle cx="171" cy="58" r="13" fill="#DBEAFE" stroke="#38BDF8" stroke-width="2"/>
+      <path d="M163 53 Q166 47 173 48" stroke="#FFFFFF" stroke-width="3"/>
+    </g>
+</svg>

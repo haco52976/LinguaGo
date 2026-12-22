@@ -1,0 +1,43 @@
+<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="320" height="200" fill="#FFFFFF"/>
+  <circle cx="160" cy="100" r="72" fill="#DBEAFE" opacity="0.9"/>
+    <line x1="32" y1="165" x2="288" y2="165" stroke="#1E293B" stroke-width="2.5"/>
+
+    <!-- Main Object (center-left, avoiding pill corner): Standing Notice Pinboard on legs y=165 -->
+    <g>
+      <!-- Wooden board stand legs touching y=165 -->
+      <line x1="94" y1="146" x2="88" y2="165" stroke="#1E293B" stroke-width="4"/>
+      <line x1="196" y1="146" x2="202" y2="165" stroke="#1E293B" stroke-width="4"/>
+      <!-- Outer board frame -->
+      <rect x="78" y="52" width="134" height="94" rx="10" fill="#38BDF8" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="86" y="60" width="118" height="78" rx="6" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>
+      <!-- Left pinned notice note -->
+      <g transform="rotate(-3 116 96)">
+        <rect x="94" y="70" width="46" height="54" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+        <circle cx="117" cy="74" r="4.5" fill="#F59E0B" stroke="#1E293B" stroke-width="1.8"/>
+        <line x1="103" y1="88" x2="131" y2="88" stroke="#38BDF8" stroke-width="3"/>
+        <line x1="103" y1="98" x2="127" y2="98" stroke="#DBEAFE" stroke-width="3"/>
+        <line x1="103" y1="108" x2="122" y2="108" stroke="#DBEAFE" stroke-width="3"/>
+      </g>
+      <!-- Right pinned flyer card -->
+      <g transform="rotate(4 172 100)">
+        <rect x="148" y="74" width="46" height="50" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+        <circle cx="171" cy="78" r="4.5" fill="#1D7AFC" stroke="#1E293B" stroke-width="1.8"/>
+        <rect x="156" y="90" width="30" height="14" rx="3" fill="#DBEAFE"/>
+        <line x1="156" y1="112" x2="184" y2="112" stroke="#38BDF8" stroke-width="3"/>
+      </g>
+    </g>
+
+    <!-- Right prop: Standing Desk Megaphone on cradle base y=165 + sound rays -->
+    <g>
+      <!-- Cradle stand anchored on y=165 -->
+      <path d="M236 165 H264 M250 132 V165" stroke="#1E293B" stroke-width="2.5"/>
+      <!-- Megaphone cone & body -->
+      <polygon points="222,110 264,88 264,138 222,124" fill="#38BDF8" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="214" y="108" width="12" height="18" rx="4" fill="#F59E0B" stroke="#1E293B" stroke-width="2.5"/>
+      <ellipse cx="264" cy="113" rx="6" ry="25" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+      <!-- Crisp sound arcs -->
+      <path d="M276 102 Q284 113 276 124" stroke="#F59E0B" stroke-width="2.6"/>
+      <path d="M284 95 Q294 113 284 131" stroke="#1D7AFC" stroke-width="2.4"/>
+    </g>
+</svg>

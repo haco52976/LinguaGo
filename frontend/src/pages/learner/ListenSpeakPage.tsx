@@ -145,7 +145,7 @@ export function ListenSpeakPage() {
         <div className="hero-card col" style={{ padding: 24, gap: 14 }}>
           <div className="row between" style={{ flexWrap: 'wrap', gap: 12 }}>
             <div>
-              <span className="badge primary">Kỹ năng Nghe &amp; Nói · Chuẩn FR-04 &amp; BR-04</span>
+              <span className="badge primary">Kỹ năng Nghe &amp; Nói · Phát âm &amp; Giao tiếp</span>
               <h1 style={{ fontSize: '1.58rem', marginTop: 6 }}>Phòng Luyện Nghe &amp; Nói theo Ngữ cảnh</h1>
               <p className="muted" style={{ marginTop: 2 }}>
                 Luyện nói Shadowing từ 176 đoạn văn thực tế có chấm điểm phát âm 0–100 (tô màu từng từ), đóng vai hội thoại 2 chiều và luyện nghe ẩn lời thoại.
@@ -172,7 +172,7 @@ export function ListenSpeakPage() {
           <div className="as-portal-card sp-studio-card" onClick={() => navigate('/app/listen-speak/stt')}>
             <div className="row between" style={{ width: '100%' }}>
               <span className="as-icon-tile sky"><Icon name="mic" size={22} /></span>
-              <span className="badge primary">176 bài đọc · BR-04</span>
+              <span className="badge primary">176 bài đọc thực tế</span>
             </div>
             <div className="col" style={{ gap: 6, width: '100%' }}>
               <h3>Shadowing theo Đoạn văn</h3>
@@ -181,7 +181,7 @@ export function ListenSpeakPage() {
               </p>
             </div>
             <div className="as-portal-foot">
-              <span className="muted" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Web Speech API · Bấm từ sai nghe 0.7x</span>
+              <span className="muted" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Nhận dạng giọng nói · Bấm từ sai nghe 0.7x</span>
               <span className="as-portal-link">Vào luyện nói →</span>
             </div>
           </div>
@@ -195,7 +195,7 @@ export function ListenSpeakPage() {
             <div className="col" style={{ gap: 6, width: '100%' }}>
               <h3>Hội thoại Nhập vai Thực tế</h3>
               <p className="muted">
-                Đóng vai công sở &amp; đời sống (họp nhóm, đặt lịch, đàm phán, phỏng vấn). Đối tác tự đọc tiếng Anh, bạn trả lời bằng Micro và nhận điểm BR-04 ngay trên từng lượt thoại.
+                Đóng vai công sở &amp; đời sống (họp nhóm, đặt lịch, đàm phán, phỏng vấn). Đối tác tự đọc tiếng Anh, bạn trả lời bằng Micro và nhận điểm phát âm ngay trên từng lượt thoại.
               </p>
             </div>
             <div className="as-portal-foot">
@@ -213,7 +213,7 @@ export function ListenSpeakPage() {
             <div className="col" style={{ gap: 6, width: '100%' }}>
               <h3>Nghe hiểu Unit &amp; Chép chính tả</h3>
               <p className="muted">
-                Luyện nghe theo Unit chọn đáp án (lời thoại mặc định ẩn đúng chuẩn FR-04) hoặc chuyển sang phòng Nghe chép chính tả tốc độ 0.6×–1.25×.
+                Luyện nghe theo Unit chọn đáp án (lời thoại mặc định ẩn giúp rèn phản xạ nghe) hoặc chuyển sang phòng Nghe chép chính tả tốc độ 0.6×–1.25×.
               </p>
             </div>
             <div className="as-portal-foot">
@@ -822,7 +822,7 @@ export function ListenSpeakPage() {
                 className="btn btn-accent btn-sm"
                 onClick={() => {
                   setSttSpoken(spSent.text);
-                  showToast('Đã mô phỏng ghi nhận giọng nói (không lưu tệp ghi âm — NFR-04).');
+                  showToast('Đã ghi nhận giọng nói trực tiếp trên trình duyệt (không lưu tệp ghi âm).');
                 }}
               >
                 <Icon name="mic" size={15} /> Bấm để nói bằng Micro

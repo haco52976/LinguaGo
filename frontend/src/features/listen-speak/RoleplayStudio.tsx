@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/common/Icons';
+import { getRoleplayAvatar } from '@/components/common/Illustrations';
 import { linguagoApi } from '@/services/linguagoApi';
 import { createDefaultSTTAdapter } from '@/services/sttAdapter';
 import { playSfx } from '@/utils/learningUtils';
@@ -198,7 +199,7 @@ export function RoleplayStudio({
                     ['ipa', 'Hiện phiên âm IPA'],
                     ['vi', 'Hiện dịch tiếng Việt'],
                     ['hints', 'Hiện gợi ý câu trả lời'],
-                    ['colorWords', 'Tô màu đối chiếu BR-04'],
+                    ['colorWords', 'Tô màu đối chiếu từng từ'],
                   ] as const
                 ).map(([k, lbl]) => (
                   <label key={k} className="row between" style={{ fontSize: '0.84rem', cursor: 'pointer' }}>
@@ -254,9 +255,14 @@ export function RoleplayStudio({
             {messages.map((m, idx) => (
               <div key={idx} className={`sp-chat-bubble ${m.who}`}>
                 <div className="row between" style={{ gap: 8 }}>
-                  <strong style={{ fontSize: '0.8rem', opacity: 0.85 }}>
-                    {m.who === 'partner' ? m.role || 'Đối tác' : `Bạn (${scenario.yourRole})`}
-                  </strong>
+                  <div className="row" style={{ gap: 8 }}>
+                    {m.who === 'partner' && (
+                      <img src={getRoleplayAvatar(scenario.id)} alt="" className="sp-rp-avatar" />
+                    )}
+                    <strong style={{ fontSize: '0.8rem', opacity: 0.85 }}>
+                      {m.who === 'partner' ? m.role || 'Đối tác' : `Bạn (${scenario.yourRole})`}
+                    </strong>
+                  </div>
                   {m.who === 'partner' ? (
                     <button
                       type="button"
@@ -268,7 +274,7 @@ export function RoleplayStudio({
                     </button>
                   ) : m.br04 ? (
                     <span className={`badge ${m.br04.score >= 80 ? 'success' : m.br04.score >= 60 ? 'warning' : 'danger'}`}>
-                      BR-04: {m.br04.score}/100
+                      Phát âm: {m.br04.score}/100
                     </span>
                   ) : null}
                 </div>
@@ -372,7 +378,7 @@ export function RoleplayStudio({
           </div>
 
           <div className="card subtle col" style={{ padding: 14, gap: 6 }}>
-            <span className="muted" style={{ fontSize: '0.8rem', fontWeight: 700 }}>ĐIỂM PHÁT ÂM TRUNG BÌNH (BR-04)</span>
+            <span className="muted" style={{ fontSize: '0.8rem', fontWeight: 700 }}>ĐIỂM PHÁT ÂM TRUNG BÌNH</span>
             <div className="row" style={{ gap: 8, alignItems: 'baseline' }}>
               <span className="kpi-num" style={{ fontSize: '1.6rem' }}>{avgScore ?? '--'}</span>
               <span className="muted">/ 100 điểm</span>

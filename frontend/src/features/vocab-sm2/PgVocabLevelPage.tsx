@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
 import { TopicIllustration } from '@/components/common/Illustrations';
+import { SkeletonGrid } from '@/components/common/Skeleton';
 import type { ToeicSummaryData } from '@/features/vocab-sm2/ToeicBankPanel';
 import { linguagoApi } from '@/services/linguagoApi';
 import { speakText } from '@/utils/learningUtils';
@@ -129,7 +130,7 @@ export function PgVocabLevelPage({ level }: { level: string }) {
   const handleToggleSave = async (w: ToeicVocabItem) => {
     const res = await linguagoApi.toggleSaveToeicVocab(w.id);
     setWords((prev) => prev.map((x) => (x.id === w.id ? { ...x, saved: res.saved } : x)));
-    showToast(res.saved ? `Đã lưu "${w.word}" vào sổ tay PostgreSQL!` : `Đã bỏ lưu "${w.word}".`);
+    showToast(res.saved ? `Đã lưu "${w.word}" vào sổ tay từ vựng!` : `Đã bỏ lưu "${w.word}".`);
   };
 
   const lvStat = summary?.byLevel.find((x) => x.level === lv);
@@ -203,7 +204,7 @@ export function PgVocabLevelPage({ level }: { level: string }) {
             placeholder={`Tìm từ vựng trong cuốn TOEIC ${lv}...`}
           />
           <span className="muted" style={{ fontSize: '0.84rem' }}>
-            Mỗi bài 31–55 từ · Bấm vào bài bất kỳ để mở <strong>Flashcard 3D SM-2</strong>
+            Mỗi bài 31–55 từ · Bấm vào bài bất kỳ để mở <strong>Flashcard 3D</strong>
           </span>
         </div>
       </div>
@@ -257,9 +258,7 @@ export function PgVocabLevelPage({ level }: { level: string }) {
           </div>
 
           {loadingWords ? (
-            <div className="card muted" style={{ padding: 24, textAlign: 'center' }}>
-              Đang tải từ vựng từ PostgreSQL...
-            </div>
+            <SkeletonGrid count={6} columns={2} />
           ) : words.length === 0 ? (
             <div className="card muted" style={{ padding: 24, textAlign: 'center' }}>
               Không tìm thấy từ vựng phù hợp.
@@ -339,9 +338,7 @@ export function PgVocabLevelPage({ level }: { level: string }) {
           </div>
 
           {loadingDecks ? (
-            <div className="card muted" style={{ padding: 24, textAlign: 'center' }}>
-              Đang tải danh sách bài từ PostgreSQL...
-            </div>
+            <SkeletonGrid count={6} columns={3} />
           ) : (
             <div className="topic-grid">
               {decks.map((d, i) => {

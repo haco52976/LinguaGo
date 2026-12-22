@@ -9,7 +9,7 @@ import { getPublishedSpace } from '@/utils/learningUtils';
 
 const ROUTE_TITLES: Array<{ match: (p: string) => boolean; title: string }> = [
   { match: p => p.startsWith('/app/path'), title: 'Lộ trình & Khóa học' },
-  { match: p => p.startsWith('/app/vocab'), title: 'Từ vựng SM-2' },
+  { match: p => p.startsWith('/app/vocab'), title: 'Từ vựng & Ôn tập' },
   { match: p => p.startsWith('/app/grammar'), title: 'Sổ tay Ngữ pháp' },
   { match: p => p.startsWith('/app/reading'), title: 'Đọc hiểu Read-Along' },
   { match: p => p.startsWith('/app/writing'), title: 'Luyện viết' },
@@ -47,7 +47,7 @@ export function LearnerLayout({ children }: { children: React.ReactNode }) {
           path: '/app/vocab',
           match: (r: string) => r.startsWith('/app/vocab'),
           icon: 'layers',
-          label: 'Từ vựng SM-2',
+          label: 'Từ vựng',
           badge: lvDueCount > 0 ? lvDueCount : null,
         },
         { path: '/app/grammar', match: (r: string) => r.startsWith('/app/grammar'), icon: 'git', label: 'Sổ tay Ngữ pháp' },

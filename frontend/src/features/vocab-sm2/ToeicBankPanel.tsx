@@ -93,7 +93,7 @@ export function ToeicBankPanel({
   const handleToggleSave = async (w: ToeicVocabItem) => {
     const res = await linguagoApi.toggleSaveToeicVocab(w.id);
     setWords((prev) => prev.map((x) => (x.id === w.id ? { ...x, saved: res.saved } : x)));
-    showToast(res.saved ? `Đã lưu "${w.word}" vào sổ tay PostgreSQL!` : `Đã bỏ lưu "${w.word}".`);
+    showToast(res.saved ? `Đã lưu "${w.word}" vào sổ tay từ vựng!` : `Đã bỏ lưu "${w.word}".`);
   };
 
   const totalWords = summary?.totals.words ?? 3563;
@@ -105,7 +105,7 @@ export function ToeicBankPanel({
       {/* Overall Vocabulary Progress Bar */}
       <div className="card col" style={{ gap: 8 }}>
         <div className="row between">
-          <strong>Tiến độ tổng Từ vựng TOEIC (PostgreSQL · {summary?.totals.decks ?? 81} bài)</strong>
+          <strong>Tiến độ tổng Từ vựng TOEIC ({summary?.totals.decks ?? 81} bài)</strong>
           <span>
             {totalMastered.toLocaleString('vi-VN')}/{totalWords.toLocaleString('vi-VN')} từ · <strong>{overallPct}%</strong>
           </span>
@@ -207,7 +207,7 @@ export function ToeicBankPanel({
               Chọn bộ Sổ tay Từ vựng TOEIC (A1–B2 · {summary?.totals.decks ?? 81} bài · {totalWords.toLocaleString('vi-VN')} từ)
             </div>
             <span className="muted" style={{ fontSize: '0.84rem' }}>
-              Bấm vào một cuốn Sổ tay để mở danh sách bài học &amp; <strong>Flashcard 3D SM-2</strong>
+              Bấm vào một cuốn Sổ tay để mở danh sách bài học &amp; <strong>Flashcard 3D</strong>
             </span>
           </div>
 

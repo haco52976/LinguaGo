@@ -155,7 +155,7 @@ export function TranslationStudio({
   const handleToggleMic = () => {
     const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRec) {
-      showToast('Trình duyệt hiện tại chưa hỗ trợ nhập giọng nói (Web Speech API).');
+      showToast('Trình duyệt hiện tại chưa hỗ trợ nhập giọng nói.');
       return;
     }
     if (listening && recognitionRef.current) {
@@ -189,7 +189,7 @@ export function TranslationStudio({
 
   const handleSaveToPostgres = async () => {
     if (!combinedTranslation.trim()) {
-      showToast('Hãy dịch ít nhất 1 câu trước khi lưu vào PostgreSQL.');
+      showToast('Hãy dịch ít nhất 1 câu trước khi lưu bài viết.');
       return;
     }
     setSavingPg(true);
@@ -213,12 +213,12 @@ export function TranslationStudio({
       });
       showToast(
         status === 'DaNop'
-          ? `Đã nộp & lưu vào PostgreSQL (${saved.word_count} từ · #${saved.id})!`
-          : `Đã lưu bản nháp vào PostgreSQL (${saved.word_count} từ · cần ≥ 50 từ để nộp chính thức).`
+          ? `Đã nộp bài viết (${saved.word_count} từ · #${saved.id})!`
+          : `Đã lưu bản nháp (${saved.word_count} từ · cần ≥ 50 từ để nộp chính thức).`
       );
       onSavedToPg?.();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Lỗi khi lưu vào PostgreSQL.');
+      showToast(err instanceof Error ? err.message : 'Không thể lưu bài viết lúc này.');
     } finally {
       setSavingPg(false);
     }
@@ -283,8 +283,8 @@ export function TranslationStudio({
             {savingPg
               ? 'Đang lưu...'
               : combinedWords >= 50
-                ? `Nộp bài PG (${combinedWords} từ)`
-                : `Lưu nháp PG (${combinedWords}/50 từ)`}
+                ? `Nộp bài (${combinedWords} từ)`
+                : `Lưu bản nháp (${combinedWords}/50 từ)`}
           </button>
           <button
             className="btn btn-ghost btn-sm"
@@ -385,7 +385,7 @@ export function TranslationStudio({
               <button
                 type="button"
                 className={`tr-mic-btn ${listening ? 'recording' : ''}`}
-                title={listening ? 'Dừng ghi âm' : 'Nói tiếng Anh để điền bản dịch (Web Speech API)'}
+                title={listening ? 'Dừng ghi âm' : 'Nói tiếng Anh để điền bản dịch'}
                 onClick={handleToggleMic}
               >
                 <Icon name="mic" size={16} />

@@ -368,6 +368,16 @@ p { margin: 0; }
   display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 6px;
   font-family: var(--font-mono); font-weight: 700; font-size: 0.82rem;
 }
+.f-chip.tone-0 { background: #DBEAFE; color: #1D4ED8; }
+.f-chip.tone-1 { background: #CCFBF1; color: #0F766E; }
+.f-chip.tone-2 { background: #E0E7FF; color: #4338CA; }
+.f-chip.tone-3 { background: #FEF3C7; color: #B45309; }
+.f-chip.tone-4 { background: #F3E8FF; color: #7E22CE; }
+[data-theme="dark"] .f-chip.tone-0 { background: rgba(37, 99, 235, 0.24); color: #93C5FD; }
+[data-theme="dark"] .f-chip.tone-1 { background: rgba(13, 148, 136, 0.24); color: #5EEAD4; }
+[data-theme="dark"] .f-chip.tone-2 { background: rgba(79, 70, 229, 0.26); color: #A5B4FC; }
+[data-theme="dark"] .f-chip.tone-3 { background: rgba(217, 119, 6, 0.24); color: #FCD34D; }
+[data-theme="dark"] .f-chip.tone-4 { background: rgba(147, 51, 234, 0.24); color: #D8B4FE; }
 
 /* Reading Interactive Word */
 .rd-word {
@@ -2981,4 +2991,60 @@ table.data-tbl tr:last-child td { border-bottom: 0; }
   .path-stage-card { padding: 14px; }
   .path-submodules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .path-sub-btn { padding: 8px 10px; min-height: 46px; font-size: 0.82rem; }
+}
+
+/* Dark Mode Overrides for Badges, Pills, Scores & Exam Controls (Plan 1 P0/P1) */
+[data-theme="dark"] .rd-thumb { border: 1px solid rgba(255, 255, 255, 0.12); }
+[data-theme="dark"] .rd-thumb img { filter: brightness(0.9); }
+[data-theme="dark"] .rd-thumb-lv { background: #78350F; color: #FEF3C7; border-color: rgba(255, 255, 255, 0.22); }
+[data-theme="dark"] .rd-thumb-lv.lv-A1 { background: #064E3B; color: #A7F3D0; border-color: rgba(255, 255, 255, 0.22); }
+[data-theme="dark"] .rd-thumb-lv.lv-A2 { background: #1E3A8A; color: #DBEAFE; border-color: rgba(255, 255, 255, 0.22); }
+[data-theme="dark"] .rd-thumb-lv.lv-B1 { background: #78350F; color: #FDE68A; border-color: rgba(255, 255, 255, 0.22); }
+[data-theme="dark"] .rd-thumb-lv.lv-B2 { background: #4C1D95; color: #EDE9FE; border-color: rgba(255, 255, 255, 0.22); }
+
+[data-theme="dark"] .tr-mini-score.excellent { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; }
+[data-theme="dark"] .tr-mini-score.good { background: rgba(245, 158, 11, 0.22); color: #FCD34D; }
+[data-theme="dark"] .tr-mini-score.needs_work { background: rgba(239, 68, 68, 0.22); color: #FCA5A5; }
+
+[data-theme="dark"] .tr-eval-score.excellent { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; }
+[data-theme="dark"] .tr-eval-score.good { background: rgba(245, 158, 11, 0.22); color: #FCD34D; }
+[data-theme="dark"] .tr-eval-score.needs_work { background: rgba(99, 102, 241, 0.24); color: #A5B4FC; }
+
+[data-theme="dark"] .as-brief-icon.sky { background: rgba(14, 165, 233, 0.22); color: #7DD3FC; }
+[data-theme="dark"] .as-brief-icon.amber { background: rgba(245, 158, 11, 0.22); color: #FCD34D; }
+[data-theme="dark"] .as-brief-icon.emerald { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; }
+
+[data-theme="dark"] .ex-timer-pill { background: rgba(37, 99, 235, 0.24); color: #93C5FD; border-color: rgba(59, 130, 246, 0.42); }
+[data-theme="dark"] .ex-timer-pill.warning { background: rgba(245, 158, 11, 0.2); color: #FCD34D; border-color: rgba(245, 158, 11, 0.42); }
+[data-theme="dark"] .ex-timer-pill.danger { background: rgba(239, 68, 68, 0.22); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.42); }
+[data-theme="dark"] .ex-flag-btn.flagged { background: rgba(245, 158, 11, 0.2); border-color: #F59E0B; color: #FCD34D; }
+[data-theme="dark"] .ex-opt-btn.correct { border-color: #22C55E; background: rgba(22, 163, 74, 0.22); color: #86EFAC; }
+[data-theme="dark"] .ex-opt-btn.wrong { border-color: #EF4444; background: rgba(220, 38, 38, 0.22); color: #FCA5A5; }
+
+/* Shimmer Loading Skeleton & Roleplay Avatar Polish */
+@keyframes lg-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.lg-skeleton {
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--color-bg-subtle) 25%, var(--color-border-default) 50%, var(--color-bg-subtle) 75%);
+  background-size: 200% 100%;
+  animation: lg-shimmer 1.4s ease-in-out infinite;
+}
+.sp-rp-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 1.5px solid var(--color-border-default);
+  background: transparent;
+  flex-shrink: 0;
+}
+.gogo-banner-img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 14px;
+  flex-shrink: 0;
 }

@@ -1,0 +1,43 @@
+<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <rect width="320" height="200" fill="#FFFFFF"/>
+  <circle cx="160" cy="100" r="72" fill="#DBEAFE" opacity="0.9"/>
+    <line x1="32" y1="165" x2="288" y2="165" stroke="#1E293B" stroke-width="2.5"/>
+
+    <!-- Left prop: Notebook stack + pen on desk y=165 -->
+    <g>
+      <rect x="44" y="144" width="42" height="11" rx="3" fill="#38BDF8" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="40" y="155" width="48" height="10" rx="3" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+      <circle cx="65" cy="134" r="9" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>
+      <path d="M62 134 Q65 129 68 134" stroke="#1E293B" stroke-width="1.8"/>
+    </g>
+
+    <!-- Main Object (center): Open Laptop with colorful code stripe lines resting on y=165 -->
+    <g>
+      <!-- Screen Lid -->
+      <rect x="102" y="54" width="116" height="82" rx="8" fill="#DBEAFE" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="110" y="62" width="100" height="66" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+      <!-- Left sidebar pane inside IDE window -->
+      <rect x="110" y="62" width="22" height="66" rx="3" fill="#DBEAFE"/>
+      <line x1="132" y1="62" x2="132" y2="128" stroke="#1E293B" stroke-width="1.6"/>
+      <!-- Colored code bars (no text/letters) -->
+      <rect x="140" y="72" width="38" height="5" rx="2.5" fill="#1D7AFC"/>
+      <rect x="148" y="83" width="52" height="5" rx="2.5" fill="#38BDF8"/>
+      <rect x="148" y="94" width="32" height="5" rx="2.5" fill="#F59E0B"/>
+      <rect x="156" y="105" width="42" height="5" rx="2.5" fill="#38BDF8"/>
+      <rect x="140" y="116" width="28" height="5" rx="2.5" fill="#DBEAFE"/>
+      <!-- Keyboard deck resting cleanly on desk y=165 -->
+      <polygon points="102,136 218,136 232,158 88,158" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+      <line x1="108" y1="143" x2="212" y2="143" stroke="#38BDF8" stroke-width="2.4"/>
+      <line x1="102" y1="149" x2="218" y2="149" stroke="#DBEAFE" stroke-width="2.4"/>
+      <rect x="88" y="158" width="144" height="7" rx="3" fill="#38BDF8" stroke="#1E293B" stroke-width="2.5"/>
+    </g>
+
+    <!-- Right prop: Coffee Mug anchored on desk y=165 -->
+    <g>
+      <path d="M268 134 H276 C281 134 281 150 276 150 H268" fill="none" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="238" y="128" width="30" height="37" rx="5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+      <rect x="238" y="140" width="30" height="14" fill="#F59E0B" stroke="#1E293B" stroke-width="2"/>
+      <path d="M248 120 Q245 112 250 106" stroke="#38BDF8" stroke-width="2.2"/>
+      <path d="M258 120 Q261 112 256 106" stroke="#F59E0B" stroke-width="2.2"/>
+    </g>
+</svg>

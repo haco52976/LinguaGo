@@ -39,7 +39,7 @@ export function LoginPage() {
             <h2>Đăng nhập LinguaGo</h2>
           </div>
           <p className="muted" style={{ fontSize: '0.9rem' }}>
-            Tiếp tục lộ trình học tập, bộ thẻ SM-2 và chuỗi mục tiêu hằng ngày của bạn.
+            Tiếp tục lộ trình học tập, bộ thẻ từ vựng thông minh và chuỗi mục tiêu hằng ngày của bạn.
           </p>
         </div>
         <form id="lg-form" className="col" style={{ gap: 14 }} onSubmit={handleSubmit}>

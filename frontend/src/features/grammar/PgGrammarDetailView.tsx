@@ -2,17 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
+import { SkeletonCard } from '@/components/common/Skeleton';
 import type { PgGrammarLesson } from '@/features/grammar/PgGrammarPanel';
 import { linguagoApi } from '@/services/linguagoApi';
 import { playSfx, speakText } from '@/utils/learningUtils';
 
-const CHIP_PALETTE: Array<[string, string]> = [
-  ['#DBEAFE', '#1D4ED8'],
-  ['#CCFBF1', '#0F766E'],
-  ['#E0E7FF', '#4338CA'],
-  ['#FEF3C7', '#B45309'],
-  ['#F3E8FF', '#7E22CE'],
-];
+const CHIP_TONE_COUNT = 5;
 
 const TOEIC_STRATEGY_BY_KEY: Record<string, { headline: string; steps: string[] }> = {
   verb_tense: {
@@ -134,7 +129,7 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
         }
       })
       .catch(() => {
-        if (active) showToast('Không thể tải chi tiết bài Ngữ pháp từ PostgreSQL.');
+        if (active) showToast('Không thể tải chi tiết bài Ngữ pháp.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -148,11 +143,7 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
   const s = state;
 
   if (loading) {
-    return (
-      <div className="card muted" style={{ padding: 36, textAlign: 'center' }}>
-        Đang tải bài Ngữ pháp từ PostgreSQL...
-      </div>
-    );
+    return <SkeletonCard rows={5} />;
   }
 
   const lesson = allLessons.find((x) => x.id === lessonId) || allLessons[0];
@@ -200,7 +191,7 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
       setAllLessons((prev) => prev.map((x) => (x.id === lesson.id ? { ...x, completed: res.completed } : x)));
       showToast(
         res.completed
-          ? `Đã lưu hoàn thành "${lesson.title}" vào PostgreSQL (TIEN_DO_BAI_HOC)!`
+          ? `Đã lưu hoàn thành "${lesson.title}"!`
           : 'Đã chuyển sang trạng thái đang học.'
       );
     } catch {
@@ -250,7 +241,7 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
           </div>
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleToggleComplete()}>
             <Icon name={lesson.completed ? 'check' : 'star'} size={15} />{' '}
-            {lesson.completed ? 'Đã nắm vững (DB)' : 'Đánh dấu thuộc'}
+            {lesson.completed ? 'Đã nắm vững' : 'Đánh dấu thuộc'}
           </button>
           <button
             type="button"
@@ -329,14 +320,11 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
             </div>
             {c.signalWords && c.signalWords.length > 0 && (
               <div className="row wrap" style={{ gap: 6, marginTop: 4 }}>
-                {c.signalWords.map((sw, i) => {
-                  const [bg, fg] = CHIP_PALETTE[i % CHIP_PALETTE.length];
-                  return (
-                    <span key={i} className="f-chip" style={{ background: bg, color: fg, fontSize: '0.78rem' }}>
-                      {sw}
-                    </span>
-                  );
-                })}
+                {c.signalWords.map((sw, i) => (
+                  <span key={i} className={`f-chip tone-${i % CHIP_TONE_COUNT}`} style={{ fontSize: '0.78rem' }}>
+                    {sw}
+                  </span>
+                ))}
               </div>
             )}
           </div>
@@ -416,14 +404,11 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
               <div style={{ fontSize: '1.08rem', fontWeight: 800, marginTop: 6 }}>{c.formula}</div>
               {c.signalWords && c.signalWords.length > 0 && (
                 <div className="row wrap" style={{ justifyContent: 'center', gap: 6, marginTop: 10 }}>
-                  {c.signalWords.slice(0, 4).map((sw, i) => {
-                    const [bg, fg] = CHIP_PALETTE[i % CHIP_PALETTE.length];
-                    return (
-                      <span key={i} className="f-chip" style={{ background: bg, color: fg, fontSize: '0.74rem' }}>
-                        {sw}
-                      </span>
-                    );
-                  })}
+                  {c.signalWords.slice(0, 4).map((sw, i) => (
+                    <span key={i} className={`f-chip tone-${i % CHIP_TONE_COUNT}`} style={{ fontSize: '0.74rem' }}>
+                      {sw}
+                    </span>
+                  ))}
                 </div>
               )}
             </div>
@@ -568,7 +553,7 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
             <div className="sec-heading">Bài tập kiểm tra nhanh tại chỗ</div>
             {isAnswered && (
               <span className={`badge ${isCorrect ? 'success' : 'danger'}`}>
-                {isCorrect ? 'Chính xác! Đã lưu tiến độ PostgreSQL' : 'Chưa đúng — xem giải thích bên dưới'}
+                {isCorrect ? 'Chính xác! Đã lưu tiến độ học' : 'Chưa đúng — xem giải thích bên dưới'}
               </span>
             )}
           </div>
@@ -613,7 +598,7 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
         <div className="card col" style={{ gap: 14 }}>
           <div className="row between wrap" style={{ gap: 8 }}>
             <div>
-              <div className="sec-heading">Luyện tập thực chiến TOEIC Part 5 ({practiceQs.length} câu từ PostgreSQL)</div>
+              <div className="sec-heading">Luyện tập thực chiến TOEIC Part 5 ({practiceQs.length} câu)</div>
               <div className="muted" style={{ fontSize: '0.84rem' }}>
                 Chọn đáp án từng câu để chấm ngay &amp; xem giải thích chuẩn.
               </div>

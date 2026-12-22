@@ -281,11 +281,11 @@ export function ReadingPage() {
                                   level: art.level,
                                 });
                                 setState(res.state);
-                                showToast(res.saved ? `Đã lưu "${selectedWord.word}" vào Sổ tay SM-2!` : `Đã bỏ lưu "${selectedWord.word}".`);
+                                showToast(res.saved ? `Đã lưu "${selectedWord.word}" vào Sổ tay từ vựng!` : `Đã bỏ lưu "${selectedWord.word}".`);
                               }}
                             >
                               <Icon name={isSaved ? 'check' : 'star'} size={14} />{' '}
-                              {isSaved ? 'Đã lưu vào Sổ tay' : 'Lưu vào ôn tập SM-2'}
+                              {isSaved ? 'Đã lưu vào Sổ tay' : 'Lưu vào ôn tập'}
                             </button>
                           </div>
                         </div>
@@ -400,10 +400,10 @@ export function ReadingPage() {
                     const res = await linguagoApi.toggleSaveWord({ ...w, level: art.level });
                     setState(res.state);
                   }
-                  showToast(`Đã cập nhật ${keyVocabs.length} từ trọng điểm vào ôn tập SM-2!`);
+                  showToast(`Đã cập nhật ${keyVocabs.length} từ trọng điểm vào lịch ôn tập!`);
                 }}
               >
-                <Icon name="starFill" size={15} /> Thêm tất cả vào ôn tập SM-2
+                <Icon name="starFill" size={15} /> Thêm tất cả vào ôn tập thông minh
               </button>
               <div className="col" style={{ gap: 8 }}>
                 {keyVocabs.map(v => {

@@ -1,49 +1,60 @@
-const TOPIC_ART: Record<string, { bg: string; fg: string; acc: string; shapes: string }> = {
+import { useEffect, useId, useState } from 'react';
+
+const INK = '#1E293B';
+
+const TOPIC_ART: Record<string, { bg: string; wash: string; acc: string; shapes: string }> = {
   greeting: {
-    bg: '#E0F2FE', fg: '#0284C7', acc: '#38BDF8',
-    shapes: '<circle cx="64" cy="46" r="14" fill="#0284C7"/><path d="M40 86c0-13 11-22 24-22s24 9 24 22" fill="#38BDF8"/><rect x="106" y="26" width="58" height="32" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/><path d="M116 58l-8 10v-10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5" stroke-linejoin="round"/><line x1="118" y1="38" x2="152" y2="38" stroke="#0284C7" stroke-width="3" stroke-linecap="round"/><line x1="118" y1="47" x2="142" y2="47" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round"/>',
+    bg: '#F8FAFC', wash: '#DBEAFE', acc: '#38BDF8',
+    shapes: `<circle cx="64" cy="48" r="13" fill="#FEF3C7" stroke="${INK}" stroke-width="2.5"/><path d="M42 86c0-13 10-21 22-21s22 8 22 21" fill="#38BDF8" stroke="${INK}" stroke-width="2.5"/><rect x="104" y="25" width="60" height="34" rx="10" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/><path d="M115 59l-8 9v-9" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/><line x1="116" y1="38" x2="152" y2="38" stroke="#1D7AFC" stroke-width="3"/><line x1="116" y1="48" x2="142" y2="48" stroke="#38BDF8" stroke-width="3"/>`,
   },
   cafe: {
-    bg: '#CCFBF1', fg: '#0D9488', acc: '#2DD4BF',
-    shapes: '<rect x="56" y="42" width="52" height="38" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.5"/><path d="M108 48h10a8 8 0 0 1 0 16h-10" fill="none" stroke="#0D9488" stroke-width="2.5"/><path d="M48 84h68" stroke="#0D9488" stroke-width="3.5" stroke-linecap="round"/><path d="M72 28c0 5-4 6-4 10M84 24c0 6-4 7-4 12M96 28c0 5-4 6-4 10" fill="none" stroke="#2DD4BF" stroke-width="2.5" stroke-linecap="round"/><circle cx="146" cy="60" r="16" fill="#2DD4BF" opacity="0.35"/><circle cx="146" cy="60" r="9" fill="#0D9488"/>',
+    bg: '#F8FAFC', wash: '#DBEAFE', acc: '#F59E0B',
+    shapes: `<rect x="54" y="42" width="52" height="38" rx="8" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/><path d="M106 48h10a8 8 0 0 1 0 16h-10" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="M46 84h68" stroke="${INK}" stroke-width="2.5"/><path d="M70 28c0 5-4 6-4 10M82 24c0 6-4 7-4 12M94 28c0 5-4 6-4 10" fill="none" stroke="#38BDF8" stroke-width="2.5"/><circle cx="146" cy="60" r="16" fill="#FEF3C7" stroke="${INK}" stroke-width="2.5"/><circle cx="146" cy="60" r="7" fill="#F59E0B"/>`,
   },
   schedule: {
-    bg: '#DBEAFE', fg: '#1D7AFC', acc: '#60A5FA',
-    shapes: '<rect x="44" y="24" width="76" height="62" rx="10" fill="#FFFFFF" stroke="#1D7AFC" stroke-width="2.5"/><rect x="44" y="24" width="76" height="18" rx="8" fill="#1D7AFC"/><circle cx="62" cy="24" r="3.5" fill="#93C5FD"/><circle cx="102" cy="24" r="3.5" fill="#93C5FD"/><rect x="56" y="50" width="12" height="10" rx="3" fill="#60A5FA"/><rect x="76" y="50" width="12" height="10" rx="3" fill="#DBEAFE"/><rect x="96" y="50" width="12" height="10" rx="3" fill="#DBEAFE"/><rect x="56" y="66" width="12" height="10" rx="3" fill="#DBEAFE"/><rect x="76" y="66" width="32" height="10" rx="3" fill="#1D7AFC"/><circle cx="144" cy="64" r="18" fill="#FFFFFF" stroke="#1D7AFC" stroke-width="2.5"/><path d="M144 54v10l7 5" fill="none" stroke="#1D7AFC" stroke-width="2.5" stroke-linecap="round"/>',
+    bg: '#F8FAFC', wash: '#DBEAFE', acc: '#F59E0B',
+    shapes: `<rect x="44" y="24" width="76" height="62" rx="10" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/><path d="M44 42h76V32a8 8 0 0 0-8-8H52a8 8 0 0 0-8 8z" fill="#38BDF8" stroke="${INK}" stroke-width="2.5"/><rect x="56" y="50" width="12" height="10" rx="2.5" fill="#1D7AFC"/><rect x="76" y="50" width="12" height="10" rx="2.5" fill="#DBEAFE"/><rect x="96" y="50" width="12" height="10" rx="2.5" fill="#DBEAFE"/><rect x="56" y="66" width="12" height="10" rx="2.5" fill="#DBEAFE"/><rect x="76" y="66" width="32" height="10" rx="2.5" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/><circle cx="144" cy="64" r="18" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/><path d="M144 54v10l7 5" fill="none" stroke="#1D7AFC" stroke-width="2.5"/>`,
   },
   office: {
-    bg: '#E8F2FF', fg: '#1D7AFC', acc: '#0E9AA7',
-    shapes: '<rect x="42" y="28" width="84" height="54" rx="8" fill="#FFFFFF" stroke="#1D7AFC" stroke-width="2.5"/><rect x="52" y="38" width="36" height="6" rx="3" fill="#1D7AFC"/><rect x="52" y="50" width="64" height="5" rx="2.5" fill="#93C5FD"/><rect x="52" y="60" width="52" height="5" rx="2.5" fill="#BFDBFE"/><path d="M32 82h104" stroke="#1D7AFC" stroke-width="3.5" stroke-linecap="round"/><circle cx="152" cy="48" r="16" fill="#0E9AA7" opacity="0.2"/><path d="M145 48l5 5 10-11" fill="none" stroke="#0E9AA7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+    bg: '#F8FAFC', wash: '#DBEAFE', acc: '#38BDF8',
+    shapes: `<rect x="42" y="28" width="84" height="54" rx="8" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/><rect x="52" y="38" width="36" height="6" rx="3" fill="#1D7AFC"/><rect x="52" y="50" width="64" height="5" rx="2.5" fill="#38BDF8"/><rect x="52" y="60" width="52" height="5" rx="2.5" fill="#DBEAFE"/><path d="M32 82h104" stroke="${INK}" stroke-width="2.5"/><circle cx="152" cy="48" r="16" fill="#FEF3C7" stroke="${INK}" stroke-width="2.5"/><path d="M145 48l5 5 10-11" fill="none" stroke="#1E293B" stroke-width="2.5"/>`,
   },
   negotiate: {
-    bg: '#E0E7FF', fg: '#4F46E5', acc: '#818CF8',
-    shapes: '<rect x="38" y="34" width="54" height="44" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.5"/><rect x="108" y="26" width="54" height="44" rx="10" fill="#4F46E5"/><path d="M50 50h30M50 60h20" stroke="#818CF8" stroke-width="3" stroke-linecap="round"/><path d="M120 42h30M120 52h22" stroke="#E0E7FF" stroke-width="3" stroke-linecap="round"/><path d="M92 54h16" stroke="#4F46E5" stroke-width="3" stroke-dasharray="4 4"/>',
+    bg: '#F8FAFC', wash: '#DBEAFE', acc: '#F59E0B',
+    shapes: `<rect x="38" y="34" width="54" height="44" rx="10" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/><rect x="108" y="26" width="54" height="44" rx="10" fill="#38BDF8" stroke="${INK}" stroke-width="2.5"/><path d="M50 50h30M50 60h20" stroke="#1D7AFC" stroke-width="2.5"/><path d="M120 42h30M120 52h22" stroke="#FFFFFF" stroke-width="2.5"/><path d="M92 54h16" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="4 4"/>`,
   },
   tech: {
-    bg: '#EDE9FE', fg: '#7C3AED', acc: '#A78BFA',
-    shapes: '<rect x="46" y="24" width="108" height="56" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/><path d="M68 44l-10 8 10 8M132 44l10 8-10 8M104 40l-8 24" fill="none" stroke="#7C3AED" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="76" y="84" width="48" height="6" rx="3" fill="#A78BFA"/>',
+    bg: '#F8FAFC', wash: '#DBEAFE', acc: '#38BDF8',
+    shapes: `<rect x="46" y="24" width="108" height="56" rx="10" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/><path d="M68 44l-10 8 10 8M132 44l10 8-10 8M104 40l-8 24" fill="none" stroke="#1D7AFC" stroke-width="2.8"/><rect x="76" y="84" width="48" height="6" rx="3" fill="#38BDF8" stroke="${INK}" stroke-width="2"/>`,
   },
   analytics: {
-    bg: '#F3E8FF', fg: '#6D28D9', acc: '#C084FC',
-    shapes: '<rect x="38" y="24" width="124" height="64" rx="12" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.5"/><rect x="56" y="56" width="14" height="20" rx="4" fill="#C4B5FD"/><rect x="80" y="44" width="14" height="32" rx="4" fill="#A78BFA"/><rect x="104" y="36" width="14" height="40" rx="4" fill="#7C3AED"/><path d="M128 62l12-14 10 6 10-16" fill="none" stroke="#0E9AA7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+    bg: '#F8FAFC', wash: '#DBEAFE', acc: '#F59E0B',
+    shapes: `<rect x="38" y="24" width="124" height="64" rx="12" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/><rect x="56" y="56" width="14" height="20" rx="3" fill="#DBEAFE" stroke="${INK}" stroke-width="2"/><rect x="80" y="44" width="14" height="32" rx="3" fill="#38BDF8" stroke="${INK}" stroke-width="2"/><rect x="104" y="36" width="14" height="40" rx="3" fill="#1D7AFC" stroke="${INK}" stroke-width="2"/><path d="M128 62l12-14 10 6 10-16" fill="none" stroke="#F59E0B" stroke-width="2.8"/>`,
   },
   travel: {
-    bg: '#E0F2FE', fg: '#0369A1', acc: '#38BDF8',
-    shapes: '<circle cx="100" cy="54" r="28" fill="#FFFFFF" stroke="#0369A1" stroke-width="2.5"/><ellipse cx="100" cy="54" rx="13" ry="28" fill="none" stroke="#38BDF8" stroke-width="2"/><line x1="72" y1="54" x2="128" y2="54" stroke="#38BDF8" stroke-width="2"/><path d="M44 36l18 6-6 6 8 8-6 3-10-8-4 5z" fill="#0369A1"/>',
+    bg: '#F8FAFC', wash: '#DBEAFE', acc: '#38BDF8',
+    shapes: `<circle cx="100" cy="54" r="28" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/><ellipse cx="100" cy="54" rx="13" ry="28" fill="none" stroke="#38BDF8" stroke-width="2"/><line x1="72" y1="54" x2="128" y2="54" stroke="#38BDF8" stroke-width="2"/><path d="M44 36l18 6-6 6 8 8-6 3-10-8-4 5z" fill="#F59E0B" stroke="${INK}" stroke-width="2"/>`,
   },
   saved: {
-    bg: '#FEF3C7', fg: '#D97706', acc: '#FBBF24',
-    shapes: '<path d="M62 24h76a8 8 0 0 1 8 8v54l-46-20-46 20V32a8 8 0 0 1 8-8z" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/><polygon points="100 34 104 44 115 45 107 52 109 62 100 57 91 62 93 52 85 45 96 44" fill="#FBBF24"/>',
+    bg: '#F8FAFC', wash: '#FEF3C7', acc: '#F59E0B',
+    shapes: `<path d="M62 24h76a8 8 0 0 1 8 8v54l-46-20-46 20V32a8 8 0 0 1 8-8z" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/><polygon points="100 34 104 44 115 45 107 52 109 62 100 57 91 62 93 52 85 45 96 44" fill="#F59E0B" stroke="${INK}" stroke-width="2"/>`,
   },
 };
 
 export function TopicIllustration({ artKey = 'office' }: { artKey?: string }) {
   const art = TOPIC_ART[artKey] || TOPIC_ART.office;
   return (
-    <svg className="topic-art-svg" viewBox="0 0 200 108" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <svg
+      className="topic-art-svg"
+      viewBox="0 0 200 108"
+      xmlns="http://www.w3.org/2000/svg"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <rect width="200" height="108" fill={art.bg} />
-      <circle cx="176" cy="18" r="26" fill={art.acc} opacity="0.18" />
-      <circle cx="22" cy="96" r="22" fill={art.fg} opacity="0.1" />
+      <circle cx="100" cy="54" r="44" fill={art.wash} opacity="0.85" />
+      <circle cx="174" cy="20" r="16" fill={art.acc} opacity="0.16" />
       <g dangerouslySetInnerHTML={{ __html: art.shapes }} />
     </svg>
   );
@@ -58,18 +69,26 @@ const BOOK_PALETTE: Record<string, { g1: string; g2: string; pill: string; pillT
 
 export function GrammarBookIllustration({ level = 'A2' }: { level?: string }) {
   const p = BOOK_PALETTE[level] || BOOK_PALETTE.A2;
+  const uid = useId().replace(/:/g, '');
+  const gradId = `bk-${level}-${uid}`;
   return (
-    <svg className="book-cover-svg" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <svg
+      className="book-cover-svg"
+      viewBox="0 0 220 124"
+      xmlns="http://www.w3.org/2000/svg"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <defs>
-        <linearGradient id={`bk-${level}`} x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor={p.g1} />
           <stop offset="100%" stopColor={p.g2} />
         </linearGradient>
       </defs>
-      <rect width="220" height="124" fill={`url(#bk-${level})`} />
-      <rect x="0" y="0" width="14" height="124" fill="#000000" opacity="0.18" />
-      <circle cx="192" cy="24" r="38" fill="#FFFFFF" opacity="0.1" />
-      <circle cx="42" cy="108" r="28" fill="#FFFFFF" opacity="0.08" />
+      <rect width="220" height="124" fill={`url(#${gradId})`} />
+      <rect x="0" y="0" width="14" height="124" fill="#0F172A" opacity="0.18" />
+      <circle cx="192" cy="24" r="34" fill="#FFFFFF" opacity="0.12" />
       <rect x="28" y="20" width="76" height="22" rx="11" fill={p.pill} />
       <text x="66" y="35" textAnchor="middle" fontFamily="Be Vietnam Pro,sans-serif" fontSize="11" fontWeight="800" fill={p.pillText}>
         SỔ TAY {level}
@@ -77,7 +96,7 @@ export function GrammarBookIllustration({ level = 'A2' }: { level?: string }) {
       <text x="28" y="76" fontFamily="Be Vietnam Pro,sans-serif" fontSize="30" fontWeight="800" fill="#FFFFFF">
         CEFR {level}
       </text>
-      <text x="28" y="98" fontFamily="Be Vietnam Pro,sans-serif" fontSize="11.5" fontWeight="500" fill="#E2E8F0">
+      <text x="28" y="98" fontFamily="Be Vietnam Pro,sans-serif" fontSize="11.5" fontWeight="500" fill="#F1F5F9">
         {p.sub}
       </text>
     </svg>
@@ -124,31 +143,36 @@ const VOCAB_BOOK_PALETTE: Record<
 
 export function VocabBookIllustration({ level = 'A2' }: { level?: string }) {
   const p = VOCAB_BOOK_PALETTE[level] || VOCAB_BOOK_PALETTE.A2;
+  const uid = useId().replace(/:/g, '');
+  const gradId = `vbk-${level}-${uid}`;
   return (
-    <svg className="book-cover-svg" viewBox="0 0 220 124" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <svg
+      className="book-cover-svg"
+      viewBox="0 0 220 124"
+      xmlns="http://www.w3.org/2000/svg"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <defs>
-        <linearGradient id={`vbk-${level}`} x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor={p.g1} />
           <stop offset="100%" stopColor={p.g2} />
         </linearGradient>
       </defs>
-      <rect width="220" height="124" fill={`url(#vbk-${level})`} />
-      {/* Subtle decorative rings */}
-      <circle cx="24" cy="110" r="32" fill="#FFFFFF" opacity="0.08" />
-      <circle cx="198" cy="18" r="28" fill="#FFFFFF" opacity="0.1" />
-      {/* Stacked Flashcard Motif neatly tucked on the right with zero text overlap */}
+      <rect width="220" height="124" fill={`url(#${gradId})`} />
+      <circle cx="196" cy="20" r="30" fill="#FFFFFF" opacity="0.12" />
       <g transform="translate(164, 24) rotate(8)">
-        <rect x="0" y="0" width="42" height="56" rx="8" fill={p.cardTint} opacity="0.45" />
+        <rect x="0" y="0" width="42" height="56" rx="8" fill={p.cardTint} opacity="0.55" />
       </g>
       <g transform="translate(158, 30) rotate(-4)">
-        <rect x="0" y="0" width="42" height="56" rx="8" fill="#FFFFFF" opacity="0.95" />
+        <rect x="0" y="0" width="42" height="56" rx="8" fill="#FFFFFF" stroke={INK} strokeWidth="1.5" />
         <rect x="8" y="11" width="18" height="4.5" rx="2.2" fill={p.g1} />
         <rect x="8" y="20" width="26" height="3.5" rx="1.7" fill="#CBD5E1" />
         <rect x="8" y="27" width="21" height="3.5" rx="1.7" fill="#E2E8F0" />
         <circle cx="29" cy="43" r="7.5" fill={p.pill} />
         <path d="M27 40.5l5 2.5-5 2.5z" fill={p.pillText} />
       </g>
-      {/* Left typography with clean breathing space */}
       <rect x="16" y="18" width="88" height="21" rx="10.5" fill={p.pill} />
       <text
         x="60"
@@ -171,98 +195,152 @@ export function VocabBookIllustration({ level = 'A2' }: { level?: string }) {
   );
 }
 
-const READING_SCENES: Record<string, { bg: string; g2: string; acc: string; shapes: string }> = {
-  email: {
-    bg: '#EFF6FF', g2: '#DBEAFE', acc: '#2563EB',
-    shapes:
-      '<rect x="28" y="34" width="164" height="106" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.2"/><path d="M32 42l78 52 78-52" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linejoin="round"/><rect x="50" y="96" width="54" height="7" rx="3.5" fill="#93C5FD"/><rect x="50" y="110" width="96" height="6" rx="3" fill="#DBEAFE"/><circle cx="242" cy="56" r="24" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2.2"/><path d="M234 56l6 6 12-13" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="208" y="94" width="70" height="44" rx="10" fill="#DBEAFE"/><rect x="218" y="106" width="46" height="6" rx="3" fill="#2563EB"/><rect x="218" y="118" width="32" height="5" rx="2.5" fill="#60A5FA"/>',
-  },
-  notice: {
-    bg: '#FEFCE8', g2: '#FEF3C7', acc: '#D97706',
-    shapes:
-      '<rect x="54" y="24" width="192" height="124" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2"/><rect x="54" y="24" width="192" height="24" rx="10" fill="#F59E0B"/><circle cx="72" cy="36" r="4" fill="#FEF3C7"/><circle cx="228" cy="36" r="4" fill="#FEF3C7"/><rect x="74" y="64" width="92" height="9" rx="4" fill="#D97706"/><rect x="74" y="82" width="144" height="6" rx="3" fill="#FDE68A"/><rect x="74" y="96" width="128" height="6" rx="3" fill="#FEF3C7"/><rect x="74" y="112" width="76" height="20" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/><circle cx="206" cy="118" r="14" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/><path d="M206 111v8M206 123v1.5" stroke="#D97706" stroke-width="2.6" stroke-linecap="round"/>',
-  },
-  article: {
-    bg: '#F0FDF4', g2: '#DCFCE7', acc: '#0D9488',
-    shapes:
-      '<rect x="34" y="24" width="232" height="126" rx="12" fill="#FFFFFF" stroke="#0D9488" stroke-width="2.2"/><rect x="52" y="40" width="96" height="11" rx="4" fill="#0D9488"/><rect x="52" y="60" width="96" height="6" rx="3" fill="#99F6E4"/><rect x="52" y="74" width="84" height="6" rx="3" fill="#CCFBF1"/><rect x="52" y="88" width="92" height="6" rx="3" fill="#CCFBF1"/><rect x="52" y="108" width="196" height="26" rx="8" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.6"/><rect x="164" y="40" width="84" height="56" rx="8" fill="#CCFBF1"/><path d="M174 84l18-22 14 14 14-18 18 26z" fill="#0D9488" opacity="0.7"/>',
-  },
-  advertisement: {
-    bg: '#FFF1F2', g2: '#FFE4E6', acc: '#E11D48',
-    shapes:
-      '<rect x="38" y="28" width="150" height="114" rx="14" fill="#FFFFFF" stroke="#E11D48" stroke-width="2.2"/><rect x="54" y="46" width="74" height="18" rx="9" fill="#FFE4E6"/><rect x="54" y="74" width="116" height="8" rx="4" fill="#FDA4AF"/><rect x="54" y="90" width="92" height="7" rx="3.5" fill="#FECDD3"/><rect x="54" y="108" width="68" height="20" rx="10" fill="#E11D48"/><path d="M204 78l44-24v64l-44-24z" fill="#FB7185" stroke="#E11D48" stroke-width="2.2" stroke-linejoin="round"/><rect x="192" y="76" width="14" height="20" rx="4" fill="#E11D48"/><circle cx="264" cy="64" r="5" fill="#F43F5E"/><circle cx="270" cy="86" r="4" fill="#FB7185"/><circle cx="262" cy="108" r="5" fill="#FDA4AF"/>',
-  },
-  chat: {
-    bg: '#EEF2FF', g2: '#E0E7FF', acc: '#4F46E5',
-    shapes:
-      '<rect x="34" y="28" width="150" height="44" rx="14" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.2"/><rect x="52" y="42" width="84" height="7" rx="3.5" fill="#818CF8"/><rect x="52" y="55" width="112" height="5" rx="2.5" fill="#C7D2FE"/><rect x="116" y="86" width="150" height="48" rx="14" fill="#4F46E5"/><rect x="134" y="100" width="96" height="7" rx="3.5" fill="#E0E7FF"/><rect x="134" y="114" width="70" height="5" rx="2.5" fill="#A5B4FC"/><circle cx="66" cy="112" r="18" fill="#C7D2FE"/><circle cx="66" cy="107" r="6" fill="#4F46E5"/><path d="M54 124c2-6 8-9 12-9s10 3 12 9" fill="#4F46E5"/>',
-  },
-  document: {
-    bg: '#F5F3FF', g2: '#EDE9FE', acc: '#7C3AED',
-    shapes:
-      '<rect x="78" y="18" width="118" height="128" rx="10" fill="#DDD6FE" transform="rotate(5 137 82)"/><rect x="64" y="24" width="122" height="128" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.2"/><rect x="82" y="44" width="66" height="8" rx="4" fill="#7C3AED"/><rect x="82" y="62" width="86" height="6" rx="3" fill="#C4B5FD"/><rect x="82" y="76" width="76" height="6" rx="3" fill="#DDD6FE"/><rect x="82" y="90" width="82" height="6" rx="3" fill="#DDD6FE"/><rect x="82" y="110" width="86" height="24" rx="6" fill="#F5F3FF" stroke="#A78BFA" stroke-width="1.5"/><circle cx="226" cy="96" r="24" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.2"/><rect x="216" y="88" width="6" height="18" rx="2" fill="#A78BFA"/><rect x="225" y="82" width="6" height="24" rx="2" fill="#7C3AED"/><rect x="234" y="92" width="6" height="14" rx="2" fill="#C4B5FD"/>',
-  },
-  daily: {
-    bg: '#ECFEFF', g2: '#CFFAFE', acc: '#0284C7',
-    shapes:
-      '<circle cx="72" cy="52" r="20" fill="#FDE047" opacity="0.85"/><path d="M22 142c24-34 62-44 104-28 32 12 58-28 96-14 24 8 44 22 56 42z" fill="#BAE6FD"/><path d="M18 148c40-26 90-22 140-6 44 14 82-10 124 6z" fill="#38BDF8" opacity="0.55"/><rect x="108" y="64" width="88" height="64" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.2"/><path d="M98 70l54-30 54 30" fill="#0284C7"/><rect x="138" y="94" width="28" height="34" rx="4" fill="#BAE6FD"/><rect x="118" y="76" width="14" height="14" rx="3" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/><rect x="172" y="76" width="14" height="14" rx="3" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>',
-  },
-  travel: {
-    bg: '#F0F9FF', g2: '#E0F2FE', acc: '#0369A1',
-    shapes:
-      '<rect x="34" y="122" width="232" height="10" rx="5" fill="#7DD3FC"/><rect x="52" y="62" width="166" height="56" rx="18" fill="#FFFFFF" stroke="#0369A1" stroke-width="2.4"/><path d="M182 62h22c14 0 24 12 24 28v28h-46z" fill="#E0F2FE" stroke="#0369A1" stroke-width="2.2"/><rect x="68" y="76" width="30" height="18" rx="4" fill="#38BDF8"/><rect x="108" y="76" width="30" height="18" rx="4" fill="#7DD3FC"/><rect x="148" y="76" width="26" height="18" rx="4" fill="#BAE6FD"/><circle cx="88" cy="122" r="9" fill="#0369A1"/><circle cx="182" cy="122" r="9" fill="#0369A1"/><circle cx="244" cy="42" r="14" fill="#FEF08A"/>',
-  },
+const EDITORIAL_COVERS = [
+  '/assets/illustrations/cover-office-email.svg',
+  '/assets/illustrations/cover-airport-travel.svg',
+  '/assets/illustrations/cover-team-meeting.svg',
+  '/assets/illustrations/cover-logistics.svg',
+  '/assets/illustrations/cover-hotel-dining.svg',
+  '/assets/illustrations/cover-finance-invoice.svg',
+  '/assets/illustrations/cover-hr-interview.svg',
+  '/assets/illustrations/cover-clinic-health.svg',
+  '/assets/illustrations/cover-notice-event.svg',
+  '/assets/illustrations/cover-tech-workspace.svg',
+  '/assets/illustrations/cover-shopping-retail.svg',
+  '/assets/illustrations/cover-daily-life.svg',
+];
+
+export const ROLEPLAY_AVATAR_MAP: Record<string, string> = {
+  'rp-a1-cafe': '/assets/illustrations/avatar-barista.svg',
+  'rp-a1-clinic': '/assets/illustrations/avatar-receptionist.svg',
+  'rp-a2-weekly': '/assets/illustrations/avatar-manager.svg',
+  'rp-a2-meeting': '/assets/illustrations/avatar-client.svg',
+  'rp-b1-contract': '/assets/illustrations/avatar-partner.svg',
+  'rp-b1-progress': '/assets/illustrations/avatar-director.svg',
+  'rp-b2-escalation': '/assets/illustrations/avatar-vip.svg',
+  'rp-b2-interview': '/assets/illustrations/avatar-recruiter.svg',
 };
 
-const DAILY_ROTATION = ['daily', 'travel', 'article', 'chat', 'email', 'notice'];
+export function getRoleplayAvatar(scenarioId: string): string {
+  return ROLEPLAY_AVATAR_MAP[scenarioId] || '/assets/illustrations/avatar-partner.svg';
+}
+
+export function GogoMascot({
+  variant = 'welcome',
+  size = 72,
+  alt = '',
+  className = 'gogo-banner-img',
+}: {
+  variant?: 'welcome' | 'study' | 'celebrate' | 'empty';
+  size?: number;
+  alt?: string;
+  className?: string;
+}) {
+  return (
+    <img
+      src={`/assets/illustrations/gogo-${variant}.svg`}
+      alt={alt}
+      aria-hidden={alt === '' ? true : undefined}
+      className={className}
+      style={{ width: size, height: size }}
+    />
+  );
+}
+
+const COVER_TOPIC_RULES: Array<[RegExp, string]> = [
+  [/(?<!\p{L})(?:interview|resume|cv|hiring|recruit|recruiting|applicant|candidate|offer|hr|phỏng vấn|tuyển dụng|ứng viên)(?!\p{L})/iu, '/assets/illustrations/cover-hr-interview.svg'],
+  [/(?<!\p{L})(?:doctor|clinic|health|hospital|medical|patient|symptom|medicine|sức khỏe|phòng khám|bệnh viện)(?!\p{L})/iu, '/assets/illustrations/cover-clinic-health.svg'],
+  [/(?<!\p{L})(?:invoice|budget|finance|financial|bank|banking|tax|salary|refund|payment|receipt|hóa đơn|tài chính)(?!\p{L})/iu, '/assets/illustrations/cover-finance-invoice.svg'],
+  [/(?<!\p{L})(?:airport|flight|flights|travel|trip|tour|ticket|ferry|ferries|commuter|bus|train|summer|vacation|du lịch|chuyến bay)(?!\p{L})/iu, '/assets/illustrations/cover-airport-travel.svg'],
+  [/(?<!\p{L})(?:ship|shipment|shipping|deliver|delivery|cargo|warehouse|relocation|movers|freight|giao hàng|kho hàng|vận chuyển)(?!\p{L})/iu, '/assets/illustrations/cover-logistics.svg'],
+  [/(?<!\p{L})(?:hotel|restaurant|cafe|coffee|kitchen|dinner|lunch|breakfast|food|menu|dining|hungry|booking|khách sạn|nhà hàng)(?!\p{L})/iu, '/assets/illustrations/cover-hotel-dining.svg'],
+  [/(?<!\p{L})(?:shop|shopping|store|retail|product|sale|discount|returns|exchanges|fabrics|order|mua sắm|sản phẩm)(?!\p{L})/iu, '/assets/illustrations/cover-shopping-retail.svg'],
+  [/(?<!\p{L})(?:software|tech|technology|technologies|computer|laptop|digital|cybersecurity|online|spreadsheet|website|công nghệ|phần mềm)(?!\p{L})/iu, '/assets/illustrations/cover-tech-workspace.svg'],
+  [/(?<!\p{L})(?:meeting|schedule|scheduling|agenda|team|conference|committee|quarterly|họp|lịch|nhóm)(?!\p{L})/iu, '/assets/illustrations/cover-team-meeting.svg'],
+  [/(?<!\p{L})(?:house|home|flat|family|city|garden|bicycle|contest|class|friends|mountain|mountains|đời sống|gia đình)(?!\p{L})/iu, '/assets/illustrations/cover-daily-life.svg'],
+];
+
+const COVER_META_RULES: Array<[RegExp, string]> = [
+  ...COVER_TOPIC_RULES,
+  [/(?<!\p{L})(?:notice|memo|event|announce|announcement|policy|regulations|parking|maintenance|thông báo|nội bộ|sự kiện|quảng cáo)(?!\p{L})/iu, '/assets/illustrations/cover-notice-event.svg'],
+  [/(?<!\p{L})(?:email|letter|mail|newsletter|thư thương mại|email công sở)(?!\p{L})/iu, '/assets/illustrations/cover-office-email.svg'],
+];
+
+export function pickReadingCoverUrl({
+  articleId,
+  title = '',
+  category = '',
+  passageType = '',
+  index = 0,
+}: {
+  articleId?: string | number;
+  title?: string;
+  category?: string;
+  passageType?: string;
+  index?: number;
+}): string {
+  const normTitle = title.normalize('NFC');
+  // Pass 1: Match specific real-world domain topics from the article title
+  for (const [re, cover] of COVER_TOPIC_RULES) {
+    if (re.test(normTitle)) return cover;
+  }
+  // Exact uppercase IT token only (avoid matching English pronoun "it")
+  if (/(?<!\p{L})IT(?!\p{L})/u.test(normTitle)) {
+    return '/assets/illustrations/cover-tech-workspace.svg';
+  }
+  // Pass 2: Fallback to general format/meta clues across title + category + passageType
+  const hay = `${normTitle} ${category.normalize('NFC')} ${passageType.normalize('NFC')}`;
+  for (const [re, cover] of COVER_META_RULES) {
+    if (re.test(hay)) return cover;
+  }
+  // Pass 3: Deterministic ID hash so filtering/sorting never shuffles card covers
+  const seedKey = articleId !== undefined && articleId !== null ? String(articleId) : `${normTitle}-${index}`;
+  const hash = [...seedKey].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0);
+  return EDITORIAL_COVERS[hash % EDITORIAL_COVERS.length];
+}
 
 export function ReadingCoverIllustration({
+  articleId,
+  title = '',
+  category = '',
   passageType = '',
   source = '',
   index = 0,
   imageUrl = null,
 }: {
+  articleId?: string | number;
+  title?: string;
+  category?: string;
   passageType?: string;
   source?: string;
   index?: number;
   imageUrl?: string | null;
 }) {
-  if (imageUrl) {
-    return (
-      <img
-        src={imageUrl}
-        alt={passageType || 'Reading cover'}
-        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-      />
-    );
-  }
+  void source;
+  const [imgBroken, setImgBroken] = useState(false);
 
-  const pt = (passageType || '').toLowerCase();
-  let key = 'daily';
-  if (pt.includes('email') || pt.includes('thư')) key = 'email';
-  else if (pt.includes('thông báo') || pt.includes('memo') || pt.includes('notice') || pt.includes('thông cáo')) key = 'notice';
-  else if (pt.includes('quảng cáo')) key = 'advertisement';
-  else if (pt.includes('chat') || pt.includes('tin nhắn')) key = 'chat';
-  else if (pt.includes('double') || pt.includes('triple') || pt.includes('báo cáo')) key = 'document';
-  else if (pt.includes('bài báo') || pt.includes('web')) key = 'article';
-  else if (source === 'cefr_leveled') key = DAILY_ROTATION[index % DAILY_ROTATION.length];
+  useEffect(() => {
+    setImgBroken(false);
+  }, [imageUrl]);
 
-  const sc = READING_SCENES[key] || READING_SCENES.daily;
+  const fallbackSrc = pickReadingCoverUrl({
+    articleId,
+    title,
+    category,
+    passageType,
+    index,
+  });
+  const src = !imgBroken && imageUrl ? imageUrl : fallbackSrc;
+
   return (
-    <svg
-      viewBox="0 0 300 170"
-      xmlns="http://www.w3.org/2000/svg"
-      style={{ width: '100%', height: '100%', display: 'block' }}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={`rd-bg-${key}-${index}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={sc.bg} />
-          <stop offset="100%" stopColor={sc.g2} />
-        </linearGradient>
-      </defs>
-      <rect width="300" height="170" fill={`url(#rd-bg-${key}-${index})`} />
-      <g dangerouslySetInnerHTML={{ __html: sc.shapes }} />
-    </svg>
+    <img
+      src={src}
+      alt={title ? `Minh họa bài đọc: ${title}` : 'Minh họa bài đọc'}
+      decoding="async"
+      onError={() => {
+        if (src !== fallbackSrc) setImgBroken(true);
+      }}
+      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+    />
   );
 }

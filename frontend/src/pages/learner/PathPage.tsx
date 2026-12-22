@@ -12,7 +12,7 @@ import {
 } from '@/utils/learningUtils';
 
 const SKILL_META: Record<string, { icon: string; label: string }> = {
-  vocab: { icon: 'layers', label: 'Từ vựng SM-2' },
+  vocab: { icon: 'layers', label: 'Từ vựng & Ôn tập' },
   grammar: { icon: 'git', label: 'Ngữ pháp Mindmap' },
   reading: { icon: 'book', label: 'Đọc hiểu' },
   writing: { icon: 'pen', label: 'Luyện viết' },

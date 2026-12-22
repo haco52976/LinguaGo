@@ -93,10 +93,10 @@ export function ReminderBell() {
       const res = await linguagoApi.triggerReminderDemo();
       setState(res.state);
       fireBrowserNotification(
-        'LinguaGo — Nhắc nhở học tập (UC-25)',
+        'LinguaGo — Nhắc nhở học tập',
         `Mục tiêu hôm nay: ${todayMins}/${dailyGoal} phút · Chuỗi ${streak} ngày đang chờ bạn!`
       );
-      showToast('Đã kích hoạt thông báo nhắc học (UC-25)!');
+      showToast('Đã kích hoạt thông báo nhắc học!');
     } catch {
       showToast('Không thể kích hoạt nhắc học lúc này.');
     }
