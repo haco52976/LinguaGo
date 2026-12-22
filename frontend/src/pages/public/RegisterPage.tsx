@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
+import { AuthSplitLayout } from '@/features/auth/AuthSplitLayout';
+import { GoogleSignInButton } from '@/features/auth/GoogleSignInButton';
 import { linguagoApi } from '@/services/linguagoApi';
 
 export function RegisterPage() {
@@ -11,8 +13,7 @@ export function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPass, setConfirmPass] = useState('');
-  const [level, setLevel] = useState<'A1' | 'A2' | 'B1' | 'B2'>('A1');
+  const [showPass, setShowPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [err, setErr] = useState('');
 
@@ -26,10 +27,6 @@ export function RegisterPage() {
       setErr('Mật khẩu phải có ít nhất 8 ký tự.');
       return;
     }
-    if (password !== confirmPass) {
-      setErr('Mật khẩu xác nhận không khớp.');
-      return;
-    }
     setErr('');
     setSubmitting(true);
     try {
@@ -37,7 +34,7 @@ export function RegisterPage() {
         name: name.trim(),
         email: email.trim().toLowerCase(),
         password,
-        level,
+        level: 'A1',
       });
       setState(res.state);
       showToast(`Tạo tài khoản thành công! Chào mừng ${res.user.name}!`);
@@ -50,101 +47,84 @@ export function RegisterPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24 }}>
-      <div className="card col" style={{ width: '100%', maxWidth: 460, padding: 28, gap: 16 }}>
-        <div className="row between">
-          <button className="btn btn-ghost btn-sm" onClick={() => navigate('/login')}>
-            <Icon name="arrowLeft" size={15} /> Đăng nhập
-          </button>
-          <span className="badge primary">Tạo tài khoản học viên</span>
+    <AuthSplitLayout
+      mode="register"
+      title="Bắt đầu hành trình mới"
+      subtitle="Tạo tài khoản miễn phí, xác định trình độ ngay khi vào học."
+    >
+      <GoogleSignInButton onError={setErr} onBusyChange={setSubmitting} />
+
+      <form id="rg-form" className="auth-form" onSubmit={handleSubmit}>
+        <div className="field">
+          <label htmlFor="rg-name">Họ và tên</label>
+          <input
+            id="rg-name"
+            className="input auth-input"
+            type="text"
+            autoComplete="name"
+            placeholder="Nguyễn Văn A"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
         </div>
 
-        <div className="col" style={{ gap: 4 }}>
-          <div className="row">
-            <div className="logo-mark">L</div>
-            <h2>Đăng ký LinguaGo</h2>
-          </div>
-          <p className="muted" style={{ fontSize: '0.88rem' }}>
-            Mỗi tài khoản có không gian lưu tiến độ từ vựng, ngữ pháp, đọc hiểu và lịch sử thi hoàn toàn riêng biệt.
-          </p>
+        <div className="field">
+          <label htmlFor="rg-email">Email</label>
+          <input
+            id="rg-email"
+            className="input auth-input"
+            type="email"
+            autoComplete="email"
+            placeholder="name@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </div>
 
-        <form id="rg-form" className="col" style={{ gap: 12 }} onSubmit={handleSubmit}>
-          <div className="field">
-            <label htmlFor="rg-name">Họ và tên</label>
-            <input
-              id="rg-name"
-              className="input"
-              type="text"
-              placeholder="Nguyễn Văn A"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
+        <div className="field">
+          <div className="auth-label-row">
+            <label htmlFor="rg-pass">Mật khẩu</label>
+            <span className="auth-field-hint">Tối thiểu 8 ký tự</span>
           </div>
-          <div className="field">
-            <label htmlFor="rg-email">Email</label>
-            <input
-              id="rg-email"
-              className="input"
-              type="email"
-              autoComplete="email"
-              placeholder="name@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-          <div className="field">
-            <label>Trình độ mục tiêu ban đầu</label>
-            <div className="pill-group" style={{ width: '100%' }}>
-              {(['A1', 'A2', 'B1', 'B2'] as const).map((lv) => (
-                <button
-                  key={lv}
-                  type="button"
-                  className={`pill-opt ${level === lv ? 'active' : ''}`}
-                  style={{ flex: 1 }}
-                  onClick={() => setLevel(lv)}
-                >
-                  CEFR {lv}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="field">
-            <label htmlFor="rg-pass">Mật khẩu (tối thiểu 8 ký tự)</label>
+          <div className="auth-pass-wrap">
             <input
               id="rg-pass"
-              className="input"
-              type="password"
+              className="input auth-input auth-pass-input"
+              type={showPass ? 'text' : 'password'}
               autoComplete="new-password"
-              placeholder="Nhập mật khẩu ≥ 8 ký tự"
+              placeholder="Nhập mật khẩu của bạn"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={8}
             />
+            <button
+              type="button"
+              className="auth-eye-btn"
+              onClick={() => setShowPass((v) => !v)}
+              aria-label={showPass ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+            >
+              <Icon name="eye" size={16} />
+            </button>
           </div>
-          <div className="field">
-            <label htmlFor="rg-pass2">Xác nhận mật khẩu</label>
-            <input
-              id="rg-pass2"
-              className="input"
-              type="password"
-              autoComplete="new-password"
-              placeholder="Nhập lại mật khẩu"
-              value={confirmPass}
-              onChange={(e) => setConfirmPass(e.target.value)}
-              required
-              minLength={8}
-            />
+        </div>
+
+        {err && (
+          <div id="rg-err" className="err-msg">
+            {err}
           </div>
-          {err && <div id="rg-err" className="err-msg">{err}</div>}
-          <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting}>
-            {submitting ? 'Đang tạo tài khoản...' : 'Tạo tài khoản & Bắt đầu học'}
-          </button>
-        </form>
-      </div>
-    </div>
+        )}
+
+        <button
+          type="submit"
+          className="btn btn-primary auth-submit-btn"
+          disabled={submitting}
+        >
+          {submitting ? 'Đang tạo tài khoản...' : 'Tạo tài khoản'}
+        </button>
+      </form>
+    </AuthSplitLayout>
   );
 }
