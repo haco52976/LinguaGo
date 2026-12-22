@@ -187,9 +187,11 @@ export function playSfx(type: 'ok' | 'err' = 'ok', enabled = true): void {
   }
 }
 
+let activeHtmlAudio: HTMLAudioElement | null = null;
+
 export function speakText(text: string, settings?: Partial<AppSettings>, customRate?: number, onEnd?: () => void): void {
   try {
-    window.speechSynthesis.cancel();
+    stopAllSpeech();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = settings?.audioAccent || 'en-US';
     u.rate = customRate || settings?.audioSpeed || 1.0;
@@ -200,8 +202,44 @@ export function speakText(text: string, settings?: Partial<AppSettings>, customR
   }
 }
 
+/**
+ * Play real native MP3/Opus audio from `audioUrl` (Local `/media/*` or Cloudflare R2 CDN)
+ * with playbackRate synced, seamlessly falling back to Web Speech API if missing or offline.
+ */
+export function playAudioOrSpeak(
+  audioUrl: string | null | undefined,
+  fallbackText: string,
+  settings?: Partial<AppSettings>,
+  customRate?: number,
+  onEnd?: () => void
+): void {
+  stopAllSpeech();
+  const rate = customRate || settings?.audioSpeed || 1.0;
+  if (audioUrl) {
+    try {
+      const audio = new Audio(audioUrl);
+      audio.playbackRate = rate;
+      if (onEnd) audio.onended = () => onEnd();
+      activeHtmlAudio = audio;
+      audio.play().catch(() => {
+        if (activeHtmlAudio === audio) activeHtmlAudio = null;
+        speakText(fallbackText, settings, rate, onEnd);
+      });
+      return;
+    } catch {
+      // fall through to Web Speech API
+    }
+  }
+  speakText(fallbackText, settings, rate, onEnd);
+}
+
 export function stopAllSpeech(): void {
   try {
+    if (activeHtmlAudio) {
+      activeHtmlAudio.pause();
+      activeHtmlAudio.currentTime = 0;
+      activeHtmlAudio = null;
+    }
     window.speechSynthesis?.cancel();
   } catch {
     // ignore

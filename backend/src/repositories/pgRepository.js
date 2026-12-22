@@ -1,6 +1,7 @@
 // DataLib / PostgreSQL Repository (22 Tables — Bám sát nhóm/design_pattern.html)
 import { pool } from '../db/pool.js';
 import { calcSM2Next } from '../strategies/sm2Strategy.js';
+import { resolveMediaUrl } from '../utils/mediaUrl.js';
 
 export const pgRepository = {
   async getLearnerAccount(email = 'minhanh@gmail.com') {
@@ -236,7 +237,7 @@ export const pgRepository = {
     );
 
     return {
-      items: rows,
+      items: rows.map((r) => ({ ...r, audio_url: resolveMediaUrl(r.audio_url) })),
       pagination: {
         page: safePage,
         limit: safeLimit,
@@ -927,7 +928,11 @@ export const pgRepository = {
     );
 
     return {
-      items: rows.map((r) => ({ ...r, completed: Boolean(r.completed) })),
+      items: rows.map((r) => ({
+        ...r,
+        audio_url: resolveMediaUrl(r.audio_url),
+        completed: Boolean(r.completed),
+      })),
       pagination: {
         page: safePage,
         limit: safeLimit,
@@ -965,7 +970,7 @@ export const pgRepository = {
       id: r.id,
       level: r.level,
       title: r.title,
-      audio_url: r.audio_url,
+      audio_url: resolveMediaUrl(r.audio_url),
       image_url: r.image_url,
       completed: Boolean(r.completed),
       best_score: r.best_score,
@@ -1096,5 +1101,83 @@ export const pgRepository = {
       [maND, Math.min(30, Number(limit) || 15)]
     );
     return { items: rows };
+  },
+
+  // =========================================================================
+  // TOEIC LISTENING PART 1-4 LESSONS (BAI_HOC LoaiKyNang='Nghe')
+  // =========================================================================
+  async listListeningLessons({ level = 'ALL', part = 'ALL' } = {}) {
+    const conds = ["b.LoaiKyNang = 'Nghe'", "b.TrangThai = 'DaXuatBan'"];
+    const params = [];
+    if (level && level !== 'ALL') {
+      params.push(String(level).toUpperCase());
+      conds.push(`k.CapDo = $${params.length}`);
+    }
+    const { rows } = await pool.query(
+      `SELECT b.MaBH AS id, k.CapDo AS level, b.TieuDe AS title, b.AudioURL AS audio_url,
+              b.NoiDung AS raw_content, b.LoiThoai AS dialogue
+       FROM BAI_HOC b
+       JOIN KHOA_HOC k ON k.MaKH = b.MaKH
+       WHERE ${conds.join(' AND ')}
+       ORDER BY k.CapDo, b.ThuTu, b.MaBH`,
+      params
+    );
+    const items = rows
+      .map((r) => {
+        let parsed = null;
+        try {
+          parsed = JSON.parse(r.raw_content);
+        } catch {
+          parsed = null;
+        }
+        const unitPart = parsed?.part || 'Part 3';
+        return {
+          id: r.id,
+          level: r.level,
+          part: unitPart,
+          topic: parsed?.topic || 'Nghe hiểu TOEIC',
+          title: r.title,
+          instruction: parsed?.instruction || r.raw_content,
+          audio_url: resolveMediaUrl(r.audio_url),
+          segment_count: Array.isArray(parsed?.segments) ? parsed.segments.length : 1,
+          question_count: Array.isArray(parsed?.questions) ? parsed.questions.length : 0,
+        };
+      })
+      .filter((it) => !part || part === 'ALL' || it.part.toLowerCase() === String(part).toLowerCase());
+
+    return { items, total: items.length };
+  },
+
+  async getListeningLesson(maBH) {
+    const { rows } = await pool.query(
+      `SELECT b.MaBH AS id, k.CapDo AS level, b.TieuDe AS title, b.AudioURL AS audio_url,
+              b.NoiDung AS raw_content, b.LoiThoai AS dialogue
+       FROM BAI_HOC b
+       JOIN KHOA_HOC k ON k.MaKH = b.MaKH
+       WHERE b.MaBH = $1 AND b.LoaiKyNang = 'Nghe'`,
+      [Number(maBH)]
+    );
+    if (!rows.length) throw Object.assign(new Error('Không tìm thấy bài nghe hiểu.'), { status: 404 });
+    const r = rows[0];
+    let parsed = null;
+    try {
+      parsed = JSON.parse(r.raw_content);
+    } catch {
+      parsed = null;
+    }
+    return {
+      id: r.id,
+      level: r.level,
+      part: parsed?.part || 'Part 3',
+      topic: parsed?.topic || 'Nghe hiểu TOEIC',
+      title: r.title,
+      instruction: parsed?.instruction || r.raw_content,
+      audio_url: resolveMediaUrl(r.audio_url),
+      dialogue: r.dialogue || '',
+      segments: Array.isArray(parsed?.segments)
+        ? parsed.segments
+        : [{ speaker: 'Speaker', en: r.dialogue || r.raw_content, vi: '' }],
+      questions: Array.isArray(parsed?.questions) ? parsed.questions : [],
+    };
   },
 };

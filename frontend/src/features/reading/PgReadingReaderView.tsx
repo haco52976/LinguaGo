@@ -160,7 +160,7 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
         </div>
       </div>
 
-      {/* Sky Blue Audio Player reading sentence-by-sentence */}
+      {/* Sky Blue Audio Player with Native MP3 + Sentence-by-sentence fallback */}
       <UnifiedAudioPlayer
         segments={segments}
         activeIdx={activeSentence}
@@ -170,6 +170,7 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
         loop={loopSentence}
         variant="reading"
         showVi={false}
+        audioUrl={article.audio_url}
         onTogglePlay={() => {
           if (playing) {
             stopAllSpeech();

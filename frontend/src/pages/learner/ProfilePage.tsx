@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Avatar, Icon } from '@/components/common/Icons';
-import { getAiConfig, getAiStatusBadge, saveAiConfig, type AiConfig } from '@/services/aiService';
 import { linguagoApi } from '@/services/linguagoApi';
 import type { CEFRLevel } from '@/types/linguago';
 import { speakText } from '@/utils/learningUtils';
+
+type ServerAiStatus = Awaited<ReturnType<typeof linguagoApi.getAiStatus>>;
 
 export function ProfilePage() {
   const { state, setState, avatars, interestTopics, openModal, closeModal, showToast } = useApp();
@@ -18,12 +19,33 @@ export function ProfilePage() {
   }, [searchParams]);
   const [nameInput, setNameInput] = useState(state?.user.name || '');
   const [levelInput, setLevelInput] = useState<CEFRLevel>(state?.user.level || 'A2');
-  const [aiCfg, setAiCfg] = useState<AiConfig>(() => getAiConfig());
-  const [aiTestMsg, setAiTestMsg] = useState('');
+  const [aiStatus, setAiStatus] = useState<ServerAiStatus | null>(null);
+  const [aiChecking, setAiChecking] = useState(false);
+
+  const loadAiStatus = async () => {
+    setAiChecking(true);
+    try {
+      const data = await linguagoApi.getAiStatus();
+      setAiStatus(data);
+    } catch {
+      // ignore if unauthenticated
+    } finally {
+      setAiChecking(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAiStatus();
+  }, []);
 
   if (!state) return null;
   const s = state;
-  const aiBadge = getAiStatusBadge();
+  const aiBadge = aiStatus
+    ? {
+        label: aiStatus.llm.label,
+        tone: aiStatus.llm.provider === 'local_rules' ? 'neutral' : 'success',
+      }
+    : { label: 'Server AI Adapter', tone: 'neutral' };
   const isSnoozed = Boolean(s.settings.reminderSnoozeUntil && Date.now() < s.settings.reminderSnoozeUntil);
   const interests = s.user.interests || [];
 
@@ -37,11 +59,6 @@ export function ProfilePage() {
     const res = await linguagoApi.updateProfile({ name: nameInput.trim() || s.user.name, level: levelInput });
     setState(res.state);
     showToast(`Đã lưu hồ sơ — ưu tiên lọc mặc định trình độ ${levelInput}!`);
-  };
-
-  const handleSaveAi = () => {
-    saveAiConfig(aiCfg);
-    showToast('Đã lưu cấu hình Trợ lý AI cục bộ!');
   };
 
   const handleOpenResetModal = () => {
@@ -258,100 +275,49 @@ export function ProfilePage() {
           </div>
 
           <div className="card col" style={{ gap: 14, borderColor: 'var(--color-brand-primary)' }}>
-            <div className="row between">
-              <div className="sec-heading">Trợ lý AI tùy chọn (Đọc hiểu &amp; Luyện viết)</div>
-              <span className={`badge ${aiBadge.tone}`}>{aiBadge.label}</span>
+            <div className="row between wrap" style={{ gap: 10 }}>
+              <div className="sec-heading">Trạng thái Hệ thống AI, Giọng nói (STT) &amp; Media (Server-Side)</div>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                disabled={aiChecking}
+                onClick={() => {
+                  loadAiStatus().then(() => showToast('Đã đồng bộ trạng thái AI từ máy chủ!'));
+                }}
+              >
+                <Icon name="refresh" size={14} /> {aiChecking ? 'Đang kiểm tra...' : 'Kiểm tra kết nối'}
+              </button>
             </div>
             <p className="muted" style={{ fontSize: '0.86rem' }}>
-              Mặc định toàn bộ nội dung học &amp; đề thi dùng <strong>kho bài biên soạn sẵn</strong> không cần API. Bạn chỉ
-              cần bật Gemini Free API hoặc Local AI khi muốn tự sinh thêm bài đọc/đề viết hoặc chấm viết chi tiết.
+              Toàn bộ khóa API và mô hình AI (Hugging Face, Ollama, Groq) được quản lý tập trung tại Backend để bảo mật tuyệt đối — trình duyệt không lưu API key.
             </p>
-            <div className="pill-group" style={{ width: 'fit-content' }}>
-              <button
-                className={`pill-opt ${aiCfg.provider === 'offline' ? 'active' : ''}`}
-                onClick={() => setAiCfg(c => ({ ...c, provider: 'offline' }))}
-              >
-                ⚡ Cục bộ (Mặc định)
-              </button>
-              <button
-                className={`pill-opt ${aiCfg.provider === 'gemini' ? 'active' : ''}`}
-                onClick={() => setAiCfg(c => ({ ...c, provider: 'gemini' }))}
-              >
-                ✨ Gemini Free API
-              </button>
-              <button
-                className={`pill-opt ${aiCfg.provider === 'local' ? 'active' : ''}`}
-                onClick={() => setAiCfg(c => ({ ...c, provider: 'local' }))}
-              >
-                🖥️ Local AI (Ollama / LM Studio)
-              </button>
-            </div>
-
-            {aiCfg.provider === 'gemini' ? (
-              <div className="grid-2">
-                <div className="field">
-                  <label>Gemini API Key (chỉ lưu cục bộ trên trình duyệt)</label>
-                  <input
-                    type="password"
-                    className="input"
-                    value={aiCfg.geminiKey}
-                    onChange={e => setAiCfg(c => ({ ...c, geminiKey: e.target.value }))}
-                    placeholder="AIza..."
-                  />
+            {aiStatus ? (
+              <div className="grid-3" style={{ gap: 12 }}>
+                <div className="card subtle col" style={{ padding: 14, gap: 6 }}>
+                  <span className="muted" style={{ fontSize: '0.78rem', fontWeight: 700 }}>CHẤM VIẾT &amp; DỊCH (LLM)</span>
+                  <strong style={{ fontSize: '0.94rem' }}>{aiStatus.llm.label}</strong>
+                  <span className={`badge ${aiStatus.llm.provider === 'local_rules' ? 'neutral' : 'success'}`}>
+                    {aiStatus.llm.provider} · {aiStatus.llm.model}
+                  </span>
                 </div>
-                <div className="field">
-                  <label>Model miễn phí</label>
-                  <select
-                    className="select"
-                    value={aiCfg.geminiModel}
-                    onChange={e => setAiCfg(c => ({ ...c, geminiModel: e.target.value }))}
-                  >
-                    <option value="gemini-2.5-flash">gemini-2.5-flash (Khuyên dùng)</option>
-                    <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-                  </select>
+                <div className="card subtle col" style={{ padding: 14, gap: 6 }}>
+                  <span className="muted" style={{ fontSize: '0.78rem', fontWeight: 700 }}>NHẬN DẠNG GIỌNG NÓI (STT)</span>
+                  <strong style={{ fontSize: '0.94rem' }}>{aiStatus.stt.label}</strong>
+                  <span className={`badge ${aiStatus.stt.mode === 'server_adapter' ? 'success' : 'primary'}`}>
+                    {aiStatus.stt.provider} · NFR-04 RAM-only
+                  </span>
                 </div>
-              </div>
-            ) : aiCfg.provider === 'local' ? (
-              <div className="grid-2">
-                <div className="field">
-                  <label>URL Máy chủ</label>
-                  <input
-                    className="input mono"
-                    value={aiCfg.localUrl}
-                    onChange={e => setAiCfg(c => ({ ...c, localUrl: e.target.value }))}
-                  />
-                </div>
-                <div className="field">
-                  <label>Tên Model</label>
-                  <input
-                    className="input mono"
-                    value={aiCfg.localModel}
-                    onChange={e => setAiCfg(c => ({ ...c, localModel: e.target.value }))}
-                  />
+                <div className="card subtle col" style={{ padding: 14, gap: 6 }}>
+                  <span className="muted" style={{ fontSize: '0.78rem', fontWeight: 700 }}>KHO AUDIO BẢN XỨ (TTS)</span>
+                  <strong style={{ fontSize: '0.94rem' }}>{aiStatus.media.label}</strong>
+                  <span className="badge primary">{aiStatus.media.baseUrl}</span>
                 </div>
               </div>
             ) : (
               <div className="card subtle" style={{ padding: '12px 14px', fontSize: '0.86rem' }}>
-                Đang dùng chế độ <strong>Cục bộ ngoại tuyến</strong>: tự tách câu &amp; trích từ vựng khi bạn dán văn bản
-                tiếng Anh, không cần mạng và không cần API Key.
+                Đang tải trạng thái kết nối dịch vụ AI từ máy chủ...
               </div>
             )}
-
-            <div className="row between">
-              <div className="row">
-                <button className="btn btn-primary btn-sm" onClick={handleSaveAi}>Lưu cấu hình AI</button>
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => {
-                    saveAiConfig(aiCfg);
-                    setAiTestMsg('✅ Sẵn sàng ở chế độ hiện tại.');
-                  }}
-                >
-                  Kiểm tra kết nối
-                </button>
-              </div>
-              <span className="muted" style={{ fontSize: '0.82rem' }}>{aiTestMsg}</span>
-            </div>
           </div>
 
           <div className="card col" style={{ gap: 10 }}>

@@ -16,12 +16,19 @@ qa-visual/captures/
 # Raw downloaded datasets & Silver staging (keep ETL scripts & clean seeds in git)
 database/datasets/
 database/staging/
+database/media/
 *.sqlite
 *.db
+
+# Python virtual environments & caches
+.venv/
+venv/
+ai-services/.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
 
 # Logs & OS files
 *.log
 .DS_Store
 Thumbs.db
-__pycache__/
-*.pyc

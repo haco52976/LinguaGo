@@ -124,9 +124,14 @@ router.get('/reading/articles/:id', requireAuth, toeicController.getReadingArtic
 router.post('/reading/articles/:id/complete', requireAuth, toeicController.completeReadingArticle);
 
 router.post('/writing/evaluate-sentence', requireAuth, toeicController.evaluateTranslationSentence);
+router.post('/writing/analyze', requireAuth, toeicController.analyzeWritingEssay);
 router.post('/pg-writing/save', requireAuth, toeicController.savePgWriting);
 router.get('/pg-writing/history', requireAuth, toeicController.listPgWritingHistory);
 
+router.get('/listening/lessons', requireAuth, toeicController.listListeningLessons);
+router.get('/listening/lessons/:id', requireAuth, toeicController.getListeningLesson);
+
+router.get('/ai/status', requireAuth, toeicController.getAiStatus);
 router.get('/speech/provider', requireAuth, toeicController.getSpeechProvider);
 router.post('/speech/score-pronunciation', requireAuth, toeicController.scorePronunciation);
 router.post('/speech/transcribe', requireAuth, toeicController.transcribeSpeech);

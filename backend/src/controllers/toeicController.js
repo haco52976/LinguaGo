@@ -1,7 +1,11 @@
 import { pgRepository } from '../repositories/pgRepository.js';
-import { evaluateSentenceTranslation } from '../services/translationEvaluator.js';
 import { scorePronunciationBR04 } from '../services/pronunciationScorer.js';
 import { getSttProviderInfo, transcribeAudioAdapter } from '../services/sttProviderAdapter.js';
+import {
+  analyzeEssayWithLLM,
+  evaluateSentenceWithLLM,
+  getFullAiSystemStatus,
+} from '../services/llmWritingAdapter.js';
 
 function learnerEmailOf(req) {
   return req.user?.email;
@@ -193,16 +197,43 @@ export const toeicController = {
     } catch (e) { next(e); }
   },
 
-  // Writing Translation Evaluator & PostgreSQL BAI_VIET persistence
+  // Writing Translation Evaluator (LLM 3-API Adapter + 0ms fallback) & PostgreSQL BAI_VIET persistence
   async evaluateTranslationSentence(req, res, next) {
     try {
-      res.json(evaluateSentenceTranslation(req.body || {}));
+      res.json(await evaluateSentenceWithLLM(req.body || {}));
+    } catch (e) { next(e); }
+  },
+
+  async analyzeWritingEssay(req, res, next) {
+    try {
+      res.json(await analyzeEssayWithLLM(req.body || {}));
     } catch (e) { next(e); }
   },
 
   async savePgWriting(req, res, next) {
     try {
-      res.json(await pgRepository.savePgWriting({ ...(req.body || {}), learnerEmail: learnerEmailOf(req) }));
+      const body = req.body || {};
+      let suggestions = Array.isArray(body.suggestions) ? body.suggestions : [];
+      let analysis = null;
+      if (body.content && suggestions.length === 0) {
+        analysis = await analyzeEssayWithLLM({
+          title: body.title,
+          content: body.content,
+          level: body.level || 'A2',
+        });
+        suggestions = (analysis.suggestions || []).map((s, idx) => ({
+          pos: idx,
+          original: s.original || '',
+          fix: s.fix || '',
+          type: ['ChinhTa', 'NguPhap', 'TuVung'].includes(s.type) ? s.type : 'NguPhap',
+        }));
+      }
+      const saved = await pgRepository.savePgWriting({
+        ...body,
+        suggestions,
+        learnerEmail: learnerEmailOf(req),
+      });
+      res.json({ ...saved, analysis });
     } catch (e) { next(e); }
   },
 
@@ -210,6 +241,25 @@ export const toeicController = {
     try {
       res.json(await pgRepository.listPgWritingHistory(req.query.limit, learnerEmailOf(req)));
     } catch (e) { next(e); }
+  },
+
+  // TOEIC Listening Part 1-4 PostgreSQL Bank APIs
+  async listListeningLessons(req, res, next) {
+    try {
+      const { level, part } = req.query;
+      res.json(await pgRepository.listListeningLessons({ level, part }));
+    } catch (e) { next(e); }
+  },
+
+  async getListeningLesson(req, res, next) {
+    try {
+      res.json(await pgRepository.getListeningLesson(req.params.id));
+    } catch (e) { next(e); }
+  },
+
+  // Unified AI, STT & Media Storage Status (Server-side — replaces insecure client localStorage config)
+  async getAiStatus(_req, res) {
+    res.json(getFullAiSystemStatus());
   },
 
   // Speech / BR-04 Pronunciation Scorer & Pluggable STT Adapter Frame (UC-21)

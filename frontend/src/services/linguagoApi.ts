@@ -648,9 +648,92 @@ export const linguagoApi = {
     const { data } = await apiClient.post('/speech/transcribe', payload);
     return data as {
       provider: string;
+      model?: string;
       fallbackToBrowser: boolean;
+      degraded?: boolean;
       transcript: string;
       message?: string;
+    };
+  },
+
+  async analyzeWritingEssay(payload: { title?: string; content: string; level?: string }) {
+    const { data } = await apiClient.post('/writing/analyze', payload);
+    return data as {
+      score10: number;
+      wordCount: number;
+      status: 'excellent' | 'good' | 'needs_work';
+      statusLabel: string;
+      overview: string;
+      rubric: { grammar: number; vocabulary: number; coherence: number; taskResponse: number };
+      suggestions: Array<{ type: string; original: string; fix: string; explanation: string }>;
+      provider: string;
+      fallbackUsed: boolean;
+      cached: boolean;
+    };
+  },
+
+  async getAiStatus() {
+    const { data } = await apiClient.get('/ai/status');
+    return data as {
+      status: string;
+      llm: {
+        provider: string;
+        label: string;
+        model: string;
+        mode: string;
+        ready: boolean;
+        availableProviders: Array<{ id: string; label: string; configured: boolean }>;
+      };
+      stt: {
+        provider: string;
+        label: string;
+        model: string;
+        mode: 'browser_native' | 'server_adapter';
+        ready: boolean;
+        privacyNote: string;
+        availableProviders: Array<{ id: string; label: string; configured: boolean }>;
+      };
+      media: {
+        mode: string;
+        label: string;
+        baseUrl: string;
+        ready: boolean;
+      };
+      cacheEntries: number;
+    };
+  },
+
+  async listListeningLessons(params?: { level?: string; part?: string }) {
+    const { data } = await apiClient.get('/listening/lessons', { params });
+    return data as {
+      items: Array<{
+        id: number;
+        level: string;
+        part: string;
+        topic: string;
+        title: string;
+        instruction: string;
+        audio_url: string | null;
+        segment_count: number;
+        question_count: number;
+      }>;
+      total: number;
+    };
+  },
+
+  async getListeningLesson(id: number) {
+    const { data } = await apiClient.get(`/listening/lessons/${id}`);
+    return data as {
+      id: number;
+      level: string;
+      part: string;
+      topic: string;
+      title: string;
+      instruction: string;
+      audio_url: string | null;
+      dialogue: string;
+      segments: Array<{ speaker: string; en: string; vi?: string }>;
+      questions: Array<{ q: string; opts: string[]; ans: number; exp: string }>;
     };
   },
 };

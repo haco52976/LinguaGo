@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/common/Icons';
 import { getRoleplayAvatar } from '@/components/common/Illustrations';
 import { linguagoApi } from '@/services/linguagoApi';
-import { createDefaultSTTAdapter } from '@/services/sttAdapter';
+import { createDefaultSTTAdapter, resolveBestSTTAdapter } from '@/services/sttAdapter';
 import { playSfx } from '@/utils/learningUtils';
 import { ROLEPLAY_SCENARIOS, type RoleplayScenario } from './roleplayScenarios';
 
@@ -76,6 +76,19 @@ export function RoleplayStudio({
       },
     ]);
   };
+
+  useEffect(() => {
+    let alive = true;
+    resolveBestSTTAdapter()
+      .then(({ adapter }) => {
+        if (alive) adapterRef.current = adapter;
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+      adapterRef.current.stop();
+    };
+  }, []);
 
   useEffect(() => {
     resetScenario(scenario);
