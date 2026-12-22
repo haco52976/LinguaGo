@@ -195,20 +195,60 @@ export function VocabBookIllustration({ level = 'A2' }: { level?: string }) {
   );
 }
 
-const EDITORIAL_COVERS = [
-  '/assets/illustrations/cover-office-email.svg',
-  '/assets/illustrations/cover-airport-travel.svg',
-  '/assets/illustrations/cover-team-meeting.svg',
-  '/assets/illustrations/cover-logistics.svg',
-  '/assets/illustrations/cover-hotel-dining.svg',
-  '/assets/illustrations/cover-finance-invoice.svg',
-  '/assets/illustrations/cover-hr-interview.svg',
-  '/assets/illustrations/cover-clinic-health.svg',
-  '/assets/illustrations/cover-notice-event.svg',
-  '/assets/illustrations/cover-tech-workspace.svg',
-  '/assets/illustrations/cover-shopping-retail.svg',
-  '/assets/illustrations/cover-daily-life.svg',
+export const EDITORIAL_COVERS = [
+  '/assets/illustrations/cover-office-email.webp',
+  '/assets/illustrations/cover-airport-travel.webp',
+  '/assets/illustrations/cover-team-meeting.webp',
+  '/assets/illustrations/cover-logistics.webp',
+  '/assets/illustrations/cover-hotel-dining.webp',
+  '/assets/illustrations/cover-finance-invoice.webp',
+  '/assets/illustrations/cover-hr-interview.webp',
+  '/assets/illustrations/cover-clinic-health.webp',
+  '/assets/illustrations/cover-notice-event.webp',
+  '/assets/illustrations/cover-tech-workspace.webp',
+  '/assets/illustrations/cover-shopping-retail.webp',
+  '/assets/illustrations/cover-daily-life.webp',
+  '/assets/illustrations/cover-cafe-social.webp',
+  '/assets/illustrations/cover-phone-support.webp',
+  '/assets/illustrations/cover-warehouse-inventory.webp',
+  '/assets/illustrations/cover-remote-home.webp',
+  '/assets/illustrations/cover-presentation-seminar.webp',
+  '/assets/illustrations/cover-commute-city.webp',
 ];
+
+const MEMO_NOTICE_POOL = [
+  '/assets/illustrations/cover-notice-event.webp',
+  '/assets/illustrations/cover-team-meeting.webp',
+  '/assets/illustrations/cover-presentation-seminar.webp',
+  '/assets/illustrations/cover-remote-home.webp',
+  '/assets/illustrations/cover-hr-interview.webp',
+];
+
+const EMAIL_OFFICE_POOL = [
+  '/assets/illustrations/cover-office-email.webp',
+  '/assets/illustrations/cover-tech-workspace.webp',
+  '/assets/illustrations/cover-phone-support.webp',
+  '/assets/illustrations/cover-finance-invoice.webp',
+];
+
+const AD_RETAIL_POOL = [
+  '/assets/illustrations/cover-shopping-retail.webp',
+  '/assets/illustrations/cover-cafe-social.webp',
+  '/assets/illustrations/cover-hotel-dining.webp',
+  '/assets/illustrations/cover-notice-event.webp',
+];
+
+const CEFR_DAILY_POOL = [
+  '/assets/illustrations/cover-daily-life.webp',
+  '/assets/illustrations/cover-cafe-social.webp',
+  '/assets/illustrations/cover-commute-city.webp',
+  '/assets/illustrations/cover-remote-home.webp',
+  '/assets/illustrations/cover-airport-travel.webp',
+];
+
+function stableHash(key: string): number {
+  return [...key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0);
+}
 
 export const ROLEPLAY_AVATAR_MAP: Record<string, string> = {
   'rp-a1-cafe': '/assets/illustrations/avatar-barista.svg',
@@ -225,20 +265,22 @@ export function getRoleplayAvatar(scenarioId: string): string {
   return ROLEPLAY_AVATAR_MAP[scenarioId] || '/assets/illustrations/avatar-partner.svg';
 }
 
+export type GogoVariant = 'welcome' | 'study' | 'headphones' | 'mic' | 'celebrate' | 'empty';
+
 export function GogoMascot({
   variant = 'welcome',
   size = 72,
   alt = '',
   className = 'gogo-banner-img',
 }: {
-  variant?: 'welcome' | 'study' | 'celebrate' | 'empty';
+  variant?: GogoVariant;
   size?: number;
   alt?: string;
   className?: string;
 }) {
   return (
     <img
-      src={`/assets/illustrations/gogo-${variant}.svg`}
+      src={`/assets/illustrations/gogo-${variant}.webp`}
       alt={alt}
       aria-hidden={alt === '' ? true : undefined}
       className={className}
@@ -248,22 +290,23 @@ export function GogoMascot({
 }
 
 const COVER_TOPIC_RULES: Array<[RegExp, string]> = [
-  [/(?<!\p{L})(?:interview|resume|cv|hiring|recruit|recruiting|applicant|candidate|offer|hr|phỏng vấn|tuyển dụng|ứng viên)(?!\p{L})/iu, '/assets/illustrations/cover-hr-interview.svg'],
-  [/(?<!\p{L})(?:doctor|clinic|health|hospital|medical|patient|symptom|medicine|sức khỏe|phòng khám|bệnh viện)(?!\p{L})/iu, '/assets/illustrations/cover-clinic-health.svg'],
-  [/(?<!\p{L})(?:invoice|budget|finance|financial|bank|banking|tax|salary|refund|payment|receipt|hóa đơn|tài chính)(?!\p{L})/iu, '/assets/illustrations/cover-finance-invoice.svg'],
-  [/(?<!\p{L})(?:airport|flight|flights|travel|trip|tour|ticket|ferry|ferries|commuter|bus|train|summer|vacation|du lịch|chuyến bay)(?!\p{L})/iu, '/assets/illustrations/cover-airport-travel.svg'],
-  [/(?<!\p{L})(?:ship|shipment|shipping|deliver|delivery|cargo|warehouse|relocation|movers|freight|giao hàng|kho hàng|vận chuyển)(?!\p{L})/iu, '/assets/illustrations/cover-logistics.svg'],
-  [/(?<!\p{L})(?:hotel|restaurant|cafe|coffee|kitchen|dinner|lunch|breakfast|food|menu|dining|hungry|booking|khách sạn|nhà hàng)(?!\p{L})/iu, '/assets/illustrations/cover-hotel-dining.svg'],
-  [/(?<!\p{L})(?:shop|shopping|store|retail|product|sale|discount|returns|exchanges|fabrics|order|mua sắm|sản phẩm)(?!\p{L})/iu, '/assets/illustrations/cover-shopping-retail.svg'],
-  [/(?<!\p{L})(?:software|tech|technology|technologies|computer|laptop|digital|cybersecurity|online|spreadsheet|website|công nghệ|phần mềm)(?!\p{L})/iu, '/assets/illustrations/cover-tech-workspace.svg'],
-  [/(?<!\p{L})(?:meeting|schedule|scheduling|agenda|team|conference|committee|quarterly|họp|lịch|nhóm)(?!\p{L})/iu, '/assets/illustrations/cover-team-meeting.svg'],
-  [/(?<!\p{L})(?:house|home|flat|family|city|garden|bicycle|contest|class|friends|mountain|mountains|đời sống|gia đình)(?!\p{L})/iu, '/assets/illustrations/cover-daily-life.svg'],
-];
-
-const COVER_META_RULES: Array<[RegExp, string]> = [
-  ...COVER_TOPIC_RULES,
-  [/(?<!\p{L})(?:notice|memo|event|announce|announcement|policy|regulations|parking|maintenance|thông báo|nội bộ|sự kiện|quảng cáo)(?!\p{L})/iu, '/assets/illustrations/cover-notice-event.svg'],
-  [/(?<!\p{L})(?:email|letter|mail|newsletter|thư thương mại|email công sở)(?!\p{L})/iu, '/assets/illustrations/cover-office-email.svg'],
+  [/(?<!\p{L})(?:interview|resume|cv|hiring|recruit|recruiting|applicant|candidate|offer|hr|staff|phỏng vấn|tuyển dụng|ứng viên)(?!\p{L})/iu, '/assets/illustrations/cover-hr-interview.webp'],
+  [/(?<!\p{L})(?:doctor|clinic|health|hospital|medical|patient|symptom|medicine|sức khỏe|phòng khám|bệnh viện)(?!\p{L})/iu, '/assets/illustrations/cover-clinic-health.webp'],
+  [/(?<!\p{L})(?:warehouse|inventory|stock|stockroom|shelf|shelves|storage|relocation|movers|kho hàng)(?!\p{L})/iu, '/assets/illustrations/cover-warehouse-inventory.webp'],
+  [/(?<!\p{L})(?:ship|shipment|shipping|deliver|delivery|cargo|parcel|courier|freight|giao hàng|vận chuyển)(?!\p{L})/iu, '/assets/illustrations/cover-logistics.webp'],
+  [/(?<!\p{L})(?:remote|workplace|home office|telecommute|policy|làm việc từ xa)(?!\p{L})/iu, '/assets/illustrations/cover-remote-home.webp'],
+  [/(?<!\p{L})(?:presentation|seminar|workshop|conference|attend|speaker|quarterly|thuyết trình|hội thảo)(?!\p{L})/iu, '/assets/illustrations/cover-presentation-seminar.webp'],
+  [/(?<!\p{L})(?:commuter|commute|bus|train|route|station|subway|metro|tuyến xe)(?!\p{L})/iu, '/assets/illustrations/cover-commute-city.webp'],
+  [/(?<!\p{L})(?:airport|flight|flights|travel|trip|tour|ticket|ferry|ferries|summer|vacation|du lịch|chuyến bay)(?!\p{L})/iu, '/assets/illustrations/cover-airport-travel.webp'],
+  [/(?<!\p{L})(?:invoice|budget|finance|financial|bank|banking|tax|salary|refund|payment|receipt|purchasing|contract|hóa đơn|tài chính|hợp đồng)(?!\p{L})/iu, '/assets/illustrations/cover-finance-invoice.webp'],
+  [/(?<!\p{L})(?:cafe|coffee|pastry|breakfast|lunch|dinner|hungry|kitchen|bakery|quán cà phê)(?!\p{L})/iu, '/assets/illustrations/cover-cafe-social.webp'],
+  [/(?<!\p{L})(?:hotel|restaurant|guest|reception|booking|reservation|menu|dining|khách sạn|nhà hàng)(?!\p{L})/iu, '/assets/illustrations/cover-hotel-dining.webp'],
+  [/(?<!\p{L})(?:shop|shopping|store|retail|product|sale|discount|returns|exchanges|fabrics|order|mua sắm|sản phẩm)(?!\p{L})/iu, '/assets/illustrations/cover-shopping-retail.webp'],
+  [/(?<!\p{L})(?:support|customer service|helpdesk|call center|headset|hotline|chăm sóc khách hàng)(?!\p{L})/iu, '/assets/illustrations/cover-phone-support.webp'],
+  [/(?<!\p{L})(?:software|tech|technology|technologies|computer|laptop|digital|cybersecurity|online|spreadsheet|website|system|công nghệ|phần mềm)(?!\p{L})/iu, '/assets/illustrations/cover-tech-workspace.webp'],
+  [/(?<!\p{L})(?:meeting|schedule|scheduling|agenda|team|committee|marketing|company|họp|lịch|nhóm)(?!\p{L})/iu, '/assets/illustrations/cover-team-meeting.webp'],
+  [/(?<!\p{L})(?:building|facilities|maintenance|elevator|tower|notice|announcement|board|tòa nhà|bảo trì)(?!\p{L})/iu, '/assets/illustrations/cover-notice-event.webp'],
+  [/(?<!\p{L})(?:house|home|flat|family|city|garden|bicycle|contest|class|friends|mountain|mountains|đời sống|gia đình)(?!\p{L})/iu, '/assets/illustrations/cover-daily-life.webp'],
 ];
 
 export function pickReadingCoverUrl({
@@ -280,23 +323,119 @@ export function pickReadingCoverUrl({
   index?: number;
 }): string {
   const normTitle = title.normalize('NFC');
-  // Pass 1: Match specific real-world domain topics from the article title
+  const normMeta = `${category} ${passageType}`.normalize('NFC');
+  const seedKey = articleId !== undefined && articleId !== null ? String(articleId) : `${normTitle}-${index}`;
+  const hash = stableHash(seedKey);
+
+  // Pass 1: Specific contextual topic keywords inside the actual title
   for (const [re, cover] of COVER_TOPIC_RULES) {
     if (re.test(normTitle)) return cover;
   }
-  // Exact uppercase IT token only (avoid matching English pronoun "it")
   if (/(?<!\p{L})IT(?!\p{L})/u.test(normTitle)) {
-    return '/assets/illustrations/cover-tech-workspace.svg';
+    return '/assets/illustrations/cover-tech-workspace.webp';
   }
-  // Pass 2: Fallback to general format/meta clues across title + category + passageType
-  const hay = `${normTitle} ${category.normalize('NFC')} ${passageType.normalize('NFC')}`;
-  for (const [re, cover] of COVER_META_RULES) {
-    if (re.test(hay)) return cover;
+
+  // Pass 2: Spread broad categories (Memo/Notice/Ads/Email/CEFR) across multi-image pools
+  if (/(?<!\p{L})(?:memo|notice|thông báo|nội bộ|sự kiện)(?!\p{L})/iu.test(`${normTitle} ${normMeta}`)) {
+    return MEMO_NOTICE_POOL[hash % MEMO_NOTICE_POOL.length];
   }
-  // Pass 3: Deterministic ID hash so filtering/sorting never shuffles card covers
-  const seedKey = articleId !== undefined && articleId !== null ? String(articleId) : `${normTitle}-${index}`;
-  const hash = [...seedKey].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0);
+  if (/(?<!\p{L})(?:quảng cáo|khuyến mãi|advertisement|promotion)(?!\p{L})/iu.test(`${normTitle} ${normMeta}`)) {
+    return AD_RETAIL_POOL[hash % AD_RETAIL_POOL.length];
+  }
+  if (/(?<!\p{L})(?:email|letter|mail|newsletter|thư thương mại|email công sở)(?!\p{L})/iu.test(`${normTitle} ${normMeta}`)) {
+    return EMAIL_OFFICE_POOL[hash % EMAIL_OFFICE_POOL.length];
+  }
+  if (/(?<!\p{L})cefr(?!\p{L})/iu.test(normMeta)) {
+    return CEFR_DAILY_POOL[hash % CEFR_DAILY_POOL.length];
+  }
+
+  // Pass 3: Deterministic full-pool fallback
   return EDITORIAL_COVERS[hash % EDITORIAL_COVERS.length];
+}
+
+const VOCAB_TOPIC_POOLS: Array<[RegExp, string[]]> = [
+  [/part 1-2/i, ['/assets/illustrations/cover-daily-life.webp', '/assets/illustrations/cover-cafe-social.webp', '/assets/illustrations/cover-commute-city.webp', '/assets/illustrations/cover-hotel-dining.webp', '/assets/illustrations/cover-shopping-retail.webp']],
+  [/part 3-4/i, ['/assets/illustrations/cover-phone-support.webp', '/assets/illustrations/cover-team-meeting.webp', '/assets/illustrations/cover-airport-travel.webp', '/assets/illustrations/cover-presentation-seminar.webp']],
+  [/part 5-6/i, ['/assets/illustrations/cover-office-email.webp', '/assets/illustrations/cover-tech-workspace.webp', '/assets/illustrations/cover-hr-interview.webp', '/assets/illustrations/cover-notice-event.webp']],
+  [/part 7/i, ['/assets/illustrations/cover-finance-invoice.webp', '/assets/illustrations/cover-presentation-seminar.webp', '/assets/illustrations/cover-warehouse-inventory.webp', '/assets/illustrations/cover-logistics.webp']],
+  [/kinh doanh|business|negotiate/i, ['/assets/illustrations/cover-team-meeting.webp', '/assets/illustrations/cover-presentation-seminar.webp', '/assets/illustrations/cover-hr-interview.webp', '/assets/illustrations/cover-finance-invoice.webp']],
+  [/tài chính|finance|analytics/i, ['/assets/illustrations/cover-finance-invoice.webp', '/assets/illustrations/cover-presentation-seminar.webp', '/assets/illustrations/cover-tech-workspace.webp']],
+  [/du lịch|travel|airport/i, ['/assets/illustrations/cover-airport-travel.webp', '/assets/illustrations/cover-hotel-dining.webp', '/assets/illustrations/cover-commute-city.webp']],
+  [/đời sống|daily|cafe|greeting/i, ['/assets/illustrations/cover-daily-life.webp', '/assets/illustrations/cover-cafe-social.webp', '/assets/illustrations/cover-shopping-retail.webp', '/assets/illustrations/cover-clinic-health.webp']],
+  [/công sở|văn phòng|office|schedule/i, ['/assets/illustrations/cover-office-email.webp', '/assets/illustrations/cover-remote-home.webp', '/assets/illustrations/cover-tech-workspace.webp', '/assets/illustrations/cover-team-meeting.webp', '/assets/illustrations/cover-phone-support.webp']],
+  [/kho|vận chuyển|logistics|tech/i, ['/assets/illustrations/cover-logistics.webp', '/assets/illustrations/cover-warehouse-inventory.webp', '/assets/illustrations/cover-tech-workspace.webp']],
+];
+
+export function pickVocabCoverUrl({
+  deckId,
+  title = '',
+  topic = '',
+  index = 0,
+}: {
+  deckId?: string | number;
+  title?: string;
+  topic?: string;
+  index?: number;
+}): string {
+  const hay = `${title} ${topic}`.normalize('NFC');
+  const seedKey = deckId !== undefined && deckId !== null ? String(deckId) : `${hay}-${index}`;
+  const hash = stableHash(seedKey);
+
+  for (const [re, pool] of VOCAB_TOPIC_POOLS) {
+    if (re.test(hay)) {
+      return pool[hash % pool.length];
+    }
+  }
+  return EDITORIAL_COVERS[(hash + index) % EDITORIAL_COVERS.length];
+}
+
+/**
+ * Guarantees no two cards within a sliding window (default: 3 adjacent cards)
+ * ever display the same illustration on a horizontal shelf or 3-4 column grid.
+ */
+export function pickDistinctCovers<T>(
+  items: T[],
+  getBaseCover: (item: T, index: number) => string,
+  windowSize = 3
+): string[] {
+  const result: string[] = [];
+  for (let i = 0; i < items.length; i++) {
+    const base = getBaseCover(items[i], i);
+    const recent = result.slice(Math.max(0, i - windowSize), i);
+    if (!recent.includes(base)) {
+      result.push(base);
+      continue;
+    }
+    const baseIdx = Math.max(0, EDITORIAL_COVERS.indexOf(base));
+    let chosen = base;
+    for (let step = 1; step < EDITORIAL_COVERS.length; step++) {
+      const candidate = EDITORIAL_COVERS[(baseIdx + step) % EDITORIAL_COVERS.length];
+      if (!recent.includes(candidate)) {
+        chosen = candidate;
+        break;
+      }
+    }
+    result.push(chosen);
+  }
+  return result;
+}
+
+export function VocabCoverIllustration({
+  coverUrl,
+  alt = '',
+}: {
+  coverUrl: string;
+  alt?: string;
+}) {
+  return (
+    <img
+      src={coverUrl}
+      alt={alt}
+      aria-hidden={alt === '' ? true : undefined}
+      className="topic-art-img"
+      decoding="async"
+    />
+  );
 }
 
 export function ReadingCoverIllustration({
@@ -306,6 +445,7 @@ export function ReadingCoverIllustration({
   passageType = '',
   source = '',
   index = 0,
+  coverUrl,
   imageUrl = null,
 }: {
   articleId?: string | number;
@@ -314,6 +454,7 @@ export function ReadingCoverIllustration({
   passageType?: string;
   source?: string;
   index?: number;
+  coverUrl?: string;
   imageUrl?: string | null;
 }) {
   void source;
@@ -323,13 +464,15 @@ export function ReadingCoverIllustration({
     setImgBroken(false);
   }, [imageUrl]);
 
-  const fallbackSrc = pickReadingCoverUrl({
-    articleId,
-    title,
-    category,
-    passageType,
-    index,
-  });
+  const fallbackSrc =
+    coverUrl ||
+    pickReadingCoverUrl({
+      articleId,
+      title,
+      category,
+      passageType,
+      index,
+    });
   const src = !imgBroken && imageUrl ? imageUrl : fallbackSrc;
 
   return (

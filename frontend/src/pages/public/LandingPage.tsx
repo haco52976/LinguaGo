@@ -97,8 +97,8 @@ export function LandingPage() {
       <section className="hero-card">
         <div className="split-main" style={{ alignItems: 'center' }}>
           <div className="col" style={{ gap: 16 }}>
-            <div className="row" style={{ gap: 12, alignItems: 'center' }}>
-              <GogoMascot variant="welcome" size={52} />
+            <div className="row" style={{ gap: 14, alignItems: 'center' }}>
+              <GogoMascot variant="welcome" size={92} alt="Linh vật Gogo chào mừng bạn đến với LinguaGo" />
               <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
                 <span className="badge primary">🇬🇧 Tiếng Anh CEFR A1 – B2</span>
                 <span className="badge accent">Lộ trình S-Curve · 4 kỹ năng</span>

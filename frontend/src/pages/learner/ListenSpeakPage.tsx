@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { UnifiedAudioPlayer } from '@/components/common/AudioPlayer';
 import { Icon } from '@/components/common/Icons';
+import { GogoMascot } from '@/components/common/Illustrations';
 import { ParagraphShadowingStudio } from '@/features/listen-speak/ParagraphShadowingStudio';
 import { RoleplayStudio } from '@/features/listen-speak/RoleplayStudio';
 import { ROLEPLAY_SCENARIOS } from '@/features/listen-speak/roleplayScenarios';
@@ -144,12 +145,15 @@ export function ListenSpeakPage() {
       <div className="col" style={{ gap: 20 }}>
         <div className="hero-card col" style={{ padding: 24, gap: 14 }}>
           <div className="row between" style={{ flexWrap: 'wrap', gap: 12 }}>
-            <div>
-              <span className="badge primary">Kỹ năng Nghe &amp; Nói · Phát âm &amp; Giao tiếp</span>
-              <h1 style={{ fontSize: '1.58rem', marginTop: 6 }}>Phòng Luyện Nghe &amp; Nói theo Ngữ cảnh</h1>
-              <p className="muted" style={{ marginTop: 2 }}>
-                Luyện nói Shadowing từ 176 đoạn văn thực tế có chấm điểm phát âm 0–100 (tô màu từng từ), đóng vai hội thoại 2 chiều và luyện nghe ẩn lời thoại.
-              </p>
+            <div className="row" style={{ gap: 14, alignItems: 'center', flex: '1 1 420px' }}>
+              <GogoMascot variant="headphones" size={88} alt="Linh vật Gogo đeo tai nghe luyện nghe nói" />
+              <div>
+                <span className="badge primary">Kỹ năng Nghe &amp; Nói · Phát âm &amp; Giao tiếp</span>
+                <h1 style={{ fontSize: '1.58rem', marginTop: 6 }}>Phòng Luyện Nghe &amp; Nói theo Ngữ cảnh</h1>
+                <p className="muted" style={{ marginTop: 2 }}>
+                  Luyện nói Shadowing từ 176 đoạn văn thực tế có chấm điểm phát âm 0–100 (tô màu từng từ), đóng vai hội thoại 2 chiều và luyện nghe ẩn lời thoại.
+                </p>
+              </div>
             </div>
             <button className="btn btn-primary" onClick={() => navigate(`/app/listen-speak/${lastMode}`)}>
               Tiếp tục: {modeNames[lastMode] || 'Shadowing theo Đoạn văn'} →
