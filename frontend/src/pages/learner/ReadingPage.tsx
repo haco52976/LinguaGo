@@ -1,3 +1,4 @@
+import { activatable } from '@/components/common/a11y';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
@@ -456,7 +457,7 @@ export function ReadingPage() {
   const renderCard = (r: (typeof allReadings)[number]) => {
     const rec = exRes[`read-${r.id}`];
     return (
-      <div key={r.id} className="hub-card" style={{ cursor: 'pointer' }} onClick={() => navigate(`/app/reading/${r.id}`)}>
+      <div key={r.id} className="hub-card" style={{ cursor: 'pointer' }} {...activatable(() => navigate(`/app/reading/${r.id}`))}>
         <div className="row between">
           <div className="row" style={{ gap: 6 }}>
             <span className="badge primary">CEFR {r.level}</span>

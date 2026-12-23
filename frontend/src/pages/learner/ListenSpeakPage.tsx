@@ -1,3 +1,4 @@
+import { activatable } from '@/components/common/a11y';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
@@ -169,7 +170,7 @@ export function ListenSpeakPage() {
 
         <div className="sp-hub-grid">
           {/* STUDIO 1: PARAGRAPH SHADOWING (176 PG ARTICLES) */}
-          <div className="as-portal-card sp-studio-card" onClick={() => navigate('/app/listen-speak/stt')}>
+          <div className="as-portal-card sp-studio-card" {...activatable(() => navigate('/app/listen-speak/stt'))}>
             <div className="row between" style={{ width: '100%' }}>
               <span className="as-icon-tile sky"><Icon name="mic" size={22} /></span>
               <span className="badge primary">176 bài đọc thực tế</span>
@@ -187,7 +188,7 @@ export function ListenSpeakPage() {
           </div>
 
           {/* STUDIO 2: INTERACTIVE ROLEPLAY (8 SCENARIOS) */}
-          <div className="as-portal-card sp-studio-card" onClick={() => navigate('/app/listen-speak/roleplay')}>
+          <div className="as-portal-card sp-studio-card" {...activatable(() => navigate('/app/listen-speak/roleplay'))}>
             <div className="row between" style={{ width: '100%' }}>
               <span className="as-icon-tile indigo"><Icon name="sparkles" size={22} /></span>
               <span className="badge purple">{ROLEPLAY_SCENARIOS.length} kịch bản A1–B2</span>
@@ -205,7 +206,7 @@ export function ListenSpeakPage() {
           </div>
 
           {/* STUDIO 3: LISTENING & DICTATION (UC-18/19) */}
-          <div className="as-portal-card sp-studio-card" onClick={() => navigate('/app/listen-speak/unit')}>
+          <div className="as-portal-card sp-studio-card" {...activatable(() => navigate('/app/listen-speak/unit'))}>
             <div className="row between" style={{ width: '100%' }}>
               <span className="as-icon-tile emerald"><Icon name="headphones" size={22} /></span>
               <span className="badge success">Ẩn lời thoại mặc định</span>
@@ -705,6 +706,7 @@ export function ListenSpeakPage() {
 
           <textarea
             className="dict-input"
+            aria-label="Câu tiếng Anh bạn nghe được"
             value={dictInput}
             onChange={e => setDictInput(e.target.value)}
             placeholder="Gõ lại câu tiếng Anh bạn nghe được..."

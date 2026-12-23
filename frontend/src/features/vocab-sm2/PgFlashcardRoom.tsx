@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
@@ -62,6 +62,10 @@ export function PgFlashcardRoom({
   const [knownCount, setKnownCount] = useState(0);
   const [retryCount, setRetryCount] = useState(0);
   const [done, setDone] = useState(false);
+  // Vuốt cảm ứng: dx là độ lệch ngang đang kéo, swipedRef chặn click lật thẻ ngay sau khi vuốt
+  const [dragX, setDragX] = useState(0);
+  const touchRef = useRef<{ x: number; y: number; locked: boolean } | null>(null);
+  const swipedRef = useRef(false);
 
   const buildQueue = (source: PgWordCard[], limitMode: '20' | 'all') => {
     // Prioritize due words first so learners study unmastered words first
@@ -136,6 +140,39 @@ export function PgFlashcardRoom({
     setQueue((prev) => prev.map((x) => (x.id === card.id ? { ...x, saved: res.saved } : x)));
     setAllWords((prev) => prev.map((x) => (x.id === card.id ? { ...x, saved: res.saved } : x)));
     showToast(res.saved ? `Đã lưu "${card.word}" vào sổ tay từ vựng.` : `Đã bỏ lưu "${card.word}".`);
+  };
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchRef.current = { x: t.clientX, y: t.clientY, locked: false };
+    swipedRef.current = false;
+  };
+  const onTouchMove = (e: React.TouchEvent) => {
+    const st = touchRef.current;
+    if (!st) return;
+    const t = e.touches[0];
+    const dx = t.clientX - st.x;
+    const dy = t.clientY - st.y;
+    // Vuốt dọc là cuộn trang, không phải vuốt thẻ
+    if (!st.locked && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
+      touchRef.current = null;
+      setDragX(0);
+      return;
+    }
+    if (Math.abs(dx) > 8) st.locked = true;
+    if (st.locked) setDragX(Math.max(-160, Math.min(160, dx)));
+  };
+  const onTouchEnd = () => {
+    const dx = dragX;
+    touchRef.current = null;
+    setDragX(0);
+    if (Math.abs(dx) < 90) return;
+    swipedRef.current = true;
+    if (!flipped) {
+      setFlipped(true);
+      return;
+    }
+    void handleRate(dx < 0 ? 1 : 4);
   };
 
   const handleRate = async (q: 1 | 3 | 4 | 5) => {
@@ -443,13 +480,36 @@ export function PgFlashcardRoom({
                     <Icon name="chevLeft" size={20} />
                   </button>
 
-                  <div className="flip3d-scene flip3d-sm2" style={{ flex: 1 }}>
+                  <div
+                    className="flip3d-scene flip3d-sm2"
+                    style={{
+                      flex: 1,
+                      touchAction: 'pan-y',
+                      transform: dragX ? `translateX(${dragX}px) rotate(${dragX / 14}deg)` : undefined,
+                      transition: dragX ? 'none' : 'transform 0.22s ease',
+                    }}
+                    onTouchStart={onTouchStart}
+                    onTouchMove={onTouchMove}
+                    onTouchEnd={onTouchEnd}
+                    onTouchCancel={onTouchEnd}
+                  >
+                    {dragX !== 0 && flipped && (
+                      <span className={`fc-swipe-hint ${dragX < 0 ? 'left' : 'right'}`} aria-hidden="true">
+                        {dragX < 0 ? '✗ Quên' : '✓ Tốt'}
+                      </span>
+                    )}
                     <div
                       className={`flip3d-card ${flipped ? 'is-flipped' : ''}`}
                       role="button"
                       tabIndex={0}
                       aria-label="Lật thẻ từ vựng"
-                      onClick={() => setFlipped((f) => !f)}
+                      onClick={() => {
+                        if (swipedRef.current) {
+                          swipedRef.current = false;
+                          return;
+                        }
+                        setFlipped((f) => !f);
+                      }}
                     >
                       <div className="flip3d-face flip3d-front">
                         {cardContent === 'word' ? (
@@ -603,7 +663,7 @@ export function PgFlashcardRoom({
                 )}
               </div>
 
-              <div className="fc-shortcut-bar">
+              <div className="fc-shortcut-bar" aria-hidden="true">
                 Phím tắt: <kbd>Space</kbd> lật 3D · <kbd>1</kbd>–<kbd>4</kbd> chọn mức độ nhớ · <kbd>C</kbd> lưu ·{' '}
                 <kbd>R</kbd> nghe audio
               </div>

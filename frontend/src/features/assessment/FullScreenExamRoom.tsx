@@ -92,6 +92,7 @@ export function FullScreenExamRoom() {
   const [showDisplayMenu, setShowDisplayMenu] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<UnifiedResult | null>(null);
   const [remainingSec, setRemainingSec] = useState(600);
@@ -195,6 +196,18 @@ export function FullScreenExamRoom() {
     const list = sectionFilter === 'ALL' ? questions : questions.filter(q => q.skill === sectionFilter);
     return list;
   }, [questions, sectionFilter]);
+
+  // A11y: Escape đóng hộp thoại / ngăn kéo bảng câu hỏi
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setShowSubmitModal(false);
+      setShowExitModal(false);
+      setDrawerOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   const answeredCount = useMemo(
     () => questions.filter(q => answers[String(q.id)] !== undefined).length,
@@ -648,8 +661,8 @@ export function FullScreenExamRoom() {
         </main>
 
         {/* STICKY COMMAND RAIL (Right default / Left / Hidden) */}
-        {railPos !== 'hidden' && (
-          <aside className="ex-rail">
+        {(railPos !== 'hidden' || drawerOpen) && (
+          <aside className={`ex-rail ${drawerOpen ? 'drawer-open' : ''}`} aria-label="Bảng câu hỏi">
             <div className="ex-rail-body">
               <div className="col" style={{ gap: 6 }}>
                 <div className="row between">
@@ -685,7 +698,7 @@ export function FullScreenExamRoom() {
               </div>
 
               {/* 5-Column Question Number Grid */}
-              <div className="ex-palette-grid">
+              <div className="ex-palette-grid" onClick={() => setDrawerOpen(false)}>
                 {paletteQuestions.map(q => {
                   const k = String(q.id);
                   const isAnswered = answers[k] !== undefined;
@@ -744,6 +757,24 @@ export function FullScreenExamRoom() {
             </div>
           </aside>
         )}
+
+        {/* MOBILE: thanh đáy 52px + Bottom Sheet bảng câu hỏi (ẩn trên desktop bằng CSS) */}
+        {drawerOpen && <div className="ex-drawer-backdrop" onClick={() => setDrawerOpen(false)} aria-hidden="true" />}
+        <div className="ex-mobile-bar">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            aria-expanded={drawerOpen}
+            onClick={() => setDrawerOpen(o => !o)}
+          >
+            <Icon name="grid" size={16} /> Bảng câu hỏi ({answeredCount}/{questions.length})
+          </button>
+          {!result && (
+            <button type="button" className="btn btn-primary" disabled={submitting} onClick={() => setShowSubmitModal(true)}>
+              <Icon name="check" size={16} /> Nộp bài
+            </button>
+          )}
+        </div>
       </div>
 
       {/* EXIT CONFIRM MODAL */}

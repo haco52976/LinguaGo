@@ -326,10 +326,11 @@ export function RoleplayStudio({
                 </div>
               )}
 
-              <div className="row" style={{ gap: 8 }}>
+              <div className="row sp-thumb-bar" style={{ gap: 8 }}>
                 <button
                   type="button"
-                  className={`btn ${recording ? 'btn-danger' : 'btn-primary'} btn-sm`}
+                  className={`btn ${recording ? 'btn-danger' : 'btn-primary'} btn-sm thumb-mic`}
+                  aria-pressed={recording}
                   onClick={handleMic}
                 >
                   <Icon name="mic" size={15} /> {recording ? 'Dừng' : 'Nói (Mic)'}

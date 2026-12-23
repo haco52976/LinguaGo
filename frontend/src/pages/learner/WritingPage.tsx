@@ -1,3 +1,4 @@
+import { activatable } from '@/components/common/a11y';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
@@ -634,7 +635,7 @@ export function WritingPage() {
                 const st = statusOf(p);
                 const wCnt = countWords(drafts[p.id]?.content ?? drafts[p.id]?.text ?? '');
                 return (
-                  <div key={p.id} className="hub-card" style={{ cursor: 'pointer' }} onClick={() => navigate(`/app/writing/${p.id}`)}>
+                  <div key={p.id} className="hub-card" style={{ cursor: 'pointer' }} {...activatable(() => navigate(`/app/writing/${p.id}`))}>
                     <div className="row between">
                       <div className="row" style={{ gap: 6 }}>
                         <span className="badge primary">CEFR {p.level}</span>

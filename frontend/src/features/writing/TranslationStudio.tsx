@@ -392,7 +392,7 @@ export function TranslationStudio({
               </button>
             </div>
 
-            <div className="tr-actions">
+            <div className="tr-actions sp-thumb-bar">
               <div className="tr-progress-dots" aria-label="Tiến độ các câu">
                 {scenario.sentences.map((_, idx) => {
                   const ev = evals[idx];

@@ -1,12 +1,48 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
 import { GogoMascot } from '@/components/common/Illustrations';
 import { linguagoApi } from '@/services/linguagoApi';
 
+const LD_SKILLS = [
+  { title: 'Đọc hiểu', badge: '176 bài đọc', tone: 'primary', img: '/assets/illustrations/cover-office-email.svg', desc: 'Email, thông báo và bài báo TOEIC Part 6–7 cùng bài CEFR, có giải thích từng câu hỏi.' },
+  { title: 'Luyện viết', badge: 'Chấm theo tiêu chí', tone: 'accent', img: '/assets/illustrations/cover-hr-interview.svg', desc: 'Viết email công việc, nhận nhận xét về ngữ pháp, từ vựng và bố cục.' },
+  { title: 'Nghe chép chính tả', badge: 'Điều chỉnh tốc độ', tone: 'success', img: '/assets/illustrations/cover-team-meeting.svg', desc: 'Nghe từng câu ở tốc độ 0.6×–1.25×, gõ lại và đối chiếu từng từ.' },
+  { title: 'Luyện nói', badge: 'Chấm phát âm', tone: 'warning', img: '/assets/illustrations/cover-hotel-dining.svg', desc: 'Nhại giọng cả đoạn và nhập vai hội thoại, xem từ nào cần sửa ngay sau khi đọc.' },
+];
+
+const LD_LEVELS = [
+  { lv: 'A1', title: 'Khởi đầu nền tảng', desc: '2 chặng · câu đơn giản, từ vựng công sở cơ bản' },
+  { lv: 'A2', title: 'Giao tiếp công việc', desc: '2 chặng · thì quá khứ, so sánh, email ngắn' },
+  { lv: 'B1', title: 'Thảo luận & Đàm phán', desc: '2 chặng · bị động, điều kiện, mệnh đề quan hệ' },
+  { lv: 'B2', title: 'Phân tích & Chuyên ngành', desc: '2 chặng · đảo ngữ, giả định, văn phong trang trọng' },
+];
+
+const LD_FAQ = [
+  { q: 'LinguaGo phù hợp với ai?', a: 'Người tự học từ mất gốc đến trung cấp (A1–B2) và người ôn TOEIC. Bạn chọn đúng trình độ, hệ thống chia lộ trình thành các chặng nhỏ để theo từng bước.' },
+  { q: 'Mỗi ngày cần học bao lâu?', a: 'Chỉ cần 5, 10 hoặc 15 phút mỗi ngày. Bạn tự đặt mục tiêu, chuỗi ngày học và nhắc học giúp giữ nhịp đều đặn.' },
+  { q: 'Ôn từ vựng thông minh (SM-2) hoạt động thế nào?', a: 'Mỗi lần ôn bạn tự đánh giá mức nhớ. Từ khó sẽ quay lại sớm, từ dễ được giãn cách xa hơn để nhớ lâu mà không phải ôn thừa.' },
+  { q: 'Có luyện nói được trên điện thoại không?', a: 'Có. Bạn bấm mic, đọc câu mẫu và xem kết quả đối chiếu từng từ. Âm thanh được xử lý trên trình duyệt, ứng dụng không lưu tệp ghi âm của bạn.' },
+  { q: 'Mất mạng giữa chừng thì sao?', a: 'Ứng dụng báo khi mất kết nối và có nút Thử lại khi tải lỗi. Thao tác lưu tiến độ sẽ hoãn cho đến khi mạng trở lại.' },
+];
+
+const LEGAL_TERMS = [
+  'LinguaGo là sản phẩm học tập phục vụ mục đích giáo dục. Bạn dùng dịch vụ cho việc học cá nhân và không được can thiệp trái phép vào hệ thống.',
+  'Nội dung bài học, đề luyện tập chỉ mang tính tham khảo và không thay thế kỳ thi chính thức.',
+  'Chúng tôi có thể cập nhật điều khoản khi tính năng thay đổi; bản mới có hiệu lực ngay khi đăng tải.',
+];
+const LEGAL_PRIVACY = [
+  'Chúng tôi lưu những dữ liệu cần cho việc học: tiến độ, kết quả bài làm và cài đặt cá nhân.',
+  'Âm thanh luyện nói được xử lý riêng tư trên trình duyệt của bạn, ứng dụng không lưu tệp ghi âm.',
+  'Chúng tôi không bán dữ liệu của bạn cho bên thứ ba.',
+];
+
 export function LandingPage() {
   const { state, setState, languageSpaces, openModal, closeModal } = useApp();
   const navigate = useNavigate();
+  const [flipped, setFlipped] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   if (!state) return null;
   const s = state;
@@ -70,6 +106,23 @@ export function LandingPage() {
     );
   };
 
+  const openLegal = (title: string, paragraphs: string[]) => {
+    openModal(
+      <div className="col" style={{ gap: 12 }}>
+        <div className="row between">
+          <h3>{title}</h3>
+          <button className="btn btn-ghost btn-icon" onClick={closeModal} aria-label="Đóng">
+            <Icon name="x" size={18} />
+          </button>
+        </div>
+        {paragraphs.map((t, i) => (
+          <p key={i} className="muted" style={{ fontSize: '0.9rem', margin: 0 }}>{t}</p>
+        ))}
+        <button className="btn btn-primary btn-sm" style={{ alignSelf: 'flex-end' }} onClick={closeModal}>Đã hiểu</button>
+      </div>
+    );
+  };
+
   return (
     <div style={{ maxWidth: 1180, margin: '0 auto', padding: '24px 18px 60px', display: 'flex', flexDirection: 'column', gap: 28 }}>
       <header className="topbar" style={{ position: 'static' }}>
@@ -123,57 +176,113 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="card navy" style={{ padding: 22 }}>
-            <div className="row between" style={{ marginBottom: 14 }}>
-              <span className="badge" style={{ background: '#172E4F', color: '#60A5FA' }}>Mục tiêu hôm nay</span>
-              <span style={{ fontSize: '0.84rem', color: '#FBBF24', fontWeight: 700 }}>
+          <div className="ld-preview col" style={{ gap: 10 }}>
+            <div className="row between">
+              <span className="badge primary">Thử lật thẻ ngay</span>
+              <span style={{ fontSize: '0.84rem', color: 'var(--color-status-warning-text)', fontWeight: 700 }}>
                 🔥 Chuỗi {s.settings.streak} ngày
               </span>
             </div>
-            <div style={{ fontSize: '1.55rem', fontWeight: 800 }}>confident</div>
-            <div className="mono" style={{ color: '#94A3B8', fontSize: '0.86rem', marginTop: 2 }}>
-              /ˈkɒnfɪdənt/ · adjective
-            </div>
-            <div style={{ marginTop: 14, padding: '12px 14px', borderRadius: 12, background: 'rgba(255,255,255,0.06)' }}>
-              <div style={{ fontWeight: 700, color: '#38BDF8' }}>tự tin</div>
-              <div style={{ fontSize: '0.85rem', color: '#CBD5E1', marginTop: 4 }}>
-                &quot;Yes, I feel confident about the pitch.&quot;
-              </div>
-            </div>
-            <div className="row" style={{ marginTop: 14, justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '0.78rem', color: '#94A3B8' }}>Lặp lại ngắt quãng thông minh</span>
-              <span className="badge success">Khớp 4 kỹ năng</span>
-            </div>
+            <button
+              type="button"
+              className={`ld-flip ${flipped ? 'is-flipped' : ''}`}
+              aria-pressed={flipped}
+              aria-label="Thẻ từ vựng mẫu: bấm để lật xem nghĩa"
+              onClick={() => setFlipped(f => !f)}
+            >
+              <span className="ld-flip-inner">
+                <span className="ld-flip-face ld-flip-front">
+                  <img src="/assets/illustrations/gogo-welcome.svg" alt="" aria-hidden="true" className="ld-flip-mascot" />
+                  <strong className="ld-flip-word">confident</strong>
+                  <span className="mono muted">/ˈkɒnfɪdənt/ · adjective</span>
+                  <span className="ld-flip-hint">Chạm để lật thẻ</span>
+                </span>
+                <span className="ld-flip-face ld-flip-back">
+                  <strong className="ld-flip-word" style={{ color: 'var(--color-brand-primary)' }}>tự tin</strong>
+                  <span className="muted" style={{ fontSize: '0.9rem' }}>&quot;Yes, I feel confident about the pitch.&quot;</span>
+                  <span className="ld-flip-hint">Lặp lại ngắt quãng thông minh</span>
+                </span>
+              </span>
+            </button>
+            <span className="muted" style={{ fontSize: '0.78rem', textAlign: 'center' }}>
+              Trên điện thoại: lật thẻ rồi vuốt trái (quên) hoặc phải (nhớ).
+            </span>
           </div>
         </div>
       </section>
 
-      <section className="col">
-        <div className="sec-heading">Lộ trình 3 bước rõ ràng</div>
-        <div className="grid-3">
-          <div className="card col">
-            <span className="badge primary" style={{ width: 'fit-content' }}>Bước 1 · Chọn cấp độ</span>
-            <h3>Lộ trình S-Curve &amp; Nền tảng</h3>
-            <p className="muted" style={{ fontSize: '0.9rem' }}>
-              Chọn khóa A1–B2 phù hợp, đi theo con đường từng bài học kèm Từ vựng thông minh và Ngữ pháp Mindmap cây nhánh.
-            </p>
-          </div>
-          <div className="card col">
-            <span className="badge accent" style={{ width: 'fit-content' }}>Bước 2 · Thực hành 4 kỹ năng</span>
-            <h3>Đọc · Viết · Nghe · Nói</h3>
-            <p className="muted" style={{ fontSize: '0.9rem' }}>
-              Kho bài học biên soạn sẵn A1–B2, hỗ trợ tùy chọn tạo thêm bài đọc/viết từ văn bản của bạn hoặc AI khi cần.
-            </p>
-          </div>
-          <div className="card col">
-            <span className="badge success" style={{ width: 'fit-content' }}>Bước 3 · Đánh giá &amp; Báo cáo</span>
-            <h3>Trung tâm Kiểm tra &amp; Tiến độ PDF</h3>
-            <p className="muted" style={{ fontSize: '0.9rem' }}>
-              Kiểm tra theo Unit, theo từng kỹ năng hoặc tổng hợp CEFR — theo dõi tiến độ riêng biệt và xuất PDF.
-            </p>
-          </div>
+      <section className="col" aria-labelledby="ld-skills-h">
+        <div className="sec-heading" id="ld-skills-h">4 kỹ năng cốt lõi, luyện như đi làm thật</div>
+        <div className="ld-skill-grid">
+          {LD_SKILLS.map(k => (
+            <article key={k.title} className="card ld-skill">
+              <img src={k.img} alt="" aria-hidden="true" loading="lazy" className="ld-skill-img" />
+              <div className="col" style={{ gap: 4 }}>
+                <span className={`badge ${k.tone}`} style={{ width: 'fit-content' }}>{k.badge}</span>
+                <h3>{k.title}</h3>
+                <p className="muted" style={{ fontSize: '0.88rem', margin: 0 }}>{k.desc}</p>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
+
+      <section className="col" aria-labelledby="ld-path-h">
+        <div className="sec-heading" id="ld-path-h">Lộ trình A1 → B2 qua 8 chặng</div>
+        <ol className="ld-path">
+          {LD_LEVELS.map(l => (
+            <li key={l.lv} className="card ld-path-step">
+              <span className={`path-stage-badge lv-${l.lv}`}>{l.lv}</span>
+              <strong>{l.title}</strong>
+              <span className="muted" style={{ fontSize: '0.84rem' }}>{l.desc}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="col" aria-labelledby="ld-faq-h">
+        <div className="sec-heading" id="ld-faq-h">Câu hỏi thường gặp</div>
+        <div className="col" style={{ gap: 8 }}>
+          {LD_FAQ.map((f, i) => (
+            <div key={f.q} className="card ld-faq">
+              <h3 style={{ margin: 0, fontSize: '1rem' }}>
+                <button
+                  type="button"
+                  className="ld-faq-q"
+                  aria-expanded={openFaq === i}
+                  aria-controls={`ld-faq-a-${i}`}
+                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                >
+                  <span>{f.q}</span>
+                  <span className={`ld-faq-chev ${openFaq === i ? 'open' : ''}`} aria-hidden="true"><Icon name="chevRight" size={18} /></span>
+                </button>
+              </h3>
+              {openFaq === i && (
+                <p id={`ld-faq-a-${i}`} className="muted" style={{ margin: '8px 0 0', fontSize: '0.92rem' }}>{f.a}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <footer className="ld-footer">
+        <div className="row" style={{ gap: 10 }}>
+          <div className="logo-mark">L</div>
+          <div>
+            <strong>LinguaGo</strong>
+            <div className="muted" style={{ fontSize: '0.78rem' }}>Tự học Tiếng Anh CEFR A1–B2</div>
+          </div>
+        </div>
+        <nav className="row" style={{ gap: 14, flexWrap: 'wrap' }} aria-label="Liên kết chân trang">
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => openLegal('Điều khoản sử dụng', LEGAL_TERMS)}>
+            Điều khoản sử dụng
+          </button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => openLegal('Chính sách bảo mật', LEGAL_PRIVACY)}>
+            Chính sách bảo mật
+          </button>
+        </nav>
+        <span className="muted" style={{ fontSize: '0.76rem' }}>© 2026 LinguaGo · Đồ án môn Công nghệ phần mềm</span>
+      </footer>
     </div>
   );
 }

@@ -119,6 +119,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setModal({ type: null, content: null });
   }, []);
 
+  // A11y: Escape đóng modal/bottom sheet và đưa tiêu điểm vào hộp thoại khi mở
+  useEffect(() => {
+    if (!modal.type) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeModal();
+    };
+    document.addEventListener('keydown', onKey);
+    const box = document.querySelector<HTMLElement>('#modal-root .modal-box, #modal-root .sheet-box');
+    box?.focus({ preventScroll: true });
+    return () => document.removeEventListener('keydown', onKey);
+  }, [modal.type, closeModal]);
+
   return (
     <AppContext.Provider
       value={{
@@ -143,21 +155,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         {modal.type === 'modal' && (
           <div
             className="modal-backdrop"
+            role="presentation"
             onClick={e => {
               if (e.target === e.currentTarget) closeModal();
             }}
           >
-            <div className="modal-box">{modal.content}</div>
+            <div className="modal-box" role="dialog" aria-modal="true" tabIndex={-1}>{modal.content}</div>
           </div>
         )}
         {modal.type === 'sheet' && (
           <div
             className="sheet-backdrop"
+            role="presentation"
             onClick={e => {
               if (e.target === e.currentTarget) closeModal();
             }}
           >
-            <div className="sheet-box">
+            <div className="sheet-box" role="dialog" aria-modal="true" tabIndex={-1}>
               <div className="sheet-handle" />
               {modal.content}
             </div>
@@ -166,7 +180,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Toast Portal */}
-      <div id="toast-root" aria-live="polite">
+      <div id="toast-root" role="status" aria-live="polite" aria-atomic="false">
         {toasts.map(t => (
           <div key={t.id} className="toast">
             <span>{t.undoFn ? `${t.message} (còn ${t.secondsLeft ?? 6}s)` : t.message}</span>

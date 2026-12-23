@@ -1,6 +1,6 @@
+import { LoadError } from '@/components/common/LoadError';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
 import { ReadingCoverIllustration } from '@/components/common/Illustrations';
 import { SkeletonGrid } from '@/components/common/Skeleton';
@@ -181,12 +181,14 @@ export function PgReadingPanel({
   onSelectView: (v: 'shelves' | 'A1' | 'A2' | 'B1' | 'B2' | 'toeic_part6' | 'toeic_part7') => void;
   onSummaryLoaded?: (data: PgReadingSummaryData) => void;
 }) {
-  const { showToast } = useApp();
   const navigate = useNavigate();
 
   const [summary, setSummary] = useState<PgReadingSummaryData | null>(null);
   const [shelves, setShelves] = useState<Record<string, PgReadingCard[]>>({});
   const [loadingShelves, setLoadingShelves] = useState(true);
+  const [shelvesFailed, setShelvesFailed] = useState(false);
+  const [gridFailed, setGridFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   // Full grid mode (when viewing a single level, Part 6, Part 7, or searching)
   const [gridItems, setGridItems] = useState<PgReadingCard[]>([]);
@@ -213,6 +215,7 @@ export function PgReadingPanel({
     if (!isShelfMode) return;
     let active = true;
     setLoadingShelves(true);
+    setShelvesFailed(false);
     Promise.all(
       (['A1', 'A2', 'B1', 'B2'] as const).map((lv) =>
         linguagoApi.listReadingArticles({ level: lv, page: 1, limit: 16 }).then((r) => [lv, r.items] as const)
@@ -225,7 +228,7 @@ export function PgReadingPanel({
         setShelves(map);
       })
       .catch(() => {
-        if (active) showToast('Không thể tải kệ bài đọc.');
+        if (active) setShelvesFailed(true);
       })
       .finally(() => {
         if (active) setLoadingShelves(false);
@@ -233,7 +236,7 @@ export function PgReadingPanel({
     return () => {
       active = false;
     };
-  }, [isShelfMode]);
+  }, [isShelfMode, reloadKey]);
 
   useEffect(() => {
     setPage(1);
@@ -244,6 +247,7 @@ export function PgReadingPanel({
     if (isShelfMode) return;
     const t = setTimeout(() => {
       setLoadingGrid(true);
+      setGridFailed(false);
       const isLevel = ['A1', 'A2', 'B1', 'B2'].includes(activeView);
       const isSource = activeView === 'toeic_part6' || activeView === 'toeic_part7';
       linguagoApi
@@ -259,15 +263,20 @@ export function PgReadingPanel({
           setTotal(res.pagination.total);
           setTotalPages(res.pagination.totalPages);
         })
-        .catch(() => showToast('Không thể tải danh sách bài đọc.'))
+        .catch(() => setGridFailed(true))
         .finally(() => setLoadingGrid(false));
     }, 150);
     return () => clearTimeout(t);
-  }, [isShelfMode, activeView, trimmedSearch, page]);
+  }, [isShelfMode, activeView, trimmedSearch, page, reloadKey]);
+
+  const retry = () => setReloadKey(k => k + 1);
 
   if (isShelfMode) {
     if (loadingShelves) {
       return <SkeletonGrid count={4} columns={4} />;
+    }
+    if (shelvesFailed) {
+      return <LoadError title="Không tải được kệ bài đọc" onRetry={retry} />;
     }
 
     return (
@@ -299,6 +308,10 @@ export function PgReadingPanel({
     : activeView === 'toeic_part7'
     ? `TOEIC Part 7 · Đọc hiểu văn bản (${total} bài)`
     : `Thư viện Đọc hiểu CEFR ${activeView} (${total} bài)`;
+
+  if (gridFailed && !loadingGrid) {
+    return <LoadError title="Không tải được danh sách bài đọc" onRetry={retry} />;
+  }
 
   return (
     <div className="col" style={{ gap: 16 }}>

@@ -192,6 +192,16 @@ export function LearnerLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <div className="app-shell">
+        <a
+          href="#view-slot"
+          className="skip-link"
+          onClick={e => {
+            e.preventDefault();
+            document.getElementById('view-slot')?.focus();
+          }}
+        >
+          Bỏ qua điều hướng, tới nội dung chính
+        </a>
         <aside className={`sidebar ${compact ? 'compact' : ''}`} aria-label="Điều hướng học viên">
           <div className="sb-head">
             <button className="sb-brand" id="sb-home" onClick={() => navigate('/')}>
@@ -260,7 +270,7 @@ export function LearnerLayout({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          <main id="view-slot">{children}</main>
+          <main id="view-slot" tabIndex={-1}>{children}</main>
         </div>
       </div>
 

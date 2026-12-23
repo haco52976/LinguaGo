@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/common/LoadError';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
@@ -39,6 +40,8 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
 
   const [article, setArticle] = useState<PgReadingDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [activeSentence, setActiveSentence] = useState(-1);
   const [playing, setPlaying] = useState(false);
   const [loopSentence, setLoopSentence] = useState(false);
@@ -48,6 +51,7 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setLoadFailed(false);
     setAnswers({});
     setSubmitted(false);
     setActiveSentence(-1);
@@ -60,7 +64,7 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
         if (active) setArticle(res);
       })
       .catch(() => {
-        if (active) showToast('Không thể tải chi tiết bài đọc.');
+        if (active) setLoadFailed(true);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -70,13 +74,16 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
       active = false;
       stopAllSpeech();
     };
-  }, [articleId]);
+  }, [articleId, reloadKey]);
 
   if (!state) return null;
   const s = state;
 
   if (loading) {
     return <SkeletonCard rows={5} />;
+  }
+  if (loadFailed) {
+    return <LoadError title="Không tải được bài đọc" onRetry={() => setReloadKey(k => k + 1)} />;
   }
   if (!article) {
     return (

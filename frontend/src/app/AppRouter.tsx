@@ -1,24 +1,26 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { HashRouter, Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { GogoMascot } from '@/components/common/Illustrations';
-import { AppBootSkeleton } from '@/components/common/Skeleton';
+import { AppBootSkeleton, SkeletonCard } from '@/components/common/Skeleton';
 import { LearnerLayout } from '@/components/layout/LearnerLayout';
-import { FullScreenExamRoom } from '@/features/assessment/FullScreenExamRoom';
-import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
-import { AdminPortalPage } from '@/pages/admin/AdminPortalPage';
-import { AssessmentPage } from '@/pages/learner/AssessmentPage';
-import { GrammarPage } from '@/pages/learner/GrammarPage';
-import { ListenSpeakPage } from '@/pages/learner/ListenSpeakPage';
-import { OverviewPage } from '@/pages/learner/OverviewPage';
-import { PathPage } from '@/pages/learner/PathPage';
-import { ProfilePage } from '@/pages/learner/ProfilePage';
-import { ProgressPage } from '@/pages/learner/ProgressPage';
-import { ReadingPage } from '@/pages/learner/ReadingPage';
-import { VocabPage } from '@/pages/learner/VocabPage';
-import { WritingPage } from '@/pages/learner/WritingPage';
 import { LandingPage } from '@/pages/public/LandingPage';
 import { LoginPage } from '@/pages/public/LoginPage';
+
+// Code-splitting: mỗi trang lớn tải khi cần, giữ bundle khởi chạy nhỏ
+const FullScreenExamRoom = lazy(() => import('@/features/assessment/FullScreenExamRoom').then(m => ({ default: m.FullScreenExamRoom })));
+const AdminPortalPage = lazy(() => import('@/pages/admin/AdminPortalPage').then(m => ({ default: m.AdminPortalPage })));
+const AdminLoginPage = lazy(() => import('@/pages/admin/AdminLoginPage').then(m => ({ default: m.AdminLoginPage })));
+const AssessmentPage = lazy(() => import('@/pages/learner/AssessmentPage').then(m => ({ default: m.AssessmentPage })));
+const GrammarPage = lazy(() => import('@/pages/learner/GrammarPage').then(m => ({ default: m.GrammarPage })));
+const ListenSpeakPage = lazy(() => import('@/pages/learner/ListenSpeakPage').then(m => ({ default: m.ListenSpeakPage })));
+const OverviewPage = lazy(() => import('@/pages/learner/OverviewPage').then(m => ({ default: m.OverviewPage })));
+const PathPage = lazy(() => import('@/pages/learner/PathPage').then(m => ({ default: m.PathPage })));
+const ProfilePage = lazy(() => import('@/pages/learner/ProfilePage').then(m => ({ default: m.ProfilePage })));
+const ProgressPage = lazy(() => import('@/pages/learner/ProgressPage').then(m => ({ default: m.ProgressPage })));
+const ReadingPage = lazy(() => import('@/pages/learner/ReadingPage').then(m => ({ default: m.ReadingPage })));
+const VocabPage = lazy(() => import('@/pages/learner/VocabPage').then(m => ({ default: m.VocabPage })));
+const WritingPage = lazy(() => import('@/pages/learner/WritingPage').then(m => ({ default: m.WritingPage })));
 
 function LearnerGuard({ children }: { children: React.ReactNode }) {
   const { state } = useApp();
@@ -69,6 +71,13 @@ export function AppRouter() {
 
   return (
     <HashRouter>
+      <Suspense
+        fallback={
+          <div style={{ maxWidth: 960, margin: '36px auto', padding: '0 20px' }} role="status" aria-label="Đang tải trang">
+            <SkeletonCard rows={5} />
+          </div>
+        }
+      >
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<LandingPage />} />
@@ -112,6 +121,7 @@ export function AppRouter() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </HashRouter>
   );
 }
