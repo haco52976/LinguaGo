@@ -47,6 +47,11 @@ def main():
     load_seed("004_seed_part5_bank.sql")
     if (SEEDS_DIR / "005_seed_reading_bank.sql").exists():
         load_seed("005_seed_reading_bank.sql")
+    # Preserve normalized editorial titles for 81 Vocab decks & 176 Reading passages idempotently
+    norm_script = ROOT / "scripts" / "normalize_vocab_reading_titles.py"
+    if norm_script.exists():
+        run_cmd([sys.executable, str(norm_script)])
+        print("[PG-LOAD] Applied normalize_vocab_reading_titles.py cleanly.")
     print("[PG-LOAD] All Gold seeds applied cleanly.")
 
 

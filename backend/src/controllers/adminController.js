@@ -1,31 +1,42 @@
 import { adminService } from '../services/adminService.js';
+import { authService } from '../services/authService.js';
+
+async function sendHydrated(req, res, next, fn) {
+  try {
+    const raw = await fn();
+    const safe = await authService.hydrateResponsePayload(req.user?.maND, raw);
+    res.json(safe);
+  } catch (e) {
+    next(e);
+  }
+}
 
 export const adminController = {
   upsertVocab(req, res, next) {
-    try { res.json(adminService.upsertVocab(req.body || {})); } catch (e) { next(e); }
+    return sendHydrated(req, res, next, () => adminService.upsertVocab(req.body || {}));
   },
 
   upsertLesson(req, res, next) {
-    try { res.json(adminService.upsertLesson(req.body || {})); } catch (e) { next(e); }
+    return sendHydrated(req, res, next, () => adminService.upsertLesson(req.body || {}));
   },
 
   upsertQuestion(req, res, next) {
-    try { res.json(adminService.upsertQuestion(req.body || {})); } catch (e) { next(e); }
+    return sendHydrated(req, res, next, () => adminService.upsertQuestion(req.body || {}));
   },
 
   softDelete(req, res, next) {
-    try { res.json(adminService.softDelete(req.body || {})); } catch (e) { next(e); }
+    return sendHydrated(req, res, next, () => adminService.softDelete(req.body || {}));
   },
 
   undoSoftDelete(req, res, next) {
-    try { res.json(adminService.undoSoftDelete(req.params.deleteId)); } catch (e) { next(e); }
+    return sendHydrated(req, res, next, () => adminService.undoSoftDelete(req.params.deleteId));
   },
 
   commitSoftDelete(req, res, next) {
-    try { res.json(adminService.commitSoftDelete(req.params.deleteId)); } catch (e) { next(e); }
+    return sendHydrated(req, res, next, () => adminService.commitSoftDelete(req.params.deleteId));
   },
 
   toggleStatus(req, res, next) {
-    try { res.json(adminService.toggleStatus(req.body || {})); } catch (e) { next(e); }
+    return sendHydrated(req, res, next, () => adminService.toggleStatus(req.body || {}));
   },
 };

@@ -48,8 +48,18 @@ export function LandingPage() {
   const s = state;
 
   const handleToggleTheme = async () => {
-    const res = await linguagoApi.updateSettings({ theme: s.settings.theme === 'dark' ? 'light' : 'dark' });
-    setState(res.state);
+    const nextTheme = s.settings.theme === 'dark' ? 'light' : 'dark';
+    if (!s.user.loggedIn) {
+      window.localStorage.setItem('linguago_theme', nextTheme);
+      setState(prev => (prev ? { ...prev, settings: { ...prev.settings, theme: nextTheme } } : prev));
+      return;
+    }
+    try {
+      const res = await linguagoApi.updateSettings({ theme: nextTheme });
+      setState(res.state);
+    } catch {
+      setState(prev => (prev ? { ...prev, settings: { ...prev.settings, theme: nextTheme } } : prev));
+    }
   };
 
   const handleStart = () => {
@@ -155,8 +165,8 @@ export function LandingPage() {
             <div className="row" style={{ gap: 14, alignItems: 'center' }}>
               <GogoMascot variant="welcome" size={92} alt="Linh vật Gogo chào mừng bạn đến với LinguaGo" />
               <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
-                <span className="badge primary">🇬🇧 Tiếng Anh CEFR A1 – B2</span>
-                <span className="badge accent">Lộ trình S-Curve · 4 kỹ năng</span>
+                <span className="badge primary">CEFR A1 – B2</span>
+                <span className="badge accent">Lộ trình 4 kỹ năng</span>
               </div>
             </div>
             <h1 style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.55rem)', fontWeight: 800 }}>
@@ -181,9 +191,13 @@ export function LandingPage() {
           <div className="ld-preview col" style={{ gap: 10 }}>
             <div className="row between">
               <span className="badge primary">Thử lật thẻ ngay</span>
-              <span style={{ fontSize: '0.84rem', color: 'var(--color-status-warning-text)', fontWeight: 700 }}>
-                🔥 Chuỗi {s.settings.streak} ngày
-              </span>
+              {s.user.loggedIn ? (
+                <span style={{ fontSize: '0.84rem', color: 'var(--color-status-warning-text)', fontWeight: 700 }}>
+                  🔥 Chuỗi {s.settings.streak} ngày
+                </span>
+              ) : (
+                <span className="muted" style={{ fontSize: '0.8rem', fontWeight: 600 }}>Flashcard 3D</span>
+              )}
             </div>
             <button
               type="button"

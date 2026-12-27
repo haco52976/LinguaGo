@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Avatar, Icon } from '@/components/common/Icons';
 import { ReminderBell } from '@/components/layout/ReminderBell';
+import { useDismissiblePopover } from '@/hooks/useDismissiblePopover';
 import { useSyncOverview } from '@/hooks/useSyncOverview';
 import { linguagoApi } from '@/services/linguagoApi';
 import type { CEFRLevel } from '@/types/linguago';
@@ -11,7 +12,7 @@ const ROUTE_TITLES: Array<{ match: (p: string) => boolean; title: string }> = [
   { match: p => p.startsWith('/app/path'), title: 'Lộ trình & Khóa học' },
   { match: p => p.startsWith('/app/vocab'), title: 'Từ vựng & Ôn tập' },
   { match: p => p.startsWith('/app/grammar'), title: 'Sổ tay Ngữ pháp' },
-  { match: p => p.startsWith('/app/reading'), title: 'Đọc hiểu Read-Along' },
+  { match: p => p.startsWith('/app/reading'), title: 'Đọc hiểu' },
   { match: p => p.startsWith('/app/writing'), title: 'Luyện viết' },
   { match: p => p.startsWith('/app/listen-speak'), title: 'Nghe & Nói' },
   { match: p => p.startsWith('/app/assessment'), title: 'Trung tâm Kiểm tra' },
@@ -25,6 +26,10 @@ export function LearnerLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { data: sync } = useSyncOverview(state?.user.level);
+  const [avatarOpen, setAvatarOpen] = useState(false);
+  const avatarWrapRef = useRef<HTMLDivElement | null>(null);
+  const closeAvatar = useCallback(() => setAvatarOpen(false), []);
+  useDismissiblePopover(avatarOpen, closeAvatar, avatarWrapRef);
 
   // Sau khi restart backend, trình độ trong RAM bị reset: lấy lại giá trị đã lưu trong PostgreSQL
   const savedLevel = sync?.level;
@@ -50,7 +55,7 @@ export function LearnerLayout({ children }: { children: React.ReactNode }) {
       ],
     },
     {
-      title: 'KỸ NĂNG TIẾNG ANH',
+      title: 'KỸ NĂNG',
       items: [
         {
           path: '/app/vocab',
@@ -94,7 +99,20 @@ export function LearnerLayout({ children }: { children: React.ReactNode }) {
     setState(res.state);
   };
 
-  const handleOpenLanguageModal = () => {
+  const handleLogout = async () => {
+    setAvatarOpen(false);
+    closeModal();
+    try {
+      await linguagoApi.logout();
+    } catch {
+      // ignore network error on logout
+    }
+    setState(prev => (prev ? { ...prev, user: { ...prev.user, loggedIn: false, role: 'learner' } } : prev));
+    showToast('Bạn đã đăng xuất.');
+    navigate('/login');
+  };
+
+  const handleOpenLevelModal = () => {
     const levels: Array<{ lv: CEFRLevel; desc: string }> = [
       { lv: 'A1', desc: 'Cơ bản — Giao tiếp hàng ngày & nền tảng' },
       { lv: 'A2', desc: 'Sơ trung cấp — Công việc văn phòng & hội thoại' },
@@ -104,24 +122,12 @@ export function LearnerLayout({ children }: { children: React.ReactNode }) {
     openModal(
       <div className="col" style={{ gap: 14 }}>
         <div className="row between">
-          <h3>Ngôn ngữ đích & Trình độ CEFR</h3>
-          <button className="btn btn-ghost btn-icon" onClick={closeModal}>
+          <h3>Chọn trình độ CEFR mục tiêu</h3>
+          <button className="btn btn-ghost btn-icon" onClick={closeModal} aria-label="Đóng">
             <Icon name="x" size={18} />
           </button>
         </div>
-        <div className="card subtle" style={{ padding: 14 }}>
-          <div className="row between">
-            <div>
-              <strong>🇬🇧 Tiếng Anh (English)</strong>
-              <div className="muted" style={{ fontSize: '0.82rem' }}>
-                Đang hoạt động · Đầy đủ học liệu A1–B2
-              </div>
-            </div>
-            <span className="badge success">Đang học</span>
-          </div>
-        </div>
         <div className="col" style={{ gap: 8 }}>
-          <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>Chọn trình độ CEFR hiện tại:</div>
           {levels.map(item => (
             <button
               key={item.lv}
@@ -135,7 +141,7 @@ export function LearnerLayout({ children }: { children: React.ReactNode }) {
                 const res = await linguagoApi.updateProfile({ level: item.lv });
                 setState(res.state);
                 closeModal();
-                showToast(`Đã chuyển trình độ sang Tiếng Anh ${item.lv}`);
+                showToast(`Đã chuyển trình độ mục tiêu sang CEFR ${item.lv}`);
               }}
             >
               <div>
@@ -155,12 +161,12 @@ export function LearnerLayout({ children }: { children: React.ReactNode }) {
   // Mobile "Thêm" Bottom Sheet — 6 remaining learner items (ZERO Admin link per NFR-04!)
   const handleOpenMobileMore = () => {
     const items = [
-      { path: '/app/grammar', icon: 'git', label: 'Sổ tay Ngữ pháp', desc: 'Bìa sách A1–B2, lật thẻ 3D, 4 ô Bento & Mindmap' },
-      { path: '/app/reading', icon: 'book', label: 'Đọc hiểu Read-Along', desc: 'Phân trình độ A1–B2, Audio Player Sky Blue & Bài của bạn' },
-      { path: '/app/writing', icon: 'pen', label: 'Luyện viết', desc: 'Thư viện chuẩn A1–B2 & Đề viết của tôi (Cá nhân)' },
-      { path: '/app/assessment', icon: 'clipboard', label: 'Trung tâm Kiểm tra', desc: 'Thi theo Unit, từng Kỹ năng & Tổng hợp CEFR' },
-      { path: '/app/progress', icon: 'chart', label: 'Tiến độ & Báo cáo PDF', desc: '4 kỹ năng tính thật, biểu đồ & xuất báo cáo PDF' },
-      { path: '/app/profile', icon: 'user', label: 'Hồ sơ & Cài đặt AI', desc: 'Avatar, mục tiêu ngày, âm thanh & cấu hình AI' },
+      { path: '/app/grammar', icon: 'git', label: 'Sổ tay Ngữ pháp', desc: 'Sổ tay A1–B2, thẻ 3D, Bento & Mindmap' },
+      { path: '/app/reading', icon: 'book', label: 'Đọc hiểu', desc: '176 bài đọc phân tầng A1–B2 & bài của bạn' },
+      { path: '/app/writing', icon: 'pen', label: 'Luyện viết', desc: 'Luyện dịch câu, viết Email & bài luận' },
+      { path: '/app/assessment', icon: 'clipboard', label: 'Trung tâm Kiểm tra', desc: 'Đề TOEIC, Cột mốc & Sổ lỗi sai' },
+      { path: '/app/progress', icon: 'chart', label: 'Tiến độ & Báo cáo', desc: 'Thống kê kỹ năng & xuất báo cáo PDF' },
+      { path: '/app/profile', icon: 'user', label: 'Hồ sơ & Cài đặt', desc: 'Thông tin cá nhân, mục tiêu & âm thanh' },
     ];
     openSheet(
       <div className="col" style={{ gap: 10 }}>
@@ -251,16 +257,24 @@ export function LearnerLayout({ children }: { children: React.ReactNode }) {
           <header className="topbar">
             <div className="tb-left">
               <span className="tb-title">{pageTitle}</span>
-              <button className="btn btn-ghost btn-sm" id="tb-lang" onClick={handleOpenLanguageModal}>
-                🇬🇧 Tiếng Anh · {state.user.level}
-              </button>
             </div>
             <div className="tb-right">
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                id="tb-level"
+                title="Đổi trình độ CEFR mục tiêu"
+                onClick={handleOpenLevelModal}
+                style={{ fontWeight: 700, padding: '5px 10px', minHeight: 32 }}
+              >
+                {state.user.level} ▾
+              </button>
               <span className="badge warning" title="Chuỗi học tập hằng ngày">
                 🔥 {sync?.streak ?? '—'}
               </span>
               <ReminderBell />
               <button
+                type="button"
                 className="btn btn-ghost btn-icon"
                 id="tb-theme"
                 title="Đổi giao diện Sáng/Tối"
@@ -268,14 +282,45 @@ export function LearnerLayout({ children }: { children: React.ReactNode }) {
               >
                 <Icon name={state.settings.theme === 'dark' ? 'sun' : 'moon'} size={17} />
               </button>
-              <button
-                className="avatar-btn"
-                id="tb-avatar"
-                title={`${state.user.name} — Hồ sơ & Cài đặt`}
-                onClick={() => navigate('/app/profile')}
-              >
-                <Avatar avatarId={state.user.avatarId} avatars={avatars} size={36} />
-              </button>
+              <div ref={avatarWrapRef} style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  className="avatar-btn"
+                  id="tb-avatar"
+                  aria-expanded={avatarOpen}
+                  title={`${state.user.name} — Tài khoản`}
+                  onClick={() => setAvatarOpen(v => !v)}
+                >
+                  <Avatar avatarId={state.user.avatarId} avatars={avatars} size={36} />
+                </button>
+                {avatarOpen && (
+                  <div className="reminder-pop" style={{ width: 230, gap: 6 }} role="menu" aria-label="Menu tài khoản">
+                    <div style={{ padding: '4px 6px 8px', borderBottom: '1px solid var(--color-border-default)' }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{state.user.name}</div>
+                      <div className="muted" style={{ fontSize: '0.76rem', wordBreak: 'break-all' }}>{state.user.email}</div>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      style={{ justifyContent: 'flex-start' }}
+                      onClick={() => {
+                        setAvatarOpen(false);
+                        navigate('/app/profile');
+                      }}
+                    >
+                      <Icon name="user" size={15} /> Hồ sơ &amp; Cài đặt
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      style={{ justifyContent: 'flex-start', color: 'var(--color-status-danger)' }}
+                      onClick={() => void handleLogout()}
+                    >
+                      <Icon name="logout" size={15} /> Đăng xuất
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </header>
 

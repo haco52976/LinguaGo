@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
 import { GogoMascot } from '@/components/common/Illustrations';
 import { SkeletonCard } from '@/components/common/Skeleton';
+import { useDismissiblePopover } from '@/hooks/useDismissiblePopover';
 import { linguagoApi } from '@/services/linguagoApi';
 import { classifyScore, getPublishedSpace, playSfx, speakText } from '@/utils/learningUtils';
 import {
@@ -90,6 +91,13 @@ export function FullScreenExamRoom() {
     return saved === 'left' || saved === 'hidden' ? saved : 'right';
   });
   const [showDisplayMenu, setShowDisplayMenu] = useState(false);
+  const displayMenuRef = useRef<HTMLDivElement | null>(null);
+  const closeDisplayMenu = useCallback(() => setShowDisplayMenu(false), []);
+  useDismissiblePopover(showDisplayMenu, closeDisplayMenu, displayMenuRef);
+  const answersRef = useRef<Record<string, number | string>>({});
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
   const [showExitModal, setShowExitModal] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -116,8 +124,9 @@ export function FullScreenExamRoom() {
 
     try {
       if (source === 'pg') {
-        const res = await linguagoApi.getPgAssessmentQuestions(Number(testId));
-        setExamTitle(res.test.title);
+        const res = await linguagoApi.getPgAssessmentQuestions(Number(testId), initialMode);
+        const cleanTitle = res.test.title.replace(/\s*\(\d+\s*câu\)\s*$/i, '').trim();
+        setExamTitle(cleanTitle || res.test.title);
         setExamLevel(res.test.level);
         setExamBadge(`TOEIC ${res.test.level}`);
         setDurationMins(res.test.duration_mins || 10);
@@ -131,6 +140,7 @@ export function FullScreenExamRoom() {
             level: q.level,
             stem: q.stem,
             explanation: q.explanation,
+            correctOptionId: q.correct_option_id,
             options: q.options.map(o => ({ id: o.id, order: o.order, text: o.text })),
           }))
         );
@@ -169,7 +179,7 @@ export function FullScreenExamRoom() {
 
   useEffect(() => {
     void loadExam();
-  }, [source, testId]);
+  }, [source, testId, initialMode]);
 
   // Countdown timer in Exam mode
   useEffect(() => {
@@ -241,10 +251,11 @@ export function FullScreenExamRoom() {
     if (submitting || result) return;
     setShowSubmitModal(false);
     setSubmitting(true);
+    const currentAnswers = answersRef.current;
     try {
       if (source === 'pg') {
         const numericAnswers: Record<number, number> = {};
-        for (const [k, v] of Object.entries(answers)) {
+        for (const [k, v] of Object.entries(currentAnswers)) {
           numericAnswers[Number(k)] = Number(v);
         }
         const res = await linguagoApi.submitPgAssessment(Number(testId), numericAnswers);
@@ -281,7 +292,7 @@ export function FullScreenExamRoom() {
         const weakSet = new Set<string>();
         const detailMap: Record<string, UnifiedResultDetail> = {};
         for (const q of questions) {
-          const picked = answers[String(q.id)];
+          const picked = currentAnswers[String(q.id)];
           const isOk = picked !== undefined && Number(picked) === Number(q.correctOptionId);
           if (isOk) ok += 1;
           else weakSet.add(q.skill);
@@ -401,13 +412,28 @@ export function FullScreenExamRoom() {
         </div>
 
         {/* RIGHT: DISPLAY MODE & RAIL POSITION POPOVER */}
-        <div className="row" style={{ gap: 8, position: 'relative' }}>
-          <span className="muted ex-top-progress">
-            {answeredCount}/{questions.length} câu
-          </span>
+        <div ref={displayMenuRef} className="row" style={{ gap: 8, position: 'relative' }}>
+          {railPos === 'hidden' && (
+            <>
+              <span className="muted ex-top-progress">
+                {answeredCount}/{questions.length}
+              </span>
+              {!result && (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  disabled={submitting}
+                  onClick={() => setShowSubmitModal(true)}
+                >
+                  Nộp bài
+                </button>
+              )}
+            </>
+          )}
           <button
             type="button"
             className="btn btn-secondary btn-sm"
+            aria-expanded={showDisplayMenu}
             onClick={() => setShowDisplayMenu(v => !v)}
           >
             <Icon name="grid" size={14} /> Chế độ hiển thị
@@ -560,8 +586,7 @@ export function FullScreenExamRoom() {
                     <div className="row between" style={{ gap: 10 }}>
                       <div className="row" style={{ gap: 8 }}>
                         <span className="ex-qnum">Câu {String(q.num).padStart(2, '0')}</span>
-                        <span className="badge neutral">{q.skill}</span>
-                        <span className={cefrPillClass(q.level)}>{q.level}</span>
+                        {sections.length > 1 && <span className="badge neutral">{q.skill}</span>}
                       </div>
                       <div className="row" style={{ gap: 6 }}>
                         <button

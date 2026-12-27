@@ -1,0 +1,118 @@
+# LinguaGo Full-Stack Production Compose
+# Usage:
+#   Core stack (Postgres + Backend + Nginx Frontend):
+#     docker compose -f docker-compose.prod.yml up -d --build
+#   With Local Whisper STT container:
+#     docker compose -f docker-compose.prod.yml --profile ai up -d --build
+#   With Automatic HTTPS (Caddy + Let's Encrypt, set DOMAIN=yourdomain.com):
+#     docker compose -f docker-compose.prod.yml --profile https up -d --build
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: linguago-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-linguago}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-linguago123}
+      POSTGRES_DB: ${POSTGRES_DB:-linguago}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - linguago_pgdata:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-linguago} -d ${POSTGRES_DB:-linguago}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: linguago-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-linguago}:${POSTGRES_PASSWORD:-linguago123}@postgres:5432/${POSTGRES_DB:-linguago}
+      JWT_SECRET: ${JWT_SECRET:-change_me_in_production_min_32_chars_long}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8088,http://127.0.0.1:8088,http://localhost:5173,http://127.0.0.1:5173}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      MEDIA_DIR: /app/media
+      MEDIA_BASE_URL: ${MEDIA_BASE_URL:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-huggingface}
+      STT_PROVIDER: ${STT_PROVIDER:-local_hf}
+      HF_WHISPER_URL: ${HF_WHISPER_URL:-http://whisper-stt:8001/transcribe}
+      PG_POOL_MAX: ${PG_POOL_MAX:-40}
+    volumes:
+      - ./database/media:/app/media:ro
+    ports:
+      - "${BACKEND_PORT:-3001}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: linguago-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8088}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/nginx-health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  whisper-stt:
+    profiles: ["ai"]
+    build:
+      context: ./ai-services/whisper-stt
+      dockerfile: Dockerfile
+    container_name: linguago-whisper-stt
+    restart: unless-stopped
+    ports:
+      - "${WHISPER_PORT:-8001}:8001"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  caddy:
+    profiles: ["https"]
+    image: caddy:2-alpine
+    container_name: linguago-caddy
+    restart: unless-stopped
+    depends_on:
+      frontend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  linguago_pgdata:
+    name: linguago-web_linguago_pgdata
+    external: false
+  caddy_data:
+  caddy_config:

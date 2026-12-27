@@ -154,12 +154,7 @@ export function PgGrammarPanel({
       ) : (
         /* Clean Tier 1 Hub: ONLY the 4 CEFR Book Covers (clicking opens dedicated /app/grammar/pg-level/:lv) */
         <div className="col" style={{ gap: 14 }}>
-          <div className="row between wrap" style={{ gap: 8 }}>
-            <div className="sec-heading">Chọn cuốn Sổ tay Ngữ pháp TOEIC (CEFR A1–B2)</div>
-            <span className="muted" style={{ fontSize: '0.84rem' }}>
-              Bấm vào một cuốn Sổ tay để mở trang riêng gồm <strong>16 chuyên đề</strong>, bộ lọc nhóm &amp; thẻ lật 3D
-            </span>
-          </div>
+          <div className="sec-heading">Chọn cuốn Sổ tay Ngữ pháp</div>
           <div className="grid-4">
             {(summary?.byLevel || [
               { level: 'A1', course_title: '', lessons: 16, completed: 0 },

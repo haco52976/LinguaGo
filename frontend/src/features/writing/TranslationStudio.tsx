@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/common/Icons';
+import { useDismissiblePopover } from '@/hooks/useDismissiblePopover';
 import { linguagoApi } from '@/services/linguagoApi';
 import { playSfx } from '@/utils/learningUtils';
 import type { TranslationScenario } from './translationScenarios';
@@ -55,6 +56,9 @@ export function TranslationStudio({
   const [checking, setChecking] = useState(false);
   const [savingPg, setSavingPg] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const shortcutsRef = useRef<HTMLDivElement | null>(null);
+  const closeShortcuts = useCallback(() => setShowShortcuts(false), []);
+  useDismissiblePopover(showShortcuts, closeShortcuts, shortcutsRef);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [listening, setListening] = useState(false);
 
@@ -258,9 +262,6 @@ export function TranslationStudio({
           <button className="btn btn-secondary btn-sm" onClick={onBack}>
             <Icon name="arrowLeft" size={14} /> Quay lại
           </button>
-          <span className="tr-meta-pill rose">
-            Ngôn ngữ luyện: <strong>Tiếng Anh</strong>
-          </span>
           <span className="tr-meta-pill emerald">
             Chủ đề: <strong>{scenario.title}</strong>
           </span>
@@ -273,7 +274,7 @@ export function TranslationStudio({
           </span>
         </div>
 
-        <div className="row" style={{ gap: 8, position: 'relative' }}>
+        <div ref={shortcutsRef} className="row" style={{ gap: 8, position: 'relative' }}>
           <button
             className="btn btn-secondary btn-sm"
             disabled={savingPg || combinedWords === 0}

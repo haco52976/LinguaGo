@@ -77,7 +77,7 @@ export function AssessmentSubPages({
     return () => window.clearTimeout(t);
   }, [section, bankLevel, bankSearch, bankPage, showToast]);
 
-  const SubHeader = ({ title, subtitle, badge }: { title: string; subtitle: string; badge: string }) => (
+  const SubHeader = ({ title, subtitle }: { title: string; subtitle: string; badge?: string }) => (
     <div className="col" style={{ gap: 12 }}>
       <div className="row between" style={{ flexWrap: 'wrap', gap: 10 }}>
         <div className="breadcrumb">
@@ -110,8 +110,7 @@ export function AssessmentSubPages({
 
       <div className="as-sub-banner">
         <div>
-          <span className="badge primary">{badge}</span>
-          <h1 style={{ fontSize: '1.46rem', margin: '6px 0 4px' }}>{title}</h1>
+          <h1 style={{ fontSize: '1.46rem', margin: '0 0 4px' }}>{title}</h1>
           <p className="muted" style={{ margin: 0, fontSize: '0.9rem' }}>{subtitle}</p>
         </div>
       </div>
@@ -149,8 +148,8 @@ export function AssessmentSubPages({
       id: String(t.id),
       kind: 'toeic' as const,
       level: t.level,
-      title: t.title,
-      subtitle: 'Bộ đề chuẩn TOEIC Part 5–6 có chấm điểm & giải thích chi tiết',
+      title: t.title.replace(/\s*\(\d+\s*câu\)\s*$/i, '').trim(),
+      subtitle: '',
       questionCount: t.question_count,
       durationMins: t.duration_mins,
       attemptsCount: t.attempts_count,

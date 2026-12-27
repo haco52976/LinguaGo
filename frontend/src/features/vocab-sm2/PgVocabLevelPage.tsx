@@ -1,17 +1,12 @@
 import { LoadError } from '@/components/common/LoadError';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
-import {
-  pickDistinctCovers,
-  pickVocabCoverUrl,
-  VocabCoverIllustration,
-} from '@/components/common/Illustrations';
 import { SkeletonGrid } from '@/components/common/Skeleton';
 import type { ToeicSummaryData } from '@/features/vocab-sm2/ToeicBankPanel';
 import { linguagoApi } from '@/services/linguagoApi';
-import { speakText } from '@/utils/learningUtils';
+import { playAudioOrSpeak } from '@/utils/learningUtils';
 
 interface ToeicDeckItem {
   id: number;
@@ -21,6 +16,7 @@ interface ToeicDeckItem {
   word_count: number;
   mastered_count: number;
   due_count: number;
+  sample_words?: string[];
 }
 
 interface ToeicVocabItem {
@@ -33,6 +29,7 @@ interface ToeicVocabItem {
   ipa: string;
   meaning: string;
   example: string;
+  audio_url?: string | null;
   ef: number;
   n: number;
   iv: number;
@@ -56,9 +53,8 @@ export function PgVocabLevelPage({ level }: { level: string }) {
 
   const [summary, setSummary] = useState<ToeicSummaryData | null>(null);
   const [decks, setDecks] = useState<ToeicDeckItem[]>([]);
-  const [deckPage, setDeckPage] = useState(1);
-  const [deckTotalPages, setDeckTotalPages] = useState(1);
   const [deckTotal, setDeckTotal] = useState(0);
+  const [topicFilter, setTopicFilter] = useState<string>('ALL');
 
   const [search, setSearch] = useState('');
   const [previewDeck, setPreviewDeck] = useState<ToeicDeckItem | null>(null);
@@ -74,9 +70,9 @@ export function PgVocabLevelPage({ level }: { level: string }) {
   const trimmedSearch = search.trim();
 
   useEffect(() => {
-    setDeckPage(1);
     setPreviewDeck(null);
     setSearch('');
+    setTopicFilter('ALL');
   }, [lv]);
 
   useEffect(() => {
@@ -87,15 +83,14 @@ export function PgVocabLevelPage({ level }: { level: string }) {
     setLoadingDecks(true);
     setDecksFailed(false);
     linguagoApi
-      .listToeicDecks({ level: lv, page: deckPage, limit: 12 })
+      .listToeicDecks({ level: lv, page: 1, limit: 40 })
       .then((res) => {
         setDecks(res.items);
-        setDeckTotalPages(res.pagination.totalPages);
         setDeckTotal(res.pagination.total);
       })
       .catch(() => setDecksFailed(true))
       .finally(() => setLoadingDecks(false));
-  }, [lv, deckPage, reloadKey]);
+  }, [lv, reloadKey]);
 
   useEffect(() => {
     setWordPage(1);
@@ -120,6 +115,21 @@ export function PgVocabLevelPage({ level }: { level: string }) {
       .finally(() => setLoadingWords(false));
   }, [previewDeck, trimmedSearch, wordPage, lv]);
 
+  const groupedDecks = useMemo(() => {
+    const groups = new Map<string, ToeicDeckItem[]>();
+    for (const d of decks) {
+      const key = d.topic || 'Từ vựng TOEIC';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key)!.push(d);
+    }
+    return Array.from(groups.entries()).map(([topic, items]) => ({ topic, items }));
+  }, [decks]);
+
+  const visibleGroups = useMemo(
+    () => (topicFilter === 'ALL' ? groupedDecks : groupedDecks.filter((g) => g.topic === topicFilter)),
+    [groupedDecks, topicFilter]
+  );
+
   const handleToggleSave = async (w: ToeicVocabItem) => {
     const res = await linguagoApi.toggleSaveToeicVocab(w.id);
     setWords((prev) => prev.map((x) => (x.id === w.id ? { ...x, saved: res.saved } : x)));
@@ -133,8 +143,10 @@ export function PgVocabLevelPage({ level }: { level: string }) {
   const pct = totalWords ? Math.round((masteredWords / totalWords) * 100) : 0;
 
   if (decksFailed && !loadingDecks) {
-    return <LoadError title="Không tải được bộ từ vựng" onRetry={() => setReloadKey(k => k + 1)} />;
+    return <LoadError title="Không tải được bộ từ vựng" onRetry={() => setReloadKey((k) => k + 1)} />;
   }
+
+  let runningIdx = 0;
 
   return (
     <div className="col" style={{ gap: 16 }}>
@@ -165,11 +177,8 @@ export function PgVocabLevelPage({ level }: { level: string }) {
       <div className="hero-card col" style={{ padding: '20px 24px', gap: 12 }}>
         <div className="row between wrap" style={{ gap: 10 }}>
           <div>
-            <span className="badge primary">Sổ tay Từ vựng TOEIC · CEFR {lv}</span>
-            <h1 style={{ fontSize: '1.55rem', marginTop: 6 }}>
-              Từ vựng TOEIC {lv} ({deckTotal || lvStat?.decks || 0} bài · {totalWords.toLocaleString('vi-VN')} từ)
-            </h1>
-            <p className="muted" style={{ fontSize: '0.9rem', marginTop: 2 }}>
+            <h1 style={{ fontSize: '1.55rem', margin: 0 }}>Từ vựng TOEIC {lv}</h1>
+            <p className="muted" style={{ fontSize: '0.9rem', marginTop: 4 }}>
               {LEVEL_SUBTITLE[lv]}
             </p>
           </div>
@@ -178,12 +187,12 @@ export function PgVocabLevelPage({ level }: { level: string }) {
             className="btn btn-primary"
             onClick={() => navigate(`/app/vocab/review/pg-due?level=${lv}`)}
           >
-            <Icon name="play" size={16} /> Ôn {dueWords.toLocaleString('vi-VN')} từ đến hạn ({lv})
+            <Icon name="play" size={16} /> Ôn {dueWords.toLocaleString('vi-VN')} từ đến hạn
           </button>
         </div>
 
         <div className="row between" style={{ fontSize: '0.84rem' }}>
-          <span className="muted">Tiến độ đã thuộc trong cuốn {lv}</span>
+          <span className="muted">Tiến độ · {deckTotal || lvStat?.decks || 0} bài học</span>
           <span>
             {masteredWords}/{totalWords.toLocaleString('vi-VN')} từ · <strong>{pct}%</strong>
           </span>
@@ -192,18 +201,13 @@ export function PgVocabLevelPage({ level }: { level: string }) {
           <div className={`prog-fill ${pct === 100 ? 'success' : ''}`} style={{ width: `${pct}%` }} />
         </div>
 
-        <div className="row between wrap" style={{ gap: 10 }}>
-          <input
-            className="input"
-            style={{ maxWidth: 420, background: 'var(--color-bg-surface)' }}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={`Tìm từ vựng trong cuốn TOEIC ${lv}...`}
-          />
-          <span className="muted" style={{ fontSize: '0.84rem' }}>
-            Mỗi bài 31–55 từ · Bấm vào bài bất kỳ để mở <strong>Flashcard 3D</strong>
-          </span>
-        </div>
+        <input
+          className="input"
+          style={{ maxWidth: 420, background: 'var(--color-bg-surface)' }}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={`Tìm từ vựng trong cuốn TOEIC ${lv}...`}
+        />
       </div>
 
       {/* Mode A: Word List / Search Results */}
@@ -279,7 +283,7 @@ export function PgVocabLevelPage({ level }: { level: string }) {
                         type="button"
                         className="btn btn-ghost btn-icon"
                         title="Nghe phát âm"
-                        onClick={() => speakText(w.word, state?.settings)}
+                        onClick={() => playAudioOrSpeak(w.audio_url, w.word, state?.settings)}
                       >
                         <Icon name="volume" size={16} />
                       </button>
@@ -306,120 +310,115 @@ export function PgVocabLevelPage({ level }: { level: string }) {
           )}
         </div>
       ) : (
-        /* Mode B: Paginated SVG Topic Cards for this CEFR Book */
-        <div className="col" style={{ gap: 14 }}>
-          <div className="row between wrap" style={{ gap: 10 }}>
-            <div className="sec-heading">
-              Danh sách bài học trong cuốn {lv} ({deckTotal} bài · Trang {deckPage}/{deckTotalPages})
+        /* Mode B: Grouped Compact Typographic Deck Cards (Zero recycled cover images!) */
+        <div className="col" style={{ gap: 18 }}>
+          {groupedDecks.length > 1 && (
+            <div className="row wrap" style={{ gap: 8 }}>
+              <button
+                type="button"
+                className={`btn btn-sm ${topicFilter === 'ALL' ? 'btn-primary' : 'btn-ghost'}`}
+                onClick={() => setTopicFilter('ALL')}
+              >
+                Tất cả chủ đề ({decks.length})
+              </button>
+              {groupedDecks.map((g) => (
+                <button
+                  key={g.topic}
+                  type="button"
+                  className={`btn btn-sm ${topicFilter === g.topic ? 'btn-primary' : 'btn-ghost'}`}
+                  onClick={() => setTopicFilter(g.topic)}
+                >
+                  {g.topic} ({g.items.length})
+                </button>
+              ))}
             </div>
-            {deckTotalPages > 1 && (
-              <div className="row" style={{ gap: 6 }}>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  disabled={deckPage <= 1}
-                  onClick={() => setDeckPage((p) => p - 1)}
-                >
-                  ← Trang trước
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  disabled={deckPage >= deckTotalPages}
-                  onClick={() => setDeckPage((p) => p + 1)}
-                >
-                  Trang sau →
-                </button>
-              </div>
-            )}
-          </div>
+          )}
 
           {loadingDecks ? (
-            <SkeletonGrid count={6} columns={3} />
+            <SkeletonGrid count={6} columns={2} />
           ) : (
-            <div className="topic-grid">
-              {(() => {
-                const deckCovers = pickDistinctCovers(
-                  decks,
-                  (dk, idx) =>
-                    pickVocabCoverUrl({
-                      deckId: dk.id,
-                      title: dk.title,
-                      topic: dk.topic,
-                      index: (deckPage - 1) * 12 + idx,
-                    }),
-                  3
-                );
-                return decks.map((d, i) => {
-                  const absIndex = (deckPage - 1) * 12 + i + 1;
-                  const numStr = String(absIndex).padStart(2, '0');
-                  const dpct = d.word_count ? Math.round((d.mastered_count / d.word_count) * 100) : 0;
-                  return (
-                    <div
-                      key={d.id}
-                      className="topic-card"
-                      role="button"
-                      tabIndex={0}
-                      style={{ cursor: 'pointer', textAlign: 'left' }}
-                      onClick={() => navigate(`/app/vocab/review/pg-${d.id}`)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          navigate(`/app/vocab/review/pg-${d.id}`);
-                        }
-                      }}
-                    >
-                      <div className="topic-art-wrap">
-                        <VocabCoverIllustration coverUrl={deckCovers[i]} alt={`Minh họa ${d.title}`} />
-                        <span className="topic-num-badge">{numStr}</span>
-                        <span className="badge primary topic-lv-badge">{d.word_count} từ</span>
-                      </div>
-                    <div className="topic-body">
-                      <div className="row between" style={{ gap: 6 }}>
-                        <span className="muted" style={{ fontSize: '0.76rem', fontWeight: 600 }}>
-                          {d.topic}
-                        </span>
-                        {d.due_count > 0 ? (
-                          <span className="badge warning">{d.due_count} cần ôn</span>
-                        ) : (
-                          <span className="badge success">Xong ✓</span>
-                        )}
-                      </div>
-                      <h3 style={{ fontSize: '0.98rem', lineHeight: 1.35 }}>{d.title}</h3>
-                      <div className="row between" style={{ fontSize: '0.8rem', marginTop: 'auto' }}>
-                        <span className="muted">
-                          {d.word_count} từ · đã thuộc {d.mastered_count}
-                        </span>
-                        <strong>{dpct}%</strong>
-                      </div>
-                      <div className="prog-track">
-                        <div className={`prog-fill ${dpct === 100 ? 'success' : ''}`} style={{ width: `${dpct}%` }} />
-                      </div>
-                      <div
-                        className="row between"
-                        style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid var(--color-border-default)' }}
-                      >
-                        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-brand-primary)' }}>
-                          Lật thẻ 3D →
-                        </span>
-                        <button
-                          type="button"
-                          className="btn btn-ghost btn-sm"
-                          style={{ padding: '2px 8px', fontSize: '0.76rem', height: 'auto' }}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setPreviewDeck(d);
-                          }}
-                        >
-                          Xem danh sách
-                        </button>
-                      </div>
-                    </div>
+            visibleGroups.map((group) => (
+              <section key={group.topic} className="col" style={{ gap: 12 }}>
+                <div className="row between wrap" style={{ gap: 8 }}>
+                  <div className="sec-heading">
+                    {group.topic}{' '}
+                    <span className="muted" style={{ fontWeight: 500, fontSize: '0.86rem' }}>
+                      ({group.items.length} bài)
+                    </span>
                   </div>
-                );
-              });
-              })()}
-            </div>
+                </div>
+
+                <div className="vocab-deck-grid">
+                  {group.items.map((d) => {
+                    runningIdx += 1;
+                    const numStr = String(runningIdx).padStart(2, '0');
+                    const dpct = d.word_count ? Math.round((d.mastered_count / d.word_count) * 100) : 0;
+                    const samples = (d.sample_words || []).filter(Boolean).slice(0, 5);
+                    return (
+                      <div
+                        key={d.id}
+                        className="vocab-deck-card"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => navigate(`/app/vocab/review/pg-${d.id}`)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            navigate(`/app/vocab/review/pg-${d.id}`);
+                          }
+                        }}
+                      >
+                        <div className="vocab-deck-head">
+                          <span className="vocab-deck-num">{numStr}</span>
+                          <div className="col" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+                            <h3 className="vocab-deck-title">{d.title}</h3>
+                            <span className="muted" style={{ fontSize: '0.78rem' }}>
+                              {d.word_count} từ · đã thuộc {d.mastered_count} ({dpct}%)
+                            </span>
+                          </div>
+                          {d.due_count > 0 ? (
+                            <span className="badge warning">{d.due_count} cần ôn</span>
+                          ) : (
+                            <span className="badge success">Xong ✓</span>
+                          )}
+                        </div>
+
+                        {samples.length > 0 && (
+                          <div className="vocab-sample-row">
+                            {samples.map((w) => (
+                              <span key={w} className="vocab-sample-chip">
+                                {w}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="prog-track" style={{ height: 5 }}>
+                          <div className={`prog-fill ${dpct === 100 ? 'success' : ''}`} style={{ width: `${dpct}%` }} />
+                        </div>
+
+                        <div className="vocab-deck-foot">
+                          <span className="vocab-deck-cta">
+                            <Icon name="layers" size={14} /> Lật thẻ 3D →
+                          </span>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            style={{ padding: '2px 10px', fontSize: '0.78rem', minHeight: 28 }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPreviewDeck(d);
+                            }}
+                          >
+                            Xem danh sách
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            ))
           )}
         </div>
       )}

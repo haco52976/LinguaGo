@@ -143,6 +143,15 @@ export function GlobalSearchModal() {
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [active]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
+    document.addEventListener('keydown', onEsc);
+    return () => document.removeEventListener('keydown', onEsc);
+  }, [open, close]);
+
   const onInputKey = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {
       close();

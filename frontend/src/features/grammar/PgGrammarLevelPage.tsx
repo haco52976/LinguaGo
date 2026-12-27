@@ -92,9 +92,8 @@ export function PgGrammarLevelPage({ level }: { level: string }) {
       <div className="hero-card col" style={{ padding: '20px 24px', gap: 12 }}>
         <div className="row between wrap" style={{ gap: 10 }}>
           <div>
-            <span className="badge primary">Sổ tay Ngữ pháp TOEIC · CEFR {lv}</span>
-            <h1 style={{ fontSize: '1.55rem', marginTop: 6 }}>Ngữ pháp {lv} ({totalInLv} chuyên đề)</h1>
-            <p className="muted" style={{ fontSize: '0.9rem', marginTop: 2 }}>
+            <h1 style={{ fontSize: '1.55rem', margin: 0 }}>Ngữ pháp {lv}</h1>
+            <p className="muted" style={{ fontSize: '0.9rem', marginTop: 4 }}>
               {LEVEL_SUBTITLE[lv]}
             </p>
           </div>
@@ -108,18 +107,13 @@ export function PgGrammarLevelPage({ level }: { level: string }) {
         <div className="prog-track">
           <div className={`prog-fill ${pct === 100 ? 'success' : ''}`} style={{ width: `${pct}%` }} />
         </div>
-        <div className="row between wrap" style={{ gap: 10 }}>
-          <input
-            className="input"
-            style={{ maxWidth: 420, background: 'var(--color-bg-surface)' }}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={`Tìm nhanh trong ${totalInLv} chuyên đề ${lv}...`}
-          />
-          <span className="muted" style={{ fontSize: '0.84rem' }}>
-            Bấm vào bất kỳ chuyên đề nào để mở <strong>bài học chi tiết, 4 ô Bento, Mindmap &amp; 8 câu Part 5</strong>
-          </span>
-        </div>
+        <input
+          className="input"
+          style={{ maxWidth: 420, background: 'var(--color-bg-surface)' }}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={`Tìm chuyên đề Ngữ pháp ${lv}...`}
+        />
       </div>
 
       {/* Category Filter Pills inside this CEFR Book */}

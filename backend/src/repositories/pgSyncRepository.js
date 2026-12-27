@@ -27,17 +27,37 @@ async function dailyMinutes(maND, days) {
   return rows;
 }
 
-// Số ngày liên tiếp có hoạt động, kết thúc ở hôm nay hoặc hôm qua
-async function streak(maND) {
-  const { rows } = await pool.query(
-    `WITH g AS (
-       SELECT NgayHoc, NgayHoc - (ROW_NUMBER() OVER (ORDER BY NgayHoc))::int AS grp
-       FROM HOAT_DONG_NGAY WHERE MaND = $1 AND NgayHoc <= CURRENT_DATE)
-     SELECT COUNT(*)::int AS len FROM g GROUP BY grp
-     HAVING MAX(NgayHoc) >= CURRENT_DATE - 1`,
+// BR-05: Số ngày liên tiếp ĐẠT mục tiêu hằng ngày (DatMucTieu = TRUE), kết thúc ở hôm nay hoặc hôm qua
+export async function recomputeAndSyncStreak(maND, dbClient = pool) {
+  // Re-evaluate today's DatMucTieu against current MucTieuPhut in case goal changed (5/10/15p)
+  await dbClient.query(
+    `UPDATE HOAT_DONG_NGAY h
+     SET DatMucTieu = (h.SoPhutHoc >= nh.MucTieuPhut)
+     FROM NGUOI_HOC nh
+     WHERE nh.MaND = h.MaND AND h.MaND = $1 AND h.NgayHoc = CURRENT_DATE`,
     [maND]
   );
-  return rows[0]?.len || 0;
+  const { rows } = await dbClient.query(
+    `WITH g AS (
+       SELECT NgayHoc, NgayHoc - (ROW_NUMBER() OVER (ORDER BY NgayHoc))::int AS grp
+       FROM HOAT_DONG_NGAY
+       WHERE MaND = $1 AND DatMucTieu = TRUE AND NgayHoc <= CURRENT_DATE
+     )
+     SELECT COUNT(*)::int AS len
+     FROM g
+     GROUP BY grp
+     HAVING MAX(NgayHoc) >= CURRENT_DATE - 1
+     ORDER BY MAX(NgayHoc) DESC
+     LIMIT 1`,
+    [maND]
+  );
+  const len = rows[0]?.len || 0;
+  await dbClient.query(`UPDATE NGUOI_HOC SET ChuoiNgay = $2 WHERE MaND = $1`, [maND, len]);
+  return len;
+}
+
+async function streak(maND) {
+  return recomputeAndSyncStreak(maND, pool);
 }
 
 // Đồng bộ chuẩn với pgRepository: từ chưa ôn (sm.MaTV IS NULL) hoặc đã đến hạn ôn (ThoiDiemOnKe <= NOW)
@@ -278,6 +298,7 @@ export const pgSyncRepository = {
            DatMucTieu = HOAT_DONG_NGAY.SoPhutHoc + 1 >= $2`,
         [learner.mand, learner.muctieuphut]
       );
+      await recomputeAndSyncStreak(learner.mand, client);
       await client.query('COMMIT');
       return rows[0];
     } catch (err) {
@@ -309,16 +330,31 @@ export const pgSyncRepository = {
     };
   },
 
-  async snoozeReminder(email, minutes = 15) {
+  async snoozeReminder(email, minutes = 30) {
     const learner = await requireLearner(email);
-    const delay = Math.min(120, Math.max(1, Number(minutes) || 15));
+    const delay = Math.min(120, Math.max(1, Number(minutes) || 30));
     const { missingMinutes } = await this.getReminders(email);
     if (!missingMinutes) return { snoozed: false, reason: 'Đã đạt mục tiêu hôm nay.' };
+
+    // UC-25: Tối đa 2 lần nhắc nhở trong ngày
+    const { rows: todayCnt } = await pool.query(
+      `SELECT COUNT(*)::int AS cnt FROM THONG_BAO_NHAC_NHO
+       WHERE MaND = $1 AND ThoiDiemGui::date = CURRENT_DATE`,
+      [learner.mand]
+    );
+    if ((todayCnt[0]?.cnt || 0) >= 2) {
+      return {
+        snoozed: false,
+        limitReached: true,
+        reason: 'Bạn đã đạt giới hạn tối đa 2 lần nhắc nhở học tập trong hôm nay (UC-25).',
+      };
+    }
+
     const { rows } = await pool.query(
       `INSERT INTO THONG_BAO_NHAC_NHO (MaND, NoiDung, PhutConThieu, ThoiDiemGui)
        VALUES ($1, $2, $3, CURRENT_TIMESTAMP + make_interval(mins => $4::int))
        RETURNING MaTB AS id, TO_CHAR(ThoiDiemGui, 'YYYY-MM-DD HH24:MI') AS remind_at`,
-      [learner.mand, `Hoãn nhắc học ${delay} phút`, missingMinutes, delay]
+      [learner.mand, `Hoãn nhắc học ${delay} phút (còn thiếu ${missingMinutes} phút)`, missingMinutes, delay]
     );
     return { snoozed: true, ...rows[0] };
   },

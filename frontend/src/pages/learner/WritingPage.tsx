@@ -277,6 +277,19 @@ export function WritingPage() {
 
   useEffect(() => {
     if (!state || !promptId) return;
+    const resumeId = Number(searchParams.get('resumeId') || 0);
+    if (resumeId > 0) {
+      apiClient
+        .get<WritingDetail>(`/features/writing/${resumeId}`)
+        .then(res => {
+          setDraftText(res.data.content || '');
+          setSavedAt(res.data.updated_at || null);
+          setPgSavedId(res.data.status === 'BanNhap' ? res.data.id : null);
+          setFeedback(null);
+        })
+        .catch(() => undefined);
+      return;
+    }
     const sp = getSpace(state);
     const d = sp.progress.writingDrafts?.[promptId];
     setDraftText(d?.content ?? d?.text ?? '');
@@ -285,20 +298,31 @@ export function WritingPage() {
     setFeedback(null);
   }, [promptId]);
 
-  // 30s Auto-save to Backend (NFR-05)
+  // 30s Auto-save directly to PostgreSQL BAI_VIET (NFR-05 — BanNhap, upsert by draftId)
   useEffect(() => {
-    if (!promptId || !draftText.trim()) return;
+    if (!promptId || !draftText.trim() || !state) return;
+    const pubCur = getPublishedSpace(state);
+    const pr = [...pubCur.writingPrompts, ...pubCur.customWritingPrompts].find(p => p.id === promptId);
+    const titleStr = pr ? `${pr.level} · ${pr.title}` : `Bài luyện viết ${promptId}`;
+    const levelStr = pr?.level || state.user.level || 'A2';
     const iv = window.setInterval(async () => {
       try {
-        const res = await linguagoApi.saveWritingDraft({ promptId, content: draftText });
-        setState(res.state);
-        setSavedAt(res.updatedAt);
+        const pgRes = await linguagoApi.savePgWriting({
+          draftId: pgSavedId,
+          title: titleStr,
+          content: draftText,
+          level: levelStr,
+          status: 'BanNhap',
+        });
+        setPgSavedId(pgRes.id);
+        setSavedAt(pgRes.updated_at);
+        void loadPgHistory();
       } catch {
-        // ignore transient errors
+        // Fallback silently on transient network error
       }
     }, 30000);
     return () => window.clearInterval(iv);
-  }, [promptId, draftText, setState]);
+  }, [promptId, draftText, pgSavedId, state]);
 
   if (!state) return null;
   const s = state;
@@ -329,39 +353,51 @@ export function WritingPage() {
     const handleSubmit = async () => {
       if (!enough) return;
       try {
-        const res = await linguagoApi.submitWriting({ promptId: prompt.id, content: draftText });
-        setState(res.state);
+        // Primary: Server 3-API LLM Essay Analyzer (HuggingFace / Ollama / Groq + local fallback)
+        const aiRes = await linguagoApi.analyzeWritingEssay({
+          title: `${prompt.level} · ${prompt.title}`,
+          content: draftText,
+          level: prompt.level,
+        });
+        const mappedSuggestions = (aiRes.suggestions || []).map(sg => ({
+          type: sg.type === 'ChinhTa' ? 'Chính tả' : sg.type === 'TuVung' ? 'Từ vựng' : 'Ngữ pháp',
+          original: sg.original || '',
+          fix: sg.fix || '',
+          note: sg.explanation || '',
+        }));
+        const scorePct = Math.round((Number(aiRes.score10) || 6.5) * 10);
+
         setFeedback({
           promptId: prompt.id,
-          words: res.analysis.words,
-          scorePct: res.analysis.scorePct,
-          suggestions: res.analysis.suggestions,
+          words: aiRes.wordCount || words,
+          scorePct,
+          suggestions: mappedSuggestions,
         });
 
         // Persist to PostgreSQL BAI_VIET + GOI_Y_SUA_LOI (BR-03 enforced at DB & API)
-        try {
-          const pgRes = await linguagoApi.savePgWriting({
-            title: `${prompt.level} · ${prompt.title}`,
-            content: draftText,
-            status: 'DaNop',
-            suggestions: res.analysis.suggestions.map(sg => ({
-              type: sg.type === 'Chính tả' ? 'ChinhTa' : sg.type === 'Từ vựng' ? 'TuVung' : 'NguPhap',
-              original: sg.original,
-              fix: sg.fix,
-            })),
-          });
-          setPgSavedId(pgRes.id);
-          void loadPgHistory();
-        } catch {
-          // non-blocking fallback
-        }
+        const pgRes = await linguagoApi.savePgWriting({
+          draftId: pgSavedId,
+          title: `${prompt.level} · ${prompt.title}`,
+          content: draftText,
+          level: prompt.level,
+          status: 'DaNop',
+          suggestions: (aiRes.suggestions || []).map((sg, idx) => ({
+            pos: idx,
+            type: ['ChinhTa', 'NguPhap', 'TuVung'].includes(sg.type) ? sg.type : 'NguPhap',
+            original: sg.original || '',
+            fix: sg.fix || '',
+          })),
+        });
+        setPgSavedId(pgRes.id);
+        setSavedAt(pgRes.updated_at);
+        void loadPgHistory();
 
         if (lessonParam) {
           const lRes = await linguagoApi.markLessonSkill({ lessonId: lessonParam, skillKey: 'writing' });
           setState(lRes.state);
         }
-        playSfx(res.analysis.suggestions.length ? 'err' : 'ok', s.settings.soundEffects);
-        showToast(`Đã nộp bài viết (${res.analysis.words} từ · ${res.analysis.scorePct}%)!`);
+        playSfx(mappedSuggestions.length ? 'err' : 'ok', s.settings.soundEffects);
+        showToast(`Đã chấm & nộp bài viết (${aiRes.wordCount || words} từ · ${aiRes.score10}/10)!`);
       } catch (err) {
         showToast(err instanceof Error ? err.message : 'Lỗi khi nộp bài viết.');
       }
@@ -371,8 +407,10 @@ export function WritingPage() {
       if (!draftText.trim()) return;
       try {
         const pgRes = await linguagoApi.savePgWriting({
+          draftId: pgSavedId,
           title: `${prompt.level} · ${prompt.title}`,
           content: draftText,
+          level: prompt.level,
           status: 'BanNhap',
         });
         setPgSavedId(pgRes.id);
@@ -485,7 +523,8 @@ export function WritingPage() {
                       <button
                         className="btn btn-primary btn-sm"
                         onClick={() => {
-                          setDraftText(t => t.replace(new RegExp(sg.original, 'i'), sg.fix));
+                          const escaped = sg.original.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                          setDraftText(t => t.replace(new RegExp(escaped, 'i'), sg.fix));
                           showToast(`Đã áp dụng sửa: "${sg.fix}"`);
                         }}
                       >
@@ -629,17 +668,8 @@ export function WritingPage() {
       }
     }
 
-    const current = drafts[targetId]?.content ?? drafts[targetId]?.text ?? '';
-    const replace =
-      !current.trim() ||
-      current.trim() === essay.content.trim() ||
-      window.confirm('Đề này đang có nội dung tự lưu khác. Thay bằng bản nháp đã chọn?');
-    if (replace) {
-      const res = await linguagoApi.saveWritingDraft({ promptId: targetId, content: essay.content });
-      setState(res.state);
-    }
     setDrawerId(null);
-    navigate(`/app/writing/${targetId}`);
+    navigate(`/app/writing/${targetId}?resumeId=${essay.id}`);
   };
 
   const handleLaunchCustomText = () => {
@@ -663,10 +693,9 @@ export function WritingPage() {
       <div className="hero-card col" style={{ padding: 22, gap: 14 }}>
         <div className="row between" style={{ flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <span className="badge primary">Luyện dịch từng câu · Viết bài &amp; Email (tối thiểu 50 từ)</span>
-            <h1 style={{ fontSize: '1.58rem', marginTop: 6 }}>Phòng Luyện viết &amp; Phản xạ Dịch câu</h1>
-            <p className="muted" style={{ marginTop: 2 }}>
-              Luyện dịch hội thoại/đoạn văn Việt → Anh có chấm điểm thang 10 &amp; gợi ý câu cải thiện, hoặc viết Email/Essay chuẩn TOEIC và lưu lịch sử bài viết.
+            <h1 style={{ fontSize: '1.58rem', margin: 0 }}>Phòng Luyện viết &amp; Phản xạ Dịch câu</h1>
+            <p className="muted" style={{ marginTop: 4 }}>
+              Luyện dịch hội thoại/đoạn văn Việt → Anh có chấm điểm thang 10 &amp; gợi ý cải thiện, hoặc viết Email/Essay chuẩn TOEIC.
             </p>
           </div>
           <div className="row" style={{ gap: 8 }}>

@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '@/components/common/Icons';
+import { useSyncOverview } from '@/hooks/useSyncOverview';
+import { linguagoApi, type SyncPath } from '@/services/linguagoApi';
 import type { AppState, LanguageSpace } from '@/types/linguago';
-import { getCurrentActiveLesson, getUnitProgress } from '@/utils/learningUtils';
 import {
   GRADE_LABEL,
   cefrPillClass,
@@ -19,50 +21,41 @@ interface AssessmentHubProps {
   onRequestBriefing: (target: ExamBriefingTarget) => void;
 }
 
-export function AssessmentHub({ appState, pub, pgTests, pgHistory, onRequestBriefing }: AssessmentHubProps) {
+export function AssessmentHub({ appState, pgTests, pgHistory, onRequestBriefing }: AssessmentHubProps) {
   const navigate = useNavigate();
+  const userLevel = appState.user.level || 'A1';
+  const { data: sync } = useSyncOverview(userLevel);
+  const [syncPath, setSyncPath] = useState<SyncPath | null>(null);
 
-  const cur = getCurrentActiveLesson(appState);
-  const recUnit = cur?.unit || pub.units[0];
-  const recPct = getUnitProgress(recUnit, pub.progress);
-  const recQCount = recUnit.checkpoint?.questionIds?.length || pub.questions.filter(q => q.level === recUnit.level).length || 5;
+  useEffect(() => {
+    let active = true;
+    linguagoApi.getSyncPath().then(d => active && setSyncPath(d)).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
-  const passedUnits = pub.units.filter(u => {
-    const cp = u.checkpoint ? pub.progress.checkpoints?.[u.checkpoint.id] : undefined;
-    return Boolean(cp?.passed);
-  }).length;
+  const allPathUnits = (syncPath?.levels || []).flatMap(l => l.units);
+  const completedStages = allPathUnits.filter(u => u.percent >= 100).length;
+  const totalStages = allPathUnits.length || 8;
 
-  const totalMockExams = pgTests.length + 4; // valid PG TOEIC tests + 4 CEFR full exams
+  const recStage = sync?.recommendedUnit || allPathUnits[0] || null;
+  const recLevel = recStage?.level || userLevel;
+  const recStagePgTest = pgTests.find(t => t.level === recLevel && t.question_count >= 10) || pgTests.find(t => t.question_count >= 10) || pgTests[0] || null;
+  const quickPgTest = pgTests.find(t => t.id === 2 || t.question_count === 5) || pgTests.find(t => t.level === userLevel) || pgTests[0] || null;
+
+  const totalMockExams = pgTests.length;
   const levelCounts = ['A1', 'A2', 'B1', 'B2'].map(lv => ({
     lv,
-    count: pgTests.filter(t => t.level === lv).length + 1,
+    count: pgTests.filter(t => t.level === lv).length,
   }));
 
-  // Merge recent history cleanly (top 3 across PG + local)
-  const localExamHistory = (pub.progress.history || []).filter(
-    h => h.type === 'Kiểm tra' && typeof h.scoreNum === 'number'
-  );
-  const mergedRecent = [
-    ...pgHistory.map(h => ({
-      key: `pg-${h.attempt_id}`,
-      title: h.test_title,
-      level: h.level,
-      score10: h.score10,
-      gradeLabel: GRADE_LABEL[h.grade] || h.grade,
-      time: h.submitted_at,
-    })),
-    ...localExamHistory.map((t, idx) => {
-      const sc = t.scoreNum ?? 0;
-      return {
-        key: `loc-${idx}`,
-        title: t.title,
-        level: 'CEFR',
-        score10: sc,
-        gradeLabel: sc >= 8 ? 'Giỏi' : sc >= 6.5 ? 'Khá' : sc >= 5 ? 'Trung bình' : 'Cần ôn tập',
-        time: t.date || '',
-      };
-    }),
-  ].slice(0, 3);
+  const mergedRecent = pgHistory.slice(0, 3).map(h => ({
+    key: `pg-${h.attempt_id}`,
+    title: h.test_title.replace(/\s*\(\d+\s*câu\)\s*$/i, '').trim(),
+    level: h.level,
+    score10: h.score10,
+    gradeLabel: GRADE_LABEL[h.grade] || h.grade,
+    time: h.submitted_at,
+  }));
 
   return (
     <div className="col" style={{ gap: 18 }}>
@@ -103,47 +96,57 @@ export function AssessmentHub({ appState, pub, pgTests, pgHistory, onRequestBrie
             <div className="col" style={{ gap: 3, minWidth: 0 }}>
               <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
                 <span className="badge warning">Gợi ý theo Lộ trình</span>
-                <span className={cefrPillClass(recUnit.level)}>{recUnit.code} · {recUnit.level}</span>
+                <span className={cefrPillClass(recLevel)}>CEFR {recLevel}</span>
               </div>
-              <strong style={{ fontSize: '1.02rem' }}>{recUnit.title}</strong>
+              <strong style={{ fontSize: '1.02rem' }}>{recStage?.title || `Chặng nền tảng ${recLevel}`}</strong>
               <span className="muted" style={{ fontSize: '0.84rem' }}>
-                Tiến độ {recPct}% · {recQCount} câu hỏi · Điểm đạt Cúp ≥ {recUnit.checkpoint?.passScore || 6.5}/10
+                Tiến độ chặng {recStage?.percent ?? 0}% · {recStagePgTest ? `${recStagePgTest.question_count} câu · ${recStagePgTest.duration_mins} phút` : 'Đề kiểm tra chuẩn'} · Đạt ≥ 6.5/10
               </span>
             </div>
           </div>
           <button
             className="btn btn-primary"
             style={{ flexShrink: 0 }}
-            onClick={() =>
-              onRequestBriefing({
-                source: 'local',
-                id: `unit-${recUnit.id}`,
-                title: recUnit.checkpoint?.title || `Kiểm tra Cột mốc ${recUnit.code}`,
-                level: recUnit.level,
-                categoryLabel: `Cột mốc ${recUnit.code}`,
-                questionCount: recQCount,
-                durationMins: Math.max(5, Math.ceil(recQCount * 1.2)),
-                passScore: recUnit.checkpoint?.passScore || 6.5,
-              })
-            }
+            onClick={() => {
+              if (recStagePgTest) {
+                onRequestBriefing({
+                  source: 'pg',
+                  id: String(recStagePgTest.id),
+                  title: recStagePgTest.title.replace(/\s*\(\d+\s*câu\)\s*$/i, '').trim(),
+                  level: recStagePgTest.level,
+                  categoryLabel: `TOEIC ${recStagePgTest.level}`,
+                  questionCount: recStagePgTest.question_count,
+                  durationMins: recStagePgTest.duration_mins,
+                  passScore: 6.5,
+                });
+              } else {
+                navigate('/app/assessment/mock-exams');
+              }
+            }}
           >
-            Thi ngay {recUnit.code} →
+            Thi thử {recLevel} →
           </button>
         </div>
 
         <div className="as-strip-quick">
           <div className="row between" style={{ alignItems: 'center' }}>
-            <span className="badge primary">⚡ Phản xạ nhanh</span>
-            <span className="muted" style={{ fontSize: '0.78rem', fontWeight: 700 }}>5 câu · ~2 phút</span>
+            <span className="badge primary">⚡ Quiz nhanh 5 câu</span>
+            <span className="muted" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
+              {quickPgTest ? `${quickPgTest.question_count} câu · ${quickPgTest.duration_mins} phút` : '5 câu · 5 phút'}
+            </span>
           </div>
-          <strong style={{ fontSize: '0.98rem' }}>Quiz nhanh 5 câu tổng hợp</strong>
+          <strong style={{ fontSize: '0.98rem' }}>Phản xạ nhanh TOEIC</strong>
           <p className="muted" style={{ fontSize: '0.82rem', margin: 0 }}>
-            Vào thẳng phòng thi không cần chờ — giữ nhịp ôn tập mỗi ngày.
+            Làm nhanh 5 câu trắc nghiệm, lưu điểm và tự động gom câu sai vào Sổ lỗi sai.
           </p>
           <button
             className="btn as-btn-soft btn-sm"
             style={{ marginTop: 2, alignSelf: 'flex-start' }}
-            onClick={() => navigate('/exam/local/quick5?mode=exam')}
+            onClick={() =>
+              quickPgTest
+                ? navigate(`/exam/pg/${quickPgTest.id}?mode=exam`)
+                : navigate('/app/assessment/mock-exams')
+            }
           >
             Làm ngay 5 câu →
           </button>
@@ -156,23 +159,23 @@ export function AssessmentHub({ appState, pub, pgTests, pgHistory, onRequestBrie
         <button
           type="button"
           className="as-portal-card"
-          onClick={() => navigate('/app/assessment/units')}
+          onClick={() => navigate('/app/path')}
         >
           <div className="row between" style={{ width: '100%' }}>
             <span className="as-icon-tile sky"><Icon name="map" size={22} /></span>
-            <span className="badge primary">{passedUnits}/{pub.units.length} Unit đạt Cúp</span>
+            <span className="badge primary">{completedStages}/{totalStages} chặng hoàn thành</span>
           </div>
           <div className="col" style={{ gap: 4, width: '100%' }}>
             <h3>Cột mốc theo Lộ trình</h3>
             <p className="muted">
-              Kiểm tra chuẩn đầu ra sau mỗi chặng Unit (A1 → B2) để mở khóa Cúp thành tích trên lộ trình cá nhân.
+              Theo dõi và vượt qua các chặng học tập từ A1 đến B2 trên lộ trình cá nhân của bạn.
             </p>
           </div>
           <div className="as-portal-foot">
             <div className="as-mini-progress">
-              <div style={{ width: `${Math.round((passedUnits / Math.max(1, pub.units.length)) * 100)}%` }} />
+              <div style={{ width: `${Math.round((completedStages / Math.max(1, totalStages)) * 100)}%` }} />
             </div>
-            <span className="as-portal-link">Mở {pub.units.length} cột mốc →</span>
+            <span className="as-portal-link">Mở lộ trình ({totalStages} chặng) →</span>
           </div>
         </button>
 

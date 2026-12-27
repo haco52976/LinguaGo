@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { HashRouter, Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { GogoMascot } from '@/components/common/Illustrations';
 import { AppBootSkeleton, SkeletonCard } from '@/components/common/Skeleton';
@@ -80,7 +80,7 @@ export function AppRouter() {
   }
 
   return (
-    <HashRouter>
+    <BrowserRouter>
       <Suspense
         fallback={
           <div style={{ maxWidth: 960, margin: '36px auto', padding: '0 20px' }} role="status" aria-label="Đang tải trang">
@@ -134,6 +134,6 @@ export function AppRouter() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </Suspense>
-    </HashRouter>
+    </BrowserRouter>
   );
 }

@@ -48,11 +48,14 @@ export function OverviewPage() {
   const maxMin = Math.max(15, ...sync.weeklyMinutes);
 
   const handleGoalChange = async (m: 5 | 10 | 15) => {
-    await linguagoApi.saveDailyGoal(m);
-    const res = await linguagoApi.updateSettings({ dailyGoalMin: m });
-    setState(res.state);
-    await reload();
-    showToast(`Đã cập nhật mục tiêu hằng ngày: ${m} phút/ngày.`);
+    try {
+      const res = await linguagoApi.updateSettings({ dailyGoalMin: m });
+      setState(res.state);
+      await reload();
+      showToast(`Đã cập nhật mục tiêu hằng ngày: ${m} phút/ngày.`);
+    } catch {
+      showToast('Không thể cập nhật mục tiêu hằng ngày.');
+    }
   };
 
   const handleSnooze = async () => {
@@ -66,40 +69,25 @@ export function OverviewPage() {
     <div className="col" style={{ gap: 18 }}>
       <div className="card row between wrap" style={{ padding: '14px 20px', gap: 16 }}>
         <div className="row" style={{ gap: 14, alignItems: 'center' }}>
-          <GogoMascot variant="welcome" size={80} alt="Linh vật Gogo đồng hành cùng mục tiêu hôm nay" />
+          <GogoMascot variant="welcome" size={72} alt="Linh vật Gogo đồng hành cùng mục tiêu hôm nay" />
           <div className="col" style={{ gap: 4 }}>
-            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              <span className="badge primary">Xin chào, {s.user.name || 'Học viên'}</span>
-              <span className="badge accent">Trình độ CEFR {lv}</span>
-            </div>
-            <strong style={{ fontSize: '1.05rem' }}>
-              Hôm nay bạn đã học {settings.learnedMinToday}/{settings.dailyGoalMin} phút ({pctGoal}% mục tiêu)
+            <strong style={{ fontSize: '1.12rem' }}>
+              Xin chào, {s.user.name || 'Học viên'}
             </strong>
-            <span className="muted" style={{ fontSize: '0.84rem' }}>
+            <span className="muted" style={{ fontSize: '0.86rem' }}>
               {lvStats.due > 0
-                ? `Còn ${lvStats.due} từ cấp ${lv} sẵn sàng ôn tập và chặng "${unit?.title || 'hiện tại'}" đang chờ.`
+                ? `Bạn có ${lvStats.due} từ cấp ${lv} sẵn sàng ôn tập và chặng "${unit?.title || 'hiện tại'}" đang chờ.`
                 : `Bạn đã hoàn thành từ đến hạn cấp ${lv} — tiếp tục lộ trình bên dưới nhé!`}
             </span>
           </div>
         </div>
-        <div className="row wrap" style={{ gap: 8 }}>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => window.dispatchEvent(new Event('linguago:open-placement'))}
-          >
-            <Icon name="sparkles" size={14} /> Kiểm tra trình độ
-          </button>
-          {unit && nextSkill?.nextHref && (
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => navigate(nextSkill.nextHref!)}
-            >
-              Học tiếp ngay <Icon name="arrowRight" size={14} />
-            </button>
-          )}
-        </div>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={() => window.dispatchEvent(new Event('linguago:open-placement'))}
+        >
+          <Icon name="sparkles" size={14} /> Kiểm tra trình độ
+        </button>
       </div>
 
       {showReminder && (
@@ -130,29 +118,26 @@ export function OverviewPage() {
       {/* 4 Clear KPIs */}
       <div className="grid-4">
         <div className="card col" style={{ gap: 4 }}>
-          <span className="muted" style={{ fontSize: '0.82rem', fontWeight: 600 }}>Từ đến hạn (Cấp {lv})</span>
+          <span className="muted" style={{ fontSize: '0.82rem', fontWeight: 600 }}>Từ đến hạn ({lv})</span>
           <div className="row between">
             <span className="kpi-num" style={{ color: lvStats.due > 0 ? 'var(--color-brand-primary)' : 'var(--color-status-success)' }}>
               {lvStats.due}
             </span>
-            <span className={`badge ${lvStats.due > 0 ? 'primary' : 'success'}`}>Tổng A1–B2: {sync.dueVocabCount}</span>
           </div>
         </div>
         <div className="card col" style={{ gap: 4 }}>
-          <span className="muted" style={{ fontSize: '0.82rem', fontWeight: 600 }}>Từ đã thuộc (Cấp {lv})</span>
+          <span className="muted" style={{ fontSize: '0.82rem', fontWeight: 600 }}>Từ đã thuộc ({lv})</span>
           <div className="row between">
             <span className="kpi-num">
               {lvStats.mastered}
               <span className="muted" style={{ fontSize: '0.95rem' }}>/{lvStats.total}</span>
             </span>
-            <span className="badge accent">Tổng: {sync.masteredVocabCount}/{sync.totalVocabCount}</span>
           </div>
         </div>
         <div className="card col" style={{ gap: 4 }}>
           <span className="muted" style={{ fontSize: '0.82rem', fontWeight: 600 }}>Chuỗi học tập</span>
           <div className="row between">
             <span className="kpi-num" style={{ color: 'var(--color-status-warning)' }}>{settings.streak} ngày</span>
-            <span className="badge warning">🔥 Duy trì</span>
           </div>
         </div>
         <div
@@ -167,9 +152,7 @@ export function OverviewPage() {
               {avgScore !== null ? avgScore : '—'}
               <span className="muted" style={{ fontSize: '0.95rem' }}>/10</span>
             </span>
-            <span className={`badge ${avgGrade ? avgGrade.tone : 'neutral'}`}>
-              {avgGrade ? avgGrade.label : 'Chưa thi'}
-            </span>
+            {avgGrade && <span className={`badge ${avgGrade.tone}`}>{avgGrade.label}</span>}
           </div>
         </div>
       </div>
@@ -238,12 +221,12 @@ export function OverviewPage() {
                 <div>
                   <div style={{ fontWeight: 700 }}>Quiz phản xạ nhanh 5 câu</div>
                   <div className="muted" style={{ fontSize: '0.82rem' }}>
-                    Kiểm tra nhanh kiến thức tổng hợp hoặc chọn đề theo từng kỹ năng
+                    Kiểm tra nhanh 5 câu trắc nghiệm hoặc chọn bộ đề chuẩn theo trình độ {lv}
                   </div>
                 </div>
               </div>
               <div className="row">
-                <button className="btn btn-secondary btn-sm" onClick={() => navigate('/app/assessment/take/quick5')}>
+                <button className="btn btn-secondary btn-sm" onClick={() => navigate('/exam/pg/2?mode=exam')}>
                   Làm 5 câu
                 </button>
                 <button className="btn btn-ghost btn-sm" onClick={() => navigate('/app/assessment')}>

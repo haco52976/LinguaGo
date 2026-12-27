@@ -202,14 +202,7 @@ export function ToeicBankPanel({
       ) : (
         /* Clean Tier 1 Hub: ONLY 4 Distinct Vocab Book Covers (clicking opens /app/vocab/pg-level/:lv) */
         <div className="col" style={{ gap: 14 }}>
-          <div className="row between wrap" style={{ gap: 8 }}>
-            <div className="sec-heading">
-              Chọn bộ Sổ tay Từ vựng TOEIC (A1–B2 · {summary?.totals.decks ?? 81} bài · {totalWords.toLocaleString('vi-VN')} từ)
-            </div>
-            <span className="muted" style={{ fontSize: '0.84rem' }}>
-              Bấm vào một cuốn Sổ tay để mở danh sách bài học &amp; <strong>Flashcard 3D</strong>
-            </span>
-          </div>
+          <div className="sec-heading">Chọn cuốn Sổ tay Từ vựng</div>
 
           <div className="grid-4">
             {(

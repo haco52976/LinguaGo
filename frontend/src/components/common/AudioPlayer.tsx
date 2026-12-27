@@ -83,7 +83,7 @@ export function UnifiedAudioPlayer({
           }}
         >
           <span className="badge primary" style={{ fontSize: '0.76rem' }}>
-            <Icon name="volume" size={13} /> Audio bản xứ (.mp3)
+            <Icon name="volume" size={13} /> Audio bản xứ
           </span>
           <audio
             controls

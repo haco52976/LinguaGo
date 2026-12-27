@@ -146,7 +146,8 @@ export const toeicController = {
 
   async getAssessmentQuestions(req, res, next) {
     try {
-      res.json(await pgRepository.getAssessmentQuestions(req.params.id));
+      const includeAnswers = String(req.query.mode || '').toLowerCase() === 'practice';
+      res.json(await pgRepository.getAssessmentQuestions(req.params.id, { includeAnswers }));
     } catch (e) { next(e); }
   },
 
@@ -215,7 +216,8 @@ export const toeicController = {
       const body = req.body || {};
       let suggestions = Array.isArray(body.suggestions) ? body.suggestions : [];
       let analysis = null;
-      if (body.content && suggestions.length === 0) {
+      const isSubmit = body.status === 'DaNop';
+      if (isSubmit && body.content && suggestions.length === 0) {
         analysis = await analyzeEssayWithLLM({
           title: body.title,
           content: body.content,
@@ -229,7 +231,10 @@ export const toeicController = {
         }));
       }
       const saved = await pgRepository.savePgWriting({
-        ...body,
+        draftId: body.draftId || null,
+        title: body.title,
+        content: body.content,
+        status: body.status,
         suggestions,
         learnerEmail: learnerEmailOf(req),
       });

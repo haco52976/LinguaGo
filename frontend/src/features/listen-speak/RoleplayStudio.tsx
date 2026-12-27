@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/common/Icons';
+import { useDismissiblePopover } from '@/hooks/useDismissiblePopover';
 import { getRoleplayAvatar, GogoMascot } from '@/components/common/Illustrations';
 import { linguagoApi } from '@/services/linguagoApi';
 import { createDefaultSTTAdapter, resolveBestSTTAdapter } from '@/services/sttAdapter';
@@ -51,6 +52,9 @@ export function RoleplayStudio({
   const [draft, setDraft] = useState('');
   const [recording, setRecording] = useState(false);
   const [showOpts, setShowOpts] = useState(false);
+  const optsRef = useRef<HTMLDivElement | null>(null);
+  const closeOpts = useCallback(() => setShowOpts(false), []);
+  useDismissiblePopover(showOpts, closeOpts, optsRef);
   const [opts, setOpts] = useState({ ipa: true, vi: true, hints: true, colorWords: true });
 
   const adapterRef = useRef(createDefaultSTTAdapter());
@@ -190,7 +194,7 @@ export function RoleplayStudio({
             <strong>Hội thoại Nhập vai ({ROLEPLAY_SCENARIOS.length} kịch bản A1–B2)</strong>
           </div>
 
-          <div className="row" style={{ gap: 8, position: 'relative' }}>
+          <div ref={optsRef} className="row" style={{ gap: 8, position: 'relative' }}>
             <div className="pill-group">
               {['ALL', 'A1', 'A2', 'B1', 'B2'].map(lv => (
                 <button

@@ -267,7 +267,6 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
           <div className="row wrap" style={{ gap: 8 }}>
             <span className="badge primary">CEFR {lesson.level}</span>
             {(lesson.category || c.category) && <span className="badge accent">{lesson.category || c.category}</span>}
-            {c.cefrjRef && <span className="badge neutral mono">CEFR-J: {c.cefrjRef}</span>}
             {lesson.completed && <span className="badge success">Đã thuộc ✓</span>}
           </div>
           <div className="row" style={{ gap: 8 }}>
@@ -314,7 +313,13 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
         )}
       </div>
 
-      <GrammarTimelineSvg grammarKey={gkey} />
+      <GrammarTimelineSvg
+        grammarKey={gkey}
+        title={lesson.title}
+        category={lesson.category || c.category}
+        cefrRef={c.cefrjRef}
+        formula={c.formula}
+      />
 
       {/* View Mode: 4-Bento vs Mindmap vs Optional Inside 3D Flip Review */}
       {detailView === 'bento' ? (

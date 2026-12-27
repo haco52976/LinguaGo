@@ -479,6 +479,7 @@ export function ReadingCoverIllustration({
     <img
       src={src}
       alt={title ? `Minh họa bài đọc: ${title}` : 'Minh họa bài đọc'}
+      loading="lazy"
       decoding="async"
       onError={() => {
         if (src !== fallbackSrc) setImgBroken(true);

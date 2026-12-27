@@ -3,6 +3,34 @@ import { pool } from '../db/pool.js';
 import { calcSM2Next } from '../strategies/sm2Strategy.js';
 import { resolveMediaUrl } from '../utils/mediaUrl.js';
 
+// BR-05: Recalculate today's DatMucTieu & sync consecutive qualifying days into NGUOI_HOC.ChuoiNgay
+async function syncLearnerStreak(maND, dbClient = pool) {
+  await dbClient.query(
+    `UPDATE HOAT_DONG_NGAY h
+     SET DatMucTieu = (h.SoPhutHoc >= nh.MucTieuPhut)
+     FROM NGUOI_HOC nh
+     WHERE nh.MaND = h.MaND AND h.MaND = $1 AND h.NgayHoc = CURRENT_DATE`,
+    [maND]
+  );
+  const { rows } = await dbClient.query(
+    `WITH g AS (
+       SELECT NgayHoc, NgayHoc - (ROW_NUMBER() OVER (ORDER BY NgayHoc))::int AS grp
+       FROM HOAT_DONG_NGAY
+       WHERE MaND = $1 AND DatMucTieu = TRUE AND NgayHoc <= CURRENT_DATE
+     )
+     SELECT COUNT(*)::int AS len
+     FROM g
+     GROUP BY grp
+     HAVING MAX(NgayHoc) >= CURRENT_DATE - 1
+     ORDER BY MAX(NgayHoc) DESC
+     LIMIT 1`,
+    [maND]
+  );
+  const len = rows[0]?.len || 0;
+  await dbClient.query(`UPDATE NGUOI_HOC SET ChuoiNgay = $2 WHERE MaND = $1`, [maND, len]);
+  return len;
+}
+
 export const pgRepository = {
   async getLearnerAccount(email = 'minhanh@gmail.com') {
     const { rows } = await pool.query(
@@ -56,6 +84,7 @@ export const pgRepository = {
     if (updates.length) {
       params.push(learner.mand);
       await pool.query(`UPDATE NGUOI_HOC SET ${updates.join(', ')} WHERE MaND = $${params.length}`, params);
+      await syncLearnerStreak(learner.mand, pool);
     }
     return this.getLearnerAccount(email);
   },
@@ -140,13 +169,14 @@ export const pgRepository = {
               b.AnhBiaURL AS cover_url,
               COUNT(t.MaTV)::int AS word_count,
               COUNT(CASE WHEN sm.KhoangCachNgay >= 3 THEN 1 END)::int AS mastered_count,
-              COUNT(CASE WHEN sm.MaTV IS NULL OR sm.ThoiDiemOnKe <= CURRENT_TIMESTAMP THEN 1 END)::int AS due_count
+              COUNT(CASE WHEN sm.MaTV IS NULL OR sm.ThoiDiemOnKe <= CURRENT_TIMESTAMP THEN 1 END)::int AS due_count,
+              COALESCE((ARRAY_AGG(t.TuGoc ORDER BY t.MaTV) FILTER (WHERE t.TuGoc IS NOT NULL))[1:5], ARRAY[]::text[]) AS sample_words
        FROM BO_TU_VUNG b
        LEFT JOIN TU_VUNG t ON t.MaBo = b.MaBo AND t.DaXoaTam = FALSE
        LEFT JOIN TIEN_DO_TU_VUNG_SM2 sm ON sm.MaTV = t.MaTV AND sm.MaND = $1
        WHERE ${whereSql}
        GROUP BY b.MaBo
-       ORDER BY b.CapDo, b.MaBo
+       ORDER BY b.CapDo, b.ChuDe, b.MaBo
        LIMIT $${params.length - 1} OFFSET $${params.length}`,
       params
     );
@@ -286,9 +316,12 @@ export const pgRepository = {
       `INSERT INTO HOAT_DONG_NGAY (MaND, NgayHoc, SoPhutHoc, SoTheDaOn, DatMucTieu)
        VALUES ($1, CURRENT_DATE, 1, 1, (1 >= $2))
        ON CONFLICT (MaND, NgayHoc) DO UPDATE SET
-         SoTheDaOn = HOAT_DONG_NGAY.SoTheDaOn + 1`,
+         SoPhutHoc = HOAT_DONG_NGAY.SoPhutHoc + 1,
+         SoTheDaOn = HOAT_DONG_NGAY.SoTheDaOn + 1,
+         DatMucTieu = ((HOAT_DONG_NGAY.SoPhutHoc + 1) >= $2)`,
       [learner.mand, learner.muctieuphut]
     );
+    await syncLearnerStreak(learner.mand, pool);
 
     return { ...rows[0], label: next.label };
   },
@@ -379,17 +412,40 @@ export const pgRepository = {
     return { restored: true, item: rows[0] };
   },
 
-  // Background timer: permanently delete items soft-deleted > 6 seconds ago (BR-06)
+  // Background timer: permanently delete items soft-deleted > 6 seconds ago (BR-06) across TU_VUNG, BAI_HOC & CAU_HOI
   async purgeExpiredSoftDeletes() {
-    const { rows } = await pool.query(
+    let totalPurged = 0;
+    const { rows: vocabRows } = await pool.query(
       `DELETE FROM TU_VUNG
        WHERE DaXoaTam = TRUE AND ThoiDiemXoaTam <= CURRENT_TIMESTAMP - INTERVAL '6 seconds'
        RETURNING MaTV AS id, TuGoc AS word`
     );
-    for (const r of rows) {
+    for (const r of vocabRows) {
       await this.logAdminAction('TuVung', r.id, 'XoaHan', `Xóa vĩnh viễn sau 6s từ vựng "${r.word}"`);
     }
-    return rows.length;
+    totalPurged += vocabRows.length;
+
+    const { rows: lessonRows } = await pool.query(
+      `DELETE FROM BAI_HOC
+       WHERE DaXoaTam = TRUE AND ThoiDiemXoaTam <= CURRENT_TIMESTAMP - INTERVAL '6 seconds'
+       RETURNING MaBH AS id, TieuDe AS title`
+    );
+    for (const r of lessonRows) {
+      await this.logAdminAction('BaiHoc', r.id, 'XoaHan', `Xóa vĩnh viễn sau 6s bài học "${r.title}"`);
+    }
+    totalPurged += lessonRows.length;
+
+    const { rows: qRows } = await pool.query(
+      `DELETE FROM CAU_HOI
+       WHERE DaXoaTam = TRUE AND ThoiDiemXoaTam <= CURRENT_TIMESTAMP - INTERVAL '6 seconds'
+       RETURNING MaCH AS id, LEFT(NoiDungCH, 60) AS stem`
+    );
+    for (const r of qRows) {
+      await this.logAdminAction('CauHoi', r.id, 'XoaHan', `Xóa vĩnh viễn sau 6s câu hỏi #${r.id} "${r.stem}"`);
+    }
+    totalPurged += qRows.length;
+
+    return totalPurged;
   },
 
   async listAuditLogs(limit = 30) {
@@ -419,7 +475,7 @@ export const pgRepository = {
               COUNT(b.MaBH)::int AS lessons,
               COUNT(td.MaBH) FILTER (WHERE td.TrangThai = 'HoanThanh')::int AS completed
        FROM KHOA_HOC k
-       LEFT JOIN BAI_HOC b ON b.MaKH = k.MaKH AND b.LoaiKyNang = 'NguPhap' AND b.TrangThai = 'DaXuatBan'
+       LEFT JOIN BAI_HOC b ON b.MaKH = k.MaKH AND b.LoaiKyNang = 'NguPhap' AND b.TrangThai = 'DaXuatBan' AND b.DaXoaTam = FALSE
        LEFT JOIN TIEN_DO_BAI_HOC td ON td.MaBH = b.MaBH AND td.MaND = $1
        GROUP BY k.CapDo, k.TenKH
        ORDER BY k.CapDo`,
@@ -441,7 +497,7 @@ export const pgRepository = {
     const learner = await this.getLearnerAccount(learnerEmail);
     const maND = learner ? learner.mand : 0;
 
-    const where = [`b.LoaiKyNang = 'NguPhap'`, `b.TrangThai = 'DaXuatBan'`];
+    const where = [`b.LoaiKyNang = 'NguPhap'`, `b.TrangThai = 'DaXuatBan'`, `b.DaXoaTam = FALSE`];
     const params = [maND];
 
     if (level && level !== 'ALL') {
@@ -588,7 +644,7 @@ export const pgRepository = {
     const safePage = Math.max(1, Number(page) || 1);
     const offset = (safePage - 1) * safeLimit;
 
-    const where = ['1=1'];
+    const where = ['ch.DaXoaTam = FALSE'];
     const params = [];
     if (level && level !== 'ALL') {
       params.push(level.toUpperCase());
@@ -661,6 +717,7 @@ export const pgRepository = {
            DatMucTieu = ((HOAT_DONG_NGAY.SoPhutHoc + 5) >= $2)`,
         [learner.mand, learner.muctieuphut]
       );
+      await syncLearnerStreak(learner.mand, pool);
     }
 
     return rows[0];
@@ -704,7 +761,7 @@ export const pgRepository = {
     return { items: rows, history };
   },
 
-  async getAssessmentQuestions(maBKT) {
+  async getAssessmentQuestions(maBKT, { includeAnswers = false } = {}) {
     const { rows: tests } = await pool.query(
       `SELECT MaBKT AS id, TieuDe AS title, CapDo AS level, LoaiKiemTra AS test_type, ThoiGianPhut AS duration_mins
        FROM BAI_KIEM_TRA WHERE MaBKT = $1 AND TrangThai = 'DaXuatBan'`,
@@ -716,6 +773,7 @@ export const pgRepository = {
       `SELECT ch.MaCH AS id, bc.ThuTu AS sort_order, ch.CapDo AS level,
               ch.NoiDungCH AS stem, ch.GiaiThich AS explanation,
               ch.AudioURL AS audio_url, ch.HinhAnhURL AS image_url,
+              MAX(CASE WHEN pa.LaDapAnDung THEN pa.MaPA END)::int AS correct_option_id,
               json_agg(
                 json_build_object(
                   'id', pa.MaPA,
@@ -732,7 +790,11 @@ export const pgRepository = {
       [Number(maBKT)]
     );
 
-    return { test: tests[0], questions: qRows };
+    const sanitized = includeAnswers
+      ? qRows
+      : qRows.map(({ correct_option_id: _hidden, ...rest }) => rest);
+
+    return { test: tests[0], questions: sanitized };
   },
 
   async submitAssessmentAttempt(maBKT, answersMap = {}, learnerEmail = 'minhanh@gmail.com') {
@@ -805,6 +867,7 @@ export const pgRepository = {
            DatMucTieu = ((HOAT_DONG_NGAY.SoPhutHoc + 5) >= $2)`,
         [learner.mand, learner.muctieuphut]
       );
+      await syncLearnerStreak(learner.mand, client);
       await client.query('COMMIT');
 
       return {
@@ -931,6 +994,7 @@ export const pgRepository = {
       items: rows.map((r) => ({
         ...r,
         audio_url: resolveMediaUrl(r.audio_url),
+        image_url: resolveMediaUrl(r.image_url),
         completed: Boolean(r.completed),
       })),
       pagination: {
@@ -971,7 +1035,7 @@ export const pgRepository = {
       level: r.level,
       title: r.title,
       audio_url: resolveMediaUrl(r.audio_url),
-      image_url: r.image_url,
+      image_url: resolveMediaUrl(r.image_url),
       completed: Boolean(r.completed),
       best_score: r.best_score,
       content,
@@ -1008,14 +1072,15 @@ export const pgRepository = {
          DatMucTieu = ((HOAT_DONG_NGAY.SoPhutHoc + 4) >= $2)`,
       [learner.mand, learner.muctieuphut]
     );
+    await syncLearnerStreak(learner.mand, pool);
 
     return rows[0];
   },
 
   // =========================================================================
-  // WRITING SUBMISSIONS (BAI_VIET + GOI_Y_SUA_LOI — BR-03: >= 50 words to submit)
+  // WRITING SUBMISSIONS (BAI_VIET + GOI_Y_SUA_LOI — BR-03: >= 50 words to submit, NFR-05: 30s PG auto-save)
   // =========================================================================
-  async savePgWriting({ title = 'Bài luyện viết', content = '', status = 'BanNhap', suggestions = [], learnerEmail = 'minhanh@gmail.com' } = {}) {
+  async savePgWriting({ draftId = null, title = 'Bài luyện viết', content = '', status = 'BanNhap', suggestions = [], learnerEmail = 'minhanh@gmail.com' } = {}) {
     const learner = await this.getLearnerAccount(learnerEmail);
     if (!learner) throw Object.assign(new Error('Không tìm thấy học viên.'), { status: 404 });
 
@@ -1030,7 +1095,6 @@ export const pgRepository = {
       );
     }
 
-    // Link to the Writing lesson in BAI_HOC (fallback to first lesson)
     const { rows: bhRows } = await pool.query(
       `SELECT MaBH FROM BAI_HOC WHERE LoaiKyNang = 'Viet' ORDER BY MaBH LIMIT 1`
     );
@@ -1040,28 +1104,47 @@ export const pgRepository = {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
-      const { rows } = await client.query(
-        `INSERT INTO BAI_VIET (MaND, MaBH, NoiDung, SoTu, TrangThai, ThoiDiemCapNhat)
-         VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)
-         RETURNING MaBV AS id, SoTu AS word_count, TrangThai AS status,
-                   TO_CHAR(ThoiDiemCapNhat, 'DD/MM/YYYY HH24:MI') AS updated_at`,
-        [learner.mand, maBH, storedBody, wordCount, safeStatus]
-      );
-      const maBV = rows[0].id;
-
-      for (const sug of (suggestions || []).slice(0, 10)) {
-        const loai = ['ChinhTa', 'NguPhap', 'TuVung'].includes(sug.type) ? sug.type : 'NguPhap';
-        await client.query(
-          `INSERT INTO GOI_Y_SUA_LOI (MaBV, ViTriBatDau, DoanGoc, DeXuatSua, LoaiLoi, DaApDung)
-           VALUES ($1, $2, $3, $4, $5, FALSE)`,
-          [
-            maBV,
-            Math.max(0, Number(sug.pos) || 0),
-            String(sug.original || '').slice(0, 195),
-            String(sug.fix || '').slice(0, 195),
-            loai,
-          ]
+      let savedRow = null;
+      if (draftId && Number.isInteger(Number(draftId))) {
+        const { rows: upd } = await client.query(
+          `UPDATE BAI_VIET
+           SET NoiDung = $1, SoTu = $2, TrangThai = $3, ThoiDiemCapNhat = CURRENT_TIMESTAMP
+           WHERE MaBV = $4 AND MaND = $5 AND TrangThai = 'BanNhap'
+           RETURNING MaBV AS id, SoTu AS word_count, TrangThai AS status,
+                     TO_CHAR(ThoiDiemCapNhat, 'DD/MM/YYYY HH24:MI') AS updated_at`,
+          [storedBody, wordCount, safeStatus, Number(draftId), learner.mand]
         );
+        if (upd.length) savedRow = upd[0];
+      }
+
+      if (!savedRow) {
+        const { rows } = await client.query(
+          `INSERT INTO BAI_VIET (MaND, MaBH, NoiDung, SoTu, TrangThai, ThoiDiemCapNhat)
+           VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)
+           RETURNING MaBV AS id, SoTu AS word_count, TrangThai AS status,
+                     TO_CHAR(ThoiDiemCapNhat, 'DD/MM/YYYY HH24:MI') AS updated_at`,
+          [learner.mand, maBH, storedBody, wordCount, safeStatus]
+        );
+        savedRow = rows[0];
+      }
+      const maBV = savedRow.id;
+
+      if (suggestions && suggestions.length) {
+        await client.query(`DELETE FROM GOI_Y_SUA_LOI WHERE MaBV = $1`, [maBV]);
+        for (const sug of suggestions.slice(0, 10)) {
+          const loai = ['ChinhTa', 'NguPhap', 'TuVung'].includes(sug.type) ? sug.type : 'NguPhap';
+          await client.query(
+            `INSERT INTO GOI_Y_SUA_LOI (MaBV, ViTriBatDau, DoanGoc, DeXuatSua, LoaiLoi, DaApDung)
+             VALUES ($1, $2, $3, $4, $5, FALSE)`,
+            [
+              maBV,
+              Math.max(0, Number(sug.pos) || 0),
+              String(sug.original || '').slice(0, 195),
+              String(sug.fix || '').slice(0, 195),
+              loai,
+            ]
+          );
+        }
       }
 
       if (safeStatus === 'DaNop') {
@@ -1073,9 +1156,10 @@ export const pgRepository = {
              DatMucTieu = ((HOAT_DONG_NGAY.SoPhutHoc + 5) >= $2)`,
           [learner.mand, learner.muctieuphut]
         );
+        await syncLearnerStreak(learner.mand, client);
       }
       await client.query('COMMIT');
-      return rows[0];
+      return savedRow;
     } catch (err) {
       await client.query('ROLLBACK');
       throw err;

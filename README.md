@@ -117,29 +117,42 @@ HF_WHISPER_URL=http://127.0.0.1:8001/transcribe
 ```
 *(Có thể chuyển sang `ollama`, `groq` hoặc `huggingface` cho LLM/STT theo cấu hình mẫu trong `.env.example`.)*
 
-### Địa chỉ truy cập & Tài khoản mẫu (Dev)
-- **Học viên:** `http://localhost:5173/#/login` (`minhanh@gmail.com` / `Learner@123`)
-- **Quản trị:** `http://localhost:5173/#/admin/login` (`admin@linguago.vn` / `Admin@123`)
+### Địa chỉ truy cập & Tài khoản mẫu
+- **Dev (Vite):** `http://localhost:5173/login` · Quản trị: `http://localhost:5173/admin/login`
+- **Production Docker (Nginx):** `http://localhost:8088/login` · Quản trị: `http://localhost:8088/admin/login`
+- **Tài khoản mẫu:** Học viên (`minhanh@gmail.com` / `Learner@123`) · Quản trị (`admin@linguago.vn` / `Admin@123`)
+
+### Triển khai Production Full-Stack (Docker + Nginx + HTTPS)
+```powershell
+# Chạy trọn bộ PostgreSQL + Backend Node 22 + Frontend Nginx (cổng 8088, proxy /api & /media)
+docker compose -f docker-compose.prod.yml up -d --build
+
+# Tùy chọn bật thêm Whisper STT container hoặc Caddy Automatic HTTPS (NFR-04)
+docker compose -f docker-compose.prod.yml --profile ai up -d --build
+docker compose -f docker-compose.prod.yml --profile https up -d
+
+# Quản lý Migration & Backup PostgreSQL
+.\.venv\Scripts\python.exe database/scripts/migrate.py --status
+powershell -ExecutionPolicy Bypass -File database/scripts/backup_pg.ps1
+```
 
 ---
 
 ## 5. Kiểm Thử Tự Động
 
 ```powershell
-# 1. Production Build Frontend (TypeScript + Vite)
-cd frontend; npm run build
+# 1. Frontend Lint & Production Build (TypeScript + Vite)
+cd frontend; npx oxlint --quiet; npm run build
 
-# 2. Unit Test Backend (STT/LLM 3-API Adapters & Media Resolver)
-cd ..\backend; node --test tests/aiAdapters.test.js
+# 2. Backend Unit & Full-Stack API Integration Tests (29 tests: Auth, RBAC, Multi-Tenant, BR-01..BR-06, AI Adapters)
+cd ..\backend; npm test
 
-# 3. API Integration & Security Suites (Postman / Newman CLI)
-npx --yes newman run postman/LinguaGo_Auth_Security_Suite.postman_collection.json -e postman/LinguaGo_Local.postman_environment.json
-npx --yes newman run postman/LinguaGo_AI_Media_Suite.postman_collection.json
-npx --yes newman run postman/LinguaGo_PostgreSQL_API.postman_collection.json -e postman/LinguaGo_Local.postman_environment.json
+# 3. NFR-01 & NFR-06 Load Test (500 concurrent requests, p95 <= 2000ms)
+node tests/loadTestNfr06.mjs http://127.0.0.1:8088 500
 
-# 4. Python 3.14 Pytest (Whisper Local & Kiểm toán AudioURL 0x404)
-cd ..; .\.venv\Scripts\pytest.exe -v ai-services/whisper-stt/tests/test_whisper_service.py database/tests/test_05_media_urls.py
+# 4. Python 3.14 Pytest (44 tests: DB ETL Bronze/Silver/Gold, Media 0x404, Whisper Local)
+cd ..; .\.venv\Scripts\pytest.exe -q database/tests/ ai-services/whisper-stt/tests/
 
-# 5. Playwright E2E (Desktop & Mobile)
-cd qa-visual; python verify_pg_flows.py; python verify_phan4_media_ai.py
+# 5. Playwright E2E Regression Suite (10 gates: Desktop + Mobile 360px/390px + Admin PG CMS)
+$env:TEST_FRONTEND_URL="http://127.0.0.1:8088"; $env:TEST_API_BASE="http://127.0.0.1:8088/api"; python frontend/e2e/regression_p0_p1.py
 ```

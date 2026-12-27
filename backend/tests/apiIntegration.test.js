@@ -1,0 +1,355 @@
+import { describe, it, after } from 'node:test';
+import assert from 'node:assert/strict';
+
+const BASE = process.env.TEST_API_BASE || 'http://127.0.0.1:3000/api';
+const ADMIN_EMAIL = process.env.TEST_ADMIN_EMAIL || 'admin@linguago.vn';
+const ADMIN_PASSWORD = process.env.TEST_ADMIN_PASSWORD || 'Admin@123';
+
+async function api(path, { method = 'GET', token = null, cookie = null, body = null } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (cookie) headers.Cookie = cookie;
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const setCookie = res.headers.get('set-cookie') || '';
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+  return { status: res.status, data, setCookie };
+}
+
+function extractRefreshCookie(setCookieHeader) {
+  const m = /lg_refresh=([^;]+)/.exec(setCookieHeader || '');
+  return m ? `lg_refresh=${m[1]}` : null;
+}
+
+describe('LinguaGo P0/P1 Full-Stack API Integration Tests (Auth, RBAC, Multi-Tenant, BR-01..BR-06, UC-22/25)', () => {
+  const stamp = Date.now();
+  const emailA = `qa_a_${stamp}@linguago.test`;
+  const emailB = `qa_b_${stamp}@linguago.test`;
+  const passInit = 'TestPass@2026';
+  const passChanged = 'NewPass@2026';
+  const passReset = 'ResetPass@2026';
+
+  let tokenA = '';
+  let cookieA = '';
+  let tokenB = '';
+  let adminToken = '';
+
+  const createdVocabIds = [];
+  const createdLessonIds = [];
+  const createdQuestionIds = [];
+
+  after(async () => {
+    // Cleanup test accounts (self-delete cleans cascade rows)
+    if (tokenA) {
+      await api('/auth/account', { method: 'DELETE', token: tokenA, body: { password: passReset } }).catch(() => {});
+      await api('/auth/account', { method: 'DELETE', token: tokenA, body: { password: passChanged } }).catch(() => {});
+      await api('/auth/account', { method: 'DELETE', token: tokenA, body: { password: passInit } }).catch(() => {});
+    }
+    if (tokenB) {
+      await api('/auth/account', { method: 'DELETE', token: tokenB, body: { password: passInit } }).catch(() => {});
+    }
+  });
+
+  it('1. Health endpoint reports PostgreSQL connected with >= 22 public tables', async () => {
+    const res = await api('/health');
+    assert.equal(res.status, 200);
+    assert.equal(res.data.status, 'ok');
+    assert.ok(res.data.database.tableCount >= 22);
+  });
+
+  it('2. Auth register, duplicate rejection (409), wrong password (401), refresh rotation & replay block', async () => {
+    const regA = await api('/auth/register', {
+      method: 'POST',
+      body: { name: 'QA Learner A', email: emailA, password: passInit, level: 'A1' },
+    });
+    assert.equal(regA.status, 201);
+    assert.ok(regA.data.accessToken);
+    assert.equal(regA.data.user.email, emailA);
+    assert.equal(regA.data.user.streak, 0, 'New user starts with 0 streak');
+    tokenA = regA.data.accessToken;
+    cookieA = extractRefreshCookie(regA.setCookie);
+    assert.ok(cookieA, 'HttpOnly lg_refresh cookie must be issued');
+
+    // Duplicate email -> 409
+    const dup = await api('/auth/register', {
+      method: 'POST',
+      body: { name: 'Dup User', email: emailA, password: passInit },
+    });
+    assert.equal(dup.status, 409);
+
+    // Wrong password -> 401
+    const bad = await api('/auth/login', {
+      method: 'POST',
+      body: { email: emailA, password: 'WrongPassword!' },
+    });
+    assert.equal(bad.status, 401);
+
+    // Refresh rotation: old cookie works once, rotated cookie works, old cookie rejected on replay
+    const oldCookie = cookieA;
+    const ref1 = await api('/auth/refresh', { method: 'POST', cookie: oldCookie });
+    assert.equal(ref1.status, 200);
+    assert.ok(ref1.data.accessToken);
+    cookieA = extractRefreshCookie(ref1.setCookie);
+    tokenA = ref1.data.accessToken;
+
+    const replay = await api('/auth/refresh', { method: 'POST', cookie: oldCookie });
+    assert.equal(replay.status, 401, 'Replaying revoked refresh cookie must fail with 401');
+  });
+
+  it('3. Multi-tenant isolation: User A settings & custom PG content do not leak to User B', async () => {
+    const regB = await api('/auth/register', {
+      method: 'POST',
+      body: { name: 'QA Learner B', email: emailB, password: passInit, level: 'B1' },
+    });
+    assert.equal(regB.status, 201);
+    tokenB = regB.data.accessToken;
+
+    // User A switches daily goal to 5 min and creates custom Reading + Writing prompt in PostgreSQL
+    const setA = await api('/settings', { method: 'PATCH', token: tokenA, body: { dailyGoalMin: 5 } });
+    assert.equal(setA.status, 200);
+    assert.equal(setA.data.settings.dailyGoalMin, 5);
+
+    const crRead = await api('/reading/custom', {
+      method: 'POST',
+      token: tokenA,
+      body: {
+        id: `custom-r-${stamp}`,
+        title: `Private Reading A ${stamp}`,
+        level: 'A1',
+        sentences: [{ en: 'This is a private article for Learner A.', vi: '' }],
+      },
+    });
+    assert.equal(crRead.status, 200);
+    assert.ok(crRead.data.state.spaces.en.customReadings.some((x) => x.title.includes(`Private Reading A ${stamp}`)));
+
+    // User B fetches /auth/me -> must NOT see User A's goal or User A's custom reading
+    const meB = await api('/auth/me', { token: tokenB });
+    assert.equal(meB.status, 200);
+    assert.equal(meB.data.user.email, emailB);
+    assert.equal(meB.data.state.settings.dailyGoalMin, 15);
+    assert.equal(meB.data.state.spaces.en.customReadings.length, 0);
+  });
+
+  it('4. RBAC (NFR-04): Learner is blocked (403) from all /admin/pg/* endpoints', async () => {
+    const res = await api('/admin/pg/stats', { token: tokenA });
+    assert.equal(res.status, 403);
+  });
+
+  it('5. UC-22 Quick 5-Question Quiz (#2) returns 5 real questions and grades accurately (BR-02)', async () => {
+    const qRes = await api('/pg-assessments/2/questions', { token: tokenA });
+    assert.equal(qRes.status, 200);
+    assert.equal(qRes.data.questions.length, 5, 'BAI_KIEM_TRA #2 must have exactly 5 questions (UC-22)');
+
+    const answers = {};
+    for (const q of qRes.data.questions) {
+      answers[q.id] = q.options[0].id;
+    }
+    const sub = await api('/pg-assessments/2/submit', {
+      method: 'POST',
+      token: tokenA,
+      body: { answers },
+    });
+    assert.equal(sub.status, 200);
+    assert.equal(sub.data.total, 5);
+    assert.ok(sub.data.score10 >= 0 && sub.data.score10 <= 10);
+  });
+
+  it('6. BR-05 Streak Rule: reaches streak = 1 ONLY when SoPhutHoc >= MucTieuPhut (5/5 min)', async () => {
+    // Learner A has dailyGoalMin = 5 and just completed exam #2 (+5 min) -> DatMucTieu = TRUE -> streak >= 1
+    const ovA = await api('/sync/overview', { token: tokenA });
+    assert.equal(ovA.status, 200);
+    assert.ok(ovA.data.learnedMinToday >= 5);
+    assert.equal(ovA.data.streak, 1, 'Streak must increment to 1 once daily goal is met');
+
+    // Learner B has dailyGoalMin = 15, logs only 1 min speaking -> must remain streak = 0!
+    const spkB = await api('/sync/speaking-log', {
+      method: 'POST',
+      token: tokenB,
+      body: { transcript: 'Hello world from integration test', score: 85, missedWords: [] },
+    });
+    assert.equal(spkB.status, 200);
+    const ovB = await api('/sync/overview', { token: tokenB });
+    assert.equal(ovB.status, 200);
+    assert.equal(ovB.data.learnedMinToday, 1);
+    assert.equal(ovB.data.streak, 0, 'BR-05: 1 min < 15 min goal must NOT increment streak');
+  });
+
+  it('7. BR-03 & NFR-05 Writing: PG BanNhap upsert (<50w allowed), DaNop <50w rejected (400), DaNop >=50w saved', async () => {
+    // Save BanNhap (<50 words) -> allowed
+    const d1 = await api('/pg-writing/save', {
+      method: 'POST',
+      token: tokenA,
+      body: { title: 'A1 · AutoSave Test', content: 'Short draft only ten words right here for test.', status: 'BanNhap' },
+    });
+    assert.equal(d1.status, 200);
+    assert.equal(d1.data.status, 'BanNhap');
+    const draftId = d1.data.id;
+
+    // Upsert SAME draft via draftId (simulating 30s auto-save)
+    const d2 = await api('/pg-writing/save', {
+      method: 'POST',
+      token: tokenA,
+      body: { draftId, title: 'A1 · AutoSave Test', content: 'Updated draft text with a few more words.', status: 'BanNhap' },
+    });
+    assert.equal(d2.status, 200);
+    assert.equal(d2.data.id, draftId, '30s auto-save must update existing BanNhap row without creating duplicates');
+
+    // Submit <50 words -> 400 (BR-03)
+    const badSubmit = await api('/pg-writing/save', {
+      method: 'POST',
+      token: tokenA,
+      body: { draftId, title: 'A1 · Too Short', content: 'Too short to submit.', status: 'DaNop' },
+    });
+    assert.equal(badSubmit.status, 400);
+
+    // Submit >=50 words -> 200 and upgrades draft row to DaNop
+    const longEssay = Array.from({ length: 55 }, (_, i) => `word${i + 1}`).join(' ');
+    const goodSubmit = await api('/pg-writing/save', {
+      method: 'POST',
+      token: tokenA,
+      body: { draftId, title: 'A1 · Valid Essay', content: longEssay, status: 'DaNop' },
+    });
+    assert.equal(goodSubmit.status, 200);
+    assert.equal(goodSubmit.data.id, draftId);
+    assert.equal(goodSubmit.data.status, 'DaNop');
+  });
+
+  it('8. Admin PG CMS (UC-11/12/13, BR-02, BR-06 6s Undo, NFR-07 Audit) & UC-25 Reminder Cap (<= 2/day)', async () => {
+    const adm = await api('/auth/admin/login', {
+      method: 'POST',
+      body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
+    });
+    assert.equal(adm.status, 200, 'Admin login must succeed');
+    adminToken = adm.data.accessToken;
+
+    // Stats endpoint
+    const st = await api('/admin/pg/stats', { token: adminToken });
+    assert.equal(st.status, 200);
+    assert.ok(st.data.vocabCount >= 3500);
+    assert.ok(st.data.questionCount >= 2200);
+
+    // UC-11: Create Lesson -> Soft-delete (BR-06) -> Undo -> Soft-delete again for cleanup
+    const lCreate = await api('/admin/pg/lessons', {
+      method: 'POST',
+      token: adminToken,
+      body: { level: 'A1', title: `QA Test Lesson ${stamp}`, skill: 'NguPhap', content: 'Temporary test lesson', status: 'Nhap' },
+    });
+    assert.equal(lCreate.status, 200);
+    const lessonId = lCreate.data.id;
+    createdLessonIds.push(lessonId);
+
+    const lDel = await api(`/admin/pg/lessons/${lessonId}`, { method: 'DELETE', token: adminToken });
+    assert.equal(lDel.status, 200);
+    const lUndo = await api(`/admin/pg/lessons/${lessonId}/undo`, { method: 'POST', token: adminToken });
+    assert.equal(lUndo.status, 200);
+    assert.equal(lUndo.data.restored, true);
+    // Leave soft-deleted so 6s purge removes it cleanly
+    await api(`/admin/pg/lessons/${lessonId}`, { method: 'DELETE', token: adminToken });
+
+    // UC-13 + BR-02: Question with 2 correct answers MUST fail with 400
+    const badQ = await api('/admin/pg/questions', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        level: 'A2',
+        stem: `Invalid BR-02 Question ${stamp}`,
+        options: [
+          { text: 'opt1', isCorrect: true },
+          { text: 'opt2', isCorrect: true },
+          { text: 'opt3', isCorrect: false },
+          { text: 'opt4', isCorrect: false },
+        ],
+      },
+    });
+    assert.equal(badQ.status, 400, 'BR-02: Must reject question with >1 correct answer');
+
+    // Valid Question -> Soft-delete -> Undo -> Soft-delete for purge
+    const goodQ = await api('/admin/pg/questions', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        level: 'A2',
+        stem: `QA Valid Question ${stamp}: She ____ to work.`,
+        explanation: 'Present simple third person',
+        options: [
+          { text: 'go', isCorrect: false },
+          { text: 'goes', isCorrect: true },
+          { text: 'going', isCorrect: false },
+          { text: 'gone', isCorrect: false },
+        ],
+      },
+    });
+    assert.equal(goodQ.status, 200);
+    const qId = goodQ.data.id;
+    createdQuestionIds.push(qId);
+    await api(`/admin/pg/questions/${qId}`, { method: 'DELETE', token: adminToken });
+    const qUndo = await api(`/admin/pg/questions/${qId}/undo`, { method: 'POST', token: adminToken });
+    assert.equal(qUndo.data.restored, true);
+    await api(`/admin/pg/questions/${qId}`, { method: 'DELETE', token: adminToken });
+
+    // NFR-07: Audit log contains our BaiHoc & CauHoi actions
+    const audit = await api('/admin/pg/audit?limit=15', { token: adminToken });
+    assert.equal(audit.status, 200);
+    assert.ok(audit.data.items.some((a) => a.target_type === 'BaiHoc' && a.target_id === lessonId));
+    assert.ok(audit.data.items.some((a) => a.target_type === 'CauHoi' && a.target_id === qId));
+
+    // UC-25 Reminder Scheduler: Learner B has missingMinutes > 0 -> sweep creates #1, snooze creates #2, 3rd is capped!
+    const sweep1 = await api('/admin/pg/reminders/sweep', {
+      method: 'POST',
+      token: adminToken,
+      body: { email: emailB },
+    });
+    assert.equal(sweep1.status, 200);
+    assert.equal(sweep1.data.created, 1);
+
+    const sn1 = await api('/sync/reminders/snooze', { method: 'POST', token: tokenB, body: { minutes: 30 } });
+    assert.equal(sn1.status, 200);
+    assert.equal(sn1.data.snoozed, true);
+
+    // 3rd reminder same day -> MUST be blocked by UC-25 max 2/day cap!
+    const sn2 = await api('/sync/reminders/snooze', { method: 'POST', token: tokenB, body: { minutes: 30 } });
+    assert.equal(sn2.status, 200);
+    assert.equal(sn2.data.snoozed, false);
+    assert.equal(sn2.data.limitReached, true);
+  });
+
+  it('9. Auth Lifecycle: Change Password -> Forgot/Reset Password -> Login with reset password', async () => {
+    const chg = await api('/auth/change-password', {
+      method: 'POST',
+      token: tokenA,
+      body: { currentPassword: passInit, newPassword: passChanged },
+    });
+    assert.equal(chg.status, 200);
+
+    // Old password fails, new password works
+    const oldLogin = await api('/auth/login', { method: 'POST', body: { email: emailA, password: passInit } });
+    assert.equal(oldLogin.status, 401);
+    const newLogin = await api('/auth/login', { method: 'POST', body: { email: emailA, password: passChanged } });
+    assert.equal(newLogin.status, 200);
+    tokenA = newLogin.data.accessToken;
+
+    // Forgot password -> Reset password (dev returns devResetToken; prod hides token for security)
+    const fg = await api('/auth/forgot-password', { method: 'POST', body: { email: emailA } });
+    assert.equal(fg.status, 200);
+    if (fg.data.devResetToken) {
+      const rst = await api('/auth/reset-password', {
+        method: 'POST',
+        body: { token: fg.data.devResetToken, newPassword: passReset },
+      });
+      assert.equal(rst.status, 200);
+
+      // Login with reset password succeeds
+      const afterReset = await api('/auth/login', { method: 'POST', body: { email: emailA, password: passReset } });
+      assert.equal(afterReset.status, 200);
+      tokenA = afterReset.data.accessToken;
+    }
+  });
+});
