@@ -7,6 +7,7 @@ import { learningController } from '../controllers/learningController.js';
 import { adminController } from '../controllers/adminController.js';
 import { toeicController } from '../controllers/toeicController.js';
 import { syncController } from '../controllers/syncController.js';
+import { featureController } from '../controllers/featureController.js';
 import { optionalAuth, requireAdmin, requireAuth } from '../middleware/authMiddleware.js';
 import { adminLoginRateLimiter, authRateLimiter, validateBody } from '../middleware/securityMiddleware.js';
 
@@ -144,5 +145,13 @@ router.get('/sync/progress', requireAuth, syncController.progress);
 router.post('/sync/speaking-log', requireAuth, syncController.speakingLog);
 router.get('/sync/reminders', requireAuth, syncController.reminders);
 router.post('/sync/reminders/snooze', requireAuth, syncController.snooze);
+
+// EdTech Core Features (Part V — Protected by requireAuth for multi-tenant isolation)
+router.get('/features/writing/:id', requireAuth, featureController.getWritingDetail);
+router.get('/features/mistakes', requireAuth, featureController.listMistakes);
+router.get('/features/search', requireAuth, featureController.search);
+router.get('/features/placement', requireAuth, featureController.getPlacement);
+router.post('/features/placement/grade', requireAuth, featureController.gradePlacement);
+router.post('/features/vocab/bookmark', requireAuth, featureController.bookmarkVocab);
 
 export default router;

@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { isAxiosError } from 'axios';
+import { apiClient } from '@/services/apiClient';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
@@ -17,6 +20,196 @@ function countWords(text: string): number {
 }
 
 const SAMPLE_CUSTOM_VI = `Vàng thuộc giống chó ta nên dáng người gọn gàng, săn chắc mà vẫn nhanh nhẹn. Bộ lông vàng óng như mật trải đều khắp thân, sờ vào êm và hơi ấm dưới nắng sớm. Đôi mắt nâu đen lúc nào cũng long lanh, vừa tò mò vừa biết dỗ dành. Buổi sáng, chỉ cần nghe tiếng dép lẹp xẹp là chú đã vươn vai, nhảy cẫng lên đòi ra sân. Với mình, Vàng không chỉ là con vật nuôi mà là một người bạn nhỏ đúng nghĩa.`;
+
+type CefrLv = 'A1' | 'A2' | 'B1' | 'B2';
+
+interface WritingDetail {
+  id: number;
+  title: string | null;
+  content: string;
+  word_count: number;
+  status: 'BanNhap' | 'DaNop';
+  updated_at: string;
+  suggestions: Array<{
+    id: number;
+    original: string;
+    fix: string;
+    type: 'ChinhTa' | 'NguPhap' | 'TuVung';
+    explanation: string | null;
+  }>;
+}
+
+const ERROR_TYPE_LABEL = { ChinhTa: 'Chính tả', NguPhap: 'Ngữ pháp', TuVung: 'Từ vựng' };
+
+function apiError(err: unknown, fallback: string): string {
+  return (isAxiosError<{ error?: string }>(err) && err.response?.data?.error) || fallback;
+}
+
+function NewPromptModal({
+  defaultLevel,
+  onClose,
+  onCreate,
+}: {
+  defaultLevel: CefrLv;
+  onClose: () => void;
+  onCreate: (p: { title: string; level: CefrLv; genre: string; instruction: string }) => Promise<void>;
+}) {
+  const [title, setTitle] = useState('');
+  const [level, setLevel] = useState<CefrLv>(defaultLevel);
+  const [genre, setGenre] = useState('Email');
+  const [instruction, setInstruction] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (title.trim().length < 5 || title.trim().length > 120) {
+      setError('Tiêu đề phải từ 5 đến 120 ký tự.');
+      return;
+    }
+    if (instruction.trim().length < 20 || instruction.trim().length > 1000) {
+      setError('Yêu cầu đề bài phải từ 20 đến 1000 ký tự.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      await onCreate({ title: title.trim(), level, genre, instruction: instruction.trim() });
+    } catch (err) {
+      setError(apiError(err, 'Không lưu được đề viết. Hãy thử lại.'));
+      setSaving(false);
+    }
+  };
+
+  return createPortal(
+    <div className="fv-overlay" onMouseDown={e => e.target === e.currentTarget && !saving && onClose()}>
+      <form className="fv-dialog fv-form" role="dialog" aria-modal="true" aria-label="Tạo đề viết mới" onSubmit={submit}>
+        <h3>Tạo đề viết mới</h3>
+        <div className="field">
+          <label htmlFor="np-title">Tiêu đề</label>
+          <input id="np-title" className="input" autoFocus maxLength={120} value={title} onChange={e => setTitle(e.target.value)} />
+        </div>
+        <div className="grid-2">
+          <div className="field">
+            <label htmlFor="np-level">Trình độ CEFR</label>
+            <select id="np-level" className="select" value={level} onChange={e => setLevel(e.target.value as CefrLv)}>
+              {(['A1', 'A2', 'B1', 'B2'] as const).map(lv => <option key={lv} value={lv}>CEFR {lv}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="np-genre">Thể loại</label>
+            <select id="np-genre" className="select" value={genre} onChange={e => setGenre(e.target.value)}>
+              {['Email', 'Essay', 'Báo cáo', 'Thư tín', 'Đoạn văn'].map(g => <option key={g}>{g}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor="np-instruction">Yêu cầu đề bài</label>
+          <textarea id="np-instruction" className="textarea" maxLength={1000} value={instruction} onChange={e => setInstruction(e.target.value)} />
+        </div>
+        {error && <div className="fv-error" role="alert">{error}</div>}
+        <div className="row between">
+          <button type="button" className="btn btn-ghost" disabled={saving} onClick={onClose}>Hủy</button>
+          <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Đang lưu...' : 'Tạo đề & vào viết'}</button>
+        </div>
+      </form>
+    </div>,
+    document.body
+  );
+}
+
+function WritingHistoryDrawer({
+  essayId,
+  onClose,
+  onResume,
+}: {
+  essayId: number;
+  onClose: () => void;
+  onResume: (essay: WritingDetail) => Promise<void>;
+}) {
+  const [essay, setEssay] = useState<WritingDetail | null>(null);
+  const [error, setError] = useState('');
+  const [resuming, setResuming] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setEssay(null);
+    setError('');
+    apiClient
+      .get<WritingDetail>(`/features/writing/${essayId}`, { signal: controller.signal })
+      .then(res => setEssay(res.data))
+      .catch(err => {
+        if (!controller.signal.aborted) setError(apiError(err, 'Không tải được bài viết.'));
+      });
+    return () => controller.abort();
+  }, [essayId]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return createPortal(
+    <div className="fv-drawer-backdrop" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <aside className="fv-drawer" role="dialog" aria-modal="true" aria-label="Chi tiết bài viết">
+        <div className="row between">
+          <h3>Bài #{essayId}</h3>
+          <button type="button" className="btn btn-ghost btn-icon" aria-label="Đóng" onClick={onClose}>
+            <Icon name="x" size={17} />
+          </button>
+        </div>
+        {error && <div className="fv-state fv-error">{error}</div>}
+        {!essay && !error && <div className="fv-state">Đang tải...</div>}
+        {essay && (
+          <>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <span className={`badge ${essay.status === 'DaNop' ? 'success' : 'warning'}`}>
+                {essay.status === 'DaNop' ? 'Đã nộp' : 'Bản nháp'}
+              </span>
+              <span className="muted">{essay.word_count} từ · {essay.updated_at}</span>
+            </div>
+            {essay.title && <strong>{essay.title}</strong>}
+            <div className="card subtle fv-essay">{essay.content}</div>
+            <strong>Gợi ý sửa lỗi ({essay.suggestions.length})</strong>
+            {essay.suggestions.length === 0 && <span className="muted">Bài này không có gợi ý sửa lỗi nào được lưu.</span>}
+            {essay.suggestions.map(sg => (
+              <div key={sg.id} className="card subtle col" style={{ gap: 6, padding: 12 }}>
+                <span className="badge neutral">{ERROR_TYPE_LABEL[sg.type]}</span>
+                <div><strong>Câu gốc:</strong> {sg.original}</div>
+                <div><strong>Đề xuất sửa:</strong> {sg.fix}</div>
+                <div className="muted">
+                  <strong>Giải thích:</strong> {sg.explanation || 'Chưa có giải thích được lưu cho gợi ý này.'}
+                </div>
+              </div>
+            ))}
+            {essay.status === 'BanNhap' && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={resuming}
+                onClick={async () => {
+                  setResuming(true);
+                  setError('');
+                  try {
+                    await onResume(essay);
+                  } catch (err) {
+                    setError(apiError(err, 'Không mở lại được bản nháp.'));
+                  } finally {
+                    setResuming(false);
+                  }
+                }}
+              >
+                {resuming ? 'Đang mở...' : 'Viết tiếp'}
+              </button>
+            )}
+          </>
+        )}
+      </aside>
+    </div>,
+    document.body
+  );
+}
 
 export function WritingPage() {
   const { state, setState, showToast } = useApp();
@@ -37,6 +230,10 @@ export function WritingPage() {
   const [customTitle, setCustomTitle] = useState('');
   const [customText, setCustomText] = useState('');
   const [customLevel, setCustomLevel] = useState<'A1' | 'A2' | 'B1' | 'B2'>('B1');
+  
+  // Modal tạo đề + drawer lịch sử
+  const [showNewPrompt, setShowNewPrompt] = useState(false);
+  const [drawerId, setDrawerId] = useState<number | null>(null);
 
   // Essay Studio states
   const [draftText, setDraftText] = useState('');
@@ -393,6 +590,57 @@ export function WritingPage() {
     return true;
   });
 
+  const createPrompt = async (p: { title: string; level: CefrLv; genre: string; instruction: string }) => {
+    const id = `wp-custom-${Date.now()}`;
+    const res = await linguagoApi.saveCustomWritingPrompt({
+      id,
+      ...p,
+      grammarTips: [],
+      vocabTips: [],
+      isCustom: true,
+    });
+    setState(res.state);
+    setShowNewPrompt(false);
+    setHubTab('mine');
+    navigate(`/app/writing/${id}`);
+  };
+
+  const resumeDraft = async (essay: WritingDetail) => {
+    const existing = allPrompts.find(p => `${p.level} · ${p.title}` === essay.title);
+    let targetId = existing?.id;
+
+    // Tạo đề cá nhân để viết tiếp
+    if (!targetId) {
+      const parsed = /^(A1|A2|B1|B2) · (.+)$/.exec(essay.title || '');
+      targetId = `wp-resume-${essay.id}`;
+      if (!allPrompts.some(p => p.id === targetId)) {
+        const res = await linguagoApi.saveCustomWritingPrompt({
+          id: targetId,
+          level: (parsed?.[1] as CefrLv) || s.user.level,
+          title: parsed?.[2] || essay.title || `Bản nháp #${essay.id}`,
+          genre: 'Bản nháp',
+          instruction: `Viết tiếp bản nháp #${essay.id}.`,
+          grammarTips: [],
+          vocabTips: [],
+          isCustom: true,
+        });
+        setState(res.state);
+      }
+    }
+
+    const current = drafts[targetId]?.content ?? drafts[targetId]?.text ?? '';
+    const replace =
+      !current.trim() ||
+      current.trim() === essay.content.trim() ||
+      window.confirm('Đề này đang có nội dung tự lưu khác. Thay bằng bản nháp đã chọn?');
+    if (replace) {
+      const res = await linguagoApi.saveWritingDraft({ promptId: targetId, content: essay.content });
+      setState(res.state);
+    }
+    setDrawerId(null);
+    navigate(`/app/writing/${targetId}`);
+  };
+
   const handleLaunchCustomText = () => {
     const clean = customText.trim();
     if (!clean) {
@@ -429,6 +677,9 @@ export function WritingPage() {
               }}
             >
               <Icon name="sparkles" size={16} /> Tự dán văn bản tiếng Việt
+            </button>
+            <button className="btn btn-secondary" onClick={() => setShowNewPrompt(true)}>
+              <Icon name="plus" size={16} /> Tạo đề viết mới
             </button>
           </div>
         </div>
@@ -711,13 +962,23 @@ export function WritingPage() {
                     className="muted"
                     style={{ fontSize: '0.84rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
                   >
-                    {h.preview.replace(/\s+/g, ' ')}
+                	{h.preview.replace(/\s+/g, ' ')}
                   </div>
                 </div>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setDrawerId(h.id)}>
+                  Xem lại
+                </button>
               </div>
             ))}
-          </div>
+                    </div>
         </div>
+      )}
+
+      {showNewPrompt && (
+        <NewPromptModal defaultLevel={s.user.level} onClose={() => setShowNewPrompt(false)} onCreate={createPrompt} />
+      )}
+      {drawerId !== null && (
+        <WritingHistoryDrawer essayId={drawerId} onClose={() => setDrawerId(null)} onResume={resumeDraft} />
       )}
     </div>
   );

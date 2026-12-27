@@ -82,15 +82,24 @@ export function OverviewPage() {
             </span>
           </div>
         </div>
-        {unit && nextSkill?.nextHref && (
+        <div className="row wrap" style={{ gap: 8 }}>
           <button
             type="button"
-            className="btn btn-primary btn-sm"
-            onClick={() => navigate(nextSkill.nextHref!)}
+            className="btn btn-secondary btn-sm"
+            onClick={() => window.dispatchEvent(new Event('linguago:open-placement'))}
           >
-            Học tiếp ngay <Icon name="arrowRight" size={14} />
+            <Icon name="sparkles" size={14} /> Kiểm tra trình độ
           </button>
-        )}
+          {unit && nextSkill?.nextHref && (
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => navigate(nextSkill.nextHref!)}
+            >
+              Học tiếp ngay <Icon name="arrowRight" size={14} />
+            </button>
+          )}
+        </div>
       </div>
 
       {showReminder && (
