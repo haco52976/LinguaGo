@@ -6,6 +6,7 @@ import apiRoutes from './routes/apiRoutes.js';
 import { checkDbHealth } from './db/pool.js';
 import { memoryRepository } from './repositories/memoryRepository.js';
 import { pgRepository } from './repositories/pgRepository.js';
+import { runStudyReminderSweep } from './services/reminderScheduler.js';
 import { corsMiddleware, helmetMiddleware } from './middleware/securityMiddleware.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -50,6 +51,11 @@ setInterval(() => {
   memoryRepository.reconcileExpiredDeletes();
   pgRepository.purgeExpiredSoftDeletes().catch(() => {});
 }, 2000);
+
+// Background scheduler: UC-25 Study Reminder Timer (checks GioNhac vs HOAT_DONG_NGAY every 60s, max 2/day)
+setInterval(() => {
+  runStudyReminderSweep().catch(() => {});
+}, 60_000);
 
 app.listen(PORT, async () => {
   try {

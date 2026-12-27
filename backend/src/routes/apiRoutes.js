@@ -5,6 +5,7 @@ import { authController } from '../controllers/authController.js';
 import { stateController } from '../controllers/stateController.js';
 import { learningController } from '../controllers/learningController.js';
 import { adminController } from '../controllers/adminController.js';
+import { pgAdminController } from '../controllers/pgAdminController.js';
 import { toeicController } from '../controllers/toeicController.js';
 import { syncController } from '../controllers/syncController.js';
 import { featureController } from '../controllers/featureController.js';
@@ -30,6 +31,20 @@ const googleLoginSchema = z.object({
   idToken: z.string().min(10, 'Thiếu Google ID Token.'),
 });
 
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Vui lòng nhập mật khẩu hiện tại.'),
+  newPassword: z.string().min(8, 'Mật khẩu mới phải có ít nhất 8 ký tự.').max(100),
+});
+
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().email('Địa chỉ email không hợp lệ.'),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string().trim().min(10, 'Mã đặt lại mật khẩu không hợp lệ.'),
+  newPassword: z.string().min(8, 'Mật khẩu mới phải có ít nhất 8 ký tự.').max(100),
+});
+
 // Public Health & Auth Config
 router.get('/health', async (_req, res) => {
   try {
@@ -49,9 +64,13 @@ router.post('/auth/google', authRateLimiter, validateBody(googleLoginSchema), au
 router.post('/auth/admin/login', adminLoginRateLimiter, validateBody(loginSchema), authController.loginAdmin);
 router.post('/auth/refresh', authRateLimiter, authController.refresh);
 router.post('/auth/logout', authController.logout);
+router.post('/auth/forgot-password', authRateLimiter, validateBody(forgotPasswordSchema), authController.forgotPassword);
+router.post('/auth/reset-password', authRateLimiter, validateBody(resetPasswordSchema), authController.resetPassword);
 
 // Authenticated User Profile & Bootstrap
 router.get('/auth/me', requireAuth, authController.me);
+router.post('/auth/change-password', requireAuth, validateBody(changePasswordSchema), authController.changePassword);
+router.delete('/auth/account', requireAuth, authController.deleteAccount);
 router.get('/state/bootstrap', optionalAuth, stateController.getBootstrap);
 router.post('/state/reset', requireAuth, (req, res, next) => {
   if (process.env.NODE_ENV === 'production') {
@@ -102,6 +121,23 @@ router.post('/admin/pg/vocab', requireAuth, requireAdmin, toeicController.adminU
 router.delete('/admin/pg/vocab/:id', requireAuth, requireAdmin, toeicController.adminSoftDeleteVocab);
 router.post('/admin/pg/vocab/:id/undo', requireAuth, requireAdmin, toeicController.adminUndoSoftDeleteVocab);
 router.get('/admin/pg/audit', requireAuth, requireAdmin, toeicController.adminAuditLogs);
+
+router.get('/admin/pg/stats', requireAuth, requireAdmin, pgAdminController.stats);
+router.get('/admin/pg/courses', requireAuth, requireAdmin, pgAdminController.listCourses);
+router.get('/admin/pg/lessons', requireAuth, requireAdmin, pgAdminController.listLessons);
+router.post('/admin/pg/lessons', requireAuth, requireAdmin, pgAdminController.upsertLesson);
+router.post('/admin/pg/lessons/:id/toggle-status', requireAuth, requireAdmin, pgAdminController.toggleLessonStatus);
+router.delete('/admin/pg/lessons/:id', requireAuth, requireAdmin, pgAdminController.softDeleteLesson);
+router.post('/admin/pg/lessons/:id/undo', requireAuth, requireAdmin, pgAdminController.undoSoftDeleteLesson);
+
+router.get('/admin/pg/questions', requireAuth, requireAdmin, pgAdminController.listQuestions);
+router.post('/admin/pg/questions', requireAuth, requireAdmin, pgAdminController.upsertQuestion);
+router.delete('/admin/pg/questions/:id', requireAuth, requireAdmin, pgAdminController.softDeleteQuestion);
+router.post('/admin/pg/questions/:id/undo', requireAuth, requireAdmin, pgAdminController.undoSoftDeleteQuestion);
+
+router.get('/admin/pg/users', requireAuth, requireAdmin, pgAdminController.listUsers);
+router.post('/admin/pg/users/:id/toggle-status', requireAuth, requireAdmin, pgAdminController.toggleUserStatus);
+router.post('/admin/pg/reminders/sweep', requireAuth, requireAdmin, pgAdminController.runReminderSweep);
 
 // PostgreSQL 22-Table Multi-Tenant Learner Endpoints (Protected by requireAuth)
 router.get('/toeic/summary', requireAuth, toeicController.getSummary);

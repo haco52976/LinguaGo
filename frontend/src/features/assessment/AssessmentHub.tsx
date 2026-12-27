@@ -39,8 +39,8 @@ export function AssessmentHub({ appState, pgTests, pgHistory, onRequestBriefing 
 
   const recStage = sync?.recommendedUnit || allPathUnits[0] || null;
   const recLevel = recStage?.level || userLevel;
-  const recStagePgTest = pgTests.find(t => t.level === recLevel) || pgTests[0] || null;
-  const quickPgTest = pgTests.find(t => t.level === userLevel) || pgTests[0] || null;
+  const recStagePgTest = pgTests.find(t => t.level === recLevel && t.question_count >= 10) || pgTests.find(t => t.question_count >= 10) || pgTests[0] || null;
+  const quickPgTest = pgTests.find(t => t.id === 2 || t.question_count === 5) || pgTests.find(t => t.level === userLevel) || pgTests[0] || null;
 
   const totalMockExams = pgTests.length;
   const levelCounts = ['A1', 'A2', 'B1', 'B2'].map(lv => ({
@@ -130,14 +130,14 @@ export function AssessmentHub({ appState, pgTests, pgHistory, onRequestBriefing 
 
         <div className="as-strip-quick">
           <div className="row between" style={{ alignItems: 'center' }}>
-            <span className="badge primary">⚡ Luyện nhanh</span>
+            <span className="badge primary">⚡ Quiz nhanh 5 câu</span>
             <span className="muted" style={{ fontSize: '0.78rem', fontWeight: 700 }}>
-              {quickPgTest ? `${quickPgTest.question_count} câu · ${quickPgTest.duration_mins} phút` : 'Part 5'}
+              {quickPgTest ? `${quickPgTest.question_count} câu · ${quickPgTest.duration_mins} phút` : '5 câu · 5 phút'}
             </span>
           </div>
-          <strong style={{ fontSize: '0.98rem' }}>Đề nhanh trình độ {userLevel}</strong>
+          <strong style={{ fontSize: '0.98rem' }}>Phản xạ nhanh TOEIC</strong>
           <p className="muted" style={{ fontSize: '0.82rem', margin: 0 }}>
-            Làm bài trực tiếp, lưu điểm và tự động gom câu sai vào Sổ lỗi sai.
+            Làm nhanh 5 câu trắc nghiệm, lưu điểm và tự động gom câu sai vào Sổ lỗi sai.
           </p>
           <button
             className="btn as-btn-soft btn-sm"
@@ -148,7 +148,7 @@ export function AssessmentHub({ appState, pgTests, pgHistory, onRequestBriefing 
                 : navigate('/app/assessment/mock-exams')
             }
           >
-            Vào thi ngay →
+            Làm ngay 5 câu →
           </button>
         </div>
       </div>

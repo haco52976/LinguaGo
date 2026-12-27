@@ -591,8 +591,10 @@ export const linguagoApi = {
   },
 
   async savePgWriting(payload: {
+    draftId?: number | null;
     title: string;
     content: string;
+    level?: string;
     status: 'BanNhap' | 'DaNop';
     suggestions?: Array<{ type?: string; pos?: number; original: string; fix: string }>;
   }) {
@@ -772,7 +774,165 @@ export const linguagoApi = {
   },
 
   async snoozeSyncReminder(minutes: number) {
-    await apiClient.post('/sync/reminders/snooze', { minutes });
+    const { data } = await apiClient.post('/sync/reminders/snooze', { minutes });
+    return data as { snoozed: boolean; limitReached?: boolean; reason?: string; remind_at?: string };
+  },
+
+  // Auth Lifecycle (Change Password, Forgot/Reset Password, Delete Account)
+  async changePassword(payload: { currentPassword: string; newPassword: string }) {
+    const { data } = await apiClient.post('/auth/change-password', payload);
+    return data as { ok: boolean; message: string };
+  },
+
+  async forgotPassword(email: string) {
+    const { data } = await apiClient.post('/auth/forgot-password', { email });
+    return data as { ok: boolean; message: string; devResetToken?: string };
+  },
+
+  async resetPassword(payload: { token: string; newPassword: string }) {
+    const { data } = await apiClient.post('/auth/reset-password', payload);
+    return data as { ok: boolean; message: string };
+  },
+
+  async deleteAccount(payload: { password?: string }) {
+    const { data } = await apiClient.delete('/auth/account', { data: payload });
+    setAccessToken(null);
+    return data as { ok: boolean; message: string };
+  },
+
+  // Admin PostgreSQL CMS APIs (UC-11, UC-12, UC-13, BR-06, NFR-07)
+  async adminPgStats() {
+    const { data } = await apiClient.get('/admin/pg/stats');
+    return data as {
+      vocabCount: number;
+      lessonCount: number;
+      questionCount: number;
+      examCount: number;
+      userCount: number;
+      auditCount: number;
+      reminderCount: number;
+    };
+  },
+
+  async adminPgCourses() {
+    const { data } = await apiClient.get('/admin/pg/courses');
+    return data as {
+      items: Array<{
+        id: number;
+        level: string;
+        title: string;
+        description: string;
+        status: string;
+        lesson_count: number;
+        grammar_count: number;
+        reading_count: number;
+        listening_count: number;
+      }>;
+    };
+  },
+
+  async adminPgListLessons(params: { level?: string; skill?: string; status?: string; q?: string; page?: number; limit?: number }) {
+    const { data } = await apiClient.get('/admin/pg/lessons', { params });
+    return data as {
+      items: Array<{
+        id: number;
+        course_id: number;
+        level: string;
+        course_title: string;
+        title: string;
+        skill: string;
+        sort_order: number;
+        status: 'DaXuatBan' | 'Nhap';
+        preview: string;
+      }>;
+      pagination: { page: number; limit: number; total: number; totalPages: number };
+    };
+  },
+
+  async adminPgUpsertLesson(payload: { id?: number; level?: string; title: string; skill: string; content?: string; status?: string }) {
+    const { data } = await apiClient.post('/admin/pg/lessons', payload);
+    return data;
+  },
+
+  async adminPgToggleLessonStatus(id: number) {
+    const { data } = await apiClient.post(`/admin/pg/lessons/${id}/toggle-status`);
+    return data as { id: number; title: string; status: 'DaXuatBan' | 'Nhap' };
+  },
+
+  async adminPgSoftDeleteLesson(id: number) {
+    const { data } = await apiClient.delete(`/admin/pg/lessons/${id}`);
+    return data;
+  },
+
+  async adminPgUndoSoftDeleteLesson(id: number) {
+    const { data } = await apiClient.post(`/admin/pg/lessons/${id}/undo`);
+    return data;
+  },
+
+  async adminPgListQuestions(params: { level?: string; q?: string; page?: number; limit?: number }) {
+    const { data } = await apiClient.get('/admin/pg/questions', { params });
+    return data as {
+      items: Array<{
+        id: number;
+        level: string;
+        skill: string;
+        stem: string;
+        explanation: string | null;
+        options: Array<{ id: number; ord: number; text: string; is_correct: boolean }>;
+      }>;
+      pagination: { page: number; limit: number; total: number; totalPages: number };
+    };
+  },
+
+  async adminPgUpsertQuestion(payload: {
+    id?: number;
+    level: string;
+    skill?: string;
+    stem: string;
+    explanation?: string;
+    options: Array<{ text: string; isCorrect: boolean }>;
+  }) {
+    const { data } = await apiClient.post('/admin/pg/questions', payload);
+    return data;
+  },
+
+  async adminPgSoftDeleteQuestion(id: number) {
+    const { data } = await apiClient.delete(`/admin/pg/questions/${id}`);
+    return data;
+  },
+
+  async adminPgUndoSoftDeleteQuestion(id: number) {
+    const { data } = await apiClient.post(`/admin/pg/questions/${id}/undo`);
+    return data;
+  },
+
+  async adminPgListUsers(params: { q?: string; role?: string; page?: number; limit?: number }) {
+    const { data } = await apiClient.get('/admin/pg/users', { params });
+    return data as {
+      items: Array<{
+        id: number;
+        name: string;
+        email: string;
+        role: string;
+        status: string;
+        auth_provider: string;
+        level: string | null;
+        daily_goal_min: number | null;
+        streak: number | null;
+        created_at: string;
+      }>;
+      pagination: { page: number; limit: number; total: number; totalPages: number };
+    };
+  },
+
+  async adminPgToggleUserStatus(id: number) {
+    const { data } = await apiClient.post(`/admin/pg/users/${id}/toggle-status`);
+    return data as { id: number; email: string; status: string };
+  },
+
+  async adminPgRunReminderSweep(email?: string) {
+    const { data } = await apiClient.post('/admin/pg/reminders/sweep', email ? { email } : {});
+    return data as { checked: number; created: number; items: Array<{ id: number; message: string }> };
   },
 };
 

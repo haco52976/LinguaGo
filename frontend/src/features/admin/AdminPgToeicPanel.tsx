@@ -57,7 +57,7 @@ export function AdminPgToeicPanel() {
       setTotalPages(vRes.pagination.totalPages);
       setAudits(aRes.items);
     } catch {
-      showToast('Không thể kết nối PostgreSQL API.');
+      showToast('Không thể kết nối máy chủ dữ liệu.');
     } finally {
       setLoading(false);
     }
@@ -71,12 +71,12 @@ export function AdminPgToeicPanel() {
     try {
       await linguagoApi.adminPgSoftDeleteVocab(item.id);
       await loadData();
-      showToast(`Đã xóa tạm "${item.word}" trong PostgreSQL (6s để hoàn tác)`, {
+      showToast(`Đã xóa tạm "${item.word}" (6s để hoàn tác)`, {
         seconds: 6,
         undoFn: async () => {
           await linguagoApi.adminPgUndoSoftDeleteVocab(item.id);
           await loadData();
-          showToast(`Đã khôi phục "${item.word}" trong PostgreSQL!`);
+          showToast(`Đã khôi phục "${item.word}"!`);
         },
       });
     } catch {
@@ -102,13 +102,13 @@ export function AdminPgToeicPanel() {
       });
       closeModal();
       await loadData();
-      showToast(isEdit ? `Đã cập nhật "${word}" vào PostgreSQL!` : `Đã thêm "${word}" vào PostgreSQL!`);
+      showToast(isEdit ? `Đã cập nhật "${word}"!` : `Đã thêm "${word}" vào kho từ vựng!`);
     };
 
     openModal(
       <form className="col" style={{ gap: 14 }} onSubmit={handleSubmit}>
         <div className="row between">
-          <h3>{isEdit ? `Sửa từ PostgreSQL: ${editItem?.word}` : 'Thêm từ TOEIC vào PostgreSQL'}</h3>
+          <h3>{isEdit ? `Sửa từ: ${editItem?.word}` : 'Thêm từ vựng mới'}</h3>
           <button type="button" className="btn btn-ghost btn-icon" onClick={closeModal}>
             <Icon name="x" size={17} />
           </button>
@@ -133,7 +133,7 @@ export function AdminPgToeicPanel() {
         </div>
         <div className="row between">
           <button type="button" className="btn btn-ghost" onClick={closeModal}>Hủy</button>
-          <button type="submit" className="btn btn-primary">{isEdit ? 'Lưu thay đổi' : 'Lưu vào PostgreSQL'}</button>
+          <button type="submit" className="btn btn-primary">{isEdit ? 'Lưu thay đổi' : 'Thêm từ vựng'}</button>
         </div>
       </form>
     );
@@ -146,7 +146,7 @@ export function AdminPgToeicPanel() {
           <input
             className="input"
             style={{ width: 260 }}
-            placeholder="Tìm trong 3.563 từ PostgreSQL..."
+            placeholder="Tìm trong kho từ vựng..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

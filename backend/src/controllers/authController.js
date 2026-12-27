@@ -117,4 +117,30 @@ export const authController = {
       res.json(await authService.updateSettings(req.user?.maND, req.body || {}));
     } catch (e) { next(e); }
   },
+
+  async changePassword(req, res, next) {
+    try {
+      res.json(await authService.changePassword(req.user?.maND, req.body || {}));
+    } catch (e) { next(e); }
+  },
+
+  async forgotPassword(req, res, next) {
+    try {
+      res.json(await authService.forgotPassword(req.body || {}));
+    } catch (e) { next(e); }
+  },
+
+  async resetPassword(req, res, next) {
+    try {
+      res.json(await authService.resetPassword(req.body || {}));
+    } catch (e) { next(e); }
+  },
+
+  async deleteAccount(req, res, next) {
+    try {
+      const result = await authService.deleteAccount(req.user?.maND, req.body || {});
+      clearRefreshCookie(res);
+      res.json(result);
+    } catch (e) { next(e); }
+  },
 };

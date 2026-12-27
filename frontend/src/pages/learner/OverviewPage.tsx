@@ -219,15 +219,15 @@ export function OverviewPage() {
               <div className="row">
                 <span className="badge accent"><Icon name="clipboard" size={15} /></span>
                 <div>
-                  <div style={{ fontWeight: 700 }}>Luyện đề TOEIC &amp; Kiểm tra trình độ</div>
+                  <div style={{ fontWeight: 700 }}>Quiz phản xạ nhanh 5 câu</div>
                   <div className="muted" style={{ fontSize: '0.82rem' }}>
-                    Chọn bộ đề chuẩn theo cấp độ {lv} hoặc luyện nhanh ngân hàng câu hỏi Part 5
+                    Kiểm tra nhanh 5 câu trắc nghiệm hoặc chọn bộ đề chuẩn theo trình độ {lv}
                   </div>
                 </div>
               </div>
               <div className="row">
-                <button className="btn btn-secondary btn-sm" onClick={() => navigate('/app/assessment/mock-exams')}>
-                  Chọn đề thi
+                <button className="btn btn-secondary btn-sm" onClick={() => navigate('/exam/pg/2?mode=exam')}>
+                  Làm 5 câu
                 </button>
                 <button className="btn btn-ghost btn-sm" onClick={() => navigate('/app/assessment')}>
                   Trung tâm Kiểm tra

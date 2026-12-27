@@ -36,12 +36,16 @@ export const learningController = {
     return sendHydrated(req, res, next, () => learningService.toggleGrammarMastered(req.params.id));
   },
 
-  saveCustomReading(req, res, next) {
-    return sendHydrated(req, res, next, () => learningService.saveCustomReading(req.body));
+  async saveCustomReading(req, res, next) {
+    try {
+      res.json(await authService.saveCustomUserContent(req.user?.maND, 'DocHieu', req.body));
+    } catch (e) { next(e); }
   },
 
-  deleteCustomReading(req, res, next) {
-    return sendHydrated(req, res, next, () => learningService.deleteCustomReading(req.params.id));
+  async deleteCustomReading(req, res, next) {
+    try {
+      res.json(await authService.deleteCustomUserContent(req.user?.maND, 'DocHieu', req.params.id));
+    } catch (e) { next(e); }
   },
 
   saveWritingDraft(req, res, next) {
@@ -52,12 +56,16 @@ export const learningController = {
     return sendHydrated(req, res, next, () => learningService.submitWriting(req.body || {}));
   },
 
-  saveCustomWritingPrompt(req, res, next) {
-    return sendHydrated(req, res, next, () => learningService.saveCustomWritingPrompt(req.body));
+  async saveCustomWritingPrompt(req, res, next) {
+    try {
+      res.json(await authService.saveCustomUserContent(req.user?.maND, 'DeViet', req.body));
+    } catch (e) { next(e); }
   },
 
-  deleteCustomWritingPrompt(req, res, next) {
-    return sendHydrated(req, res, next, () => learningService.deleteCustomWritingPrompt(req.params.id));
+  async deleteCustomWritingPrompt(req, res, next) {
+    try {
+      res.json(await authService.deleteCustomUserContent(req.user?.maND, 'DeViet', req.params.id));
+    } catch (e) { next(e); }
   },
 
   scoreSpeaking(req, res, next) {

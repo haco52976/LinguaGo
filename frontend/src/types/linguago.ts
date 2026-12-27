@@ -16,6 +16,7 @@ export interface UserProfile {
   level: CEFRLevel;
   avatarId: string;
   interests: string[];
+  authProvider?: 'local' | 'google' | string;
 }
 
 export interface AppSettings {

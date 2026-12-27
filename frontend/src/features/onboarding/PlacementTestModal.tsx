@@ -65,6 +65,15 @@ export function PlacementTestModal() {
     return () => window.removeEventListener('linguago:open-placement', onOpen);
   }, [start]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
   if (!open) return null;
 
   const current = questions[index];
@@ -98,15 +107,6 @@ export function PlacementTestModal() {
       setBusy(false);
     }
   };
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
 
   return createPortal(
     <div className="fv-overlay" onMouseDown={e => e.target === e.currentTarget && setOpen(false)}>

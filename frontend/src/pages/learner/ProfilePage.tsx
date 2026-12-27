@@ -188,6 +188,105 @@ export function ProfilePage() {
               </button>
             </div>
           </div>
+
+          <div className="card col" style={{ gap: 12 }}>
+            <div className="sec-heading">Bảo mật tài khoản</div>
+            {s.user.authProvider === 'google' ? (
+              <p className="muted" style={{ fontSize: '0.86rem', margin: 0 }}>
+                Tài khoản của bạn đăng nhập bằng Google. Mật khẩu được bảo vệ và thay đổi trực tiếp trên tài khoản Google của bạn.
+              </p>
+            ) : (
+              <form
+                className="col"
+                style={{ gap: 10 }}
+                onSubmit={async e => {
+                  e.preventDefault();
+                  const fd = new FormData(e.currentTarget);
+                  const currentPassword = String(fd.get('currentPassword') || '');
+                  const newPassword = String(fd.get('newPassword') || '');
+                  const confirmPassword = String(fd.get('confirmPassword') || '');
+                  if (newPassword.length < 8) {
+                    showToast('Mật khẩu mới phải có ít nhất 8 ký tự.');
+                    return;
+                  }
+                  if (newPassword !== confirmPassword) {
+                    showToast('Xác nhận mật khẩu mới không khớp.');
+                    return;
+                  }
+                  try {
+                    const res = await linguagoApi.changePassword({ currentPassword, newPassword });
+                    e.currentTarget.reset();
+                    showToast(res.message || 'Đã đổi mật khẩu thành công.');
+                  } catch (err) {
+                    showToast(err instanceof Error ? err.message : 'Không thể đổi mật khẩu.');
+                  }
+                }}
+              >
+                <div className="grid-3" style={{ gap: 10 }}>
+                  <div className="field">
+                    <label htmlFor="pf-cur-pw">Mật khẩu hiện tại</label>
+                    <input id="pf-cur-pw" name="currentPassword" type="password" className="input" required />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="pf-new-pw">Mật khẩu mới (≥ 8 ký tự)</label>
+                    <input id="pf-new-pw" name="newPassword" type="password" className="input" minLength={8} required />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="pf-cfm-pw">Nhập lại mật khẩu mới</label>
+                    <input id="pf-cfm-pw" name="confirmPassword" type="password" className="input" minLength={8} required />
+                  </div>
+                </div>
+                <div className="row between wrap" style={{ gap: 10 }}>
+                  <button type="submit" className="btn btn-secondary btn-sm">Cập nhật mật khẩu</button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    style={{ color: 'var(--color-danger)' }}
+                    onClick={() => {
+                      openModal(
+                        <form
+                          className="col"
+                          style={{ gap: 14 }}
+                          onSubmit={async e => {
+                            e.preventDefault();
+                            const fd = new FormData(e.currentTarget);
+                            const pw = String(fd.get('confirmDeletePw') || '');
+                            try {
+                              await linguagoApi.deleteAccount({ password: pw });
+                              closeModal();
+                              setState(prev => (prev ? { ...prev, user: { ...prev.user, loggedIn: false, role: 'learner' } } : prev));
+                              showToast('Tài khoản đã được xóa vĩnh viễn.');
+                              navigate('/login', { replace: true });
+                            } catch (err) {
+                              showToast(err instanceof Error ? err.message : 'Không thể xóa tài khoản.');
+                            }
+                          }}
+                        >
+                          <div className="row between">
+                            <h3>Xác nhận xóa tài khoản</h3>
+                            <button type="button" className="btn btn-ghost btn-icon" onClick={closeModal}><Icon name="x" size={17} /></button>
+                          </div>
+                          <p className="muted" style={{ fontSize: '0.88rem', margin: 0 }}>
+                            Hành động này không thể hoàn tác. Toàn bộ lịch sử học tập, từ vựng đã lưu và bài viết của bạn sẽ bị xóa vĩnh viễn.
+                          </p>
+                          <div className="field">
+                            <label>Nhập mật khẩu hiện tại để xác nhận</label>
+                            <input name="confirmDeletePw" type="password" className="input" required />
+                          </div>
+                          <div className="row between">
+                            <button type="button" className="btn btn-ghost" onClick={closeModal}>Hủy</button>
+                            <button type="submit" className="btn btn-danger">Xóa vĩnh viễn</button>
+                          </div>
+                        </form>
+                      );
+                    }}
+                  >
+                    Xóa tài khoản vĩnh viễn
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
         </>
       ) : (
         <>

@@ -7,7 +7,7 @@ import { GoogleSignInButton } from '@/features/auth/GoogleSignInButton';
 import { linguagoApi } from '@/services/linguagoApi';
 
 export function LoginPage() {
-  const { setState, showToast } = useApp();
+  const { setState, showToast, openModal, closeModal } = useApp();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -15,6 +15,103 @@ export function LoginPage() {
   const [showPass, setShowPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [err, setErr] = useState('');
+
+  const openForgotModal = () => {
+    let stepEmail = email;
+    let stepToken = '';
+    let stepNewPass = '';
+
+    const renderStep2 = (prefillToken?: string) => {
+      stepToken = prefillToken || '';
+      openModal(
+        <form
+          className="col"
+          style={{ gap: 14 }}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              const res = await linguagoApi.resetPassword({ token: stepToken.trim(), newPassword: stepNewPass });
+              closeModal();
+              showToast(res.message || 'Đặt lại mật khẩu thành công!');
+            } catch (error: any) {
+              showToast(error?.response?.data?.error || 'Không thể đặt lại mật khẩu.');
+            }
+          }}
+        >
+          <div className="row between">
+            <h3>Đặt lại mật khẩu mới</h3>
+            <button type="button" className="btn btn-ghost btn-icon" onClick={closeModal}><Icon name="x" size={17} /></button>
+          </div>
+          <p className="muted" style={{ fontSize: '0.86rem', margin: 0 }}>
+            Nhập mã xác nhận (hiệu lực 15 phút) và mật khẩu mới cho tài khoản <strong>{stepEmail}</strong>.
+          </p>
+          <div className="field">
+            <label>Mã đặt lại mật khẩu</label>
+            <input
+              className="input mono"
+              defaultValue={stepToken}
+              onChange={(e) => { stepToken = e.target.value; }}
+              required
+            />
+          </div>
+          <div className="field">
+            <label>Mật khẩu mới (≥ 8 ký tự)</label>
+            <input
+              type="password"
+              className="input"
+              minLength={8}
+              onChange={(e) => { stepNewPass = e.target.value; }}
+              required
+            />
+          </div>
+          <div className="row between">
+            <button type="button" className="btn btn-ghost" onClick={closeModal}>Hủy</button>
+            <button type="submit" className="btn btn-primary">Xác nhận đổi mật khẩu</button>
+          </div>
+        </form>
+      );
+    };
+
+    openModal(
+      <form
+        className="col"
+        style={{ gap: 14 }}
+        onSubmit={async (e) => {
+          e.preventDefault();
+          try {
+            const res = await linguagoApi.forgotPassword(stepEmail.trim().toLowerCase());
+            showToast(res.message);
+            renderStep2(res.devResetToken);
+          } catch (error: any) {
+            showToast(error?.response?.data?.error || 'Không thể gửi yêu cầu.');
+          }
+        }}
+      >
+        <div className="row between">
+          <h3>Quên mật khẩu</h3>
+          <button type="button" className="btn btn-ghost btn-icon" onClick={closeModal}><Icon name="x" size={17} /></button>
+        </div>
+        <p className="muted" style={{ fontSize: '0.86rem', margin: 0 }}>
+          Nhập địa chỉ email đã đăng ký để nhận mã đặt lại mật khẩu.
+        </p>
+        <div className="field">
+          <label>Email tài khoản</label>
+          <input
+            type="email"
+            className="input"
+            defaultValue={stepEmail}
+            placeholder="name@example.com"
+            onChange={(e) => { stepEmail = e.target.value; }}
+            required
+          />
+        </div>
+        <div className="row between">
+          <button type="button" className="btn btn-ghost" onClick={closeModal}>Hủy</button>
+          <button type="submit" className="btn btn-primary">Tiếp tục</button>
+        </div>
+      </form>
+    );
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,7 +160,17 @@ export function LoginPage() {
         </div>
 
         <div className="field">
-          <label htmlFor="lg-pass">Mật khẩu</label>
+          <div className="row between">
+            <label htmlFor="lg-pass">Mật khẩu</label>
+            <button
+              type="button"
+              className="btn-link"
+              style={{ fontSize: '0.82rem', background: 'none', border: 0, cursor: 'pointer', color: 'var(--color-primary)', fontWeight: 600 }}
+              onClick={openForgotModal}
+            >
+              Quên mật khẩu?
+            </button>
+          </div>
           <div className="auth-pass-wrap">
             <input
               id="lg-pass"

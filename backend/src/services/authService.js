@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { OAuth2Client } from 'google-auth-library';
 import { pool } from '../db/pool.js';
 import { memoryRepository } from '../repositories/memoryRepository.js';
+import { recomputeAndSyncStreak } from '../repositories/pgSyncRepository.js';
 import { signAccessToken } from '../middleware/authMiddleware.js';
 
 const REFRESH_DAYS = 7;
@@ -83,7 +84,31 @@ const UI_SETTINGS_KEYS = [
   'reminderSnoozeUntil',
 ];
 
-function buildHydratedState(userObj) {
+async function fetchUserCustomContent(maND) {
+  if (!maND) return { customReadings: [], customWritingPrompts: [] };
+  try {
+    const { rows } = await pool.query(
+      `SELECT MaItem, Loai, TieuDe, CapDo, DuLieuJSON
+       FROM lotrinh.NOI_DUNG_CA_NHAN
+       WHERE MaND = $1
+       ORDER BY MaItem DESC`,
+      [Number(maND)]
+    );
+    const customReadings = [];
+    const customWritingPrompts = [];
+    for (const r of rows) {
+      const data = r.dulieujson && typeof r.dulieujson === 'object' ? r.dulieujson : {};
+      const item = { ...data, id: data.id || `pg-custom-${r.maitem}`, pgItemId: Number(r.maitem), isCustom: true };
+      if (r.loai === 'DocHieu') customReadings.push(item);
+      else if (r.loai === 'DeViet') customWritingPrompts.push(item);
+    }
+    return { customReadings, customWritingPrompts };
+  } catch {
+    return { customReadings: [], customWritingPrompts: [] };
+  }
+}
+
+function buildHydratedState(userObj, customContent = null) {
   const base = memoryRepository.getState();
   const prefs = userObj.uiPrefs || {};
   const settingsFromPrefs = {};
@@ -95,6 +120,8 @@ function buildHydratedState(userObj) {
   const cleanEnSpace = base.spaces?.en
     ? {
         ...base.spaces.en,
+        customReadings: customContent ? customContent.customReadings : [],
+        customWritingPrompts: customContent ? customContent.customWritingPrompts : [],
         progress: isLegacyDemoUser
           ? base.spaces.en.progress
           : {
@@ -173,7 +200,7 @@ export const authService = {
       maND = uRows[0].mand;
       await client.query(
         `INSERT INTO public.NGUOI_HOC (MaND, MaNN, TrinhDo, MucTieuPhut, ChuoiNgay)
-         VALUES ($1, 'en', $2, 15, 1)`,
+         VALUES ($1, 'en', $2, 15, 0)`,
         [maND, safeLevel]
       );
       await client.query('COMMIT');
@@ -185,41 +212,42 @@ export const authService = {
     }
 
     const row = await fetchUserById(maND);
+    const custom = await fetchUserCustomContent(maND);
     const user = mapUserRow(row);
     const accessToken = signAccessToken({ maND: user.maND, email: user.email, role: row.vaitro });
     const refreshToken = await createRefreshSession(user.maND, userAgent);
-    return { accessToken, refreshToken, user, state: buildHydratedState(user) };
+    return { accessToken, refreshToken, user, state: buildHydratedState(user, custom) };
   },
 
   async loginLearner({ email, password }, userAgent = '') {
     const cleanEmail = email.trim().toLowerCase();
     const { rows } = await pool.query(
-      `SELECT nd.MaND, nd.HoTen, nd.Email, nd.MatKhauHash, nd.VaiTro, nd.TrangThai, nd.AuthProvider,
-              nh.TrinhDo, nh.MucTieuPhut, nh.ChuoiNgay
+      `SELECT nd.MaND, nd.MatKhauHash, nd.VaiTro, nd.TrangThai
        FROM public.NGUOI_DUNG nd
-       LEFT JOIN public.NGUOI_HOC nh ON nh.MaND = nd.MaND
        WHERE LOWER(nd.Email) = $1`,
       [cleanEmail]
     );
     if (!rows.length) {
       throw Object.assign(new Error('Sai email hoặc mật khẩu.'), { status: 401 });
     }
-    const row = rows[0];
-    if (row.trangthai !== 'HoatDong') {
+    const authRow = rows[0];
+    if (authRow.trangthai !== 'HoatDong') {
       throw Object.assign(new Error('Tài khoản đang bị tạm khóa.'), { status: 403 });
     }
-    if (row.vaitro !== 'NguoiHoc') {
+    if (authRow.vaitro !== 'NguoiHoc') {
       throw Object.assign(new Error('Tài khoản Quản trị vui lòng đăng nhập tại cổng riêng (/admin/login).'), { status: 403 });
     }
-    const valid = await bcrypt.compare(password, row.matkhauhash || '');
+    const valid = await bcrypt.compare(password, authRow.matkhauhash || '');
     if (!valid) {
       throw Object.assign(new Error('Sai email hoặc mật khẩu.'), { status: 401 });
     }
 
+    const row = await fetchUserById(authRow.mand);
+    const custom = await fetchUserCustomContent(authRow.mand);
     const user = mapUserRow(row);
     const accessToken = signAccessToken({ maND: user.maND, email: user.email, role: row.vaitro });
     const refreshToken = await createRefreshSession(user.maND, userAgent);
-    return { accessToken, refreshToken, user, state: buildHydratedState(user) };
+    return { accessToken, refreshToken, user, state: buildHydratedState(user, custom) };
   },
 
   async loginWithGoogle({ idToken }, userAgent = '') {
@@ -275,7 +303,7 @@ export const authService = {
         maND = uRows[0].mand;
         await client.query(
           `INSERT INTO public.NGUOI_HOC (MaND, MaNN, TrinhDo, MucTieuPhut, ChuoiNgay)
-           VALUES ($1, 'en', 'A1', 15, 1)`,
+           VALUES ($1, 'en', 'A1', 15, 0)`,
           [maND]
         );
         await client.query('COMMIT');
@@ -288,10 +316,11 @@ export const authService = {
     }
 
     const row = await fetchUserById(maND);
+    const custom = await fetchUserCustomContent(maND);
     const user = mapUserRow(row);
     const accessToken = signAccessToken({ maND: user.maND, email: user.email, role: row.vaitro });
     const refreshToken = await createRefreshSession(user.maND, userAgent);
-    return { accessToken, refreshToken, user, state: buildHydratedState(user) };
+    return { accessToken, refreshToken, user, state: buildHydratedState(user, custom) };
   },
 
   async loginAdmin({ email, password }, userAgent = '') {
@@ -344,11 +373,12 @@ export const authService = {
     if (!row || row.trangthai !== 'HoatDong') {
       throw Object.assign(new Error('Tài khoản không còn hoạt động.'), { status: 403 });
     }
+    const custom = await fetchUserCustomContent(session.mand);
 
     const user = mapUserRow(row);
     const accessToken = signAccessToken({ maND: user.maND, email: user.email, role: row.vaitro });
     const refreshToken = await createRefreshSession(user.maND, userAgent);
-    return { accessToken, refreshToken, user, state: buildHydratedState(user) };
+    return { accessToken, refreshToken, user, state: buildHydratedState(user, custom) };
   },
 
   async logoutSession(rawRefreshToken) {
@@ -362,20 +392,23 @@ export const authService = {
   async getMe(maND) {
     const row = await fetchUserById(maND);
     if (!row) throw Object.assign(new Error('Không tìm thấy tài khoản.'), { status: 404 });
+    const custom = await fetchUserCustomContent(maND);
     const user = mapUserRow(row);
-    return { user, state: buildHydratedState(user) };
+    return { user, state: buildHydratedState(user, custom) };
   },
 
   async hydrateResponsePayload(maND, payload) {
     if (!maND || !payload || typeof payload !== 'object' || !payload.state) return payload;
     const row = await fetchUserById(maND);
     if (!row) return payload;
+    const custom = await fetchUserCustomContent(maND);
     const user = mapUserRow(row);
-    const hydrated = buildHydratedState(user);
+    const hydrated = buildHydratedState(user, custom);
     return {
       ...payload,
       state: {
         ...payload.state,
+        spaces: hydrated.spaces,
         user: hydrated.user,
         settings: hydrated.settings,
       },
@@ -428,11 +461,15 @@ export const authService = {
     if (nhSets.length) {
       nhParams.push(uid);
       await pool.query(`UPDATE public.NGUOI_HOC SET ${nhSets.join(', ')} WHERE MaND = $${nhParams.length}`, nhParams);
+      if (payload.dailyGoalMin !== undefined) {
+        await recomputeAndSyncStreak(uid, pool);
+      }
     }
 
     const row = await fetchUserById(uid);
+    const custom = await fetchUserCustomContent(uid);
     const user = mapUserRow(row);
-    const state = buildHydratedState(user);
+    const state = buildHydratedState(user, custom);
     return { user: state.user, settings: state.settings, state };
   },
 
@@ -469,11 +506,164 @@ export const authService = {
     if (nhSets.length) {
       nhParams.push(uid);
       await pool.query(`UPDATE public.NGUOI_HOC SET ${nhSets.join(', ')} WHERE MaND = $${nhParams.length}`, nhParams);
+      if (payload.dailyGoalMin !== undefined) {
+        await recomputeAndSyncStreak(uid, pool);
+      }
     }
 
     const row = await fetchUserById(uid);
+    const custom = await fetchUserCustomContent(uid);
     const user = mapUserRow(row);
-    const state = buildHydratedState(user);
+    const state = buildHydratedState(user, custom);
     return { settings: state.settings, user: state.user, state };
+  },
+
+  async saveCustomUserContent(maND, loai, item) {
+    if (!maND) throw Object.assign(new Error('Chưa đăng nhập.'), { status: 401 });
+    const uid = Number(maND);
+    const cleanTitle = String(item?.title || 'Nội dung cá nhân').trim().slice(0, 195);
+    const safeLevel = ['A1', 'A2', 'B1', 'B2'].includes(item?.level) ? item.level : 'A2';
+    const itemId = String(item?.id || `${loai === 'DocHieu' ? 'custom-read' : 'wp-custom'}-${Date.now()}`);
+    const payload = { ...item, id: itemId, title: cleanTitle, level: safeLevel, isCustom: true };
+
+    const { rows: existing } = await pool.query(
+      `SELECT MaItem FROM lotrinh.NOI_DUNG_CA_NHAN
+       WHERE MaND = $1 AND Loai = $2 AND DuLieuJSON->>'id' = $3
+       LIMIT 1`,
+      [uid, loai, itemId]
+    );
+    if (existing.length) {
+      await pool.query(
+        `UPDATE lotrinh.NOI_DUNG_CA_NHAN
+         SET TieuDe = $1, CapDo = $2, DuLieuJSON = $3::jsonb, CapNhatLuc = CURRENT_TIMESTAMP
+         WHERE MaItem = $4 AND MaND = $5`,
+        [cleanTitle, safeLevel, JSON.stringify(payload), existing[0].maitem, uid]
+      );
+    } else {
+      await pool.query(
+        `INSERT INTO lotrinh.NOI_DUNG_CA_NHAN (MaND, Loai, TieuDe, CapDo, DuLieuJSON)
+         VALUES ($1, $2, $3, $4, $5::jsonb)`,
+        [uid, loai, cleanTitle, safeLevel, JSON.stringify(payload)]
+      );
+    }
+    const me = await this.getMe(uid);
+    return { ok: true, item: payload, state: me.state };
+  },
+
+  async deleteCustomUserContent(maND, loai, itemId) {
+    if (!maND) throw Object.assign(new Error('Chưa đăng nhập.'), { status: 401 });
+    const uid = Number(maND);
+    await pool.query(
+      `DELETE FROM lotrinh.NOI_DUNG_CA_NHAN
+       WHERE MaND = $1 AND Loai = $2 AND (DuLieuJSON->>'id' = $3 OR MaItem::text = $3)`,
+      [uid, loai, String(itemId)]
+    );
+    const me = await this.getMe(uid);
+    return { ok: true, state: me.state };
+  },
+
+  // =========================================================================
+  // AUTH LIFECYCLE: Change Password, Forgot/Reset Password, Delete Account
+  // =========================================================================
+  async changePassword(maND, { currentPassword, newPassword }) {
+    const uid = Number(maND);
+    const { rows } = await pool.query(
+      `SELECT MaND, MatKhauHash, AuthProvider FROM public.NGUOI_DUNG WHERE MaND = $1`,
+      [uid]
+    );
+    if (!rows.length) throw Object.assign(new Error('Không tìm thấy tài khoản.'), { status: 404 });
+    const row = rows[0];
+    if (row.authprovider === 'google') {
+      throw Object.assign(new Error('Tài khoản Google OAuth quản lý mật khẩu trực tiếp qua Google.'), { status: 400 });
+    }
+    const valid = await bcrypt.compare(String(currentPassword || ''), row.matkhauhash || '');
+    if (!valid) {
+      throw Object.assign(new Error('Mật khẩu hiện tại không chính xác.'), { status: 400 });
+    }
+    if (String(currentPassword) === String(newPassword)) {
+      throw Object.assign(new Error('Mật khẩu mới phải khác mật khẩu hiện tại.'), { status: 400 });
+    }
+    const newHash = await bcrypt.hash(newPassword, 12);
+    await pool.query(`UPDATE public.NGUOI_DUNG SET MatKhauHash = $1 WHERE MaND = $2`, [newHash, uid]);
+    // Revoke existing refresh sessions on password change
+    await pool.query(`UPDATE auth.PHIEN_DANG_NHAP SET DaThuHoi = TRUE WHERE MaND = $1`, [uid]);
+    return { ok: true, message: 'Đã đổi mật khẩu thành công.' };
+  },
+
+  async forgotPassword({ email }) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const genericMsg = 'Nếu email tồn tại trong hệ thống, mã đặt lại mật khẩu (hiệu lực 15 phút) đã được khởi tạo.';
+    const { rows } = await pool.query(
+      `SELECT MaND, VaiTro, AuthProvider, TrangThai FROM public.NGUOI_DUNG WHERE LOWER(Email) = $1`,
+      [cleanEmail]
+    );
+    if (!rows.length || rows[0].trangthai !== 'HoatDong' || rows[0].vaitro === 'QuanTriNoiDung' || rows[0].authprovider === 'google') {
+      return { ok: true, message: genericMsg };
+    }
+    const uid = Number(rows[0].mand);
+    const rawToken = crypto.randomBytes(24).toString('hex');
+    const tokenHash = hashToken(rawToken);
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+    await pool.query(`UPDATE auth.DAT_LAI_MAT_KHAU SET DaSuDung = TRUE WHERE MaND = $1 AND DaSuDung = FALSE`, [uid]);
+    await pool.query(
+      `INSERT INTO auth.DAT_LAI_MAT_KHAU (MaND, TokenHash, HetHanLuc) VALUES ($1, $2, $3)`,
+      [uid, tokenHash, expiresAt]
+    );
+    const isProd = process.env.NODE_ENV === 'production';
+    return {
+      ok: true,
+      message: genericMsg,
+      ...(isProd ? {} : { devResetToken: rawToken }),
+    };
+  },
+
+  async resetPassword({ token, newPassword }) {
+    const tokenHash = hashToken(String(token || '').trim());
+    const { rows } = await pool.query(
+      `SELECT MaToken, MaND, HetHanLuc, DaSuDung
+       FROM auth.DAT_LAI_MAT_KHAU
+       WHERE TokenHash = $1`,
+      [tokenHash]
+    );
+    if (!rows.length || rows[0].dasudung || new Date(rows[0].hethanluc) <= new Date()) {
+      throw Object.assign(new Error('Mã đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.'), { status: 400 });
+    }
+    const rec = rows[0];
+    const newHash = await bcrypt.hash(newPassword, 12);
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(`UPDATE public.NGUOI_DUNG SET MatKhauHash = $1 WHERE MaND = $2`, [newHash, rec.mand]);
+      await client.query(`UPDATE auth.DAT_LAI_MAT_KHAU SET DaSuDung = TRUE WHERE MaToken = $1`, [rec.matoken]);
+      await client.query(`UPDATE auth.PHIEN_DANG_NHAP SET DaThuHoi = TRUE WHERE MaND = $1`, [rec.mand]);
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+    return { ok: true, message: 'Đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.' };
+  },
+
+  async deleteAccount(maND, { password = '' } = {}) {
+    const uid = Number(maND);
+    const { rows } = await pool.query(
+      `SELECT MaND, VaiTro, AuthProvider, MatKhauHash FROM public.NGUOI_DUNG WHERE MaND = $1`,
+      [uid]
+    );
+    if (!rows.length) throw Object.assign(new Error('Không tìm thấy tài khoản.'), { status: 404 });
+    const row = rows[0];
+    if (row.vaitro === 'QuanTriNoiDung') {
+      throw Object.assign(new Error('Không thể tự xóa tài khoản Quản trị nội dung.'), { status: 403 });
+    }
+    if (row.authprovider === 'local') {
+      const valid = await bcrypt.compare(String(password || ''), row.matkhauhash || '');
+      if (!valid) {
+        throw Object.assign(new Error('Mật khẩu xác nhận không đúng.'), { status: 400 });
+      }
+    }
+    await pool.query(`DELETE FROM public.NGUOI_DUNG WHERE MaND = $1`, [uid]);
+    return { ok: true, message: 'Tài khoản và toàn bộ dữ liệu học tập đã được xóa vĩnh viễn.' };
   },
 };
