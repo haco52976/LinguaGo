@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/common/LoadError';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
@@ -66,6 +67,8 @@ export function PgVocabLevelPage({ level }: { level: string }) {
   const [wordTotalPages, setWordTotalPages] = useState(1);
   const [wordTotal, setWordTotal] = useState(0);
   const [loadingDecks, setLoadingDecks] = useState(true);
+  const [decksFailed, setDecksFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [loadingWords, setLoadingWords] = useState(false);
 
   const trimmedSearch = search.trim();
@@ -82,6 +85,7 @@ export function PgVocabLevelPage({ level }: { level: string }) {
 
   useEffect(() => {
     setLoadingDecks(true);
+    setDecksFailed(false);
     linguagoApi
       .listToeicDecks({ level: lv, page: deckPage, limit: 12 })
       .then((res) => {
@@ -89,8 +93,9 @@ export function PgVocabLevelPage({ level }: { level: string }) {
         setDeckTotalPages(res.pagination.totalPages);
         setDeckTotal(res.pagination.total);
       })
+      .catch(() => setDecksFailed(true))
       .finally(() => setLoadingDecks(false));
-  }, [lv, deckPage]);
+  }, [lv, deckPage, reloadKey]);
 
   useEffect(() => {
     setWordPage(1);
@@ -126,6 +131,10 @@ export function PgVocabLevelPage({ level }: { level: string }) {
   const masteredWords = lvStat?.mastered ?? 0;
   const dueWords = lvStat?.due ?? totalWords;
   const pct = totalWords ? Math.round((masteredWords / totalWords) * 100) : 0;
+
+  if (decksFailed && !loadingDecks) {
+    return <LoadError title="Không tải được bộ từ vựng" onRetry={() => setReloadKey(k => k + 1)} />;
+  }
 
   return (
     <div className="col" style={{ gap: 16 }}>

@@ -1,6 +1,6 @@
+import { LoadError } from '@/components/common/LoadError';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
 import { SkeletonGrid } from '@/components/common/Skeleton';
 import type { PgGrammarLesson, PgGrammarSummaryData } from '@/features/grammar/PgGrammarPanel';
@@ -16,7 +16,6 @@ const LEVEL_SUBTITLE: Record<string, string> = {
 };
 
 export function PgGrammarLevelPage({ level }: { level: string }) {
-  const { showToast } = useApp();
   const navigate = useNavigate();
 
   const lv = ['A1', 'A2', 'B1', 'B2'].includes(level.toUpperCase()) ? level.toUpperCase() : 'A2';
@@ -27,6 +26,8 @@ export function PgGrammarLevelPage({ level }: { level: string }) {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     setSelectedCategory('ALL');
@@ -40,22 +41,27 @@ export function PgGrammarLevelPage({ level }: { level: string }) {
   useEffect(() => {
     const t = setTimeout(() => {
       setLoading(true);
+      setLoadFailed(false);
       linguagoApi
         .listGrammarLessons({ level: lv, category: selectedCategory, q: search.trim() })
         .then((res) => {
           setLessons(res.items);
           setCategories(res.categories || []);
         })
-        .catch(() => showToast('Không thể tải chuyên đề Ngữ pháp.'))
+        .catch(() => setLoadFailed(true))
         .finally(() => setLoading(false));
     }, 150);
     return () => clearTimeout(t);
-  }, [lv, selectedCategory, search]);
+  }, [lv, selectedCategory, search, reloadKey]);
 
   const lvStat = summary?.byLevel.find((x) => x.level === lv);
   const totalInLv = lvStat?.lessons ?? 16;
   const doneInLv = lvStat?.completed ?? lessons.filter((x) => x.completed).length;
   const pct = totalInLv ? Math.round((doneInLv / totalInLv) * 100) : 0;
+
+  if (loadFailed && !loading) {
+    return <LoadError title="Không tải được danh sách Ngữ pháp" onRetry={() => setReloadKey(k => k + 1)} />;
+  }
 
   return (
     <div className="col" style={{ gap: 16 }}>

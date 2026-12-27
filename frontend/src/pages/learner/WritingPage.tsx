@@ -1,3 +1,4 @@
+import { activatable } from '@/components/common/a11y';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isAxiosError } from 'axios';
@@ -885,7 +886,7 @@ export function WritingPage() {
                 const st = statusOf(p);
                 const wCnt = countWords(drafts[p.id]?.content ?? drafts[p.id]?.text ?? '');
                 return (
-                  <div key={p.id} className="hub-card" style={{ cursor: 'pointer' }} onClick={() => navigate(`/app/writing/${p.id}`)}>
+                  <div key={p.id} className="hub-card" style={{ cursor: 'pointer' }} {...activatable(() => navigate(`/app/writing/${p.id}`))}>
                     <div className="row between">
                       <div className="row" style={{ gap: 6 }}>
                         <span className="badge primary">CEFR {p.level}</span>

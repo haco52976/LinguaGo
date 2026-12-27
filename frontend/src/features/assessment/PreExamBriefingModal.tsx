@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Icon } from '@/components/common/Icons';
 import { cefrPillClass, type ExamBriefingTarget } from './assessmentTypes';
 
@@ -10,6 +10,15 @@ interface PreExamBriefingModalProps {
 
 export function PreExamBriefingModal({ target, onClose, onStart }: PreExamBriefingModalProps) {
   const [mode, setMode] = useState<'exam' | 'practice'>('exam');
+
+  useEffect(() => {
+    if (!target) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [target, onClose]);
 
   if (!target) return null;
 
