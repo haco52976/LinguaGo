@@ -1,8 +1,13 @@
+import { LoadError } from '@/components/common/LoadError';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
-import { TopicIllustration } from '@/components/common/Illustrations';
+import {
+  pickDistinctCovers,
+  pickVocabCoverUrl,
+  VocabCoverIllustration,
+} from '@/components/common/Illustrations';
 import { SkeletonGrid } from '@/components/common/Skeleton';
 import type { ToeicSummaryData } from '@/features/vocab-sm2/ToeicBankPanel';
 import { linguagoApi } from '@/services/linguagoApi';
@@ -36,22 +41,6 @@ interface ToeicVocabItem {
   mastered: boolean;
 }
 
-const CORE_ARTS = ['office', 'schedule', 'greeting', 'analytics', 'negotiate', 'travel', 'cafe', 'tech'];
-
-function pickArtKey(topic: string, idx: number): string {
-  const t = (topic || '').toLowerCase();
-  if (t.includes('part 1-2')) return 'greeting';
-  if (t.includes('part 3-4')) return 'schedule';
-  if (t.includes('part 5-6')) return 'office';
-  if (t.includes('part 7')) return 'tech';
-  if (t.includes('kinh doanh')) return 'negotiate';
-  if (t.includes('tài chính')) return 'analytics';
-  if (t.includes('du lịch')) return 'travel';
-  if (t.includes('đời sống')) return 'cafe';
-  if (t.includes('công sở') || t.includes('văn phòng')) return 'office';
-  return CORE_ARTS[idx % CORE_ARTS.length];
-}
-
 const LEVEL_SUBTITLE: Record<string, string> = {
   A1: 'Nền tảng cơ bản · Từ vựng sinh hoạt & văn phòng cốt lõi TOEIC A1',
   A2: 'Giao tiếp công việc · Luyện nghe Part 1–4, Công sở & Nền tảng CEFR A2',
@@ -78,6 +67,8 @@ export function PgVocabLevelPage({ level }: { level: string }) {
   const [wordTotalPages, setWordTotalPages] = useState(1);
   const [wordTotal, setWordTotal] = useState(0);
   const [loadingDecks, setLoadingDecks] = useState(true);
+  const [decksFailed, setDecksFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [loadingWords, setLoadingWords] = useState(false);
 
   const trimmedSearch = search.trim();
@@ -94,6 +85,7 @@ export function PgVocabLevelPage({ level }: { level: string }) {
 
   useEffect(() => {
     setLoadingDecks(true);
+    setDecksFailed(false);
     linguagoApi
       .listToeicDecks({ level: lv, page: deckPage, limit: 12 })
       .then((res) => {
@@ -101,8 +93,9 @@ export function PgVocabLevelPage({ level }: { level: string }) {
         setDeckTotalPages(res.pagination.totalPages);
         setDeckTotal(res.pagination.total);
       })
+      .catch(() => setDecksFailed(true))
       .finally(() => setLoadingDecks(false));
-  }, [lv, deckPage]);
+  }, [lv, deckPage, reloadKey]);
 
   useEffect(() => {
     setWordPage(1);
@@ -138,6 +131,10 @@ export function PgVocabLevelPage({ level }: { level: string }) {
   const masteredWords = lvStat?.mastered ?? 0;
   const dueWords = lvStat?.due ?? totalWords;
   const pct = totalWords ? Math.round((masteredWords / totalWords) * 100) : 0;
+
+  if (decksFailed && !loadingDecks) {
+    return <LoadError title="Không tải được bộ từ vựng" onRetry={() => setReloadKey(k => k + 1)} />;
+  }
 
   return (
     <div className="col" style={{ gap: 16 }}>
@@ -341,31 +338,42 @@ export function PgVocabLevelPage({ level }: { level: string }) {
             <SkeletonGrid count={6} columns={3} />
           ) : (
             <div className="topic-grid">
-              {decks.map((d, i) => {
-                const absIndex = (deckPage - 1) * 12 + i + 1;
-                const numStr = String(absIndex).padStart(2, '0');
-                const dpct = d.word_count ? Math.round((d.mastered_count / d.word_count) * 100) : 0;
-                const artKey = pickArtKey(d.topic, absIndex - 1);
-                return (
-                  <div
-                    key={d.id}
-                    className="topic-card"
-                    role="button"
-                    tabIndex={0}
-                    style={{ cursor: 'pointer', textAlign: 'left' }}
-                    onClick={() => navigate(`/app/vocab/review/pg-${d.id}`)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        navigate(`/app/vocab/review/pg-${d.id}`);
-                      }
-                    }}
-                  >
-                    <div className="topic-art-wrap">
-                      <TopicIllustration artKey={artKey} />
-                      <span className="topic-num-badge">{numStr}</span>
-                      <span className="badge primary topic-lv-badge">{d.word_count} từ</span>
-                    </div>
+              {(() => {
+                const deckCovers = pickDistinctCovers(
+                  decks,
+                  (dk, idx) =>
+                    pickVocabCoverUrl({
+                      deckId: dk.id,
+                      title: dk.title,
+                      topic: dk.topic,
+                      index: (deckPage - 1) * 12 + idx,
+                    }),
+                  3
+                );
+                return decks.map((d, i) => {
+                  const absIndex = (deckPage - 1) * 12 + i + 1;
+                  const numStr = String(absIndex).padStart(2, '0');
+                  const dpct = d.word_count ? Math.round((d.mastered_count / d.word_count) * 100) : 0;
+                  return (
+                    <div
+                      key={d.id}
+                      className="topic-card"
+                      role="button"
+                      tabIndex={0}
+                      style={{ cursor: 'pointer', textAlign: 'left' }}
+                      onClick={() => navigate(`/app/vocab/review/pg-${d.id}`)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          navigate(`/app/vocab/review/pg-${d.id}`);
+                        }
+                      }}
+                    >
+                      <div className="topic-art-wrap">
+                        <VocabCoverIllustration coverUrl={deckCovers[i]} alt={`Minh họa ${d.title}`} />
+                        <span className="topic-num-badge">{numStr}</span>
+                        <span className="badge primary topic-lv-badge">{d.word_count} từ</span>
+                      </div>
                     <div className="topic-body">
                       <div className="row between" style={{ gap: 6 }}>
                         <span className="muted" style={{ fontSize: '0.76rem', fontWeight: 600 }}>
@@ -409,7 +417,8 @@ export function PgVocabLevelPage({ level }: { level: string }) {
                     </div>
                   </div>
                 );
-              })}
+              });
+              })()}
             </div>
           )}
         </div>

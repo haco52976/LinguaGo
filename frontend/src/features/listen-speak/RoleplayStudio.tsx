@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/common/Icons';
-import { getRoleplayAvatar } from '@/components/common/Illustrations';
+import { getRoleplayAvatar, GogoMascot } from '@/components/common/Illustrations';
 import { linguagoApi } from '@/services/linguagoApi';
-import { createDefaultSTTAdapter } from '@/services/sttAdapter';
+import { createDefaultSTTAdapter, resolveBestSTTAdapter } from '@/services/sttAdapter';
 import { playSfx } from '@/utils/learningUtils';
 import { ROLEPLAY_SCENARIOS, type RoleplayScenario } from './roleplayScenarios';
 
@@ -76,6 +76,19 @@ export function RoleplayStudio({
       },
     ]);
   };
+
+  useEffect(() => {
+    let alive = true;
+    resolveBestSTTAdapter()
+      .then(({ adapter }) => {
+        if (alive) adapterRef.current = adapter;
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+      adapterRef.current.stop();
+    };
+  }, []);
 
   useEffect(() => {
     resetScenario(scenario);
@@ -326,10 +339,11 @@ export function RoleplayStudio({
                 </div>
               )}
 
-              <div className="row" style={{ gap: 8 }}>
+              <div className="row sp-thumb-bar" style={{ gap: 8 }}>
                 <button
                   type="button"
-                  className={`btn ${recording ? 'btn-danger' : 'btn-primary'} btn-sm`}
+                  className={`btn ${recording ? 'btn-danger' : 'btn-primary'} btn-sm thumb-mic`}
+                  aria-pressed={recording}
                   onClick={handleMic}
                 >
                   <Icon name="mic" size={15} /> {recording ? 'Dừng' : 'Nói (Mic)'}
@@ -355,8 +369,11 @@ export function RoleplayStudio({
               </div>
             </div>
           ) : (
-            <div className="card subtle row between" style={{ padding: '12px 16px' }}>
-              <strong>🎉 Đã hoàn thành kịch bản {scenario.title}!</strong>
+            <div className="card subtle row between" style={{ padding: '12px 16px', gap: 12 }}>
+              <div className="row" style={{ gap: 12, alignItems: 'center' }}>
+                <GogoMascot variant="celebrate" size={64} alt="Gogo chúc mừng hoàn thành hội thoại" />
+                <strong>Đã hoàn thành kịch bản {scenario.title}!</strong>
+              </div>
               <button className="btn btn-primary btn-sm" onClick={() => resetScenario(scenario)}>
                 Luyện lại kịch bản
               </button>
@@ -406,9 +423,18 @@ export function RoleplayStudio({
                 ))}
               </div>
             ) : (
-              <span className="muted" style={{ fontSize: '0.84rem' }}>
-                Các từ phát âm chưa chuẩn sẽ tự động tổng hợp tại đây để bạn bấm nghe chậm 0.7x.
-              </span>
+              <div className="card subtle row" style={{ padding: 14, gap: 12, alignItems: 'center' }}>
+                <GogoMascot
+                  variant={completed ? 'celebrate' : 'mic'}
+                  size={84}
+                  alt={completed ? 'Gogo chúc mừng hoàn thành hội thoại' : 'Gogo cầm micro cổ vũ bạn luyện nói'}
+                />
+                <span className="muted" style={{ fontSize: '0.84rem', lineHeight: 1.45 }}>
+                  {completed
+                    ? 'Tuyệt vời! Bạn đã hoàn tất toàn bộ lượt hội thoại mà không có lỗi phát âm nổi bật.'
+                    : 'Bấm Nói (Micro) hoặc nhập câu trả lời — các từ cần chỉnh sẽ tổng hợp tại đây để bạn nghe chậm 0.7x.'}
+                </span>
+              </div>
             )}
           </div>
         </div>

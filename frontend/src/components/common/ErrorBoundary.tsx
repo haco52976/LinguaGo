@@ -1,4 +1,5 @@
 import React from 'react';
+import { GogoMascot } from './Illustrations';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -26,12 +27,7 @@ export class ErrorBoundary extends React.Component<
       return (
         <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24 }}>
           <div className="card col" style={{ maxWidth: 460, padding: 28, alignItems: 'center', textAlign: 'center', gap: 14 }}>
-            <img
-              src="/assets/illustrations/gogo-empty.svg"
-              alt="Gogo LinguaGo"
-              className="gogo-banner-img"
-              style={{ width: 92, height: 92 }}
-            />
+            <GogoMascot variant="empty" size={92} alt="Linh vật Gogo thông báo sự cố hiển thị" />
             <h2 style={{ margin: 0 }}>Rất tiếc, trang gặp sự cố hiển thị</h2>
             <p className="muted" style={{ fontSize: '0.9rem', margin: 0 }}>
               {this.state.errorMessage}

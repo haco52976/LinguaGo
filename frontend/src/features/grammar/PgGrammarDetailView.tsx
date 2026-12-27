@@ -1,3 +1,5 @@
+import { GrammarTimelineSvg } from '@/components/common/GrammarTimelineSvg';
+import { LoadError } from '@/components/common/LoadError';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
@@ -109,6 +111,8 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
   >([]);
   const [practiceAnswers, setPracticeAnswers] = useState<Record<number, number>>({});
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [detailView, setDetailView] = useState<'bento' | 'mindmap' | 'flashcard'>('bento');
   const [cardFlipped, setCardFlipped] = useState(false);
   const [quizChoice, setQuizChoice] = useState<Record<number, number>>({});
@@ -116,6 +120,7 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setLoadFailed(false);
     setPracticeAnswers({});
     setCardFlipped(false);
     Promise.all([
@@ -129,7 +134,7 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
         }
       })
       .catch(() => {
-        if (active) showToast('Không thể tải chi tiết bài Ngữ pháp.');
+        if (active) setLoadFailed(true);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -137,13 +142,16 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
     return () => {
       active = false;
     };
-  }, [lessonId]);
+  }, [lessonId, reloadKey]);
 
   if (!state) return null;
   const s = state;
 
   if (loading) {
     return <SkeletonCard rows={5} />;
+  }
+  if (loadFailed) {
+    return <LoadError title="Không tải được chuyên đề Ngữ pháp" onRetry={() => setReloadKey(k => k + 1)} />;
   }
 
   const lesson = allLessons.find((x) => x.id === lessonId) || allLessons[0];
@@ -305,6 +313,8 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
           </div>
         )}
       </div>
+
+      <GrammarTimelineSvg grammarKey={gkey} />
 
       {/* View Mode: 4-Bento vs Mindmap vs Optional Inside 3D Flip Review */}
       {detailView === 'bento' ? (

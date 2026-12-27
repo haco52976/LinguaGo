@@ -74,7 +74,16 @@ export function AssessmentHub({ appState, pub, pgTests, pgHistory, onRequestBrie
             Chọn đúng mục tiêu thi của bạn — khi bắt đầu làm bài, hệ thống sẽ chuyển sang phòng thi toàn màn hình tập trung tuyệt đối.
           </p>
         </div>
-        <div className="row" style={{ gap: 8 }}>
+        <div className="row wrap" style={{ gap: 8 }}>
+          <button
+            className="btn btn-secondary btn-sm"
+            onClick={() => window.dispatchEvent(new Event('linguago:open-placement'))}
+          >
+            <Icon name="sparkles" size={15} /> Kiểm tra xếp lớp
+          </button>
+          <button className="btn btn-secondary btn-sm" onClick={() => navigate('/app/assessment/mistakes')}>
+            <Icon name="book" size={15} /> Sổ lỗi sai
+          </button>
           <button className="btn btn-secondary btn-sm" onClick={() => navigate('/app/assessment/history')}>
             <Icon name="clock" size={15} /> Lịch sử thi
           </button>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/common/Icons';
 import { SkeletonCard, SkeletonLine } from '@/components/common/Skeleton';
 import { linguagoApi } from '@/services/linguagoApi';
-import { createDefaultSTTAdapter } from '@/services/sttAdapter';
+import { createDefaultSTTAdapter, resolveBestSTTAdapter } from '@/services/sttAdapter';
 import { playSfx } from '@/utils/learningUtils';
 
 interface ReadingListItem {
@@ -86,13 +86,20 @@ export function ParagraphShadowingStudio({
 
   const adapterRef = useRef(createDefaultSTTAdapter());
 
-  // Fetch STT provider badge
+  // Resolve best STT Adapter dynamically (Browser Web Speech vs Whisper Server Adapter)
   useEffect(() => {
-    linguagoApi
-      .getSpeechProvider()
-      .then(info => setProviderLabel(info.label))
+    let alive = true;
+    resolveBestSTTAdapter()
+      .then(({ adapter, providerLabel: lbl }) => {
+        if (!alive) return;
+        adapterRef.current = adapter;
+        setProviderLabel(lbl);
+      })
       .catch(() => {});
-    return () => adapterRef.current.stop();
+    return () => {
+      alive = false;
+      adapterRef.current.stop();
+    };
   }, []);
 
   // Load articles from PostgreSQL Reading Bank (176 articles)
@@ -382,7 +389,7 @@ export function ParagraphShadowingStudio({
                 )}
 
                 {/* Action Controls + Waveform */}
-                <div className="row between" style={{ flexWrap: 'wrap', gap: 10, paddingTop: 6 }}>
+                <div className="row between sp-thumb-bar" style={{ flexWrap: 'wrap', gap: 10, paddingTop: 6 }}>
                   <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
                     <button
                       type="button"
@@ -393,7 +400,8 @@ export function ParagraphShadowingStudio({
                     </button>
                     <button
                       type="button"
-                      className={`btn ${recording ? 'btn-danger' : 'btn-primary'} btn-sm`}
+                      className={`btn ${recording ? 'btn-danger' : 'btn-primary'} btn-sm thumb-mic`}
+                      aria-pressed={recording}
                       onClick={handleToggleRecord}
                     >
                       <Icon name="mic" size={15} /> {recording ? 'Dừng thu âm' : 'Bấm để đọc (Mic)'}
@@ -408,7 +416,7 @@ export function ParagraphShadowingStudio({
                   <div className="row" style={{ gap: 6 }}>
                     <button
                       type="button"
-                      className="btn btn-ghost btn-sm"
+                      className="btn btn-ghost btn-sm thumb-desktop-only"
                       onClick={() => setShowManualInput(v => !v)}
                     >
                       {showManualInput ? 'Ẩn ô nhập tay' : 'Nhập tay dự phòng'}
@@ -423,6 +431,14 @@ export function ParagraphShadowingStudio({
                     </button>
                   </div>
                 </div>
+
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm thumb-mobile-only"
+                  onClick={() => setShowManualInput(v => !v)}
+                >
+                  {showManualInput ? 'Ẩn ô nhập tay' : 'Nhập tay dự phòng'}
+                </button>
 
                 {interimText && (
                   <div className="muted" style={{ fontSize: '0.84rem', fontStyle: 'italic' }}>
@@ -466,7 +482,7 @@ export function ParagraphShadowingStudio({
               </div>
 
               {/* Circular Score Gauge */}
-              <div className="sp-score-wrap">
+              <div className="sp-score-wrap" role="status" aria-live="polite">
                 <div
                   className="sp-score-ring"
                   style={{

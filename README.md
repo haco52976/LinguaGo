@@ -1,109 +1,145 @@
-# LinguaGo — Ứng Dụng Web Tự Học Ngoại Ngữ (Full-Stack)
+# LinguaGo — Hệ Thống Web Tự Học Ngoại Ngữ (Full-Stack)
 
-Hệ thống web tự học Tiếng Anh **TOEIC / CEFR A1–B2** (Desktop Web + Mobile Web responsive ≥ `360px`) cùng **Cổng Quản trị nội dung** độc lập (`NFR-04`), xây dựng theo kiến trúc **3-Tầng** (*Presentation — Business — Data*) trên **PostgreSQL 22 bảng**.
+Ứng dụng web tự học Tiếng Anh (**TOEIC / CEFR A1–B2**) kèm **Cổng Quản trị nội dung** độc lập, xây dựng theo kiến trúc **3-Tầng** (*Presentation — Business — Data*) trên **PostgreSQL 16** (22 bảng chuẩn trong schema `public`, schema `auth` cô lập phiên đăng nhập và schema `lotrinh` quản lý chặng lộ trình).
 
 - **Nhóm 17 · ĐH KHTN TP.HCM:** Mai Khắc Hoàng Vũ · Trần Thanh Sơn · Hồ Sỹ Thi · Nguyễn Ngọc Trường
-- **GitHub Repository:** `https://github.com/haco52976/LinguaGo.git`
+- **Repository:** https://github.com/haco52976/LinguaGo.git
 
 ---
 
-## 1. Cấu trúc dự án
+## 1. Tech Stack
+
+| Tầng | Công nghệ & Thư viện |
+| :--- | :--- |
+| **Frontend** | React 19, TypeScript, Vite 8 (Code-Splitting `React.lazy` + `manualChunks`), React Router v7, Axios (`apiClient` tự động gắn JWT & refresh token) |
+| **Backend** | Node.js (ESM), Express 5, `pg` (`pg.Pool`), `jsonwebtoken`, `bcryptjs` (cost 12), `google-auth-library`, `helmet`, `cors`, `express-rate-limit`, `zod` |
+| **Database** | PostgreSQL 16 (Docker, cổng `5433`) + Adminer (cổng `8080`), Medallion ETL (Bronze → Silver → Gold) |
+| **AI & Audio Services** | Python **3.14** (`.venv`), FastAPI + Uvicorn, `faster-whisper` (`Systran/faster-whisper-small.en` INT8), `edge-tts` + `ffmpeg`; Adapter server-side hỗ trợ Hugging Face / Ollama / Groq |
+| **Testing & QA** | Node.js `node:test`, `pytest`, Postman / Newman CLI, Playwright (Desktop & Mobile E2E) |
+
+---
+
+## 2. Kiến Trúc & Luồng Hệ Thống
+
+```mermaid
+flowchart LR
+    Client["Frontend SPA\n(React 19 + Vite / Nginx)"] -->|"/api/* (JWT Bearer + HttpOnly Cookie)"| API["Backend Express\n(Auth · RBAC · Rate-Limit · Zod)"]
+    Client -->|"/media/* (Audio MP3)"| Media["Dual Media Storage\n(Dev: Local /media · Prod: R2/S3)"]
+    API --> PG[("PostgreSQL 16\npublic (22) · auth · lotrinh")]
+    API -->|"STT (RAM-only)"| STT["STT Adapter\nlocal_hf (Whisper :8001) | hf_api | groq | browser"]
+    API -->|"Writing/Translation"| LLM["LLM Adapter\nhuggingface | ollama | groq | local_rules"]
+```
+
+### Các luồng cốt lõi
+1. **Xác thực, Phân quyền & Đa người dùng:**
+   - Học viên đăng ký/đăng nhập bằng Email + Mật khẩu (`bcryptjs`) hoặc Google OAuth 2.0 (`/api/auth/*`), nhận JWT Access Token (15 phút) trong bộ nhớ và Refresh Token xoay vòng qua cookie `HttpOnly` lưu tại `auth.PHIEN_DANG_NHAP`.
+   - Mọi API học tập, đồng bộ tiến độ (`/api/sync/*`) và tính năng mở rộng (`/api/features/*`) đều bắt buộc `requireAuth` và truy vấn cô lập theo `req.user.email`.
+   - Cổng Quản trị (`/admin/login` → `/admin/*`) tách biệt hoàn toàn khỏi luồng học viên, bắt buộc `requireAuth` + `requireAdmin` (`VaiTro = 'QuanTriNoiDung'`).
+2. **Luồng dữ liệu học tập & Media:**
+   - Kho học liệu (3.563 từ TOEIC, 64 ngữ pháp, 176 bài đọc, 12 bài nghe Part 1–4, 2.258 câu Part 5) được chuẩn hóa qua Medallion ETL và nạp idempotent vào PostgreSQL; CSDL chỉ lưu đường dẫn `AudioURL` (`/media/...`), có thể đổi sang Object Storage (Cloudflare R2/S3) qua biến `MEDIA_BASE_URL`.
+3. **Luồng AI & Xử lý Giọng nói:**
+   - Toàn bộ khóa API và kết nối model AI nằm tập trung tại Backend (không lưu API key trên trình duyệt).
+   - Âm thanh luyện nói chỉ xử lý trong RAM (`io.BytesIO` / `Buffer`), không ghi đĩa hay lưu DB; tự động fallback mượt về Web Speech API / bộ chấm cục bộ khi dịch vụ ngoài không khả dụng.
+
+---
+
+## 3. Cấu Trúc Thư Mục
 
 ```text
 linguago-web/
-├── docker-compose.yml            # PostgreSQL 16 (cổng 5433) + Adminer Web UI (cổng 8080)
-├── .env.example                  # Cấu hình DATABASE_URL (mặc định 127.0.0.1:5433/linguago)
-├── frontend/                     # Vite 8 + React 19 + TypeScript (Sky Notebook UI)
-│   ├── Dockerfile                # Multi-stage build: Node/Vite -> Nginx alpine
-│   ├── nginx.conf                # SPA fallback + reverse proxy /api -> backend
+├── docker-compose.yml            # PostgreSQL 16 (5433) + Adminer (8080)
+├── .env.example                  # Mẫu biến môi trường (DB, JWT, OAuth, Media, STT/LLM)
+├── .python-version               # Python 3.14
+├── requirements-ai.txt           # Thư viện Python cho AI/STT/TTS & ETL tests
+├── frontend/                     # SPA React + TypeScript + Vite (Dockerfile -> Nginx)
 │   └── src/
-│       ├── components/layout/    # LearnerLayout + ReminderBell (UC-25 Global Timer)
-│       ├── features/             # vocab-sm2, grammar, reading, writing, listen-speak, assessment, admin
-│       ├── pages/                # Public, Learner (10 mục), Admin Portal độc lập
-│       └── services/             # linguagoApi.ts, sttAdapter.ts (Web Speech + Whisper template)
-├── backend/                      # Node.js + Express + pg.Pool (3-Tầng)
-│   ├── src/db/pool.js            # Connection pool PostgreSQL
-│   ├── src/repositories/         # pgRepository.js (22 bảng) + memoryRepository.js (legacy demo)
-│   ├── src/controllers/          # toeicController.js, stateController.js, authController.js, ...
-│   ├── src/services/             # translationEvaluator.js, pronunciationScorer.js (BR-04), sttProviderAdapter.js
-│   └── postman/                  # Postman Collection v2.1 (40 requests · 86 assertions) + Environment
-├── database/                     # Migrations SQL, Medallion ETL 3 tầng, Unit Test Gates & Seeds
-│   ├── migrations/               # 001_init_22_tables.sql, 002_add_media_urls.sql
-│   ├── etl/                      # Bronze -> Silver -> Gold -> PostgreSQL loader
-│   ├── tests/                    # 7 bộ Unit Test Gates (Bronze/Silver/Gold/PostgreSQL & Idempotency)
-│   └── seeds/                    # 001..005 SQL seeds (3.563 từ, 64 ngữ pháp, 2.258 Part 5, 176 bài đọc)
-└── qa-visual/                    # Playwright Visual & E2E QA (verify_pg_flows.py — 17 luồng)
+│       ├── app/                  # AppContext, AppRouter (lazy routes & guards)
+│       ├── components/           # Layout, AudioPlayer, Common UI & A11y helpers
+│       ├── features/             # auth, vocab-sm2, grammar, reading, writing, listen-speak, assessment, search, onboarding
+│       ├── pages/                # public, learner, admin
+│       └── services/             # apiClient.ts, linguagoApi.ts, sttAdapter.ts
+├── backend/                      # Express API Server (3-Tầng)
+│   ├── src/
+│   │   ├── db/                   # pool.js
+│   │   ├── middleware/           # authMiddleware.js, securityMiddleware.js
+│   │   ├── routes/               # apiRoutes.js
+│   │   ├── controllers/          # auth, toeic, sync, feature, state, learning, admin
+│   │   ├── repositories/         # pgRepository.js, pgSyncRepository.js, pgFeatureRepository.js
+│   │   ├── services/             # authService, sttProviderAdapter, llmWritingAdapter, pronunciationScorer, translationEvaluator
+│   │   └── utils/                # mediaUrl.js
+│   ├── tests/                    # Node unit tests (aiAdapters.test.js)
+│   └── postman/                  # Postman/Newman collections (Auth, AI/Media, Core PG)
+├── ai-services/whisper-stt/      # Microservice FastAPI + faster-whisper (cổng 8001) + Dockerfile + pytest
+├── database/                     # Migrations (001..004), ETL, Media TTS Pipeline, Seeds & Test Gates
+└── qa-visual/                    # Bộ kịch bản Playwright E2E (Desktop & Mobile)
 ```
 
 ---
 
-## 2. Các Học phần & Tính năng Hiện có
+## 4. Hướng Dẫn Cài Đặt & Khởi Chạy (Windows PowerShell)
 
-| Học phần | Quy mô Dữ liệu | Kiến trúc Giao diện Hiện tại |
-| --- | --- | --- |
-| **Từ vựng TOEIC (SM-2)** | **81 bài · 3.563 từ** (31–55 từ/bài · `A1–B2`) | Hub 4 bìa Sổ tay Từ vựng (`/app/vocab`) → Trang từng cấp (`/app/vocab/pg-level/:lv`) → **Flashcard 3D SM-2** (`/app/vocab/review/pg-:id`) |
-| **Ngữ pháp TOEIC** | **64 chuyên đề** (**16 bài/cấp** A1–B2 · 5 nhóm/cấp) | Hub 4 bìa Sổ tay (`/app/grammar`) → Trang Overview sạch (`/app/grammar/pg-level/:lv`) → **Chi tiết công thức, 4 ô Bento ⇄ Mindmap ⇄ Thẻ 3D + 8 câu Part 5** (`/app/grammar/pg/:id`) |
-| **Đọc hiểu TOEIC & CEFR** | **176 bài · 436 câu hỏi** (`51 Part 6` + `65 Part 7` + `60 CEFR A1–B2`, Glossary & IPA) | Kệ ngang phân tầng CEFR có nút trượt `<` `>` & bìa minh họa (`/app/reading`) → Trình đọc **Sky Blue Audio Player** + Câu hỏi (`/app/reading/pg-:id`) |
-| **Luyện viết 2 chế độ** | **8 kịch bản dịch song ngữ** (4 Hội thoại + 4 Đoạn văn + Tự dán văn bản) & Đề viết Essay/Email (`BAI_VIET`, `GOI_Y_SUA_LOI`) | **Translation Studio 2 cột** (chấm thang 10, Mic STT, gợi ý từ vựng & câu cải thiện) + **Essay Studio** tự lưu 30s (`NFR-05`), kiểm tra ≥ 50 từ (`BR-03`) (`/app/writing`) |
-| **Nghe & Nói theo Ngữ cảnh** | **176 đoạn văn Shadowing** (từ kho bài đọc) · **8 kịch bản Roleplay A1–B2** · Bài nghe Unit & Dictation | **Paragraph Shadowing** chấm **`BR-04` 3 màu** (`matched / wrong / missing`, bấm từ lỗi nghe `0.7x`) + **Roleplay Studio** + **STT Adapter** (Web Speech mặc định, sẵn khung Groq/HF Whisper) + **Global Bell Timer (`UC-25`)** (`/app/listen-speak`) |
-| **Trung tâm Kiểm tra** | **15 đề TOEIC hợp lệ + 4 đề CEFR + 2.258 câu Part 5** (0 đề rỗng) | **Overview Hub 2×2 Bento** + **5 trang con** (`/app/assessment/:section`) + **Pre-Exam Briefing Modal** + **Phòng thi Toàn màn hình** (`/exam/:source/:id`, thoát khỏi Sidebar/Topbar, đồng hồ đếm ngược, cắm cờ, đổi vị trí Rail Phải/Trái/Ẩn) |
-| **Admin Portal (`NFR-04`)** | CRUD 3.563 từ TOEIC PG · Xóa tạm 6s hoàn tác (`BR-06`) · Nhật ký `NHAT_KY_NOI_DUNG` (`NFR-07`) | Cổng cô lập tại `/#/admin/login` → `/#/admin` |
+### Yêu cầu môi trường
+- **Node.js** `>= 20`, **Docker Desktop**, **Python 3.14** *(tùy chọn nếu chạy Whisper Local / Media Pipeline)*, **ffmpeg** *(tùy chọn cho ghép audio hội thoại)*.
 
----
-
-## 3. Hướng dẫn chạy Local Dev (Windows PowerShell)
-
-### Bước 1: Khởi chạy PostgreSQL 16 + Adminer bằng Docker
+### Bước 1 — Cấu hình biến môi trường & khởi chạy PostgreSQL
 ```powershell
-Copy-Item .env.example .env -ErrorAction SilentlyContinue
+Copy-Item .env.example .env
 docker compose up -d
 ```
-- **PostgreSQL:** `127.0.0.1:5433` · DB: `linguago` · User: `linguago` · Pass: `linguago123` *(cổng `5433` để tránh xung đột PostgreSQL local `5432`)*.
-- **Adminer Web UI:** `http://localhost:8080`.
-*(Nếu khởi tạo DB trắng lần đầu, chạy thêm bộ ETL & nạp seed trong [database/README.md](database/README.md).)*
+- PostgreSQL: `127.0.0.1:5433` · Database: `linguago` · Adminer: `http://localhost:8080`.
+- Nếu khởi tạo CSDL trắng lần đầu, chạy migrations, ETL và seed theo [database/README.md](database/README.md).
 
-### Bước 2: Chạy Backend Node.js (cổng `3000`)
+### Bước 2 — Chạy Backend API (cổng `3000`)
 ```powershell
 cd backend
-npm install
+npm ci
 node src/server.js
 ```
 Xác nhận log: `LinguaGo Backend running on http://localhost:3000 | PostgreSQL connected (22 tables)`.
 
-### Bước 3: Chạy Frontend Vite (cổng `5173`)
+### Bước 3 — Chạy Frontend Dev Server (cổng `5173`)
 ```powershell
 cd frontend
-npm install
+npm ci
 npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
-### Bước 4: Mở trình duyệt
-- **Người học:** `http://127.0.0.1:5173/#/app`
-- **Quản trị nội dung:** `http://127.0.0.1:5173/#/admin/login`
+### Bước 4 (Tùy chọn) — Bật Whisper Local STT (Python 3.14, cổng `8001`)
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\pip.exe install -r requirements-ai.txt
+.\.venv\Scripts\uvicorn.exe app:app --app-dir ai-services/whisper-stt --host 127.0.0.1 --port 8001
+```
+Cập nhật `.env` rồi khởi động lại Backend:
+```dotenv
+STT_PROVIDER=local_hf
+HF_WHISPER_URL=http://127.0.0.1:8001/transcribe
+```
+*(Có thể chuyển sang `ollama`, `groq` hoặc `huggingface` cho LLM/STT theo cấu hình mẫu trong `.env.example`.)*
+
+### Địa chỉ truy cập & Tài khoản mẫu (Dev)
+- **Học viên:** `http://localhost:5173/#/login` (`minhanh@gmail.com` / `Learner@123`)
+- **Quản trị:** `http://localhost:5173/#/admin/login` (`admin@linguago.vn` / `Admin@123`)
 
 ---
 
-## 4. Kiểm thử tự động (Unit Tests · Postman · Playwright)
+## 5. Kiểm Thử Tự Động
 
-### A. Kiểm thử toàn bộ REST API bằng Postman (Newman CLI — 40 requests · 86 assertions)
 ```powershell
-cd backend
-npx --yes newman run "postman/LinguaGo_PostgreSQL_API.postman_collection.json" -e "postman/LinguaGo_Local.postman_environment.json"
-```
-
-### B. Kiểm thử ETL & Dữ liệu PostgreSQL (7 Unit Test Quality Gates)
-```powershell
-python database/tests/test_01_bronze.py
-python database/tests/test_02_silver.py
-python database/tests/test_03_gold.py
-python database/tests/test_04_postgres.py
-python database/tests/test_02b_reading_silver.py
-python database/tests/test_03b_reading_gold.py
-python database/tests/test_04b_reading_postgres.py
-```
-
-### C. Kiểm thử Build TypeScript & 17 luồng E2E bằng Playwright
-```powershell
+# 1. Production Build Frontend (TypeScript + Vite)
 cd frontend; npm run build
-cd ..\qa-visual; python verify_pg_flows.py
+
+# 2. Unit Test Backend (STT/LLM 3-API Adapters & Media Resolver)
+cd ..\backend; node --test tests/aiAdapters.test.js
+
+# 3. API Integration & Security Suites (Postman / Newman CLI)
+npx --yes newman run postman/LinguaGo_Auth_Security_Suite.postman_collection.json -e postman/LinguaGo_Local.postman_environment.json
+npx --yes newman run postman/LinguaGo_AI_Media_Suite.postman_collection.json
+npx --yes newman run postman/LinguaGo_PostgreSQL_API.postman_collection.json -e postman/LinguaGo_Local.postman_environment.json
+
+# 4. Python 3.14 Pytest (Whisper Local & Kiểm toán AudioURL 0x404)
+cd ..; .\.venv\Scripts\pytest.exe -v ai-services/whisper-stt/tests/test_whisper_service.py database/tests/test_05_media_urls.py
+
+# 5. Playwright E2E (Desktop & Mobile)
+cd qa-visual; python verify_pg_flows.py; python verify_phan4_media_ai.py
 ```

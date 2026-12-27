@@ -1,11 +1,25 @@
 import { memoryRepository } from '../repositories/memoryRepository.js';
+import { authService } from '../services/authService.js';
 
 export const stateController = {
-  getBootstrap(_req, res) {
-    res.json({
-      state: memoryRepository.getState(),
-      meta: memoryRepository.getMeta(),
-    });
+  async getBootstrap(req, res, next) {
+    try {
+      const base = memoryRepository.getState();
+      if (req.user?.maND) {
+        const { state } = await authService.getMe(req.user.maND);
+        return res.json({ state, meta: memoryRepository.getMeta() });
+      }
+      // Unauthenticated visitor: never leak another user's loggedIn session from RAM
+      return res.json({
+        state: {
+          ...base,
+          user: { ...base.user, loggedIn: false, role: 'learner' },
+        },
+        meta: memoryRepository.getMeta(),
+      });
+    } catch (e) {
+      return next(e);
+    }
   },
 
   resetState(req, res) {

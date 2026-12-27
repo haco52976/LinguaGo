@@ -1,8 +1,10 @@
+import { activatable } from '@/components/common/a11y';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { UnifiedAudioPlayer } from '@/components/common/AudioPlayer';
 import { Icon } from '@/components/common/Icons';
+import { GogoMascot } from '@/components/common/Illustrations';
 import { ParagraphShadowingStudio } from '@/features/listen-speak/ParagraphShadowingStudio';
 import { RoleplayStudio } from '@/features/listen-speak/RoleplayStudio';
 import { ROLEPLAY_SCENARIOS } from '@/features/listen-speak/roleplayScenarios';
@@ -144,12 +146,15 @@ export function ListenSpeakPage() {
       <div className="col" style={{ gap: 20 }}>
         <div className="hero-card col" style={{ padding: 24, gap: 14 }}>
           <div className="row between" style={{ flexWrap: 'wrap', gap: 12 }}>
-            <div>
-              <span className="badge primary">Kỹ năng Nghe &amp; Nói · Phát âm &amp; Giao tiếp</span>
-              <h1 style={{ fontSize: '1.58rem', marginTop: 6 }}>Phòng Luyện Nghe &amp; Nói theo Ngữ cảnh</h1>
-              <p className="muted" style={{ marginTop: 2 }}>
-                Luyện nói Shadowing từ 176 đoạn văn thực tế có chấm điểm phát âm 0–100 (tô màu từng từ), đóng vai hội thoại 2 chiều và luyện nghe ẩn lời thoại.
-              </p>
+            <div className="row" style={{ gap: 14, alignItems: 'center', flex: '1 1 420px' }}>
+              <GogoMascot variant="headphones" size={88} alt="Linh vật Gogo đeo tai nghe luyện nghe nói" />
+              <div>
+                <span className="badge primary">Kỹ năng Nghe &amp; Nói · Phát âm &amp; Giao tiếp</span>
+                <h1 style={{ fontSize: '1.58rem', marginTop: 6 }}>Phòng Luyện Nghe &amp; Nói theo Ngữ cảnh</h1>
+                <p className="muted" style={{ marginTop: 2 }}>
+                  Luyện nói Shadowing từ 176 đoạn văn thực tế có chấm điểm phát âm 0–100 (tô màu từng từ), đóng vai hội thoại 2 chiều và luyện nghe ẩn lời thoại.
+                </p>
+              </div>
             </div>
             <button className="btn btn-primary" onClick={() => navigate(`/app/listen-speak/${lastMode}`)}>
               Tiếp tục: {modeNames[lastMode] || 'Shadowing theo Đoạn văn'} →
@@ -169,7 +174,7 @@ export function ListenSpeakPage() {
 
         <div className="sp-hub-grid">
           {/* STUDIO 1: PARAGRAPH SHADOWING (176 PG ARTICLES) */}
-          <div className="as-portal-card sp-studio-card" onClick={() => navigate('/app/listen-speak/stt')}>
+          <div className="as-portal-card sp-studio-card" {...activatable(() => navigate('/app/listen-speak/stt'))}>
             <div className="row between" style={{ width: '100%' }}>
               <span className="as-icon-tile sky"><Icon name="mic" size={22} /></span>
               <span className="badge primary">176 bài đọc thực tế</span>
@@ -187,7 +192,7 @@ export function ListenSpeakPage() {
           </div>
 
           {/* STUDIO 2: INTERACTIVE ROLEPLAY (8 SCENARIOS) */}
-          <div className="as-portal-card sp-studio-card" onClick={() => navigate('/app/listen-speak/roleplay')}>
+          <div className="as-portal-card sp-studio-card" {...activatable(() => navigate('/app/listen-speak/roleplay'))}>
             <div className="row between" style={{ width: '100%' }}>
               <span className="as-icon-tile indigo"><Icon name="sparkles" size={22} /></span>
               <span className="badge purple">{ROLEPLAY_SCENARIOS.length} kịch bản A1–B2</span>
@@ -205,7 +210,7 @@ export function ListenSpeakPage() {
           </div>
 
           {/* STUDIO 3: LISTENING & DICTATION (UC-18/19) */}
-          <div className="as-portal-card sp-studio-card" onClick={() => navigate('/app/listen-speak/unit')}>
+          <div className="as-portal-card sp-studio-card" {...activatable(() => navigate('/app/listen-speak/unit'))}>
             <div className="row between" style={{ width: '100%' }}>
               <span className="as-icon-tile emerald"><Icon name="headphones" size={22} /></span>
               <span className="badge success">Ẩn lời thoại mặc định</span>
@@ -705,6 +710,7 @@ export function ListenSpeakPage() {
 
           <textarea
             className="dict-input"
+            aria-label="Câu tiếng Anh bạn nghe được"
             value={dictInput}
             onChange={e => setDictInput(e.target.value)}
             placeholder="Gõ lại câu tiếng Anh bạn nghe được..."

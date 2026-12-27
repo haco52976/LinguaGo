@@ -1,4 +1,4 @@
-import { apiClient } from './apiClient';
+import { apiClient, clearAccessToken, setAccessToken, silentRefreshToken } from './apiClient';
 import type {
   AppSettings,
   AppState,
@@ -23,20 +23,60 @@ export const linguagoApi = {
     return data;
   },
 
-  // Auth & Profile
-  async loginLearner(payload: { email?: string; name?: string }): Promise<{ user: UserProfile; state: AppState }> {
+  // Auth & Profile (JWT Access Token in RAM + HttpOnly Refresh Cookie)
+  async getAuthConfig(): Promise<{ googleEnabled: boolean; googleClientId: string | null }> {
+    const { data } = await apiClient.get('/auth/config');
+    return data;
+  },
+
+  async registerLearner(payload: {
+    name: string;
+    email: string;
+    password: string;
+    level?: 'A1' | 'A2' | 'B1' | 'B2';
+  }): Promise<{ accessToken: string; user: UserProfile; state: AppState }> {
+    const { data } = await apiClient.post('/auth/register', payload);
+    if (data?.accessToken) setAccessToken(data.accessToken);
+    return data;
+  },
+
+  async loginLearner(payload: {
+    email: string;
+    password: string;
+  }): Promise<{ accessToken: string; user: UserProfile; state: AppState }> {
     const { data } = await apiClient.post('/auth/login', payload);
+    if (data?.accessToken) setAccessToken(data.accessToken);
     return data;
   },
 
-  async loginAdmin(payload: { email: string; password: string }): Promise<{ user: UserProfile; state: AppState }> {
+  async loginWithGoogle(payload: {
+    idToken: string;
+  }): Promise<{ accessToken: string; user: UserProfile; state: AppState }> {
+    const { data } = await apiClient.post('/auth/google', payload);
+    if (data?.accessToken) setAccessToken(data.accessToken);
+    return data;
+  },
+
+  async loginAdmin(payload: {
+    email: string;
+    password: string;
+  }): Promise<{ accessToken: string; user: UserProfile; state: AppState }> {
     const { data } = await apiClient.post('/auth/admin/login', payload);
+    if (data?.accessToken) setAccessToken(data.accessToken);
     return data;
   },
 
-  async logout(): Promise<{ ok: boolean; state: AppState }> {
-    const { data } = await apiClient.post('/auth/logout');
-    return data;
+  async refreshAuth(): Promise<string | null> {
+    return silentRefreshToken(true);
+  },
+
+  async logout(): Promise<{ ok: boolean; state?: AppState }> {
+    try {
+      const { data } = await apiClient.post('/auth/logout');
+      return data;
+    } finally {
+      clearAccessToken();
+    }
   },
 
   async updateProfile(payload: Partial<UserProfile>): Promise<{ user: UserProfile; state: AppState }> {
@@ -589,6 +629,11 @@ export const linguagoApi = {
 
   async scorePronunciationBR04(payload: { targetText: string; spokenText: string }) {
     const { data } = await apiClient.post('/speech/score-pronunciation', payload);
+    // Ghi mỗi lượt chấm vào LUOT_LUYEN_NOI; lỗi ghi không làm hỏng kết quả chấm điểm
+    const missed = (data.words || []).filter((w: { status: string }) => w.status !== 'matched').map((w: { word: string }) => w.word);
+    apiClient
+      .post('/sync/speaking-log', { transcript: payload.spokenText, score: data.score, missedWords: missed })
+      .catch(() => undefined);
     return data as {
       score: number;
       matched: number;
@@ -608,9 +653,190 @@ export const linguagoApi = {
     const { data } = await apiClient.post('/speech/transcribe', payload);
     return data as {
       provider: string;
+      model?: string;
       fallbackToBrowser: boolean;
+      degraded?: boolean;
       transcript: string;
       message?: string;
     };
   },
+
+  async analyzeWritingEssay(payload: { title?: string; content: string; level?: string }) {
+    const { data } = await apiClient.post('/writing/analyze', payload);
+    return data as {
+      score10: number;
+      wordCount: number;
+      status: 'excellent' | 'good' | 'needs_work';
+      statusLabel: string;
+      overview: string;
+      rubric: { grammar: number; vocabulary: number; coherence: number; taskResponse: number };
+      suggestions: Array<{ type: string; original: string; fix: string; explanation: string }>;
+      provider: string;
+      fallbackUsed: boolean;
+      cached: boolean;
+    };
+  },
+
+  async getAiStatus() {
+    const { data } = await apiClient.get('/ai/status');
+    return data as {
+      status: string;
+      llm: {
+        provider: string;
+        label: string;
+        model: string;
+        mode: string;
+        ready: boolean;
+        availableProviders: Array<{ id: string; label: string; configured: boolean }>;
+      };
+      stt: {
+        provider: string;
+        label: string;
+        model: string;
+        mode: 'browser_native' | 'server_adapter';
+        ready: boolean;
+        privacyNote: string;
+        availableProviders: Array<{ id: string; label: string; configured: boolean }>;
+      };
+      media: {
+        mode: string;
+        label: string;
+        baseUrl: string;
+        ready: boolean;
+      };
+      cacheEntries: number;
+    };
+  },
+
+  async listListeningLessons(params?: { level?: string; part?: string }) {
+    const { data } = await apiClient.get('/listening/lessons', { params });
+    return data as {
+      items: Array<{
+        id: number;
+        level: string;
+        part: string;
+        topic: string;
+        title: string;
+        instruction: string;
+        audio_url: string | null;
+        segment_count: number;
+        question_count: number;
+      }>;
+      total: number;
+    };
+  },
+
+  async getListeningLesson(id: number) {
+    const { data } = await apiClient.get(`/listening/lessons/${id}`);
+    return data as {
+      id: number;
+      level: string;
+      part: string;
+      topic: string;
+      title: string;
+      instruction: string;
+      audio_url: string | null;
+      dialogue: string;
+      segments: Array<{ speaker: string; en: string; vi?: string }>;
+      questions: Array<{ q: string; opts: string[]; ans: number; exp: string }>;
+    };
+  },
+
+  // Data Sync (Part II — PostgreSQL Multi-Tenant)
+  async getSyncOverview() {
+    const { data } = await apiClient.get('/sync/overview');
+    return data as SyncOverview;
+  },
+
+  async getSyncPath() {
+    const { data } = await apiClient.get('/sync/path');
+    return data as SyncPath;
+  },
+
+  async getSyncProgress() {
+    const { data } = await apiClient.get('/sync/progress');
+    return data as SyncProgress;
+  },
+
+  async getSyncReminders() {
+    const { data } = await apiClient.get('/sync/reminders');
+    return data as SyncReminders;
+  },
+
+  async saveDailyGoal(dailyGoalMin: 5 | 10 | 15) {
+    await apiClient.patch('/profile', { dailyGoalMin });
+  },
+
+  async snoozeSyncReminder(minutes: number) {
+    await apiClient.post('/sync/reminders/snooze', { minutes });
+  },
 };
+
+export interface SyncOverview {
+  level: 'A1' | 'A2' | 'B1' | 'B2';
+  vocabByLevel: Record<string, { total: number; due: number; mastered: number }>;
+  dueVocabCount: number;
+  masteredVocabCount: number;
+  totalVocabCount: number;
+  avgExamScore10: number | null;
+  streak: number;
+  dailyGoalMin: 5 | 10 | 15;
+  learnedMinToday: number;
+  weeklyMinutes: number[];
+  weekDates: string[];
+  recommendedUnit: {
+    id: number;
+    level: string;
+    title: string;
+    percent: number;
+    skills: Array<{ type: 'vocab' | 'grammar' | 'reading' | 'exam'; done: number; total: number; nextHref: string | null }>;
+  } | null;
+}
+
+export type SyncSkillType = 'vocab' | 'grammar' | 'reading' | 'exam';
+
+export interface SyncPathSkill {
+  total: number;
+  done: number;
+  percent: number;
+  items: Array<{ id: number; title: string; completed: boolean; href: string }>;
+}
+
+export interface SyncPathUnit {
+  id: number;
+  sort_order: number;
+  title: string;
+  level: string;
+  course_title: string;
+  percent: number;
+  skills: Partial<Record<SyncSkillType, SyncPathSkill>>;
+}
+
+export interface SyncPath {
+  currentLevel: string;
+  levels: Array<{ level: string; percent: number; units: SyncPathUnit[] }>;
+}
+
+export interface SyncProgress {
+  skills: {
+    vocab: { done: number; total: number };
+    grammar: { done: number; total: number };
+    reading: { done: number; total: number };
+    writing: { submitted: number; total: number };
+    speaking: { attempts: number; recentAvg: number | null };
+  };
+  minutes7: Array<{ date: string; minutes: number }>;
+  minutes30: Array<{ date: string; minutes: number }>;
+  exams: Array<{ id: number; exam_id: number; title: string; level: string; score10: number; is_checkpoint: boolean; at: string }>;
+  writings: Array<{ id: number; word_count: number; status: string; at: string }>;
+  speaking: Array<{ id: number; score: number; missed_words: string | null; at: string }>;
+}
+
+export interface SyncReminders {
+  reminderTime: string;
+  enabled: boolean;
+  dailyGoalMin: number;
+  learnedMinToday: number;
+  streak: number;
+  missingMinutes: number;
+}
