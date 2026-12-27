@@ -140,13 +140,14 @@ export const pgRepository = {
               b.AnhBiaURL AS cover_url,
               COUNT(t.MaTV)::int AS word_count,
               COUNT(CASE WHEN sm.KhoangCachNgay >= 3 THEN 1 END)::int AS mastered_count,
-              COUNT(CASE WHEN sm.MaTV IS NULL OR sm.ThoiDiemOnKe <= CURRENT_TIMESTAMP THEN 1 END)::int AS due_count
+              COUNT(CASE WHEN sm.MaTV IS NULL OR sm.ThoiDiemOnKe <= CURRENT_TIMESTAMP THEN 1 END)::int AS due_count,
+              COALESCE((ARRAY_AGG(t.TuGoc ORDER BY t.MaTV) FILTER (WHERE t.TuGoc IS NOT NULL))[1:5], ARRAY[]::text[]) AS sample_words
        FROM BO_TU_VUNG b
        LEFT JOIN TU_VUNG t ON t.MaBo = b.MaBo AND t.DaXoaTam = FALSE
        LEFT JOIN TIEN_DO_TU_VUNG_SM2 sm ON sm.MaTV = t.MaTV AND sm.MaND = $1
        WHERE ${whereSql}
        GROUP BY b.MaBo
-       ORDER BY b.CapDo, b.MaBo
+       ORDER BY b.CapDo, b.ChuDe, b.MaBo
        LIMIT $${params.length - 1} OFFSET $${params.length}`,
       params
     );
@@ -931,6 +932,7 @@ export const pgRepository = {
       items: rows.map((r) => ({
         ...r,
         audio_url: resolveMediaUrl(r.audio_url),
+        image_url: resolveMediaUrl(r.image_url),
         completed: Boolean(r.completed),
       })),
       pagination: {
@@ -971,7 +973,7 @@ export const pgRepository = {
       level: r.level,
       title: r.title,
       audio_url: resolveMediaUrl(r.audio_url),
-      image_url: r.image_url,
+      image_url: resolveMediaUrl(r.image_url),
       completed: Boolean(r.completed),
       best_score: r.best_score,
       content,

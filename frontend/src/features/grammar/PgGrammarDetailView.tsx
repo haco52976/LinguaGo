@@ -314,7 +314,13 @@ export function PgGrammarDetailView({ lessonId }: { lessonId: number }) {
         )}
       </div>
 
-      <GrammarTimelineSvg grammarKey={gkey} />
+      <GrammarTimelineSvg
+        grammarKey={gkey}
+        title={lesson.title}
+        category={lesson.category || c.category}
+        cefrRef={c.cefrjRef}
+        formula={c.formula}
+      />
 
       {/* View Mode: 4-Bento vs Mindmap vs Optional Inside 3D Flip Review */}
       {detailView === 'bento' ? (

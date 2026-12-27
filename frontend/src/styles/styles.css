@@ -3355,6 +3355,99 @@ table.data-tbl tr:last-child td { border-bottom: 0; }
   color: var(--color-text-primary);
 }
 
+/* Compact Typographic Vocab Deck Cards (Zero recycled cover images) */
+.vocab-deck-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.vocab-deck-card {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: 16px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.vocab-deck-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.08);
+}
+
+.vocab-deck-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.vocab-deck-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--color-brand-primary-soft);
+  color: var(--color-brand-primary);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.vocab-deck-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-text-primary);
+}
+
+.vocab-sample-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vocab-sample-chip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-default);
+}
+
+.vocab-deck-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.vocab-deck-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-brand-primary);
+}
+
+@media (max-width: 760px) {
+  .vocab-deck-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 900px) {
   .auth-stage {
     padding: 16px;

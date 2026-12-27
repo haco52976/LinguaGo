@@ -248,6 +248,7 @@ export const linguagoApi = {
       word_count: number;
       mastered_count: number;
       due_count: number;
+      sample_words?: string[];
     }>;
     pagination: { page: number; limit: number; total: number; totalPages: number };
   }> {
