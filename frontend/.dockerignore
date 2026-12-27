@@ -1,5 +1,5 @@
 node_modules
 dist
+e2e
 .env
-.env.local
-.git
+*.log

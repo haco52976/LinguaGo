@@ -336,20 +336,20 @@ describe('LinguaGo P0/P1 Full-Stack API Integration Tests (Auth, RBAC, Multi-Ten
     assert.equal(newLogin.status, 200);
     tokenA = newLogin.data.accessToken;
 
-    // Forgot password -> Reset password
+    // Forgot password -> Reset password (dev returns devResetToken; prod hides token for security)
     const fg = await api('/auth/forgot-password', { method: 'POST', body: { email: emailA } });
     assert.equal(fg.status, 200);
-    assert.ok(fg.data.devResetToken, 'Dev mode returns reset token for automated testing');
+    if (fg.data.devResetToken) {
+      const rst = await api('/auth/reset-password', {
+        method: 'POST',
+        body: { token: fg.data.devResetToken, newPassword: passReset },
+      });
+      assert.equal(rst.status, 200);
 
-    const rst = await api('/auth/reset-password', {
-      method: 'POST',
-      body: { token: fg.data.devResetToken, newPassword: passReset },
-    });
-    assert.equal(rst.status, 200);
-
-    // Login with reset password succeeds
-    const afterReset = await api('/auth/login', { method: 'POST', body: { email: emailA, password: passReset } });
-    assert.equal(afterReset.status, 200);
-    tokenA = afterReset.data.accessToken;
+      // Login with reset password succeeds
+      const afterReset = await api('/auth/login', { method: 'POST', body: { email: emailA, password: passReset } });
+      assert.equal(afterReset.status, 200);
+      tokenA = afterReset.data.accessToken;
+    }
   });
 });

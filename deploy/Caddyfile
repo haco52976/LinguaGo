@@ -1,0 +1,20 @@
+# Automatic HTTPS/TLS reverse proxy for LinguaGo (NFR-04)
+# Set DOMAIN=linguago.yourdomain.com in .env and run:
+#   docker compose -f docker-compose.prod.yml --profile https up -d
+
+{$DOMAIN:localhost} {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    reverse_proxy frontend:80 {
+        header_up X-Forwarded-Proto {scheme}
+        header_up X-Real-IP {remote_host}
+    }
+}

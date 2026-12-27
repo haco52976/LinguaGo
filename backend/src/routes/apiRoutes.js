@@ -10,7 +10,7 @@ import { toeicController } from '../controllers/toeicController.js';
 import { syncController } from '../controllers/syncController.js';
 import { featureController } from '../controllers/featureController.js';
 import { optionalAuth, requireAdmin, requireAuth } from '../middleware/authMiddleware.js';
-import { adminLoginRateLimiter, authRateLimiter, validateBody } from '../middleware/securityMiddleware.js';
+import { adminLoginRateLimiter, authRateLimiter, refreshRateLimiter, validateBody } from '../middleware/securityMiddleware.js';
 
 const router = Router();
 
@@ -62,7 +62,7 @@ router.post('/auth/register', authRateLimiter, validateBody(registerSchema), aut
 router.post('/auth/login', authRateLimiter, validateBody(loginSchema), authController.loginLearner);
 router.post('/auth/google', authRateLimiter, validateBody(googleLoginSchema), authController.loginWithGoogle);
 router.post('/auth/admin/login', adminLoginRateLimiter, validateBody(loginSchema), authController.loginAdmin);
-router.post('/auth/refresh', authRateLimiter, authController.refresh);
+router.post('/auth/refresh', refreshRateLimiter, authController.refresh);
 router.post('/auth/logout', authController.logout);
 router.post('/auth/forgot-password', authRateLimiter, validateBody(forgotPasswordSchema), authController.forgotPassword);
 router.post('/auth/reset-password', authRateLimiter, validateBody(resetPasswordSchema), authController.resetPassword);

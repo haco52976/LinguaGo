@@ -10,12 +10,19 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const { Pool } = pg;
 
+// Tuned for NFR-06 (500 concurrent users behind Express async I/O)
 export const pool = new Pool({
   connectionString:
     process.env.DATABASE_URL || 'postgresql://linguago:linguago123@127.0.0.1:5433/linguago',
-  max: 15,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
+  max: Number(process.env.PG_POOL_MAX) || 40,
+  min: Number(process.env.PG_POOL_MIN) || 4,
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 5_000,
+  statement_timeout: 15_000,
+});
+
+pool.on('error', (err) => {
+  console.error(JSON.stringify({ ts: new Date().toISOString(), level: 'error', msg: 'pg_pool_idle_error', error: err.message }));
 });
 
 export async function checkDbHealth() {
@@ -24,5 +31,13 @@ export async function checkDbHealth() {
      FROM information_schema.tables
      WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`
   );
-  return { connected: true, tableCount: rows[0]?.table_count || 0 };
+  return {
+    connected: true,
+    tableCount: rows[0]?.table_count || 0,
+    pool: {
+      total: pool.totalCount,
+      idle: pool.idleCount,
+      waiting: pool.waitingCount,
+    },
+  };
 }

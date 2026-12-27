@@ -69,7 +69,7 @@ def main() -> int:
             page.on("response", on_response)
 
             # Gate 1: Login Page + Forgot Password Modal
-            page.goto(f"{FRONTEND_URL}/#/login", wait_until="networkidle")
+            page.goto(f"{FRONTEND_URL}/login", wait_until="networkidle")
             page.get_by_role("button", name="Quên mật khẩu?").click()
             page.wait_for_selector("h3:has-text('Quên mật khẩu')", timeout=5000)
             page.get_by_role("button", name="Hủy").click()
@@ -96,7 +96,7 @@ def main() -> int:
             record("Gate 3: PlacementTestModal open + Escape close", closed)
 
             # Gate 4: UC-22 Quick 5-Question Quiz (/exam/pg/2)
-            page.goto(f"{FRONTEND_URL}/#/exam/pg/2?mode=exam", wait_until="networkidle")
+            page.goto(f"{FRONTEND_URL}/exam/pg/2?mode=exam", wait_until="networkidle")
             page.wait_for_timeout(700)
             q_cards = page.locator(".q-card, [data-question-idx], .exam-q-card").count()
             body_text = page.inner_text("body")
@@ -104,14 +104,14 @@ def main() -> int:
             record("Gate 4: UC-22 Quick 5-Question Quiz loads 5 real PG questions", has_5q, f"q_cards={q_cards}")
 
             # Gate 5: Custom Reading persists in PostgreSQL across reload
-            page.goto(f"{FRONTEND_URL}/#/app/reading", wait_until="networkidle")
+            page.goto(f"{FRONTEND_URL}/app/reading", wait_until="networkidle")
             page.get_by_role("button", name="Tạo bài đọc").click()
             title_custom = f"E2E Custom Office Memo {stamp}"
             page.fill("#cr-rd-title", title_custom)
             page.fill("textarea", "Our quarterly engineering review will start at nine in the morning. Please bring the latest deployment report.")
             page.get_by_role("button", name="Lưu & Mở bài đọc").click()
             page.wait_for_timeout(800)
-            page.goto(f"{FRONTEND_URL}/#/app/reading", wait_until="networkidle")
+            page.goto(f"{FRONTEND_URL}/app/reading", wait_until="networkidle")
             page.reload(wait_until="networkidle")
             mine_btn = page.locator("button", has_text="Bài của bạn")
             mine_btn.first.click()
@@ -120,7 +120,7 @@ def main() -> int:
             record("Gate 5: Custom Reading persists in PostgreSQL across reload", has_custom)
 
             # Gate 6: Writing Studio -> PG BanNhap Draft + BR-03 AI Submit
-            page.goto(f"{FRONTEND_URL}/#/app/writing/wp-a2-1", wait_until="networkidle")
+            page.goto(f"{FRONTEND_URL}/app/writing/wp-a2-1", wait_until="networkidle")
             essay = (
                 "Dear team, I am writing to share a concise progress update regarding our upcoming product launch. "
                 "Our engineering group completed the database migration and verified all core workflows across desktop and mobile browsers. "
@@ -136,7 +136,7 @@ def main() -> int:
             record("Gate 6: Writing Studio PG draft + AI analyze & submit", submitted_ok)
 
             # Gate 7: Profile Security (wait for lazy ProfilePage chunk & verify Change Password + Delete Account UI)
-            page.goto(f"{FRONTEND_URL}/#/app/profile", wait_until="networkidle")
+            page.goto(f"{FRONTEND_URL}/app/profile", wait_until="networkidle")
             page.wait_for_selector("text=Bảo mật tài khoản", timeout=8000)
             p_body = page.inner_text("body")
             has_sec = "Bảo mật tài khoản" in p_body and "Cập nhật mật khẩu" in p_body and "Xóa tài khoản vĩnh viễn" in p_body
@@ -146,7 +146,7 @@ def main() -> int:
             overflows = []
             for vw in (360, 390):
                 page.set_viewport_size({"width": vw, "height": 800})
-                for route in ("/#/app", "/#/app/vocab", "/#/app/reading", "/#/app/assessment"):
+                for route in ("/app", "/app/vocab", "/app/reading", "/app/assessment"):
                     page.goto(f"{FRONTEND_URL}{route}", wait_until="networkidle")
                     page.wait_for_timeout(250)
                     diff = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
@@ -159,7 +159,7 @@ def main() -> int:
             adm_page = adm_ctx.new_page()
             adm_page.on("pageerror", lambda err: page_errors.append(f"[Admin] {err}"))
             adm_page.on("response", on_response)
-            adm_page.goto(f"{FRONTEND_URL}/#/admin/login", wait_until="networkidle")
+            adm_page.goto(f"{FRONTEND_URL}/admin/login", wait_until="networkidle")
             adm_page.fill("input[type='email']", ADMIN_EMAIL)
             adm_page.fill("input[type='password']", ADMIN_PASSWORD)
             adm_page.click("button[type='submit']")

@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "test:unit": "node --test tests/aiAdapters.test.js tests/businessRules.test.js",
+    "test:load": "node tests/loadTestNfr06.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

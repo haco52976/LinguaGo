@@ -17,6 +17,7 @@ qa-visual/captures/
 database/datasets/
 database/staging/
 database/media/
+database/backups/
 *.sqlite
 *.db
 
