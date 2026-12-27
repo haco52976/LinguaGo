@@ -6,6 +6,7 @@ import { stateController } from '../controllers/stateController.js';
 import { learningController } from '../controllers/learningController.js';
 import { adminController } from '../controllers/adminController.js';
 import { toeicController } from '../controllers/toeicController.js';
+import { syncController } from '../controllers/syncController.js';
 import { optionalAuth, requireAdmin, requireAuth } from '../middleware/authMiddleware.js';
 import { adminLoginRateLimiter, authRateLimiter, validateBody } from '../middleware/securityMiddleware.js';
 
@@ -135,5 +136,13 @@ router.get('/ai/status', requireAuth, toeicController.getAiStatus);
 router.get('/speech/provider', requireAuth, toeicController.getSpeechProvider);
 router.post('/speech/score-pronunciation', requireAuth, toeicController.scorePronunciation);
 router.post('/speech/transcribe', requireAuth, toeicController.transcribeSpeech);
+
+// Data Sync (Part II — Protected by requireAuth for multi-tenant isolation)
+router.get('/sync/overview', requireAuth, syncController.overview);
+router.get('/sync/path', requireAuth, syncController.path);
+router.get('/sync/progress', requireAuth, syncController.progress);
+router.post('/sync/speaking-log', requireAuth, syncController.speakingLog);
+router.get('/sync/reminders', requireAuth, syncController.reminders);
+router.post('/sync/reminders/snooze', requireAuth, syncController.snooze);
 
 export default router;

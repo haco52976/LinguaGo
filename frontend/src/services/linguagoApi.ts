@@ -629,6 +629,11 @@ export const linguagoApi = {
 
   async scorePronunciationBR04(payload: { targetText: string; spokenText: string }) {
     const { data } = await apiClient.post('/speech/score-pronunciation', payload);
+    // Ghi mỗi lượt chấm vào LUOT_LUYEN_NOI; lỗi ghi không làm hỏng kết quả chấm điểm
+    const missed = (data.words || []).filter((w: { status: string }) => w.status !== 'matched').map((w: { word: string }) => w.word);
+    apiClient
+      .post('/sync/speaking-log', { transcript: payload.spokenText, score: data.score, missedWords: missed })
+      .catch(() => undefined);
     return data as {
       score: number;
       matched: number;
@@ -736,4 +741,102 @@ export const linguagoApi = {
       questions: Array<{ q: string; opts: string[]; ans: number; exp: string }>;
     };
   },
+
+  // Data Sync (Part II — PostgreSQL Multi-Tenant)
+  async getSyncOverview() {
+    const { data } = await apiClient.get('/sync/overview');
+    return data as SyncOverview;
+  },
+
+  async getSyncPath() {
+    const { data } = await apiClient.get('/sync/path');
+    return data as SyncPath;
+  },
+
+  async getSyncProgress() {
+    const { data } = await apiClient.get('/sync/progress');
+    return data as SyncProgress;
+  },
+
+  async getSyncReminders() {
+    const { data } = await apiClient.get('/sync/reminders');
+    return data as SyncReminders;
+  },
+
+  async saveDailyGoal(dailyGoalMin: 5 | 10 | 15) {
+    await apiClient.patch('/profile', { dailyGoalMin });
+  },
+
+  async snoozeSyncReminder(minutes: number) {
+    await apiClient.post('/sync/reminders/snooze', { minutes });
+  },
 };
+
+export interface SyncOverview {
+  level: 'A1' | 'A2' | 'B1' | 'B2';
+  vocabByLevel: Record<string, { total: number; due: number; mastered: number }>;
+  dueVocabCount: number;
+  masteredVocabCount: number;
+  totalVocabCount: number;
+  avgExamScore10: number | null;
+  streak: number;
+  dailyGoalMin: 5 | 10 | 15;
+  learnedMinToday: number;
+  weeklyMinutes: number[];
+  weekDates: string[];
+  recommendedUnit: {
+    id: number;
+    level: string;
+    title: string;
+    percent: number;
+    skills: Array<{ type: 'vocab' | 'grammar' | 'reading' | 'exam'; done: number; total: number; nextHref: string | null }>;
+  } | null;
+}
+
+export type SyncSkillType = 'vocab' | 'grammar' | 'reading' | 'exam';
+
+export interface SyncPathSkill {
+  total: number;
+  done: number;
+  percent: number;
+  items: Array<{ id: number; title: string; completed: boolean; href: string }>;
+}
+
+export interface SyncPathUnit {
+  id: number;
+  sort_order: number;
+  title: string;
+  level: string;
+  course_title: string;
+  percent: number;
+  skills: Partial<Record<SyncSkillType, SyncPathSkill>>;
+}
+
+export interface SyncPath {
+  currentLevel: string;
+  levels: Array<{ level: string; percent: number; units: SyncPathUnit[] }>;
+}
+
+export interface SyncProgress {
+  skills: {
+    vocab: { done: number; total: number };
+    grammar: { done: number; total: number };
+    reading: { done: number; total: number };
+    writing: { submitted: number; total: number };
+    speaking: { attempts: number; recentAvg: number | null };
+  };
+  minutes7: Array<{ date: string; minutes: number }>;
+  minutes30: Array<{ date: string; minutes: number }>;
+  exams: Array<{ id: number; exam_id: number; title: string; level: string; score10: number; is_checkpoint: boolean; at: string }>;
+  writings: Array<{ id: number; word_count: number; status: string; at: string }>;
+  speaking: Array<{ id: number; score: number; missed_words: string | null; at: string }>;
+}
+
+export interface SyncReminders {
+  reminderTime: string;
+  enabled: boolean;
+  dailyGoalMin: number;
+  learnedMinToday: number;
+  streak: number;
+  missingMinutes: number;
+}
