@@ -460,15 +460,22 @@ export function FullScreenExamRoom() {
             {result && (
               <div className="ex-result-card">
                 <div className="row between" style={{ flexWrap: 'wrap', gap: 12 }}>
-                  <div className="col" style={{ gap: 6 }}>
-                    <span className="badge primary">Kết quả bài làm</span>
-                    <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-                      <span className="kpi-num">{result.score10} / 10</span>
-                      <span className={`badge ${result.gradeTone}`}>{result.gradeLabel}</span>
-                      <span className="muted" style={{ fontWeight: 600 }}>
-                        Đúng {result.correctCount}/{result.total} câu · Mốc đạt ≥ {passScore}/10
-                      </span>
-                      {result.passedCup && <span className="badge warning">🏆 Đã đạt Cúp Unit!</span>}
+                  <div className="row" style={{ gap: 14, alignItems: 'center' }}>
+                    <GogoMascot
+                      variant={result.passedCup || result.score10 >= 7 ? 'celebrate' : 'welcome'}
+                      size={74}
+                      alt="Linh vật Gogo tổng kết kết quả thi"
+                    />
+                    <div className="col" style={{ gap: 6 }}>
+                      <span className="badge primary">Kết quả bài làm</span>
+                      <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+                        <span className="kpi-num">{result.score10} / 10</span>
+                        <span className={`badge ${result.gradeTone}`}>{result.gradeLabel}</span>
+                        <span className="muted" style={{ fontWeight: 600 }}>
+                          Đúng {result.correctCount}/{result.total} câu · Mốc đạt ≥ {passScore}/10
+                        </span>
+                        {result.passedCup && <span className="badge warning">🏆 Đã đạt Cúp Unit!</span>}
+                      </div>
                     </div>
                   </div>
                   <div className="row" style={{ gap: 8 }}>

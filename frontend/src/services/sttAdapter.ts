@@ -26,7 +26,7 @@ export interface ISTTAdapter {
 /** Tier 1 (Default): Instant Browser Web Speech API */
 export class WebSpeechSTTAdapter implements ISTTAdapter {
   readonly id = 'browser_web_speech';
-  readonly label = 'Web Speech API (Trình duyệt)';
+  readonly label = 'Nhận dạng giọng nói (Trình duyệt)';
   private recognition: any = null;
 
   isSupported(): boolean {
@@ -37,7 +37,7 @@ export class WebSpeechSTTAdapter implements ISTTAdapter {
   start(callbacks: STTCallbacks, lang = 'en-US'): void {
     const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRec) {
-      callbacks.onError?.('Trình duyệt hiện tại chưa hỗ trợ Web Speech API (khuyên dùng Chrome/Edge hoặc nhập tay dự phòng).');
+      callbacks.onError?.('Trình duyệt hiện tại chưa hỗ trợ thu âm trực tiếp (khuyên dùng Chrome/Edge hoặc nhập tay dự phòng).');
       callbacks.onEnd?.();
       return;
     }
