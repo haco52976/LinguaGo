@@ -28,6 +28,7 @@ interface AudioPlayerProps {
   onFontInc?: () => void;
   onToggleVi?: () => void;
   onToggleTranscript?: () => void;
+  audioUrl?: string | null;
 }
 
 function fmtMMSS(sec: number): string {
@@ -57,6 +58,7 @@ export function UnifiedAudioPlayer({
   onFontInc,
   onToggleVi,
   onToggleTranscript,
+  audioUrl,
 }: AudioPlayerProps) {
   const weights = segments.map(seg => Math.max(3, String(seg.en || '').trim().split(/\s+/).length));
   const totalWords = weights.reduce((a, b) => a + b, 0) || 1;
@@ -69,6 +71,28 @@ export function UnifiedAudioPlayer({
 
   return (
     <div className="lg-audio-player">
+      {audioUrl && (
+        <div
+          className="row between wrap"
+          style={{
+            gap: 10,
+            padding: '8px 12px',
+            borderRadius: 12,
+            background: 'var(--color-bg-subtle)',
+            border: '1px solid var(--color-border-default)',
+          }}
+        >
+          <span className="badge primary" style={{ fontSize: '0.76rem' }}>
+            <Icon name="volume" size={13} /> Audio bản xứ (.mp3)
+          </span>
+          <audio
+            controls
+            preload="metadata"
+            src={audioUrl}
+            style={{ flex: 1, minWidth: 220, height: 34 }}
+          />
+        </div>
+      )}
       <div className="lg-seek-row">
         <span className="lg-seek-time">
           {activeIdx >= 0 ? `Đoạn ${activeIdx + 1}/${segCount}` : `0/${segCount} đoạn`} · ~{fmtMMSS(estCurSec)}

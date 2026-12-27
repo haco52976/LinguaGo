@@ -19,6 +19,7 @@ import { VocabPage } from '@/pages/learner/VocabPage';
 import { WritingPage } from '@/pages/learner/WritingPage';
 import { LandingPage } from '@/pages/public/LandingPage';
 import { LoginPage } from '@/pages/public/LoginPage';
+import { RegisterPage } from '@/pages/public/RegisterPage';
 
 function LearnerGuard({ children }: { children: React.ReactNode }) {
   const { state } = useApp();
@@ -73,6 +74,7 @@ export function AppRouter() {
         {/* Public Routes */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
 
         {/* Isolated Admin Portal Routes (NFR-04) */}
         <Route path="/admin/login" element={<AdminLoginPage />} />

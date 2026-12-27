@@ -5,7 +5,7 @@ import { Icon } from '@/components/common/Icons';
 import { GogoMascot } from '@/components/common/Illustrations';
 import { SkeletonCard } from '@/components/common/Skeleton';
 import { linguagoApi } from '@/services/linguagoApi';
-import { playSfx, previewSM2Labels, speakText } from '@/utils/learningUtils';
+import { playAudioOrSpeak, playSfx, previewSM2Labels, speakText } from '@/utils/learningUtils';
 
 interface PgWordCard {
   id: number;
@@ -123,12 +123,7 @@ export function PgFlashcardRoom({
   const cur = queue[idx];
 
   const playWordAudio = (card: PgWordCard) => {
-    if (card.audio_url) {
-      const a = new Audio(card.audio_url);
-      a.play().catch(() => speakText(card.word, state?.settings));
-    } else {
-      speakText(card.word, state?.settings);
-    }
+    playAudioOrSpeak(card.audio_url, card.word, state?.settings);
   };
 
   const handleToggleSave = async (card: PgWordCard) => {

@@ -9,18 +9,22 @@ export function AdminLoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [err, setErr] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr('');
+    setSubmitting(true);
     try {
       const res = await linguagoApi.loginAdmin({ email: email.trim().toLowerCase(), password });
       setState(res.state);
       showToast('Đăng nhập quản trị thành công!');
       navigate('/admin');
-    } catch {
-      setErr('Thông tin đăng nhập quản trị không chính xác.');
+    } catch (error: any) {
+      setErr(error?.response?.data?.error || 'Thông tin đăng nhập quản trị không chính xác.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -47,8 +51,7 @@ export function AdminLoginPage() {
         </div>
 
         <p className="muted" style={{ fontSize: '0.88rem' }}>
-          Chỉ dành cho Quản trị viên nội dung. Mọi thao tác thêm, sửa, xóa và xuất bản đều được ghi nhận đầy đủ trong
-          Nhật ký hệ thống.
+          Chỉ dành cho Quản trị viên nội dung được cấp quyền. Mọi thao tác thêm, sửa, xóa và xuất bản đều được ghi nhận đầy đủ trong Nhật ký hệ thống.
         </p>
 
         <form id="adm-login-form" className="col" style={{ gap: 14 }} onSubmit={handleSubmit}>
@@ -61,7 +64,7 @@ export function AdminLoginPage() {
               autoComplete="username"
               placeholder="admin@linguago.vn"
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={(e) => setEmail(e.target.value)}
               required
             />
           </div>
@@ -74,28 +77,18 @@ export function AdminLoginPage() {
               autoComplete="current-password"
               placeholder="Nhập mật khẩu quản trị"
               value={password}
-              onChange={e => setPassword(e.target.value)}
+              onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
           {err && <div id="adm-err" className="err-msg">{err}</div>}
-          <button type="submit" className="btn btn-dark" style={{ width: '100%' }}>
-            Đăng nhập Cổng quản trị
+          <button type="submit" className="btn btn-dark" style={{ width: '100%' }} disabled={submitting}>
+            {submitting ? 'Đang xác thực...' : 'Đăng nhập Cổng quản trị'}
           </button>
         </form>
 
         <div className="row between" style={{ paddingTop: 6, borderTop: '1px solid var(--color-border-default)' }}>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            id="adm-demo-fill"
-            onClick={() => {
-              setEmail('admin@linguago.vn');
-              setPassword('Admin@123');
-            }}
-          >
-            Điền nhanh phiên demo
-          </button>
+          <span className="muted" style={{ fontSize: '0.78rem' }}>Khu vực nội bộ · Xác thực bảo mật</span>
           <button type="button" className="btn btn-ghost btn-sm" id="adm-go-landing" onClick={() => navigate('/')}>
             Về trang chủ
           </button>

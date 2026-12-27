@@ -1,0 +1,219 @@
+{
+  "info": {
+    "name": "LinguaGo Phần IV — AI, Audio Media & STT/LLM Verification Suite (Group 13)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:3000" },
+    { "key": "accessToken", "value": "" },
+    { "key": "sampleAudioUrl", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Login Learner (Acquire JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login 200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('accessToken', json.accessToken);",
+              "pm.test('Has accessToken', () => pm.expect(json.accessToken).to.be.a('string').and.not.empty);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"email\":\"minhanh@gmail.com\",\"password\":\"Learner@123\"}" },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "02. GET /api/ai/status (LLM + STT + Media Storage)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Lists 3+ LLM providers', () => pm.expect(j.llm.availableProviders.length).to.be.at.least(4));",
+              "pm.test('Lists 3+ STT providers', () => pm.expect(j.stt.availableProviders.length).to.be.at.least(4));",
+              "pm.test('Media storage ready', () => pm.expect(j.media.ready).to.eql(true));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/ai/status"
+      }
+    },
+    {
+      "name": "03. GET /api/speech/provider (UC-21 & NFR-04)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Has NFR-04 privacy note', () => pm.expect(j.privacyNote).to.include('NFR-04'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/speech/provider"
+      }
+    },
+    {
+      "name": "04. POST /api/speech/transcribe (Reject Bad MIME -> 400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Rejects non-audio MIME with 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"audioBase64\":\"aGVsbG8=\",\"mimeType\":\"text/plain\",\"lang\":\"en\"}" },
+        "url": "{{baseUrl}}/api/speech/transcribe"
+      }
+    },
+    {
+      "name": "05. POST /api/writing/evaluate-sentence (LLM/Fallback Schema)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Valid score10 & schema', () => {",
+              "  pm.expect(j.score10).to.be.a('number').and.at.least(1);",
+              "  pm.expect(j.improvements).to.be.an('array').and.not.empty;",
+              "  pm.expect(j.provider).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"sourceVi\":\"Vui lòng xác nhận lịch họp ngày mai.\",\"refEn\":\"Please confirm the meeting schedule for tomorrow.\",\"userText\":\"Please confirm tomorrow's meeting schedule.\"}"
+        },
+        "url": "{{baseUrl}}/api/writing/evaluate-sentence"
+      }
+    },
+    {
+      "name": "06. POST /api/writing/analyze (Essay Rubric + Suggestions)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Has 4 rubric dimensions & suggestions', () => {",
+              "  pm.expect(j.rubric).to.have.all.keys('grammar', 'vocabulary', 'coherence', 'taskResponse');",
+              "  pm.expect(j.suggestions).to.be.an('array').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Remote Collaboration\",\"level\":\"B1\",\"content\":\"Remote work allows teams across different cities to collaborate smoothly every day. However, clear written communication is essential so that project deadlines are never missed. Therefore, our department holds a short morning check-in to align priorities and resolve blockers quickly.\"}"
+        },
+        "url": "{{baseUrl}}/api/writing/analyze"
+      }
+    },
+    {
+      "name": "07. GET /api/listening/lessons (12 TOEIC Part 1-4 + Legacy)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Has >= 13 Listening lessons with AudioURL', () => {",
+              "  pm.expect(j.total).to.be.at.least(13);",
+              "  pm.expect(j.items[0].audio_url).to.include('/media/');",
+              "});",
+              "pm.collectionVariables.set('sampleAudioUrl', j.items[0].audio_url);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/listening/lessons"
+      }
+    },
+    {
+      "name": "08. HEAD {{sampleAudioUrl}} (Real Native MP3 200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Audio serves 200 OK (Zero 404)', () => pm.response.to.have.status(200));",
+              "pm.test('Content-Type is audio/*', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('audio'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "HEAD",
+        "url": "{{baseUrl}}{{sampleAudioUrl}}"
+      }
+    },
+    {
+      "name": "09. HEAD Legacy Fix /media/audio/toeic-p3-a2-1.mp3",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Legacy audio no longer 404 -> 200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "HEAD",
+        "url": "{{baseUrl}}/media/audio/toeic-p3-a2-1.mp3"
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/common/Icons';
 import { SkeletonCard, SkeletonLine } from '@/components/common/Skeleton';
 import { linguagoApi } from '@/services/linguagoApi';
-import { createDefaultSTTAdapter } from '@/services/sttAdapter';
+import { createDefaultSTTAdapter, resolveBestSTTAdapter } from '@/services/sttAdapter';
 import { playSfx } from '@/utils/learningUtils';
 
 interface ReadingListItem {
@@ -86,13 +86,20 @@ export function ParagraphShadowingStudio({
 
   const adapterRef = useRef(createDefaultSTTAdapter());
 
-  // Fetch STT provider badge
+  // Resolve best STT Adapter dynamically (Browser Web Speech vs Whisper Server Adapter)
   useEffect(() => {
-    linguagoApi
-      .getSpeechProvider()
-      .then(info => setProviderLabel(info.label))
+    let alive = true;
+    resolveBestSTTAdapter()
+      .then(({ adapter, providerLabel: lbl }) => {
+        if (!alive) return;
+        adapterRef.current = adapter;
+        setProviderLabel(lbl);
+      })
       .catch(() => {});
-    return () => adapterRef.current.stop();
+    return () => {
+      alive = false;
+      adapterRef.current.stop();
+    };
   }, []);
 
   // Load articles from PostgreSQL Reading Bank (176 articles)

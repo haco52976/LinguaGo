@@ -140,8 +140,15 @@ export class RemoteWhisperSTTAdapter implements ISTTAdapter {
               mimeType: blob.type,
               lang: lang.slice(0, 2),
             });
-            if (res.transcript) callbacks.onFinal(res.transcript);
-            else if (res.message) callbacks.onError?.(res.message);
+            if (res.transcript) {
+              callbacks.onFinal(res.transcript);
+            } else if (res.fallbackToBrowser) {
+              callbacks.onError?.(
+                res.message || 'Server STT tạm ngoại tuyến — hãy dùng lại nút Micro để chạy Web Speech API.'
+              );
+            } else if (res.message) {
+              callbacks.onError?.(res.message);
+            }
           } catch (err) {
             callbacks.onError?.(err instanceof Error ? err.message : 'Lỗi gửi âm thanh tới STT Adapter.');
           } finally {
@@ -165,7 +172,43 @@ export class RemoteWhisperSTTAdapter implements ISTTAdapter {
   }
 }
 
-/** Factory: returns WebSpeechSTTAdapter by default; switchable in 1 line later */
+/** Factory: returns WebSpeechSTTAdapter synchronously for immediate mount */
 export function createDefaultSTTAdapter(): ISTTAdapter {
   return new WebSpeechSTTAdapter();
+}
+
+/**
+ * Dynamic Resolver (Phần IV — Mũi 2):
+ * Queries GET /api/speech/provider; if Backend configured Whisper (`local_hf` | `hf_api` | `groq`),
+ * upgrades seamlessly to `RemoteWhisperSTTAdapter` with zero UI changes!
+ */
+export async function resolveBestSTTAdapter(): Promise<{
+  adapter: ISTTAdapter;
+  providerLabel: string;
+  mode: 'browser_native' | 'server_adapter';
+}> {
+  try {
+    const info = await linguagoApi.getSpeechProvider();
+    if (info.mode === 'server_adapter') {
+      const whisper = new RemoteWhisperSTTAdapter();
+      if (whisper.isSupported()) {
+        return {
+          adapter: whisper,
+          providerLabel: info.label,
+          mode: 'server_adapter',
+        };
+      }
+    }
+    return {
+      adapter: new WebSpeechSTTAdapter(),
+      providerLabel: info.label || 'Web Speech API (Trình duyệt)',
+      mode: 'browser_native',
+    };
+  } catch {
+    return {
+      adapter: new WebSpeechSTTAdapter(),
+      providerLabel: 'Web Speech API (Trình duyệt)',
+      mode: 'browser_native',
+    };
+  }
 }
