@@ -31,6 +31,31 @@ export function ListenSpeakPage() {
 
   const [lsLevel, setLsLevel] = useState('');
 
+  // PostgreSQL 12 TOEIC Listening Part 1-4 Lessons (with native MP3 audio!)
+  const [pgLessons, setPgLessons] = useState<
+    Array<{
+      id: number;
+      level: string;
+      part: string;
+      topic: string;
+      title: string;
+      instruction: string;
+      audio_url: string | null;
+      question_count: number;
+    }>
+  >([]);
+  const [pgLessonDetail, setPgLessonDetail] = useState<{
+    id: number;
+    level: string;
+    part: string;
+    topic: string;
+    title: string;
+    instruction: string;
+    audio_url: string | null;
+    segments: Array<{ speaker?: string; en: string; vi?: string }>;
+    questions: Array<{ q: string; opts: string[]; ans: number; exp: string }>;
+  } | null>(null);
+
   // Listening Unit state (Transcript ALWAYS hidden by default per UC-19!)
   const [luMode, setLuMode] = useState<'practice' | 'exam'>('practice');
   const [luActiveSeg, setLuActiveSeg] = useState(-1);
@@ -86,6 +111,74 @@ export function ListenSpeakPage() {
     return () => stopAllSpeech();
   }, [mode, subId]);
 
+  // Load 12 PostgreSQL TOEIC Listening Part 1-4 lessons once
+  useEffect(() => {
+    let active = true;
+    linguagoApi
+      .listListeningLessons({ level: 'ALL' })
+      .then(res => {
+        if (active) setPgLessons(res.items || []);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Load selected PG listening lesson detail when in unit mode
+  useEffect(() => {
+    if (mode !== 'unit' || !pgLessons.length) return;
+    const lvNow = lsLevel || state?.user.level || 'ALL';
+    const numericSub = subId && subId.startsWith('pg-') ? Number(subId.replace('pg-', '')) : subId && /^\d+$/.test(subId) ? Number(subId) : null;
+    const target =
+      (numericSub ? pgLessons.find(x => x.id === numericSub) : null) ||
+      pgLessons.find(x => lvNow === 'ALL' || x.level === lvNow) ||
+      pgLessons[0];
+    if (!target) return;
+    let active = true;
+    linguagoApi
+      .getListeningLesson(target.id)
+      .then(d => {
+        if (active) setPgLessonDetail(d);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [mode, subId, pgLessons, lsLevel, state?.user.level]);
+
+  // Real Ctrl+Enter replay & auto-play on sentence change in Dictation mode
+  useEffect(() => {
+    if (mode !== 'dictation' || !state) return;
+    const pubNow = getPublishedSpace(state);
+    const lvNow = lsLevel || state.user.level || 'A2';
+    const dList = pubNow.dictationItems.filter(d => lvNow === 'ALL' || d.level === lvNow);
+    const activeList = dList.length ? dList : pubNow.dictationItems;
+    const item = activeList[dictIdx % Math.max(1, activeList.length)];
+    if (!item) return;
+
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        speakText(item.text, state.settings, dictSpeed);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mode, state, lsLevel, dictIdx, dictSpeed]);
+
+  useEffect(() => {
+    if (mode !== 'dictation' || !dictAutoPlay || !state) return;
+    const pubNow = getPublishedSpace(state);
+    const lvNow = lsLevel || state.user.level || 'A2';
+    const dList = pubNow.dictationItems.filter(d => lvNow === 'ALL' || d.level === lvNow);
+    const activeList = dList.length ? dList : pubNow.dictationItems;
+    const item = activeList[dictIdx % Math.max(1, activeList.length)];
+    if (!item) return;
+    const t = window.setTimeout(() => speakText(item.text, state.settings, dictSpeed), 220);
+    return () => window.clearTimeout(t);
+  }, [mode, dictIdx, dictAutoPlay, lsLevel, dictSpeed, state]);
+
   useEffect(() => {
     if (mode !== 'unit' || luSubmitted) return;
     const iv = window.setInterval(() => setLuElapsedSec(sec => sec + 1), 1000);
@@ -132,11 +225,12 @@ export function ListenSpeakPage() {
 
   // TIER 1: CONTEXT-FIRST SPEAKING & LISTENING HUB (3 STUDIO CARDS)
   if (!['unit', 'dictation', 'stt', 'roleplay'].includes(mode)) {
-    const luCnt = (pub.listeningUnits || []).filter(u => effLevel === 'ALL' || u.level === effLevel).length;
+    const pgLuCnt = pgLessons.filter(u => effLevel === 'ALL' || u.level === effLevel).length;
+    const luCnt = pgLuCnt || (pub.listeningUnits || []).filter(u => effLevel === 'ALL' || u.level === effLevel).length;
     const dCnt = pub.dictationItems.filter(d => effLevel === 'ALL' || d.level === effLevel).length;
     const lastMode = pub.progress.lastListenMode === 'quiz' ? 'unit' : pub.progress.lastListenMode || 'stt';
     const modeNames: Record<string, string> = {
-      unit: 'Bài nghe theo Unit',
+      unit: 'Bài nghe TOEIC',
       dictation: 'Nghe chép chính tả',
       stt: 'Shadowing theo Đoạn văn',
       roleplay: 'Hội thoại Nhập vai',
@@ -147,12 +241,11 @@ export function ListenSpeakPage() {
         <div className="hero-card col" style={{ padding: 24, gap: 14 }}>
           <div className="row between" style={{ flexWrap: 'wrap', gap: 12 }}>
             <div className="row" style={{ gap: 14, alignItems: 'center', flex: '1 1 420px' }}>
-              <GogoMascot variant="headphones" size={88} alt="Linh vật Gogo đeo tai nghe luyện nghe nói" />
+              <GogoMascot variant="headphones" size={84} alt="Linh vật Gogo đeo tai nghe luyện nghe nói" />
               <div>
-                <span className="badge primary">Kỹ năng Nghe &amp; Nói · Phát âm &amp; Giao tiếp</span>
-                <h1 style={{ fontSize: '1.58rem', marginTop: 6 }}>Phòng Luyện Nghe &amp; Nói theo Ngữ cảnh</h1>
-                <p className="muted" style={{ marginTop: 2 }}>
-                  Luyện nói Shadowing từ 176 đoạn văn thực tế có chấm điểm phát âm 0–100 (tô màu từng từ), đóng vai hội thoại 2 chiều và luyện nghe ẩn lời thoại.
+                <h1 style={{ fontSize: '1.58rem', margin: 0 }}>Phòng Luyện Nghe &amp; Nói</h1>
+                <p className="muted" style={{ marginTop: 4 }}>
+                  Luyện nói Shadowing từ 176 đoạn văn, đóng vai hội thoại 2 chiều và luyện nghe TOEIC Part 1–4 với audio bản xứ.
                 </p>
               </div>
             </div>
@@ -216,9 +309,9 @@ export function ListenSpeakPage() {
               <span className="badge success">Ẩn lời thoại mặc định</span>
             </div>
             <div className="col" style={{ gap: 6, width: '100%' }}>
-              <h3>Nghe hiểu Unit &amp; Chép chính tả</h3>
+              <h3>Nghe hiểu TOEIC &amp; Chép chính tả</h3>
               <p className="muted">
-                Luyện nghe theo Unit chọn đáp án (lời thoại mặc định ẩn giúp rèn phản xạ nghe) hoặc chuyển sang phòng Nghe chép chính tả tốc độ 0.6×–1.25×.
+                Luyện nghe {pgLessons.length || 12} bài TOEIC Part 1–4 có audio bản xứ (ẩn lời thoại mặc định) hoặc luyện nghe chép chính tả tốc độ 0.6×–1.25×.
               </p>
             </div>
             <div className="as-portal-foot">
@@ -231,7 +324,7 @@ export function ListenSpeakPage() {
                     navigate('/app/listen-speak/unit');
                   }}
                 >
-                  Bài nghe ({luCnt || pub.listeningUnits.length})
+                  Bài nghe TOEIC ({pgLessons.length || luCnt})
                 </button>
                 <button
                   type="button"
@@ -254,10 +347,47 @@ export function ListenSpeakPage() {
   const foundLesson = lessonParam ? findLessonById(pub, lessonParam) : null;
   const lqSuffix = lessonParam ? `?lesson=${lessonParam}&from=${fromParam}` : '';
 
-  // MODE 1: 2-COLUMN LISTENING UNIT STUDIO
+  // MODE 1: 2-COLUMN LISTENING STUDIO (12 PostgreSQL TOEIC Part 1-4 MP3 Lessons primary, fallback to pub)
   if (mode === 'unit') {
-    const allUnits = pub.listeningUnits || [];
-    const targetUnit = subId ? allUnits.find(u => u.id === subId) : null;
+    const pgMappedUnits = pgLessons.map((item, idx) => {
+      const detail = pgLessonDetail && pgLessonDetail.id === item.id ? pgLessonDetail : null;
+      return {
+        id: `pg-${item.id}`,
+        pgId: item.id,
+        partNo: idx + 1,
+        partLabel: item.part || `Part ${(idx % 4) + 1}`,
+        level: item.level,
+        title: item.title,
+        instruction: detail?.instruction || item.instruction || 'Nghe audio bản xứ và chọn đáp án đúng nhất.',
+        audioUrl: detail?.audio_url || item.audio_url || null,
+        segments: (detail?.segments || []).map(seg => ({
+          speaker: seg.speaker || 'Speaker',
+          en: seg.en,
+          vi: seg.vi || '',
+        })),
+        questions: (detail?.questions || []).map((q, qi) => ({
+          id: `pg-${item.id}-q${qi + 1}`,
+          q: q.q,
+          opts: q.opts,
+          ans: q.ans,
+          exp: q.exp,
+          evidenceSegIdx: undefined as number | undefined,
+        })),
+        questionCount: detail ? detail.questions.length : item.question_count,
+      };
+    });
+
+    const fallbackUnits = (pub.listeningUnits || []).map(u => ({
+      ...u,
+      pgId: null as number | null,
+      partLabel: `Phần ${u.partNo}`,
+      audioUrl: null as string | null,
+      questionCount: (u.questions || []).length,
+    }));
+
+    const allUnits = pgMappedUnits.length ? pgMappedUnits : fallbackUnits;
+    const normalizedSub = subId && /^\d+$/.test(subId) ? `pg-${subId}` : subId;
+    const targetUnit = normalizedSub ? allUnits.find(u => u.id === normalizedSub) : null;
     const activeLv = targetUnit && !queryLevel && lsLevel !== 'ALL' ? targetUnit.level : effLevel;
     const luList = allUnits.filter(u => activeLv === 'ALL' || u.level === activeLv);
     const listToUse = luList.length ? luList : allUnits;
@@ -301,7 +431,6 @@ export function ListenSpeakPage() {
             Phần nghe ({activeLv === 'ALL' ? 'A1–B2' : `CEFR ${activeLv}`})
           </div>
           {listToUse.map(u => {
-            const uAns = u.questions.filter(q => luAnswers[q.id] !== undefined).length;
             return (
               <button
                 key={u.id}
@@ -313,8 +442,8 @@ export function ListenSpeakPage() {
                 }}
               >
                 <div className="row between">
-                  <strong style={{ fontSize: '0.86rem' }}>Phần {u.partNo} · {u.level}</strong>
-                  <span className="muted" style={{ fontSize: '0.76rem' }}>{uAns}/{u.questions.length}</span>
+                  <strong style={{ fontSize: '0.86rem' }}>{u.partLabel} · {u.level}</strong>
+                  <span className="muted" style={{ fontSize: '0.76rem' }}>{u.questionCount} câu</span>
                 </div>
                 <div className="muted" style={{ fontSize: '0.78rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {u.title.replace(/^Phần \d+\s*·\s*/, '')}
@@ -402,8 +531,7 @@ export function ListenSpeakPage() {
 
         <div className="ls-topbar">
           <div className="row" style={{ gap: 10 }}>
-            <span className="badge primary" style={{ fontSize: '0.84rem' }}>CEFR {curLu.level}</span>
-            <strong>Nghe hiểu · {answeredCount}/{qs.length} câu</strong>
+            <strong>Nghe hiểu TOEIC</strong>
             <select
               className="select"
               style={{ width: 'auto', padding: '5px 10px', minHeight: 36 }}
@@ -492,6 +620,7 @@ export function ListenSpeakPage() {
 
           <div className="col" style={{ gap: 14 }}>
             <UnifiedAudioPlayer
+              audioUrl={curLu.audioUrl}
               segments={curLu.segments}
               activeIdx={luActiveSeg}
               isPlaying={luPlaying}

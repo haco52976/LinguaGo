@@ -177,11 +177,8 @@ export function PgVocabLevelPage({ level }: { level: string }) {
       <div className="hero-card col" style={{ padding: '20px 24px', gap: 12 }}>
         <div className="row between wrap" style={{ gap: 10 }}>
           <div>
-            <span className="badge primary">Sổ tay Từ vựng TOEIC · CEFR {lv}</span>
-            <h1 style={{ fontSize: '1.55rem', marginTop: 6 }}>
-              Từ vựng TOEIC {lv} ({deckTotal || lvStat?.decks || 0} bài · {totalWords.toLocaleString('vi-VN')} từ)
-            </h1>
-            <p className="muted" style={{ fontSize: '0.9rem', marginTop: 2 }}>
+            <h1 style={{ fontSize: '1.55rem', margin: 0 }}>Từ vựng TOEIC {lv}</h1>
+            <p className="muted" style={{ fontSize: '0.9rem', marginTop: 4 }}>
               {LEVEL_SUBTITLE[lv]}
             </p>
           </div>
@@ -190,12 +187,12 @@ export function PgVocabLevelPage({ level }: { level: string }) {
             className="btn btn-primary"
             onClick={() => navigate(`/app/vocab/review/pg-due?level=${lv}`)}
           >
-            <Icon name="play" size={16} /> Ôn {dueWords.toLocaleString('vi-VN')} từ đến hạn ({lv})
+            <Icon name="play" size={16} /> Ôn {dueWords.toLocaleString('vi-VN')} từ đến hạn
           </button>
         </div>
 
         <div className="row between" style={{ fontSize: '0.84rem' }}>
-          <span className="muted">Tiến độ đã thuộc trong cuốn {lv}</span>
+          <span className="muted">Tiến độ · {deckTotal || lvStat?.decks || 0} bài học</span>
           <span>
             {masteredWords}/{totalWords.toLocaleString('vi-VN')} từ · <strong>{pct}%</strong>
           </span>
@@ -204,18 +201,13 @@ export function PgVocabLevelPage({ level }: { level: string }) {
           <div className={`prog-fill ${pct === 100 ? 'success' : ''}`} style={{ width: `${pct}%` }} />
         </div>
 
-        <div className="row between wrap" style={{ gap: 10 }}>
-          <input
-            className="input"
-            style={{ maxWidth: 420, background: 'var(--color-bg-surface)' }}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={`Tìm từ vựng trong cuốn TOEIC ${lv}...`}
-          />
-          <span className="muted" style={{ fontSize: '0.84rem' }}>
-            Bấm trực tiếp vào bất kỳ bài nào để mở <strong>Flashcard 3D</strong>
-          </span>
-        </div>
+        <input
+          className="input"
+          style={{ maxWidth: 420, background: 'var(--color-bg-surface)' }}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={`Tìm từ vựng trong cuốn TOEIC ${lv}...`}
+        />
       </div>
 
       {/* Mode A: Word List / Search Results */}

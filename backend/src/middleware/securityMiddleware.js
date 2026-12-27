@@ -9,6 +9,7 @@ const allowedOrigins = (process.env.CORS_ORIGIN || 'http://127.0.0.1:5173,http:/
 
 export const helmetMiddleware = helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
+  crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
 });
 
 export const corsMiddleware = cors({

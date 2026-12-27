@@ -66,10 +66,9 @@ export function PathPage() {
         <div className="hero-card col" style={{ padding: 24, gap: 14 }}>
           <div className="row between">
             <div>
-              <span className="badge primary">Lộ trình Tiếng Anh CEFR A1 – B2</span>
-              <h1 style={{ fontSize: '1.65rem', marginTop: 6 }}>Một con đường liền mạch từ A1 đến B2</h1>
+              <h1 style={{ fontSize: '1.6rem', margin: 0 }}>Lộ trình học từ A1 đến B2</h1>
               <p className="muted" style={{ marginTop: 4 }}>
-                Mỗi cấp gồm 2 chặng: Từ vựng, Ngữ pháp, Đọc hiểu và đề Checkpoint. Tiến độ tính từ kết quả học thật.
+                Mỗi cấp gồm 2 chặng: Từ vựng, Ngữ pháp, Đọc hiểu và kiểm tra tổng kết.
               </p>
             </div>
             {currentUnit && (
@@ -104,7 +103,7 @@ export function PathPage() {
                         className={`btn ${isCurrent ? 'btn-primary' : 'btn-secondary'} btn-sm`}
                         onClick={() => navigate(`/app/path/${l.level}`)}
                       >
-                        Vào bản đồ S-Curve <Icon name="arrowRight" size={14} />
+                        Mở lộ trình {l.level} <Icon name="arrowRight" size={14} />
                       </button>
                     </div>
                   </div>

@@ -705,7 +705,7 @@ export const pgRepository = {
     return { items: rows, history };
   },
 
-  async getAssessmentQuestions(maBKT) {
+  async getAssessmentQuestions(maBKT, { includeAnswers = false } = {}) {
     const { rows: tests } = await pool.query(
       `SELECT MaBKT AS id, TieuDe AS title, CapDo AS level, LoaiKiemTra AS test_type, ThoiGianPhut AS duration_mins
        FROM BAI_KIEM_TRA WHERE MaBKT = $1 AND TrangThai = 'DaXuatBan'`,
@@ -717,6 +717,7 @@ export const pgRepository = {
       `SELECT ch.MaCH AS id, bc.ThuTu AS sort_order, ch.CapDo AS level,
               ch.NoiDungCH AS stem, ch.GiaiThich AS explanation,
               ch.AudioURL AS audio_url, ch.HinhAnhURL AS image_url,
+              MAX(CASE WHEN pa.LaDapAnDung THEN pa.MaPA END)::int AS correct_option_id,
               json_agg(
                 json_build_object(
                   'id', pa.MaPA,
@@ -733,7 +734,11 @@ export const pgRepository = {
       [Number(maBKT)]
     );
 
-    return { test: tests[0], questions: qRows };
+    const sanitized = includeAnswers
+      ? qRows
+      : qRows.map(({ correct_option_id: _hidden, ...rest }) => rest);
+
+    return { test: tests[0], questions: sanitized };
   },
 
   async submitAssessmentAttempt(maBKT, answersMap = {}, learnerEmail = 'minhanh@gmail.com') {

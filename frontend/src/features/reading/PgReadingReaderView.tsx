@@ -376,7 +376,6 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
         </div>
         <div className="row wrap" style={{ gap: 8 }}>
           <span className="badge accent">{c.category}</span>
-		<span className="badge neutral">Cỡ chữ {fontPx}px</span>
           <span className="badge neutral">{c.wordCount} từ · {c.duration}</span>
           {article.completed && <span className="badge success">Hoàn thành ✓</span>}
         </div>

@@ -99,8 +99,17 @@ export function PlacementTestModal() {
     }
   };
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+
   return createPortal(
-    <div className="fv-overlay">
+    <div className="fv-overlay" onMouseDown={e => e.target === e.currentTarget && setOpen(false)}>
       <div className="fv-dialog col" role="dialog" aria-modal="true" aria-label="Kiểm tra xếp lớp" style={{ gap: 14 }}>
         <div className="row between">
           <h3>Kiểm tra xếp lớp CEFR</h3>

@@ -15,8 +15,15 @@ function generateRefreshToken() {
   return crypto.randomBytes(48).toString('hex');
 }
 
+function formatPgTime(val) {
+  if (!val) return '20:00';
+  const s = String(val);
+  return s.length >= 5 ? s.slice(0, 5) : '20:00';
+}
+
 function mapUserRow(row) {
   const isAdmin = row.vaitro === 'QuanTriNoiDung';
+  const prefs = (row.tuychonui && typeof row.tuychonui === 'object') ? row.tuychonui : {};
   return {
     id: Number(row.mand),
     maND: Number(row.mand),
@@ -25,21 +32,27 @@ function mapUserRow(row) {
     dbRole: row.vaitro,
     name: row.hoten,
     email: row.email,
-    level: row.trinhdo || 'A2',
-    dailyGoalMin: row.muctieuphut || 15,
-    streak: row.chuoingay || 0,
+    level: row.trinhdo || 'A1',
+    dailyGoalMin: [5, 10, 15].includes(Number(row.muctieuphut)) ? Number(row.muctieuphut) : 15,
+    streak: Number(row.chuoingay ?? 0),
+    learnedMinToday: Number(row.learned_today ?? 0),
+    reminderTime: formatPgTime(row.gionhac),
+    reminderEnabled: row.batnhacnho !== undefined && row.batnhacnho !== null ? Boolean(row.batnhacnho) : true,
     authProvider: row.authprovider || 'local',
-    avatarId: 'av1',
-    interests: ['Công sở', 'Giao tiếp'],
+    avatarId: typeof prefs.avatarId === 'string' && prefs.avatarId ? prefs.avatarId : 'av1',
+    interests: Array.isArray(prefs.interests) ? prefs.interests : ['Công việc văn phòng', 'Giao tiếp'],
+    uiPrefs: prefs,
   };
 }
 
 async function fetchUserById(maND) {
   const { rows } = await pool.query(
     `SELECT nd.MaND, nd.HoTen, nd.Email, nd.VaiTro, nd.TrangThai, nd.AuthProvider,
-            nh.TrinhDo, nh.MucTieuPhut, nh.ChuoiNgay
+            nh.TrinhDo, nh.MucTieuPhut, nh.ChuoiNgay, nh.GioNhac, nh.BatNhacNho, nh.TuyChonUI,
+            COALESCE(hd.SoPhutHoc, 0)::int AS learned_today
      FROM public.NGUOI_DUNG nd
      LEFT JOIN public.NGUOI_HOC nh ON nh.MaND = nd.MaND
+     LEFT JOIN public.HOAT_DONG_NGAY hd ON hd.MaND = nd.MaND AND hd.NgayHoc = CURRENT_DATE
      WHERE nd.MaND = $1`,
     [Number(maND)]
   );
@@ -58,19 +71,68 @@ async function createRefreshSession(maND, userAgent = '') {
   return rawToken;
 }
 
+const UI_SETTINGS_KEYS = [
+  'theme',
+  'sidebarCompact',
+  'audioSpeed',
+  'audioAccent',
+  'soundEffects',
+  'showIPA',
+  'showVi',
+  'readingFontPx',
+  'reminderSnoozeUntil',
+];
+
 function buildHydratedState(userObj) {
   const base = memoryRepository.getState();
+  const prefs = userObj.uiPrefs || {};
+  const settingsFromPrefs = {};
+  for (const k of UI_SETTINGS_KEYS) {
+    if (prefs[k] !== undefined) settingsFromPrefs[k] = prefs[k];
+  }
+
+  const isLegacyDemoUser = String(userObj.email || '').toLowerCase() === 'minhanh@gmail.com';
+  const cleanEnSpace = base.spaces?.en
+    ? {
+        ...base.spaces.en,
+        progress: isLegacyDemoUser
+          ? base.spaces.en.progress
+          : {
+              ...base.spaces.en.progress,
+              checkpoints: {},
+              history: [],
+              writingDrafts: {},
+              exerciseResults: {},
+              lessonSkills: {},
+            },
+      }
+    : undefined;
+
   return {
     ...base,
+    spaces: cleanEnSpace ? { ...base.spaces, en: cleanEnSpace } : base.spaces,
     user: {
       ...base.user,
-      ...userObj,
+      id: userObj.id,
+      maND: userObj.maND,
       loggedIn: true,
+      role: userObj.role,
+      dbRole: userObj.dbRole,
+      name: userObj.name,
+      email: userObj.email,
+      level: userObj.level,
+      avatarId: userObj.avatarId,
+      interests: userObj.interests,
+      authProvider: userObj.authProvider,
     },
     settings: {
       ...base.settings,
-      dailyGoalMin: userObj.dailyGoalMin || base.settings.dailyGoalMin,
-      streak: userObj.streak ?? base.settings.streak,
+      ...settingsFromPrefs,
+      dailyGoalMin: userObj.dailyGoalMin,
+      learnedMinToday: userObj.learnedMinToday ?? 0,
+      streak: userObj.streak ?? 0,
+      reminderTime: userObj.reminderTime || '20:00',
+      reminderEnabled: userObj.reminderEnabled ?? true,
     },
   };
 }
@@ -304,33 +366,114 @@ export const authService = {
     return { user, state: buildHydratedState(user) };
   },
 
-  async updateProfile(maND, payload) {
-    if (maND) {
-      const updates = [];
-      const params = [];
-      if (payload.name) {
-        params.push(payload.name.trim());
-        updates.push(`HoTen = $${params.length}`);
-      }
-      if (updates.length) {
-        params.push(Number(maND));
-        await pool.query(`UPDATE public.NGUOI_DUNG SET ${updates.join(', ')} WHERE MaND = $${params.length}`, params);
-      }
-      if (payload.level && ['A1', 'A2', 'B1', 'B2'].includes(payload.level)) {
-        await pool.query(`UPDATE public.NGUOI_HOC SET TrinhDo = $1 WHERE MaND = $2`, [payload.level, Number(maND)]);
-      }
-    }
-    const state = memoryRepository.getState();
-    const allowed = ['name', 'email', 'level', 'avatarId', 'interests'];
-    allowed.forEach((k) => {
-      if (payload[k] !== undefined) state.user[k] = payload[k];
-    });
-    return { user: state.user, state };
+  async hydrateResponsePayload(maND, payload) {
+    if (!maND || !payload || typeof payload !== 'object' || !payload.state) return payload;
+    const row = await fetchUserById(maND);
+    if (!row) return payload;
+    const user = mapUserRow(row);
+    const hydrated = buildHydratedState(user);
+    return {
+      ...payload,
+      state: {
+        ...payload.state,
+        user: hydrated.user,
+        settings: hydrated.settings,
+      },
+    };
   },
 
-  updateSettings(payload) {
-    const state = memoryRepository.getState();
-    Object.assign(state.settings, payload);
-    return { settings: state.settings, state };
+  async updateProfile(maND, payload) {
+    if (!maND) {
+      throw Object.assign(new Error('Vui lòng đăng nhập để cập nhật hồ sơ.'), { status: 401 });
+    }
+    const uid = Number(maND);
+    if (payload.name && String(payload.name).trim()) {
+      await pool.query(`UPDATE public.NGUOI_DUNG SET HoTen = $1 WHERE MaND = $2`, [
+        String(payload.name).trim().slice(0, 120),
+        uid,
+      ]);
+    }
+
+    const nhSets = [];
+    const nhParams = [];
+    if (payload.level && ['A1', 'A2', 'B1', 'B2'].includes(payload.level)) {
+      nhParams.push(payload.level);
+      nhSets.push(`TrinhDo = $${nhParams.length}`);
+    }
+    if (payload.dailyGoalMin !== undefined && [5, 10, 15].includes(Number(payload.dailyGoalMin))) {
+      nhParams.push(Number(payload.dailyGoalMin));
+      nhSets.push(`MucTieuPhut = $${nhParams.length}`);
+    }
+    if (payload.reminderTime && /^\d{2}:\d{2}(:\d{2})?$/.test(String(payload.reminderTime))) {
+      nhParams.push(String(payload.reminderTime).slice(0, 5));
+      nhSets.push(`GioNhac = $${nhParams.length}::time`);
+    }
+    if (payload.reminderEnabled !== undefined) {
+      nhParams.push(Boolean(payload.reminderEnabled));
+      nhSets.push(`BatNhacNho = $${nhParams.length}`);
+    }
+
+    const uiPatch = {};
+    if (typeof payload.avatarId === 'string' && payload.avatarId.trim()) {
+      uiPatch.avatarId = payload.avatarId.trim().slice(0, 24);
+    }
+    if (Array.isArray(payload.interests)) {
+      uiPatch.interests = payload.interests.map((x) => String(x).trim()).filter(Boolean).slice(0, 12);
+    }
+    if (Object.keys(uiPatch).length) {
+      nhParams.push(JSON.stringify(uiPatch));
+      nhSets.push(`TuyChonUI = COALESCE(TuyChonUI, '{}'::jsonb) || $${nhParams.length}::jsonb`);
+    }
+
+    if (nhSets.length) {
+      nhParams.push(uid);
+      await pool.query(`UPDATE public.NGUOI_HOC SET ${nhSets.join(', ')} WHERE MaND = $${nhParams.length}`, nhParams);
+    }
+
+    const row = await fetchUserById(uid);
+    const user = mapUserRow(row);
+    const state = buildHydratedState(user);
+    return { user: state.user, settings: state.settings, state };
+  },
+
+  async updateSettings(maND, payload) {
+    if (!maND) {
+      throw Object.assign(new Error('Vui lòng đăng nhập để lưu cài đặt.'), { status: 401 });
+    }
+    const uid = Number(maND);
+    const nhSets = [];
+    const nhParams = [];
+
+    if (payload.dailyGoalMin !== undefined && [5, 10, 15].includes(Number(payload.dailyGoalMin))) {
+      nhParams.push(Number(payload.dailyGoalMin));
+      nhSets.push(`MucTieuPhut = $${nhParams.length}`);
+    }
+    if (payload.reminderTime && /^\d{2}:\d{2}(:\d{2})?$/.test(String(payload.reminderTime))) {
+      nhParams.push(String(payload.reminderTime).slice(0, 5));
+      nhSets.push(`GioNhac = $${nhParams.length}::time`);
+    }
+    if (payload.reminderEnabled !== undefined) {
+      nhParams.push(Boolean(payload.reminderEnabled));
+      nhSets.push(`BatNhacNho = $${nhParams.length}`);
+    }
+
+    const uiPatch = {};
+    for (const k of UI_SETTINGS_KEYS) {
+      if (payload[k] !== undefined) uiPatch[k] = payload[k];
+    }
+    if (Object.keys(uiPatch).length) {
+      nhParams.push(JSON.stringify(uiPatch));
+      nhSets.push(`TuyChonUI = COALESCE(TuyChonUI, '{}'::jsonb) || $${nhParams.length}::jsonb`);
+    }
+
+    if (nhSets.length) {
+      nhParams.push(uid);
+      await pool.query(`UPDATE public.NGUOI_HOC SET ${nhSets.join(', ')} WHERE MaND = $${nhParams.length}`, nhParams);
+    }
+
+    const row = await fetchUserById(uid);
+    const user = mapUserRow(row);
+    const state = buildHydratedState(user);
+    return { settings: state.settings, user: state.user, state };
   },
 };

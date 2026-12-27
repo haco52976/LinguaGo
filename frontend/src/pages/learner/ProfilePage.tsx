@@ -2,52 +2,48 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Avatar, Icon } from '@/components/common/Icons';
+import { useSyncOverview } from '@/hooks/useSyncOverview';
 import { linguagoApi } from '@/services/linguagoApi';
 import type { CEFRLevel } from '@/types/linguago';
 import { speakText } from '@/utils/learningUtils';
-
-type ServerAiStatus = Awaited<ReturnType<typeof linguagoApi.getAiStatus>>;
 
 export function ProfilePage() {
   const { state, setState, avatars, interestTopics, openModal, closeModal, showToast } = useApp();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState<'info' | 'settings'>(searchParams.get('section') === 'ai' ? 'settings' : 'info');
+  const { data: sync, reload: reloadSync } = useSyncOverview(state?.user.level);
 
   useEffect(() => {
     if (searchParams.get('section') === 'ai') setTab('settings');
   }, [searchParams]);
-  const [nameInput, setNameInput] = useState(state?.user.name || '');
-  const [levelInput, setLevelInput] = useState<CEFRLevel>(state?.user.level || 'A2');
-  const [aiStatus, setAiStatus] = useState<ServerAiStatus | null>(null);
-  const [aiChecking, setAiChecking] = useState(false);
 
-  const loadAiStatus = async () => {
-    setAiChecking(true);
-    try {
-      const data = await linguagoApi.getAiStatus();
-      setAiStatus(data);
-    } catch {
-      // ignore if unauthenticated
-    } finally {
-      setAiChecking(false);
-    }
-  };
+  const [nameInput, setNameInput] = useState(state?.user.name || '');
+  const [levelInput, setLevelInput] = useState<CEFRLevel>(state?.user.level || 'A1');
 
   useEffect(() => {
-    loadAiStatus();
-  }, []);
+    if (state?.user.name) setNameInput(state.user.name);
+    if (state?.user.level) setLevelInput(state.user.level);
+  }, [state?.user.name, state?.user.level]);
 
   if (!state) return null;
   const s = state;
-  const aiBadge = aiStatus
-    ? {
-        label: aiStatus.llm.label,
-        tone: aiStatus.llm.provider === 'local_rules' ? 'neutral' : 'success',
-      }
-    : { label: 'Server AI Adapter', tone: 'neutral' };
   const isSnoozed = Boolean(s.settings.reminderSnoozeUntil && Date.now() < s.settings.reminderSnoozeUntil);
   const interests = s.user.interests || [];
+  const learnedToday = sync?.learnedMinToday ?? s.settings.learnedMinToday ?? 0;
+  const dailyGoal = sync?.dailyGoalMin ?? s.settings.dailyGoalMin ?? 15;
+  const streakDays = sync?.streak ?? s.settings.streak ?? 0;
+
+  const handleLogout = async () => {
+    try {
+      await linguagoApi.logout();
+    } catch {
+      // ignore
+    }
+    setState(prev => (prev ? { ...prev, user: { ...prev.user, loggedIn: false, role: 'learner' } } : prev));
+    showToast('Bạn đã đăng xuất.');
+    navigate('/login');
+  };
 
   const handleToggleInterest = async (topic: string) => {
     const next = interests.includes(topic) ? interests.filter(t => t !== topic) : [...interests, topic];
@@ -95,16 +91,18 @@ export function ProfilePage() {
 
   return (
     <div className="col" style={{ gap: 18, maxWidth: 960 }}>
-      <div className="card row between" style={{ padding: '12px 18px' }}>
+      <div className="card row between wrap" style={{ padding: '12px 18px', gap: 10 }}>
         <div className="tabs" style={{ border: 0, padding: 0 }}>
           <button className={`tab-btn ${tab === 'info' ? 'active' : ''}`} onClick={() => setTab('info')}>
             Hồ sơ &amp; Cá nhân hóa
           </button>
           <button className={`tab-btn ${tab === 'settings' ? 'active' : ''}`} onClick={() => setTab('settings')}>
-            Cài đặt Học tập &amp; AI tùy chọn
+            Cài đặt học tập
           </button>
         </div>
-        <span className={`badge ${aiBadge.tone}`}>{aiBadge.label}</span>
+        <button type="button" className="btn btn-ghost btn-sm" style={{ color: 'var(--color-status-danger)' }} onClick={() => void handleLogout()}>
+          <Icon name="logout" size={15} /> Đăng xuất
+        </button>
       </div>
 
       {tab === 'info' ? (
@@ -183,21 +181,12 @@ export function ProfilePage() {
               </div>
             </div>
 
-            <div>
+            <div className="row between wrap" style={{ gap: 10 }}>
               <button className="btn btn-primary btn-sm" onClick={handleSaveInfo}>Lưu thông tin hồ sơ</button>
+              <button type="button" className="btn btn-danger btn-sm" onClick={() => void handleLogout()}>
+                <Icon name="logout" size={15} /> Đăng xuất tài khoản
+              </button>
             </div>
-          </div>
-
-          <div className="card row between">
-            <div className="col" style={{ gap: 4 }}>
-              <div className="sec-heading">Không gian ngôn ngữ</div>
-              <p className="muted" style={{ fontSize: '0.88rem' }}>
-                Đang học: <strong>🇬🇧 Tiếng Anh (CEFR A1–B2)</strong> — lộ trình và từ vựng tách riêng theo từng ngôn ngữ.
-              </p>
-            </div>
-            <button className="btn btn-secondary btn-sm" onClick={() => navigate('/app/path')}>
-              <Icon name="globe" size={15} /> Xem lộ trình
-            </button>
           </div>
         </>
       ) : (
@@ -208,17 +197,19 @@ export function ProfilePage() {
               <div>
                 <div style={{ fontWeight: 600 }}>Mục tiêu mỗi ngày</div>
                 <div className="muted" style={{ fontSize: '0.82rem' }}>
-                  Hôm nay đã học {s.settings.learnedMinToday}/{s.settings.dailyGoalMin} phút · Chuỗi {s.settings.streak} ngày
+                  Hôm nay đã học {learnedToday}/{dailyGoal} phút · Chuỗi {streakDays} ngày
                 </div>
               </div>
               <div className="pill-group">
                 {([5, 10, 15] as const).map(m => (
                   <button
                     key={m}
-                    className={`pill-opt ${s.settings.dailyGoalMin === m ? 'active' : ''}`}
+                    className={`pill-opt ${dailyGoal === m ? 'active' : ''}`}
                     onClick={async () => {
                       const res = await linguagoApi.updateSettings({ dailyGoalMin: m });
                       setState(res.state);
+                      await reloadSync();
+                      showToast(`Đã cập nhật mục tiêu mỗi ngày: ${m} phút.`);
                     }}
                   >
                     {m} phút
@@ -230,7 +221,7 @@ export function ProfilePage() {
             <div className="switch-row">
               <div>
                 <div style={{ fontWeight: 600 }}>Bật nhắc ôn tập mỗi ngày</div>
-                <div className="muted" style={{ fontSize: '0.82rem' }}>Tối đa 2 lần/ngày khi chưa đạt mục tiêu thời lượng.</div>
+                <div className="muted" style={{ fontSize: '0.82rem' }}>Nhắc khi chưa đạt mục tiêu thời lượng.</div>
               </div>
               <button
                 className={`switch ${s.settings.reminderEnabled ? 'on' : ''}`}
@@ -245,79 +236,20 @@ export function ProfilePage() {
               <div>
                 <div style={{ fontWeight: 600 }}>Giờ nhắc ôn tập</div>
                 <div className="muted" style={{ fontSize: '0.82rem' }}>
-                  {isSnoozed ? 'Đang tạm hoãn 30 phút.' : `Tự kiểm tra lúc ${s.settings.reminderTime} hằng ngày.`}
+                  {isSnoozed ? 'Đang tạm hoãn 30 phút.' : `Tự động nhắc lúc ${s.settings.reminderTime} hằng ngày.`}
                 </div>
               </div>
-              <div className="row">
-                <input
-                  type="time"
-                  className="input"
-                  style={{ width: 130, padding: '6px 10px' }}
-                  value={s.settings.reminderTime}
-                  onChange={async e => {
-                    const res = await linguagoApi.updateSettings({ reminderTime: e.target.value || '20:00' });
-                    setState(res.state);
-                  }}
-                />
-                <button
-                  className="btn btn-ghost btn-sm"
-                  onClick={async () => {
-                    const res = await linguagoApi.triggerReminderDemo();
-                    setState(res.state);
-                    showToast('Đã bật nhắc ôn tập trên trang Tổng quan!');
-                    navigate('/app');
-                  }}
-                >
-                  Gửi thử nhắc học
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="card col" style={{ gap: 14, borderColor: 'var(--color-brand-primary)' }}>
-            <div className="row between wrap" style={{ gap: 10 }}>
-              <div className="sec-heading">Trạng thái Hệ thống AI, Giọng nói (STT) &amp; Media (Server-Side)</div>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                disabled={aiChecking}
-                onClick={() => {
-                  loadAiStatus().then(() => showToast('Đã đồng bộ trạng thái AI từ máy chủ!'));
+              <input
+                type="time"
+                className="input"
+                style={{ width: 130, padding: '6px 10px' }}
+                value={s.settings.reminderTime}
+                onChange={async e => {
+                  const res = await linguagoApi.updateSettings({ reminderTime: e.target.value || '20:00' });
+                  setState(res.state);
                 }}
-              >
-                <Icon name="refresh" size={14} /> {aiChecking ? 'Đang kiểm tra...' : 'Kiểm tra kết nối'}
-              </button>
+              />
             </div>
-            <p className="muted" style={{ fontSize: '0.86rem' }}>
-              Toàn bộ khóa API và mô hình AI (Hugging Face, Ollama, Groq) được quản lý tập trung tại Backend để bảo mật tuyệt đối — trình duyệt không lưu API key.
-            </p>
-            {aiStatus ? (
-              <div className="grid-3" style={{ gap: 12 }}>
-                <div className="card subtle col" style={{ padding: 14, gap: 6 }}>
-                  <span className="muted" style={{ fontSize: '0.78rem', fontWeight: 700 }}>CHẤM VIẾT &amp; DỊCH (LLM)</span>
-                  <strong style={{ fontSize: '0.94rem' }}>{aiStatus.llm.label}</strong>
-                  <span className={`badge ${aiStatus.llm.provider === 'local_rules' ? 'neutral' : 'success'}`}>
-                    {aiStatus.llm.provider} · {aiStatus.llm.model}
-                  </span>
-                </div>
-                <div className="card subtle col" style={{ padding: 14, gap: 6 }}>
-                  <span className="muted" style={{ fontSize: '0.78rem', fontWeight: 700 }}>NHẬN DẠNG GIỌNG NÓI (STT)</span>
-                  <strong style={{ fontSize: '0.94rem' }}>{aiStatus.stt.label}</strong>
-                  <span className={`badge ${aiStatus.stt.mode === 'server_adapter' ? 'success' : 'primary'}`}>
-                    {aiStatus.stt.provider} · NFR-04 RAM-only
-                  </span>
-                </div>
-                <div className="card subtle col" style={{ padding: 14, gap: 6 }}>
-                  <span className="muted" style={{ fontSize: '0.78rem', fontWeight: 700 }}>KHO AUDIO BẢN XỨ (TTS)</span>
-                  <strong style={{ fontSize: '0.94rem' }}>{aiStatus.media.label}</strong>
-                  <span className="badge primary">{aiStatus.media.baseUrl}</span>
-                </div>
-              </div>
-            ) : (
-              <div className="card subtle" style={{ padding: '12px 14px', fontSize: '0.86rem' }}>
-                Đang tải trạng thái kết nối dịch vụ AI từ máy chủ...
-              </div>
-            )}
           </div>
 
           <div className="card col" style={{ gap: 10 }}>

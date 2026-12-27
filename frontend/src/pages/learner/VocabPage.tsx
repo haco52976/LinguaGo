@@ -2,12 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
-import {
-  GogoMascot,
-  pickDistinctCovers,
-  pickVocabCoverUrl,
-  VocabCoverIllustration,
-} from '@/components/common/Illustrations';
+import { GogoMascot } from '@/components/common/Illustrations';
 import { PgFlashcardRoom } from '@/features/vocab-sm2/PgFlashcardRoom';
 import { PgVocabLevelPage } from '@/features/vocab-sm2/PgVocabLevelPage';
 import { ToeicBankPanel, type ToeicSummaryData } from '@/features/vocab-sm2/ToeicBankPanel';
@@ -26,11 +21,24 @@ export function VocabPage() {
   const { mode, id } = useParams();
   const [searchParams] = useSearchParams();
 
-  const [hubTab, setHubTab] = useState<'toeic' | 'topics' | 'due' | 'saved'>('toeic');
+  const [hubTab, setHubTab] = useState<'toeic' | 'due' | 'saved'>('toeic');
   const [toeicSummary, setToeicSummary] = useState<ToeicSummaryData | null>(null);
-  const [levelFilter, setLevelFilter] = useState('ALL');
   const [dueLevel, setDueLevel] = useState('');
   const [search, setSearch] = useState('');
+  const [pgListLoading, setPgListLoading] = useState(false);
+  const [pgListItems, setPgListItems] = useState<
+    Array<{
+      id: number;
+      word: string;
+      ipa: string;
+      meaning: string;
+      example: string;
+      level: string;
+      saved: boolean;
+      due: boolean;
+      mastered: boolean;
+    }>
+  >([]);
 
   // Flashcard 3D state
   const [queue, setQueue] = useState<string[]>([]);
@@ -52,10 +60,36 @@ export function VocabPage() {
 
   useEffect(() => {
     if (mode === 'level' && id && ['A1', 'A2', 'B1', 'B2'].includes(id.toUpperCase())) {
-      setLevelFilter(id.toUpperCase());
-      setHubTab('topics');
+      navigate(`/app/vocab/pg-level/${id.toUpperCase()}`, { replace: true });
     }
-  }, [mode, id]);
+  }, [mode, id, navigate]);
+
+  useEffect(() => {
+    if (isReview || hubTab === 'toeic') return;
+    let active = true;
+    setPgListLoading(true);
+    const lvParam = hubTab === 'due' ? (dueLevel || state?.user.level || 'ALL') : 'ALL';
+    linguagoApi
+      .listToeicVocab({
+        filter: hubTab,
+        level: lvParam,
+        q: search.trim(),
+        page: 1,
+        limit: 40,
+      })
+      .then(res => {
+        if (active) setPgListItems(res.items || []);
+      })
+      .catch(() => {
+        if (active) setPgListItems([]);
+      })
+      .finally(() => {
+        if (active) setPgListLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isReview, hubTab, dueLevel, search, state?.user.level]);
 
   useEffect(() => {
     if (!state || !isReview) return;
@@ -594,63 +628,46 @@ export function VocabPage() {
     );
   }
 
-  // TIER 1: VOCABULARY TOPIC SVG GRID HUB
-  const dueInTarget = pub.vocab.filter(v => v.due && (effDueLevel === 'ALL' || v.level === effDueLevel)).length;
-  const curatedDecks = pub.vocabDecks.filter(d => d.id !== 'deck-saved');
-  const q = search.trim().toLowerCase();
+  // TIER 1: VOCABULARY HUB (100% PostgreSQL — ZERO MOCK TABS)
+  const userLv = s.user.level || 'A1';
+  const userLvDue = toeicSummary?.byLevel.find(x => x.level === userLv)?.due ?? 0;
+  const totalDuePg = toeicSummary?.totals.due ?? 0;
+  const totalSavedPg = toeicSummary?.totals.saved ?? 0;
 
   return (
     <div className="col" style={{ gap: 18 }}>
       <div className="hero-card col" style={{ padding: 24, gap: 14 }}>
-        <div className="row between">
+        <div className="row between wrap" style={{ gap: 12 }}>
           <div>
-            <span className="badge primary">Từ vựng Tiếng Anh CEFR A1–B2 · Lật thẻ 3D</span>
-            <h1 style={{ fontSize: '1.65rem', marginTop: 6 }}>Sổ tay Từ vựng theo Chủ đề</h1>
+            <h1 style={{ fontSize: '1.6rem', margin: 0 }}>Sổ tay Từ vựng</h1>
             <p className="muted" style={{ fontSize: '0.92rem', marginTop: 4 }}>
-              Chọn một chủ đề bên dưới để mở Flashcard lật 3D hoặc ôn ngay các từ đến hạn trình độ {s.user.level}.
+              Chọn cuốn sổ theo trình độ để mở Flashcard 3D hoặc ôn ngay các từ đến hạn cấp {userLv}.
             </p>
           </div>
-          {hubTab === 'toeic' ? (
-            <button
-              className="btn btn-primary"
-              onClick={() => navigate(`/app/vocab/review/pg-due?level=${s.user.level || 'A2'}`)}
-            >
-              <Icon name="play" size={16} /> Ôn từ TOEIC {s.user.level || 'A2'} (
-              {(toeicSummary?.byLevel.find(x => x.level === (s.user.level || 'A2'))?.due ?? 795).toLocaleString('vi-VN')} đến hạn)
-            </button>
-          ) : (
-            <button
-              className="btn btn-primary"
-              onClick={() => navigate(`/app/vocab/review/due?level=${effDueLevel}`)}
-            >
-              <Icon name="play" size={16} /> Ôn {dueInTarget} từ đến hạn ({effDueLevel === 'ALL' ? 'A1–B2' : effDueLevel})
-            </button>
-          )}
+          <button
+            className="btn btn-primary"
+            onClick={() => navigate(`/app/vocab/review/pg-due?level=${userLv}`)}
+          >
+            <Icon name="play" size={16} /> Ôn từ đến hạn {userLv} ({userLvDue.toLocaleString('vi-VN')})
+          </button>
         </div>
-        <div className="row between">
+        <div className="row between wrap" style={{ gap: 10 }}>
           <input
             className="input"
             style={{ maxWidth: 420, background: 'var(--color-bg-surface)' }}
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder={
-              hubTab === 'toeic'
-                ? 'Tìm trực tiếp trong 3.563 từ TOEIC (tiếng Anh / tiếng Việt)...'
-                : 'Tìm từ tiếng Anh hoặc nghĩa tiếng Việt...'
-            }
+            placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..."
           />
           <div className="tabs" style={{ border: 0, padding: 0 }}>
             <button className={`tab-btn ${hubTab === 'toeic' ? 'active' : ''}`} onClick={() => setHubTab('toeic')}>
-              Bộ TOEIC ({toeicSummary?.totals.words.toLocaleString('vi-VN') || '3.563'} từ)
-            </button>
-            <button className={`tab-btn ${hubTab === 'topics' ? 'active' : ''}`} onClick={() => setHubTab('topics')}>
-              Chủ đề mẫu ({curatedDecks.length})
+              Bộ từ TOEIC
             </button>
             <button className={`tab-btn ${hubTab === 'due' ? 'active' : ''}`} onClick={() => setHubTab('due')}>
-              Cần ôn hôm nay ({pub.vocab.filter(v => v.due).length})
+              Cần ôn hôm nay ({totalDuePg.toLocaleString('vi-VN')})
             </button>
             <button className={`tab-btn ${hubTab === 'saved' ? 'active' : ''}`} onClick={() => setHubTab('saved')}>
-              Từ đã lưu ({pub.vocab.filter(v => v.saved).length})
+              Từ đã lưu ({totalSavedPg.toLocaleString('vi-VN')})
             </button>
           </div>
         </div>
@@ -659,77 +676,16 @@ export function VocabPage() {
       {hubTab === 'toeic' ? (
         <ToeicBankPanel
           searchQuery={search}
-          userLevel={s.user.level || 'A2'}
+          userLevel={userLv}
           onSummaryLoaded={setToeicSummary}
         />
-      ) : hubTab === 'topics' && !q ? (
-        <div className="col" style={{ gap: 14 }}>
-          <div className="row between">
-            <div className="sec-heading">
-              Chủ đề từ vựng ({curatedDecks.filter(d => levelFilter === 'ALL' || d.level === levelFilter).length} chủ đề)
-            </div>
-            <div className="pill-group">
-              {['ALL', 'A1', 'A2', 'B1', 'B2'].map(lv => (
-                <button key={lv} className={`pill-opt ${levelFilter === lv ? 'active' : ''}`} onClick={() => setLevelFilter(lv)}>
-                  {lv === 'ALL' ? 'Tất cả' : `CEFR ${lv}`}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="topic-grid">
-            {(() => {
-              const filteredDecks = curatedDecks.filter(d => levelFilter === 'ALL' || d.level === levelFilter);
-              const deckCovers = pickDistinctCovers(
-                filteredDecks,
-                (dk, idx) =>
-                  pickVocabCoverUrl({
-                    deckId: dk.id,
-                    title: dk.title,
-                    topic: `${dk.topic} ${dk.art || ''}`,
-                    index: idx,
-                  }),
-                3
-              );
-              return filteredDecks.map((d, i) => {
-                const dWords = pub.vocab.filter(v => v.deckId === d.id);
-                const mCnt = dWords.filter(v => v.mastered).length;
-                const dDue = dWords.filter(v => v.due).length;
-                const pct = dWords.length ? Math.round((mCnt / dWords.length) * 100) : 0;
-                const numStr = String(d.lessonNo || i + 1).padStart(2, '0');
-                return (
-                  <button key={d.id} className="topic-card" onClick={() => navigate(`/app/vocab/review/${d.id}`)}>
-                    <div className="topic-art-wrap">
-                      <VocabCoverIllustration coverUrl={deckCovers[i]} alt={`Minh họa ${d.title}`} />
-                      <span className="topic-num-badge">{numStr}</span>
-                      <span className="badge primary topic-lv-badge">{d.level}</span>
-                    </div>
-                    <div className="topic-body">
-                      <div className="row between">
-                        <span className="muted" style={{ fontSize: '0.76rem', fontWeight: 600 }}>
-                          {d.unitCode || ''} · {d.topic}
-                        </span>
-                        {dDue > 0 ? <span className="badge warning">{dDue} đến hạn</span> : <span className="badge success">Xong ✓</span>}
-                      </div>
-                      <h3 style={{ fontSize: '1rem' }}>{d.title}</h3>
-                      <div className="row between" style={{ fontSize: '0.8rem', marginTop: 'auto' }}>
-                        <span className="muted">{dWords.length} từ · đã thuộc {mCnt}</span>
-                        <strong>{pct}%</strong>
-                      </div>
-                      <div className="prog-track">
-                        <div className={`prog-fill ${pct === 100 ? 'success' : ''}`} style={{ width: `${pct}%` }} />
-                      </div>
-                    </div>
-                  </button>
-                );
-              });
-            })()}
-          </div>
-        </div>
       ) : (
         <div className="col" style={{ gap: 14 }}>
-          <div className="row between">
+          <div className="row between wrap" style={{ gap: 10 }}>
             <div className="sec-heading">
-              {hubTab === 'saved' ? 'Sổ tay từ đã lưu' : hubTab === 'due' ? `Từ đến hạn (${effDueLevel === 'ALL' ? 'Mọi cấp' : `Cấp ${effDueLevel}`})` : 'Kết quả tìm kiếm'}
+              {hubTab === 'saved'
+                ? 'Sổ tay từ đã lưu'
+                : `Từ đến hạn (${effDueLevel === 'ALL' ? 'Mọi cấp' : `Cấp ${effDueLevel}`})`}
             </div>
             {hubTab === 'due' && (
               <div className="pill-group">
@@ -741,36 +697,58 @@ export function VocabPage() {
               </div>
             )}
           </div>
-          <div className="grid-2">
-            {pub.vocab
-              .filter(v => {
-                if (hubTab === 'saved' && !v.saved) return false;
-                if (hubTab === 'due' && (!v.due || (effDueLevel !== 'ALL' && v.level !== effDueLevel))) return false;
-                if (q && !(v.word.toLowerCase().includes(q) || v.meaning.toLowerCase().includes(q))) return false;
-                return true;
-              })
-              .map(v => (
+          {pgListLoading ? (
+            <div className="card" style={{ padding: 24, textAlign: 'center' }}>
+              <span className="muted">Đang tải danh sách từ vựng...</span>
+            </div>
+          ) : pgListItems.length === 0 ? (
+            <div className="card col" style={{ padding: 28, alignItems: 'center', textAlign: 'center', gap: 8 }}>
+              <strong>{hubTab === 'saved' ? 'Bạn chưa lưu từ nào' : 'Không có từ đến hạn nào khớp bộ lọc'}</strong>
+              <span className="muted" style={{ fontSize: '0.86rem' }}>
+                {hubTab === 'saved'
+                  ? 'Bấm biểu tượng ngôi sao khi tra từ trong Đọc hiểu hoặc Flashcard để lưu vào đây.'
+                  : 'Tuyệt vời! Bạn đã hoàn thành phần ôn tập cho bộ lọc này.'}
+              </span>
+            </div>
+          ) : (
+            <div className="grid-2">
+              {pgListItems.map(v => (
                 <div key={v.id} className="card row between" style={{ padding: '14px 16px' }}>
                   <div className="col" style={{ gap: 3 }}>
-                    <div className="row">
+                    <div className="row wrap" style={{ gap: 6 }}>
                       <strong style={{ fontSize: '1.05rem' }}>{v.word}</strong>
-                      <span className="mono muted" style={{ fontSize: '0.82rem' }}>{v.ipa}</span>
+                      {v.ipa && <span className="mono muted" style={{ fontSize: '0.82rem' }}>{v.ipa}</span>}
                       <span className="badge neutral">{v.level}</span>
-                      {v.due ? <span className="badge warning">Đến hạn</span> : <span className="badge success">Đã thuộc</span>}
                     </div>
                     <div style={{ fontWeight: 600, color: 'var(--color-brand-primary)' }}>{v.meaning}</div>
-                    <div className="muted" style={{ fontSize: '0.82rem' }}>{v.exampleEn}</div>
+                    {v.example && <div className="muted" style={{ fontSize: '0.82rem' }}>{v.example}</div>}
                   </div>
                   <div className="row">
-                    <button className="btn btn-ghost btn-icon" onClick={() => speakText(v.word, s.settings)}>
+                    <button className="btn btn-ghost btn-icon" aria-label="Nghe phát âm" onClick={() => speakText(v.word, s.settings)}>
                       <Icon name="volume" size={16} />
                     </button>
                     <button
                       className="btn btn-ghost btn-icon"
+                      aria-label={v.saved ? 'Bỏ lưu từ' : 'Lưu từ'}
                       style={{ color: v.saved ? '#F59E0B' : 'inherit' }}
                       onClick={async () => {
-                        const res = await linguagoApi.toggleSaveWord(v);
-                        setState(res.state);
+                        const res = await linguagoApi.toggleSaveToeicVocab(v.id);
+                        setPgListItems(prev =>
+                          hubTab === 'saved' && !res.saved
+                            ? prev.filter(x => x.id !== v.id)
+                            : prev.map(x => (x.id === v.id ? { ...x, saved: res.saved } : x))
+                        );
+                        setToeicSummary(prev =>
+                          prev
+                            ? {
+                                ...prev,
+                                totals: {
+                                  ...prev.totals,
+                                  saved: Math.max(0, prev.totals.saved + (res.saved ? 1 : -1)),
+                                },
+                              }
+                            : prev
+                        );
                       }}
                     >
                       <Icon name={v.saved ? 'starFill' : 'star'} size={16} />
@@ -778,7 +756,8 @@ export function VocabPage() {
                   </div>
                 </div>
               ))}
-          </div>
+            </div>
+          )}
         </div>
       )}
     </div>

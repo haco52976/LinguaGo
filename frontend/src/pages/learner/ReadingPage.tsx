@@ -17,7 +17,7 @@ import {
 } from '@/utils/learningUtils';
 
 export function ReadingPage() {
-  const { state, setState, showToast } = useApp();
+  const { state, setState, openModal, closeModal, showToast } = useApp();
   const navigate = useNavigate();
   const { articleId } = useParams();
   const [searchParams] = useSearchParams();
@@ -66,12 +66,23 @@ export function ReadingPage() {
   const pub = getPublishedSpace(s);
   const allReadings = [...pub.readings, ...pub.customReadings];
 
-  // TIER 2: READING ARTICLE DETAIL WITH SKY BLUE AUDIO PLAYER
+  // TIER 2: READING ARTICLE DETAIL
   if (articleId) {
-    if (articleId.startsWith('pg-')) {
+    if (articleId.startsWith('pg-') || /^\d+$/.test(articleId)) {
       return <PgReadingReaderView articleId={Number(articleId.replace('pg-', ''))} />;
     }
-    const art = allReadings.find(r => r.id === articleId) || pub.readings[0];
+    const art = allReadings.find(r => r.id === articleId);
+    if (!art) {
+      return (
+        <div className="card col" style={{ padding: 32, alignItems: 'center', gap: 12 }}>
+          <h3>Không tìm thấy bài đọc này</h3>
+          <p className="muted" style={{ margin: 0 }}>Bài đọc có thể đã bị xóa hoặc đường dẫn không hợp lệ.</p>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/app/reading')}>
+            Quay lại Thư viện Đọc hiểu
+          </button>
+        </div>
+      );
+    }
     const relatedGrammar = (art.grammarIds || [])
       .map(id => pub.grammarPatterns.find(g => g.id === id))
       .filter(Boolean);
@@ -446,13 +457,6 @@ export function ReadingPage() {
 
   // TIER 1: READING LIBRARY BY LEVEL
   const exRes = pub.progress.exerciseResults || {};
-  const levelDesc: Record<string, string> = {
-    A1: 'Khởi đầu · Đời sống cơ bản',
-    A2: 'Sơ cấp · Giao tiếp công sở',
-    B1: 'Trung cấp · Đàm phán & Công tác',
-    B2: 'Trên trung cấp · Phân tích kỹ thuật',
-  };
-  const levelsToShow = levelFilter === 'ALL' ? ['A1', 'A2', 'B1', 'B2'] : [levelFilter];
 
   const renderCard = (r: (typeof allReadings)[number]) => {
     const rec = exRes[`read-${r.id}`];
@@ -496,15 +500,110 @@ export function ReadingPage() {
 
   const isPgTab = hubTab !== 'library' && hubTab !== 'mine';
 
+  const openCreateReadingModal = () => {
+    let titleVal = '';
+    let lvVal: 'A1' | 'A2' | 'B1' | 'B2' = (['A1', 'A2', 'B1', 'B2'].includes(s.user.level) ? s.user.level : 'A2') as 'A1' | 'A2' | 'B1' | 'B2';
+    let bodyVal = '';
+
+    const submitCreate = async () => {
+      const cleanTitle = titleVal.trim();
+      const cleanBody = bodyVal.trim();
+      if (!cleanTitle || cleanBody.length < 20) {
+        showToast('Vui lòng nhập tiêu đề và đoạn văn tiếng Anh (ít nhất 20 ký tự).');
+        return;
+      }
+      const sentences = cleanBody
+        .split(/(?<=[.!?])\s+/)
+        .map(x => x.trim())
+        .filter(Boolean)
+        .map(en => ({ en, vi: '' }));
+
+      const wc = cleanBody.split(/\s+/).filter(Boolean).length;
+      try {
+        const res = await linguagoApi.saveCustomReading({
+          id: `custom-read-${Date.now()}`,
+          title: cleanTitle,
+          viTitle: 'Bài đọc cá nhân',
+          level: lvVal,
+          topic: 'Cá nhân',
+          wordCount: wc,
+          isCustom: true,
+          sentences: sentences.length ? sentences : [{ en: cleanBody, vi: '' }],
+          glossary: {},
+          questions: [],
+        });
+        setState(res.state);
+        closeModal();
+        setHubTab('mine');
+        showToast(`Đã tạo bài đọc "${cleanTitle}"!`);
+        const created = res.state.spaces?.en?.customReadings?.find(x => x.title === cleanTitle);
+        if (created?.id) navigate(`/app/reading/${created.id}`);
+      } catch {
+        showToast('Không thể lưu bài đọc cá nhân.');
+      }
+    };
+
+    openModal(
+      <div className="col" style={{ gap: 14 }}>
+        <div className="row between">
+          <h3>Tạo bài đọc cá nhân</h3>
+          <button type="button" className="btn btn-ghost btn-icon" onClick={closeModal} aria-label="Đóng">
+            <Icon name="x" size={18} />
+          </button>
+        </div>
+        <div className="grid-2" style={{ gap: 10 }}>
+          <div className="field">
+            <label htmlFor="cr-rd-title">Tiêu đề bài đọc</label>
+            <input
+              id="cr-rd-title"
+              className="input"
+              placeholder="VD: Weekly Project Status Email"
+              onChange={e => { titleVal = e.target.value; }}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="cr-rd-lv">Trình độ CEFR</label>
+            <select
+              id="cr-rd-lv"
+              className="select"
+              defaultValue={lvVal}
+              onChange={e => { lvVal = e.target.value as 'A1' | 'A2' | 'B1' | 'B2'; }}
+            >
+              <option value="A1">CEFR A1</option>
+              <option value="A2">CEFR A2</option>
+              <option value="B1">CEFR B1</option>
+              <option value="B2">CEFR B2</option>
+            </select>
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor="cr-rd-body">Nội dung tiếng Anh (hệ thống sẽ tự tách câu để luyện nghe &amp; tra từ)</label>
+          <textarea
+            id="cr-rd-body"
+            className="textarea"
+            rows={6}
+            placeholder="Dán email, bài báo hoặc đoạn văn tiếng Anh bạn muốn luyện đọc..."
+            onChange={e => { bodyVal = e.target.value; }}
+          />
+        </div>
+        <div className="row" style={{ justifyContent: 'flex-end', gap: 8 }}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={closeModal}>Hủy</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => void submitCreate()}>
+            Lưu &amp; Mở bài đọc
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="col" style={{ gap: 18 }}>
       <div className="hero-card col" style={{ padding: '20px 24px', gap: 14 }}>
         <div className="row between wrap" style={{ gap: 12 }}>
           <div>
-            <span className="badge accent">Đọc hiểu Read-Along · Audio Player Sky Blue</span>
-            <h1 style={{ fontSize: '1.6rem', marginTop: 6 }}>Thư viện Bài đọc theo Trình độ</h1>
+            <h1 style={{ fontSize: '1.6rem', margin: 0 }}>Thư viện Bài đọc</h1>
             <p className="muted" style={{ margin: '4px 0 0', fontSize: '0.92rem' }}>
-              Kho {pgSummary?.totals.articles ?? 176} bài đọc phân tầng CEFR A1–B2 &amp; TOEIC Part 6–7 kèm Audio đọc theo câu, Glossary Anh–Việt và bài tập đọc hiểu.
+              {pgSummary?.totals.articles ?? 176} bài đọc phân tầng A1–B2 &amp; TOEIC Part 6–7 kèm Audio, tra từ nhanh và bài tập.
             </p>
           </div>
           <div className="row wrap" style={{ gap: 8 }}>
@@ -518,39 +617,55 @@ export function ReadingPage() {
               }}
               placeholder="Tìm bài đọc TOEIC / CEFR..."
             />
-            <button
-              className="btn btn-primary btn-sm"
-              onClick={() => showToast('Tính năng Tạo bài đọc cá nhân sẵn sàng ở tab Bài của bạn / Cấu hình AI.')}
-            >
+            <button type="button" className="btn btn-primary btn-sm" onClick={openCreateReadingModal}>
               <Icon name="sparkles" size={15} /> Tạo bài đọc
             </button>
           </div>
         </div>
 
-        {/* Clean Underline Navigation Bar matching Reference UI */}
-        <div className="rd-underline-tabs">
-          {(
-            [
-              ['shelves', `Thư viện (${pgSummary?.totals.articles ?? 176})`],
-              ['mine', `Bài của bạn (${pub.customReadings.length})`],
-              ['A1', 'CEFR A1'],
-              ['A2', 'CEFR A2'],
-              ['B1', 'CEFR B1'],
-              ['B2', 'CEFR B2'],
-              ['toeic_part6', 'TOEIC Part 6'],
-              ['toeic_part7', 'TOEIC Part 7'],
-              ['library', `Bài mẫu (${pub.readings.length})`],
-            ] as Array<[ReadingMainTab, string]>
-          ).map(([key, label]) => (
+        {/* Clean 2-level navigation: Primary tabs + Filter chips */}
+        <div className="row between wrap" style={{ gap: 10 }}>
+          <div className="rd-underline-tabs" style={{ borderBottom: 0 }}>
             <button
-              key={key}
               type="button"
-              className={`rd-utab ${hubTab === key ? 'active' : ''}`}
-              onClick={() => setHubTab(key)}
+              className={`rd-utab ${isPgTab ? 'active' : ''}`}
+              onClick={() => setHubTab('shelves')}
             >
-              {label}
+              Thư viện ({pgSummary?.totals.articles ?? 176})
             </button>
-          ))}
+            <button
+              type="button"
+              className={`rd-utab ${hubTab === 'mine' ? 'active' : ''}`}
+              onClick={() => setHubTab('mine')}
+            >
+              Bài của bạn ({pub.customReadings.length})
+            </button>
+          </div>
+
+          {isPgTab && (
+            <div className="pill-group" style={{ flexWrap: 'wrap' }}>
+              {(
+                [
+                  ['shelves', 'Tất cả'],
+                  ['A1', 'A1'],
+                  ['A2', 'A2'],
+                  ['B1', 'B1'],
+                  ['B2', 'B2'],
+                  ['toeic_part6', 'Part 6'],
+                  ['toeic_part7', 'Part 7'],
+                ] as Array<[ReadingMainTab, string]>
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`pill-opt ${hubTab === key ? 'active' : ''}`}
+                  onClick={() => setHubTab(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -561,26 +676,6 @@ export function ReadingPage() {
           onSelectView={(v) => setHubTab(v)}
           onSummaryLoaded={setPgSummary}
         />
-      ) : hubTab === 'library' ? (
-        <div className="col" style={{ gap: 22 }}>
-          {levelsToShow.map(lv => {
-            const items = pub.readings.filter(r => r.level === lv);
-            if (!items.length) return null;
-            const doneCnt = items.filter(r => exRes[`read-${r.id}`]).length;
-            return (
-              <section key={lv} className="rd-level-group">
-                <div className="row between">
-                  <div className="row" style={{ gap: 10 }}>
-                    <span className="badge primary" style={{ fontSize: '0.86rem', padding: '5px 12px' }}>CEFR {lv}</span>
-                    <strong>{levelDesc[lv]}</strong>
-                    <span className="muted" style={{ fontSize: '0.82rem' }}>({doneCnt}/{items.length} bài đã làm)</span>
-                  </div>
-                </div>
-                <div className="grid-2">{items.map(renderCard)}</div>
-              </section>
-            );
-          })}
-        </div>
       ) : (
         <div className="grid-2">
           {pub.customReadings.filter(r => levelFilter === 'ALL' || r.level === levelFilter).length ? (
@@ -588,7 +683,10 @@ export function ReadingPage() {
           ) : (
             <div className="card col" style={{ gridColumn: '1/-1', textAlign: 'center', alignItems: 'center', padding: 32, gap: 10 }}>
               <h3>Bạn chưa tạo bài đọc cá nhân nào</h3>
-              <p className="muted">Dán một đoạn báo/email tiếng Anh hoặc tạo bài đọc mới — mọi bài tự tạo lưu riêng tại đây.</p>
+              <p className="muted">Dán một đoạn báo hoặc email tiếng Anh để tự tạo bài đọc có âm thanh và tra từ nhanh.</p>
+              <button type="button" className="btn btn-primary btn-sm" onClick={openCreateReadingModal}>
+                <Icon name="sparkles" size={15} /> Tạo bài đọc đầu tiên
+              </button>
             </div>
           )}
         </div>

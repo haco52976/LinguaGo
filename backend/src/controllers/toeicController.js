@@ -146,7 +146,8 @@ export const toeicController = {
 
   async getAssessmentQuestions(req, res, next) {
     try {
-      res.json(await pgRepository.getAssessmentQuestions(req.params.id));
+      const includeAnswers = String(req.query.mode || '').toLowerCase() === 'practice';
+      res.json(await pgRepository.getAssessmentQuestions(req.params.id, { includeAnswers }));
     } catch (e) { next(e); }
   },
 

@@ -485,7 +485,8 @@ export function WritingPage() {
                       <button
                         className="btn btn-primary btn-sm"
                         onClick={() => {
-                          setDraftText(t => t.replace(new RegExp(sg.original, 'i'), sg.fix));
+                          const escaped = sg.original.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                          setDraftText(t => t.replace(new RegExp(escaped, 'i'), sg.fix));
                           showToast(`Đã áp dụng sửa: "${sg.fix}"`);
                         }}
                       >
@@ -663,10 +664,9 @@ export function WritingPage() {
       <div className="hero-card col" style={{ padding: 22, gap: 14 }}>
         <div className="row between" style={{ flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <span className="badge primary">Luyện dịch từng câu · Viết bài &amp; Email (tối thiểu 50 từ)</span>
-            <h1 style={{ fontSize: '1.58rem', marginTop: 6 }}>Phòng Luyện viết &amp; Phản xạ Dịch câu</h1>
-            <p className="muted" style={{ marginTop: 2 }}>
-              Luyện dịch hội thoại/đoạn văn Việt → Anh có chấm điểm thang 10 &amp; gợi ý câu cải thiện, hoặc viết Email/Essay chuẩn TOEIC và lưu lịch sử bài viết.
+            <h1 style={{ fontSize: '1.58rem', margin: 0 }}>Phòng Luyện viết &amp; Phản xạ Dịch câu</h1>
+            <p className="muted" style={{ marginTop: 4 }}>
+              Luyện dịch hội thoại/đoạn văn Việt → Anh có chấm điểm thang 10 &amp; gợi ý cải thiện, hoặc viết Email/Essay chuẩn TOEIC.
             </p>
           </div>
           <div className="row" style={{ gap: 8 }}>

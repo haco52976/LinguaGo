@@ -22,9 +22,14 @@ export const stateController = {
     }
   },
 
-  resetState(req, res) {
-    const keepCustom = Boolean(req.body?.keepCustom);
-    const state = memoryRepository.reset({ keepCustom });
-    res.json({ state });
+  async resetState(req, res, next) {
+    try {
+      const keepCustom = Boolean(req.body?.keepCustom);
+      const state = memoryRepository.reset({ keepCustom });
+      const safe = await authService.hydrateResponsePayload(req.user?.maND, { state });
+      res.json(safe);
+    } catch (e) {
+      next(e);
+    }
   },
 };

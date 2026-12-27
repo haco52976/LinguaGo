@@ -212,7 +212,6 @@ export function ProgressPage() {
         <div className="card col" style={{ gap: 14 }}>
           <div className="row between">
             <h3>Tiến độ 4 kỹ năng</h3>
-            <span className="badge neutral">Dữ liệu thực tế</span>
           </div>
           {skillList.map(sk => (
             <div key={sk.label} className="col" style={{ gap: 5 }}>

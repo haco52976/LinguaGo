@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/app/AppContext';
 import { Icon } from '@/components/common/Icons';
+import { useDismissiblePopover } from '@/hooks/useDismissiblePopover';
 import { linguagoApi, type SyncReminders } from '@/services/linguagoApi';
 
 function getCurrentHHMM(): string {
@@ -21,6 +22,9 @@ export function ReminderBell() {
 
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(false);
+  const popWrapRef = useRef<HTMLDivElement | null>(null);
+  const closePopover = useCallback(() => setOpen(false), []);
+  useDismissiblePopover(open, closePopover, popWrapRef);
   const [notifPerm, setNotifPerm] = useState<string>(() =>
     typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
   );
@@ -95,20 +99,6 @@ export function ReminderBell() {
     }
   };
 
-  const handleDemoTrigger = async () => {
-    try {
-      const res = await linguagoApi.triggerReminderDemo();
-      setState(res.state);
-      fireBrowserNotification(
-        'LinguaGo — Nhắc nhở học tập',
-        `Mục tiêu hôm nay: ${todayMins}/${dailyGoal} phút · Chuỗi ${streak} ngày đang chờ bạn!`
-      );
-      showToast('Đã kích hoạt thông báo nhắc học!');
-    } catch {
-      showToast('Không thể kích hoạt nhắc học lúc này.');
-    }
-  };
-
   const handleSnooze = async () => {
     try {
       await linguagoApi.snoozeSyncReminder(15);
@@ -124,12 +114,13 @@ export function ReminderBell() {
   };
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div ref={popWrapRef} style={{ position: 'relative' }}>
       <button
         type="button"
         className="btn btn-ghost btn-icon reminder-bell-btn"
         title={`Nhắc học hàng ngày (${reminderTime})`}
         aria-label="Nhắc nhở học tập"
+        aria-expanded={open}
         onClick={() => {
           setOpen(v => !v);
           setUnread(false);
@@ -140,7 +131,7 @@ export function ReminderBell() {
       </button>
 
       {open && (
-        <div className="reminder-pop">
+        <div className="reminder-pop" role="dialog" aria-label="Nhắc nhở học tập">
           <div className="row between" style={{ alignItems: 'center' }}>
             <strong style={{ fontSize: '0.94rem' }}>Nhắc nhở học tập</strong>
             <span className={`badge ${reminderEnabled ? 'success' : 'neutral'}`}>
@@ -158,8 +149,8 @@ export function ReminderBell() {
             </div>
             <span className="muted" style={{ fontSize: '0.78rem', marginTop: 2 }}>
               {goalMet
-                ? '✅ Bạn đã hoàn thành mục tiêu hôm nay!'
-                : `Bộ đếm Timer tự động nhắc lúc ${reminderTime} nếu chưa đủ mục tiêu.`}
+                ? 'Bạn đã hoàn thành mục tiêu hôm nay!'
+                : `Nhắc tự động lúc ${reminderTime} nếu chưa đủ mục tiêu.`}
             </span>
           </div>
 
@@ -176,25 +167,17 @@ export function ReminderBell() {
               style={{ flex: 1 }}
               onClick={() => {
                 setOpen(false);
-                navigate('/app/listen-speak');
+                navigate(`/app/vocab/review/pg-due?level=${state.user.level || 'A1'}`);
               }}
             >
-              Học ngay →
+              Ôn tập ngay →
             </button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => void handleSnooze()}>
               Hoãn 15p
             </button>
           </div>
 
-          <div className="row between" style={{ paddingTop: 6, borderTop: '1px solid var(--color-border-default)' }}>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              style={{ fontSize: '0.78rem', padding: '4px 8px' }}
-              onClick={() => void handleDemoTrigger()}
-            >
-              ⚡ Thử thông báo ngay
-            </button>
+          <div className="row" style={{ justifyContent: 'flex-end', paddingTop: 6, borderTop: '1px solid var(--color-border-default)' }}>
             <button
               type="button"
               className="btn btn-ghost btn-sm"

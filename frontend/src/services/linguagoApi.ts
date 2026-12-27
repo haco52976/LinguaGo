@@ -458,8 +458,10 @@ export const linguagoApi = {
     };
   },
 
-  async getPgAssessmentQuestions(id: number) {
-    const { data } = await apiClient.get(`/pg-assessments/${id}/questions`);
+  async getPgAssessmentQuestions(id: number, mode?: 'exam' | 'practice') {
+    const { data } = await apiClient.get(`/pg-assessments/${id}/questions`, {
+      params: mode ? { mode } : undefined,
+    });
     return data as {
       test: { id: number; title: string; level: string; test_type: string; duration_mins: number };
       questions: Array<{
@@ -468,6 +470,7 @@ export const linguagoApi = {
         level: string;
         stem: string;
         explanation: string | null;
+        correct_option_id?: number;
         audio_url: string | null;
         image_url: string | null;
         options: Array<{ id: number; order: number; text: string }>;

@@ -82,7 +82,6 @@ export function ParagraphShadowingStudio({
   const [scores, setScores] = useState<Record<number, BR04Score>>({});
   const [scoring, setScoring] = useState(false);
   const [showManualInput, setShowManualInput] = useState(false);
-  const [providerLabel, setProviderLabel] = useState('Nhận dạng giọng nói (Trình duyệt)');
 
   const adapterRef = useRef(createDefaultSTTAdapter());
 
@@ -90,10 +89,9 @@ export function ParagraphShadowingStudio({
   useEffect(() => {
     let alive = true;
     resolveBestSTTAdapter()
-      .then(({ adapter, providerLabel: lbl }) => {
+      .then(({ adapter }) => {
         if (!alive) return;
         adapterRef.current = adapter;
-        setProviderLabel(lbl);
       })
       .catch(() => {});
     return () => {
@@ -253,9 +251,6 @@ export function ParagraphShadowingStudio({
             <strong>Shadowing theo Đoạn văn</strong>
           </div>
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-            <span className="badge neutral" title="Khung STT Adapter sẵn sàng nâng cấp Whisper AI">
-              🎙 STT: {providerLabel}
-            </span>
             <div className="pill-group">
               {['A1', 'A2', 'B1', 'B2'].map(lv => (
                 <button key={lv} className={`pill-opt ${level === lv ? 'active' : ''}`} onClick={() => setLevel(lv)}>
@@ -279,16 +274,19 @@ export function ParagraphShadowingStudio({
             {loadingList ? (
               <SkeletonLine width="260px" height={28} />
             ) : (
-              articles.slice(0, 6).map(art => (
+              articles.slice(0, 6).map(art => {
+                const cleanTitle = art.title.replace(/^(?:CEFR\s+[A-Z]\d|Part\s+[67])\s*#\d+\s*·\s*/i, '').trim();
+                return (
                 <button
                   key={art.id}
                   type="button"
                   className={`pill-opt ${selectedId === art.id ? 'active' : ''}`}
                   onClick={() => setSelectedId(art.id)}
                 >
-                  {art.title.length > 32 ? `${art.title.slice(0, 32)}…` : art.title}
+                  {cleanTitle.length > 32 ? `${cleanTitle.slice(0, 32)}…` : cleanTitle}
                 </button>
-              ))
+                );
+              })
             )}
           </div>
         </div>
@@ -304,11 +302,13 @@ export function ParagraphShadowingStudio({
             <div className="card col" style={{ gap: 14, padding: 20 }}>
               <div className="row between" style={{ flexWrap: 'wrap', gap: 8 }}>
                 <div className="row" style={{ gap: 8 }}>
-                  <span className="badge primary">CEFR {article.level}</span>
-                  <strong style={{ fontSize: '1.05rem' }}>{article.title}</strong>
+                  <span className="badge primary">{article.level}</span>
+                  <strong style={{ fontSize: '1.05rem' }}>
+                    {article.title.replace(/^(?:CEFR\s+[A-Z]\d|Part\s+[67])\s*#\d+\s*·\s*/i, '').trim()}
+                  </strong>
                 </div>
                 <span className="badge success">
-                  Câu {activeIdx + 1}/{sentences.length} · Đạt {passedCount}/{sentences.length}
+                  Đạt {passedCount}/{sentences.length} câu
                 </span>
               </div>
 

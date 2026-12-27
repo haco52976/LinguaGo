@@ -112,9 +112,9 @@ export const authController = {
     } catch (e) { next(e); }
   },
 
-  updateSettings(req, res, next) {
+  async updateSettings(req, res, next) {
     try {
-      res.json(authService.updateSettings(req.body || {}));
+      res.json(await authService.updateSettings(req.user?.maND, req.body || {}));
     } catch (e) { next(e); }
   },
 };
