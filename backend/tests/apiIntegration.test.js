@@ -429,23 +429,34 @@ describe('LinguaGo P0/P1 Full-Stack API Integration Tests (Auth, RBAC, Multi-Ten
     assert.equal(a8wReal.status, 200);
     assert.equal(a8wReal.data.timeSeries.length, 8);
     assert.equal(a8wReal.data.excludeTest, true);
+    // Regression guard: 8w rolling buckets must end on today (same end label as 7d), never in the future
+    const todayLabel = a7.data.timeSeries[a7.data.timeSeries.length - 1].label;
+    const lastWeekLabel = a8wReal.data.timeSeries[a8wReal.data.timeSeries.length - 1].label;
+    assert.ok(
+      lastWeekLabel.endsWith(todayLabel),
+      `8w last bucket (${lastWeekLabel}) must end on today (${todayLabel}), not in the future`
+    );
     assert.ok(
       a8wReal.data.kpis.activeLearners.scopedLearners < a30.data.kpis.activeLearners.scopedLearners,
       'excludeTest=true must filter out QA/test accounts'
     );
 
     // CSV Export with UTF-8 BOM (verify raw EF BB BF bytes because fetch().text() strips BOM per spec)
-    const csvRes = await fetch(`${BASE}/admin/pg/reports/export?type=overview&range=7d`, {
-      headers: { Authorization: `Bearer ${adminToken}` },
-    });
-    assert.equal(csvRes.status, 200);
-    assert.ok((csvRes.headers.get('content-type') || '').includes('text/csv'));
-    const csvBytes = new Uint8Array(await csvRes.arrayBuffer());
-    assert.equal(csvBytes[0], 0xef, 'CSV export must start with UTF-8 BOM byte 0xEF');
-    assert.equal(csvBytes[1], 0xbb, 'CSV export must start with UTF-8 BOM byte 0xBB');
-    assert.equal(csvBytes[2], 0xbf, 'CSV export must start with UTF-8 BOM byte 0xBF');
-    const csvText = new TextDecoder('utf-8').decode(csvBytes);
-    assert.ok(csvText.includes('Phút học'));
+    for (const csvType of ['overview', 'content', 'users', 'exams', 'audit']) {
+      const csvRes = await fetch(`${BASE}/admin/pg/reports/export?type=${csvType}&range=7d&excludeTest=true`, {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      assert.equal(csvRes.status, 200, `CSV export ${csvType} must return 200`);
+      assert.ok((csvRes.headers.get('content-type') || '').includes('text/csv'));
+      const csvBytes = new Uint8Array(await csvRes.arrayBuffer());
+      assert.equal(csvBytes[0], 0xef, `CSV ${csvType} must start with UTF-8 BOM byte 0xEF`);
+      assert.equal(csvBytes[1], 0xbb, `CSV ${csvType} must start with UTF-8 BOM byte 0xBB`);
+      assert.equal(csvBytes[2], 0xbf, `CSV ${csvType} must start with UTF-8 BOM byte 0xBF`);
+      if (csvType === 'overview') {
+        const csvText = new TextDecoder('utf-8').decode(csvBytes);
+        assert.ok(csvText.includes('Phút học'));
+      }
+    }
 
     // System diagnostics
     const sys = await api('/admin/pg/system', { token: adminToken });

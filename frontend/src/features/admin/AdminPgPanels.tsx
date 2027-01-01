@@ -203,89 +203,100 @@ export function AdminPgLessonsPanel({
 
   const openLessonModal = (editItem?: PgLesson) => {
     const isEdit = Boolean(editItem);
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-      e.preventDefault();
-      const fd = new FormData(e.currentTarget);
-      const title = String(fd.get('title') || '').trim();
-      if (!title) return;
-      try {
-        await linguagoApi.adminPgUpsertLesson({
-          id: editItem?.id,
-          level: String(fd.get('level') || 'A1'),
-          title,
-          skill: String(fd.get('skill') || 'NguPhap'),
-          content: String(fd.get('content') || ''),
-          status: String(fd.get('status') || 'DaXuatBan'),
-          audioUrl: String(fd.get('audioUrl') || '').trim() || undefined,
-        });
-        closeModal();
-        await refreshAll();
-        showToast(isEdit ? `Đã cập nhật bài học "${title}"!` : `Đã thêm bài học "${title}"!`);
-      } catch (err) {
-        showToast(extractApiError(err, 'Không thể lưu bài học.'));
-      }
-    };
 
-    openModal(
-      <form className="col" style={{ gap: 14 }} onSubmit={handleSubmit}>
-        <div className="row between">
-          <h3>{isEdit ? `Chỉnh sửa bài học #${editItem?.id}` : 'Thêm bài học mới'}</h3>
-          <button type="button" className="btn btn-ghost btn-icon" onClick={closeModal} aria-label="Đóng">
-            <Icon name="x" size={17} />
-          </button>
-        </div>
-        <div className="field">
-          <label>Tiêu đề bài học *</label>
-          <input name="title" className="input" defaultValue={editItem?.title || ''} required />
-        </div>
-        <div className="grid-3">
-          <div className="field">
-            <label>Cấp độ CEFR</label>
-            <select name="level" className="select" defaultValue={editItem?.level || (level !== 'ALL' ? level : 'A1')} disabled={isEdit}>
-              {['A1', 'A2', 'B1', 'B2'].map((lv) => (
-                <option key={lv} value={lv}>{lv}</option>
-              ))}
-            </select>
+    function LessonModalForm() {
+      const [modalSkill, setModalSkill] = useState(editItem?.skill || 'NguPhap');
+      const [saving, setSaving] = useState(false);
+
+      const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        const title = String(fd.get('title') || '').trim();
+        if (!title) return;
+        setSaving(true);
+        try {
+          await linguagoApi.adminPgUpsertLesson({
+            id: editItem?.id,
+            level: String(fd.get('level') || 'A1'),
+            title,
+            skill: modalSkill,
+            content: String(fd.get('content') || ''),
+            status: String(fd.get('status') || 'DaXuatBan'),
+            audioUrl: String(fd.get('audioUrl') || '').trim() || undefined,
+          });
+          closeModal();
+          await refreshAll();
+          showToast(isEdit ? `Đã cập nhật bài học "${title}"!` : `Đã thêm bài học "${title}"!`);
+        } catch (err) {
+          showToast(extractApiError(err, 'Không thể lưu bài học.'));
+        } finally {
+          setSaving(false);
+        }
+      };
+
+      return (
+        <form className="col" style={{ gap: 14 }} onSubmit={handleSubmit}>
+          <div className="row between" style={{ flexWrap: 'nowrap', alignItems: 'center', gap: 10 }}>
+            <h3 style={{ margin: 0 }}>{isEdit ? `Chỉnh sửa bài học #${editItem?.id}` : 'Thêm bài học mới'}</h3>
+            <button type="button" className="btn btn-ghost btn-icon" style={{ flexShrink: 0 }} onClick={closeModal} aria-label="Đóng">
+              <Icon name="x" size={17} />
+            </button>
           </div>
           <div className="field">
-            <label>Kỹ năng</label>
-            <select name="skill" className="select" defaultValue={editItem?.skill || 'NguPhap'}>
-              {Object.entries(SKILL_LABELS).map(([k, v]) => (
-                <option key={k} value={k}>{v}</option>
-              ))}
-            </select>
+            <label>Tiêu đề bài học *</label>
+            <input name="title" className="input" defaultValue={editItem?.title || ''} required />
           </div>
-          <div className="field">
-            <label>Trạng thái</label>
-            <select name="status" className="select" defaultValue={editItem?.status || 'DaXuatBan'}>
-              <option value="DaXuatBan">Đã xuất bản</option>
-              <option value="Nhap">Bản nháp</option>
-            </select>
+          <div className="grid-3">
+            <div className="field">
+              <label>Cấp độ CEFR</label>
+              <select name="level" className="select" defaultValue={editItem?.level || (level !== 'ALL' ? level : 'A1')} disabled={isEdit}>
+                {['A1', 'A2', 'B1', 'B2'].map((lv) => (
+                  <option key={lv} value={lv}>{lv}</option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label>Kỹ năng</label>
+              <select name="skill" className="select" value={modalSkill} onChange={(e) => setModalSkill(e.target.value)}>
+                {Object.entries(SKILL_LABELS).map(([k, v]) => (
+                  <option key={k} value={k}>{v}</option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label>Trạng thái</label>
+              <select name="status" className="select" defaultValue={editItem?.status || 'DaXuatBan'}>
+                <option value="DaXuatBan">Đã xuất bản</option>
+                <option value="Nhap">Bản nháp</option>
+              </select>
+            </div>
           </div>
-        </div>
-        {editItem?.audio_url && (
-          <div className="field">
-            <label>Đường dẫn Audio (bảo toàn tệp hiện có nếu giữ nguyên)</label>
-            <input name="audioUrl" className="input mono" defaultValue={editItem.audio_url} />
-          </div>
-        )}
-        <div className="field">
-          <label>
-            Nội dung bài học {isEdit ? '(để trống nếu giữ nguyên nội dung gốc)' : '*'}
-          </label>
-          {isEdit && editItem?.is_structured_json && (
-            <span className="muted" style={{ fontSize: '0.78rem' }}>
-              Bài học đang dùng cấu trúc dữ liệu chuẩn (từ vựng/câu hỏi đi kèm). Nếu nhập văn bản mới, hệ thống tự động cập nhật phần tóm tắt/đoạn văn mà không làm mất cấu trúc.
-            </span>
+          {(modalSkill === 'Nghe' || Boolean(editItem?.audio_url)) && (
+            <div className="field">
+              <label>Đường dẫn Audio {editItem?.audio_url ? '(bảo toàn tệp hiện có nếu giữ nguyên)' : '(tùy chọn, vd: /media/listening/...)'}</label>
+              <input name="audioUrl" className="input mono" defaultValue={editItem?.audio_url || ''} placeholder="/media/listening/..." />
+            </div>
           )}
-          <textarea name="content" className="textarea" rows={4} placeholder="Nhập nội dung bài học..." required={!isEdit} />
-        </div>
-        <div className="row between">
-          <button type="button" className="btn btn-ghost" onClick={closeModal}>Hủy</button>
-          <button type="submit" className="btn btn-primary">{isEdit ? 'Lưu thay đổi' : 'Tạo bài học'}</button>
-        </div>
-      </form>
-    );
+          <div className="field">
+            <label>
+              Nội dung bài học {isEdit ? '(để trống nếu giữ nguyên nội dung gốc)' : '*'}
+            </label>
+            {isEdit && editItem?.is_structured_json && (
+              <span className="muted" style={{ fontSize: '0.78rem' }}>
+                Bài học đang dùng cấu trúc dữ liệu chuẩn (từ vựng/câu hỏi đi kèm). Nếu nhập văn bản mới, hệ thống tự động cập nhật phần tóm tắt/đoạn văn mà không làm mất cấu trúc.
+              </span>
+            )}
+            <textarea name="content" className="textarea" rows={4} placeholder="Nhập nội dung bài học..." required={!isEdit} />
+          </div>
+          <div className="row between">
+            <button type="button" className="btn btn-ghost" onClick={closeModal}>Hủy</button>
+            <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Đang lưu...' : isEdit ? 'Lưu thay đổi' : 'Tạo bài học'}</button>
+          </div>
+        </form>
+      );
+    }
+
+    openModal(<LessonModalForm />);
   };
 
   return (
@@ -763,8 +774,8 @@ export function AdminPgQuestionsPanel({ onChanged }: { onChanged?: () => void })
                   <th>Tên bộ đề kiểm tra</th>
                   <th style={{ width: 80 }}>CEFR</th>
                   <th style={{ width: 120 }}>Loại đề</th>
-                  <th style={{ width: 110 }}>Cấu trúc</th>
-                  <th style={{ width: 120 }}>Lượt thi / TB</th>
+                  <th style={{ width: 132 }}>Cấu trúc</th>
+                  <th style={{ width: 162 }}>Lượt thi / TB</th>
                   <th style={{ textAlign: 'right', width: 132 }}>Trạng thái</th>
                 </tr>
               </thead>
@@ -782,10 +793,10 @@ export function AdminPgQuestionsPanel({ onChanged }: { onChanged?: () => void })
                       <td data-label="Loại đề">
                         <span className="badge neutral">{EXAM_TYPE_LABELS[ex.test_type] || ex.test_type}</span>
                       </td>
-                      <td data-label="Cấu trúc" className="mono">
+                      <td data-label="Cấu trúc" className="mono" style={{ whiteSpace: 'nowrap' }}>
                         {ex.question_count} câu · {ex.duration_mins}p
                       </td>
-                      <td data-label="Kết quả">
+                      <td data-label="Kết quả" style={{ whiteSpace: 'nowrap' }}>
                         <span className="mono">{ex.attempt_count} lượt</span>
                         {ex.avg_score !== null && (
                           <div className="muted" style={{ fontSize: '0.78rem' }}>
@@ -923,14 +934,14 @@ export function AdminPgUsersPanel({ onChanged }: { onChanged?: () => void }) {
       const maxMin = Math.max(1, ...summary.recent14Days.map((d) => d.minutes));
       openModal(
         <div className="col" style={{ gap: 14, maxHeight: '80vh', overflowY: 'auto' }}>
-          <div className="row between">
-            <div>
+          <div className="row between" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', gap: 10 }}>
+            <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
               <h3 style={{ margin: 0 }}>{summary.user.name}</h3>
               <div className="muted" style={{ fontSize: '0.82rem' }}>
                 {summary.user.email} · Tạo lúc {summary.user.created_at}
               </div>
             </div>
-            <button type="button" className="btn btn-ghost btn-icon" onClick={closeModal} aria-label="Đóng">
+            <button type="button" className="btn btn-ghost btn-icon" style={{ flexShrink: 0 }} onClick={closeModal} aria-label="Đóng">
               <Icon name="x" size={17} />
             </button>
           </div>
@@ -1376,8 +1387,8 @@ export function AdminSystemHealthPanel({ onChanged }: { onChanged?: () => void }
         <div className="card subtle col" style={{ gap: 6, padding: 16 }}>
           <div className="row between wrap" style={{ gap: 6 }}>
             <strong>Kho Media (Audio &amp; Cover)</strong>
-            <span className={`badge ${aiStatus?.media.ready ? 'success' : 'warning'}`}>
-              {aiStatus?.media.ready ? 'Hoạt động' : 'Chưa cấu hình'}
+            <span className={`badge ${!aiStatus ? 'neutral' : aiStatus.media.ready ? 'success' : 'warning'}`}>
+              {!aiStatus ? 'Đang kiểm tra' : aiStatus.media.ready ? 'Hoạt động' : 'Chưa cấu hình'}
             </span>
           </div>
           <span className="muted" style={{ fontSize: '0.84rem' }}>{aiStatus?.media.label || 'Đang kiểm tra...'}</span>
@@ -1432,23 +1443,23 @@ export function AdminSystemHealthPanel({ onChanged }: { onChanged?: () => void }
             <table className="data-tbl">
               <thead>
                 <tr>
-                  <th style={{ width: 140 }}>Thời điểm gửi</th>
+                  <th style={{ width: 156 }}>Thời điểm gửi</th>
                   <th>Học viên</th>
                   <th>Nội dung nhắc học</th>
-                  <th style={{ width: 110 }}>Còn thiếu</th>
+                  <th style={{ width: 108 }}>Còn thiếu</th>
                   <th style={{ width: 120 }}>Phản hồi</th>
                 </tr>
               </thead>
               <tbody>
                 {diag.reminders.recent.map((r) => (
                   <tr key={r.id}>
-                    <td data-label="Thời điểm" className="mono muted">{r.sent_at}</td>
+                    <td data-label="Thời điểm" className="mono muted" style={{ whiteSpace: 'nowrap' }}>{r.sent_at}</td>
                     <td data-label="Học viên">
                       <div style={{ fontWeight: 600 }}>{r.name}</div>
                       <div className="muted" style={{ fontSize: '0.76rem' }}>{r.email}</div>
                     </td>
                     <td data-label="Nội dung">{r.message}</td>
-                    <td data-label="Còn thiếu" className="mono">{r.missing_minutes} phút</td>
+                    <td data-label="Còn thiếu" className="mono" style={{ whiteSpace: 'nowrap' }}>{r.missing_minutes} phút</td>
                     <td data-label="Phản hồi">
                       <span className={`badge ${r.clicked ? 'success' : 'neutral'}`}>
                         {r.clicked ? 'Đã bấm học' : 'Chưa bấm'}

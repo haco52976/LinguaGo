@@ -17,6 +17,7 @@
   --color-border-default: #DCE7F2;
   --color-text-primary: #0F172A;
   --color-text-secondary: #475569;
+  --color-text-muted: #64748B;
   --color-text-inverse: #FFFFFF;
 
   --color-status-success: #10B981;
@@ -69,6 +70,7 @@
   --color-border-default: #334155;
   --color-text-primary: #F8FAFC;
   --color-text-secondary: #94A3B8;
+  --color-text-muted: #94A3B8;
   --color-text-inverse: #0F172A;
 
   --color-status-success-soft: #064E3B;
@@ -3856,6 +3858,11 @@ table.data-tbl tr:last-child td { border-bottom: 0; }
   border: 1px solid var(--color-border-default);
 }
 
+.adm-exam-scroll {
+  max-height: 230px;
+  overflow-y: auto;
+}
+
 /* Tablet & Mobile: Single-DOM Sidebar seamlessly becomes compact top header + horizontal scrollable tab bar */
 @media (max-width: 1024px) {
   .adm-shell {
@@ -3964,9 +3971,31 @@ table.data-tbl tr:last-child td { border-bottom: 0; }
 }
 
 @media print {
+  :root,
+  [data-theme="dark"] {
+    --color-bg-canvas: #FFFFFF;
+    --color-bg-surface: #FFFFFF;
+    --color-bg-subtle: #F8FAFC;
+    --color-brand-primary: #1D7AFC;
+    --color-brand-primary-soft: #E8F2FF;
+    --color-text-primary: #0F172A;
+    --color-text-secondary: #334155;
+    --color-text-muted: #475569;
+    --color-border-default: #CBD5E1;
+    --color-status-success-soft: #DCFCE7;
+    --color-status-success-text: #065F46;
+    --color-status-info-soft: #DBEAFE;
+    --color-status-info-text: #1E40AF;
+    --color-status-warning-soft: #FEF3C7;
+    --color-status-warning-text: #92400E;
+    --color-status-danger-soft: #FEE2E2;
+    --color-status-danger-text: #991B1B;
+  }
+
   .adm-shell {
     display: block;
-    background: #FFFFFF;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
   }
 
   .adm-sidebar,
@@ -3981,5 +4010,21 @@ table.data-tbl tr:last-child td { border-bottom: 0; }
 
   .adm-two-col {
     grid-template-columns: 1fr;
+  }
+
+  .adm-exam-scroll {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .adm-kpi-card,
+  .adm-svg-wrap,
+  .adm-matrix-row,
+  .adm-funnel-box,
+  .adm-breakdown-grid,
+  .adm-main > .card,
+  .adm-two-col > .card {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

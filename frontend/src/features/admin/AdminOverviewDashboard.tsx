@@ -85,8 +85,18 @@ export function AdminOverviewDashboard({
 
   return (
     <div className="col" style={{ gap: 18 }}>
+      {/* Print-only report metadata header */}
+      <div className="print-only" style={{ display: 'none' }}>
+        <strong>Báo cáo Tổng quan LinguaGo Admin</strong>
+        <div className="muted" style={{ fontSize: '0.84rem', marginTop: 4 }}>
+          Kỳ thống kê: {RANGE_OPTIONS.find((r) => r.key === range)?.label || range} · Phạm vi:{' '}
+          {excludeTest ? 'Chỉ học viên thực (đã ẩn tài khoản kiểm thử)' : 'Tất cả tài khoản'}
+          {data?.generatedAt ? ` · Cập nhật: ${new Date(data.generatedAt).toLocaleString('vi-VN')}` : ''}
+        </div>
+      </div>
+
       {/* Executive Control Bar */}
-      <div className="card adm-toolbar row between wrap" style={{ gap: 12, padding: '14px 16px' }}>
+      <div className="card adm-toolbar row between wrap no-print" style={{ gap: 12, padding: '14px 16px' }}>
         <div className="row wrap" style={{ gap: 10, alignItems: 'center' }}>
           <div className="adm-seg-group" role="group" aria-label="Chọn khoảng thời gian thống kê">
             {RANGE_OPTIONS.map((opt) => (
@@ -201,14 +211,24 @@ export function AdminOverviewDashboard({
                 <span className="muted adm-kpi-label">Lượt kiểm tra &amp; Điểm TB</span>
                 <DeltaBadge delta={k.assessments.deltaPct} />
               </div>
-              <div className="row between" style={{ alignItems: 'baseline' }}>
+              <div className="row between" style={{ alignItems: 'baseline', gap: 6 }}>
                 <span className="kpi-num">{k.assessments.attempts.toLocaleString()}</span>
-                <span className="badge primary">
-                  TB {k.assessments.avgScore10 !== null ? `${k.assessments.avgScore10}/10` : '—'}
+                <span className="badge primary" style={{ whiteSpace: 'nowrap' }}>
+                  {k.assessments.avgScore10 !== null
+                    ? k.assessments.attempts === 0 && k.assessments.allTimeAttempts > 0
+                      ? `TB tích lũy ${k.assessments.avgScore10}/10`
+                      : `TB ${k.assessments.avgScore10}/10`
+                    : '—'}
                 </span>
               </div>
               <div className="muted adm-kpi-sub">
-                Tỷ lệ đạt (≥5.0): <strong>{k.assessments.passRate}%</strong> · {k.assessments.publishedExams} đề xuất bản
+                {k.assessments.attempts === 0 && k.assessments.allTimeAttempts > 0
+                  ? `Tích lũy ${k.assessments.allTimeAttempts} lượt · Đạt: ${k.assessments.passRate}% · ${k.assessments.publishedExams} đề`
+                  : (
+                    <>
+                      Tỷ lệ đạt (≥5.0): <strong>{k.assessments.passRate}%</strong> · {k.assessments.publishedExams} đề xuất bản
+                    </>
+                  )}
               </div>
             </div>
 
@@ -260,7 +280,7 @@ export function AdminOverviewDashboard({
                     Quản lý đề thi →
                   </button>
                 </div>
-                <div className="tbl-wrap" style={{ maxHeight: 230, overflowY: 'auto' }}>
+                <div className="tbl-wrap adm-exam-scroll">
                   <table className="data-tbl">
                     <thead>
                       <tr>

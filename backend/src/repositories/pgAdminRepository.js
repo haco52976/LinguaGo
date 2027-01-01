@@ -575,7 +575,8 @@ export const pgAdminRepository = {
     return { restored: true, item: rows[0] };
   },
 
-  async listExams({ level = 'ALL', status = 'ALL' } = {}) {
+  async listExams({ level = 'ALL', status = 'ALL', excludeTest = false } = {}) {
+    const hideTest = excludeTest === true || excludeTest === 'true' || excludeTest === '1';
     const where = [`bkt.MaNN = 'en'`];
     const params = [];
     if (level && level !== 'ALL' && VALID_LEVELS.has(String(level).toUpperCase())) {
@@ -585,6 +586,13 @@ export const pgAdminRepository = {
     if (status && status !== 'ALL' && ['Nhap', 'DaXuatBan'].includes(status)) {
       params.push(status);
       where.push(`bkt.TrangThai = $${params.length}`);
+    }
+    let attemptJoinSql = '';
+    let attemptWhereSql = `l.ThoiDiemNop IS NOT NULL`;
+    if (hideTest) {
+      params.push(TEST_EMAIL_REGEX);
+      attemptJoinSql = `JOIN NGUOI_DUNG nd ON nd.MaND = l.MaND`;
+      attemptWhereSql += ` AND nd.VaiTro = 'NguoiHoc' AND NOT (nd.Email ~* $${params.length})`;
     }
     const { rows } = await pool.query(
       `SELECT bkt.MaBKT AS id, bkt.TieuDe AS title, bkt.CapDo AS level,
@@ -598,13 +606,14 @@ export const pgAdminRepository = {
        LEFT JOIN BAI_KIEM_TRA_CAU_HOI bc ON bc.MaBKT = bkt.MaBKT
        LEFT JOIN CAU_HOI ch ON ch.MaCH = bc.MaCH AND ch.DaXoaTam = FALSE
        LEFT JOIN (
-         SELECT MaBKT,
+         SELECT l.MaBKT,
                 COUNT(*)::int AS attempt_count,
-                ROUND(AVG(DiemSo), 2)::float AS avg_score,
-                ROUND(100.0 * COUNT(*) FILTER (WHERE DiemSo >= 5.0) / NULLIF(COUNT(*), 0), 1)::float AS pass_rate
-         FROM LUOT_LAM_BAI
-         WHERE ThoiDiemNop IS NOT NULL
-         GROUP BY MaBKT
+                ROUND(AVG(l.DiemSo), 2)::float AS avg_score,
+                ROUND(100.0 * COUNT(*) FILTER (WHERE l.DiemSo >= 5.0) / NULLIF(COUNT(*), 0), 1)::float AS pass_rate
+         FROM LUOT_LAM_BAI l
+         ${attemptJoinSql}
+         WHERE ${attemptWhereSql}
+         GROUP BY l.MaBKT
        ) att ON att.MaBKT = bkt.MaBKT
        WHERE ${where.join(' AND ')}
        GROUP BY bkt.MaBKT, att.attempt_count, att.avg_score, att.pass_rate
@@ -1066,13 +1075,13 @@ export const pgAdminRepository = {
            (SELECT COUNT(*)::int FROM NHAT_KY_NOI_DUNG) AS total_cms_actions`,
         [days]
       ),
-      // 5. Continuous time-series via generate_series (7d / 30d daily OR 8w weekly)
+      // 5. Continuous time-series via generate_series (7d / 30d daily OR 8w rolling 7-day weeks ending today)
       isWeekly
         ? pool.query(
             `WITH buckets AS (
                SELECT idx,
-                      (CURRENT_DATE - ((8 - idx) * 7) + 1)::date AS start_date,
-                      (CURRENT_DATE - ((7 - idx) * 7))::date AS end_date
+                      (CURRENT_DATE - ((9 - idx) * 7) + 1)::date AS start_date,
+                      (CURRENT_DATE - ((8 - idx) * 7))::date AS end_date
                FROM generate_series(1, 8) AS idx
              ),
              scoped_users AS (
@@ -1500,7 +1509,7 @@ export const pgAdminRepository = {
     }
 
     if (safeType === 'exams') {
-      const res = await this.listExams();
+      const res = await this.listExams({ excludeTest });
       const csv = buildCsv(
         ['ID', 'Tiêu đề đề thi', 'Cấp độ', 'Loại đề', 'Thời gian (phút)', 'Trạng thái', 'Số câu hỏi', 'Số lượt thi', 'Điểm TB (/10)', 'Tỷ lệ đạt (%)'],
         res.items.map((e) => [

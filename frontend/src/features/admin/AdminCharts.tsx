@@ -12,6 +12,7 @@ const MODE_CONFIG: Record<
     label: string;
     barLabel: string;
     lineLabel: string;
+    lineSummaryMode: 'peak' | 'sum';
     barColor: string;
     lineColor: string;
     getBar: (p: TimeSeriesPoint) => number;
@@ -23,6 +24,7 @@ const MODE_CONFIG: Record<
     label: 'Học tập (Phút & HV)',
     barLabel: 'Phút học',
     lineLabel: 'Học viên hoạt động',
+    lineSummaryMode: 'peak',
     barColor: 'var(--color-brand-primary, #1D7AFC)',
     lineColor: '#10B981',
     getBar: (p) => p.studyMinutes,
@@ -33,6 +35,7 @@ const MODE_CONFIG: Record<
     label: 'Phiên & Đăng ký mới',
     barLabel: 'Phiên đăng nhập',
     lineLabel: 'Người dùng mới',
+    lineSummaryMode: 'sum',
     barColor: '#6366F1',
     lineColor: '#F59E0B',
     getBar: (p) => p.loginSessions,
@@ -43,6 +46,7 @@ const MODE_CONFIG: Record<
     label: 'CMS & Nhắc học',
     barLabel: 'Thao tác CMS',
     lineLabel: 'Nhắc học gửi',
+    lineSummaryMode: 'sum',
     barColor: '#0D9488',
     lineColor: '#EC4899',
     getBar: (p) => p.cmsActions,
@@ -64,9 +68,12 @@ export function AdminTimeSeriesChart({ data }: { data: TimeSeriesPoint[] }) {
 
   const barVals = data.map(cfg.getBar);
   const lineVals = data.map(cfg.getLine);
-  const maxBar = Math.max(1, ...barVals);
+  const rawMaxBar = Math.max(1, ...barVals);
+  const maxBar = rawMaxBar <= 4 ? rawMaxBar : Math.ceil(rawMaxBar / 4) * 4;
   const rawMaxLine = Math.max(1, ...lineVals);
   const maxLine = rawMaxLine <= 4 ? rawMaxLine : Math.ceil(rawMaxLine / 4) * 4;
+  const peakLine = Math.max(0, ...lineVals);
+  const sumLine = lineVals.reduce((s, v) => s + v, 0);
   const allZero = barVals.every((v) => v === 0) && lineVals.every((v) => v === 0);
 
   const n = Math.max(1, data.length);
@@ -116,7 +123,13 @@ export function AdminTimeSeriesChart({ data }: { data: TimeSeriesPoint[] }) {
         </span>
         <span className="row" style={{ gap: 6 }}>
           <span style={{ width: 14, height: 3, borderRadius: 2, background: cfg.lineColor, display: 'inline-block' }} />
-          <span>{cfg.lineLabel} (trục phải · tổng {lineVals.reduce((s, v) => s + v, 0).toLocaleString()})</span>
+          <span>
+            {cfg.lineLabel} (trục phải ·{' '}
+            {cfg.lineSummaryMode === 'peak'
+              ? `đỉnh ${peakLine.toLocaleString()}/kỳ`
+              : `tổng ${sumLine.toLocaleString()}`}
+            )
+          </span>
         </span>
       </div>
 
@@ -128,10 +141,12 @@ export function AdminTimeSeriesChart({ data }: { data: TimeSeriesPoint[] }) {
           aria-label={`Biểu đồ ${cfg.barLabel} và ${cfg.lineLabel}`}
           onMouseLeave={() => setHoverIdx(null)}
         >
-          {/* Horizontal gridlines + Y labels */}
+          {/* Horizontal gridlines + Y labels (strictly unique integer ticks on both axes) */}
           {gridLevels.map((frac) => {
             const y = pad.top + plotH * (1 - frac);
-            const leftVal = Math.round(maxBar * frac);
+            const rawLeft = maxBar * frac;
+            const showLeftLabel = Math.abs(rawLeft - Math.round(rawLeft)) < 0.001;
+            const leftVal = Math.round(rawLeft);
             const rawRight = maxLine * frac;
             const showRightLabel = Math.abs(rawRight - Math.round(rawRight)) < 0.001;
             const rightVal = Math.round(rawRight);
@@ -146,15 +161,17 @@ export function AdminTimeSeriesChart({ data }: { data: TimeSeriesPoint[] }) {
                   strokeDasharray={frac === 0 ? undefined : '3 4'}
                   strokeWidth={1}
                 />
-                <text
-                  x={pad.left - 8}
-                  y={y + 4}
-                  textAnchor="end"
-                  fontSize={10.5}
-                  fill="var(--color-text-muted)"
-                >
-                  {leftVal}
-                </text>
+                {showLeftLabel && (
+                  <text
+                    x={pad.left - 8}
+                    y={y + 4}
+                    textAnchor="end"
+                    fontSize={10.5}
+                    fill="var(--color-text-muted)"
+                  >
+                    {leftVal}
+                  </text>
+                )}
                 {showRightLabel && (
                   <text
                     x={W - pad.right + 8}
