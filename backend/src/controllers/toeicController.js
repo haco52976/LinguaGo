@@ -4,7 +4,7 @@ import { getSttProviderInfo, transcribeAudioAdapter } from '../services/sttProvi
 import {
   analyzeEssayWithLLM,
   evaluateSentenceWithLLM,
-  getFullAiSystemStatus,
+  getFullAiSystemStatusLive,
 } from '../services/llmWritingAdapter.js';
 
 function learnerEmailOf(req) {
@@ -67,14 +67,12 @@ export const toeicController = {
     try {
       const { level, deckId, q, page, limit } = req.query;
       res.json(
-        await pgRepository.listToeicVocab({
+        await pgRepository.listAdminVocab({
           level,
           deckId,
           q,
           page,
           limit: limit || 25,
-          includeDrafts: true,
-          learnerEmail: adminEmailOf(req),
         })
       );
     } catch (e) { next(e); }
@@ -269,8 +267,10 @@ export const toeicController = {
   },
 
   // Unified AI, STT & Media Storage Status (Server-side — replaces insecure client localStorage config)
-  async getAiStatus(_req, res) {
-    res.json(getFullAiSystemStatus());
+  async getAiStatus(_req, res, next) {
+    try {
+      res.json(await getFullAiSystemStatusLive());
+    } catch (e) { next(e); }
   },
 
   // Speech / BR-04 Pronunciation Scorer & Pluggable STT Adapter Frame (UC-21)

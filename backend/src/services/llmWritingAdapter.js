@@ -14,7 +14,7 @@
  */
 
 import { evaluateSentenceTranslation } from './translationEvaluator.js';
-import { getSttProviderInfo } from './sttProviderAdapter.js';
+import { getSttProviderInfo, getSttProviderLiveStatus } from './sttProviderAdapter.js';
 import { getMediaStorageStatus } from '../utils/mediaUrl.js';
 
 export const LLM_TIMEOUT_MS = 6000;
@@ -87,6 +87,7 @@ export function getLlmProviderInfo(env = process.env) {
       model: hfModel,
       mode: 'cloud_api',
       ready: true,
+      isFallback: false,
       availableProviders,
     };
   }
@@ -98,6 +99,7 @@ export function getLlmProviderInfo(env = process.env) {
       baseUrl: ollamaUrl || 'http://127.0.0.1:11434',
       mode: 'local_llm',
       ready: true,
+      isFallback: false,
       availableProviders,
     };
   }
@@ -108,6 +110,7 @@ export function getLlmProviderInfo(env = process.env) {
       model: groqModel,
       mode: 'cloud_api',
       ready: true,
+      isFallback: false,
       availableProviders,
     };
   }
@@ -118,6 +121,7 @@ export function getLlmProviderInfo(env = process.env) {
     model: 'rule-based-v2',
     mode: 'local_rules',
     ready: true,
+    isFallback: true,
     availableProviders,
   };
 }
@@ -127,6 +131,17 @@ export function getFullAiSystemStatus(env = process.env) {
     status: 'ok',
     llm: getLlmProviderInfo(env),
     stt: getSttProviderInfo(env),
+    media: getMediaStorageStatus(),
+    cacheEntries: lruCache.size,
+  };
+}
+
+export async function getFullAiSystemStatusLive(env = process.env) {
+  const stt = await getSttProviderLiveStatus(env);
+  return {
+    status: 'ok',
+    llm: getLlmProviderInfo(env),
+    stt,
     media: getMediaStorageStatus(),
     cacheEntries: lruCache.size,
   };

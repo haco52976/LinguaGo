@@ -343,10 +343,65 @@ export const pgRepository = {
   // =========================================================================
   // ADMIN POSTGRESQL CRUD + 6s SOFT-DELETE (BR-06) + AUDIT LOG (NFR-07)
   // =========================================================================
-  async logAdminAction(loaiDoiTuong, maDoiTuong, hanhDong, chiTiet, adminEmail = 'admin@linguago.vn') {
+  async listAdminVocab({ level = 'ALL', deckId = null, q = '', page = 1, limit = 20 } = {}) {
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
+    const offset = (safePage - 1) * safeLimit;
+
+    const where = [`b.MaNN = 'en'`, `t.DaXoaTam = FALSE`];
+    const params = [];
+    if (level && level !== 'ALL') {
+      params.push(String(level).toUpperCase());
+      where.push(`b.CapDo = $${params.length}`);
+    }
+    if (deckId && Number(deckId) > 0) {
+      params.push(Number(deckId));
+      where.push(`t.MaBo = $${params.length}`);
+    }
+    if (q && String(q).trim()) {
+      params.push(`%${String(q).trim().toLowerCase()}%`);
+      where.push(`(LOWER(t.TuGoc) LIKE $${params.length} OR LOWER(t.Nghia) LIKE $${params.length})`);
+    }
+
+    const whereSql = where.join(' AND ');
+    const countRes = await pool.query(
+      `SELECT COUNT(*)::int AS total
+       FROM TU_VUNG t
+       JOIN BO_TU_VUNG b ON b.MaBo = t.MaBo
+       WHERE ${whereSql}`,
+      params
+    );
+    const total = countRes.rows[0]?.total || 0;
+
+    params.push(safeLimit, offset);
+    const { rows } = await pool.query(
+      `SELECT t.MaTV AS id, t.MaBo AS deck_id, b.TenBo AS deck_title, b.CapDo AS level, b.ChuDe AS topic,
+              b.TrangThai AS status, t.TuGoc AS word, COALESCE(t.PhienAmIPA, '') AS ipa,
+              t.Nghia AS meaning, COALESCE(t.ViDu, '') AS example,
+              t.AudioURL AS audio_url, t.HinhAnhURL AS image_url
+       FROM TU_VUNG t
+       JOIN BO_TU_VUNG b ON b.MaBo = t.MaBo
+       WHERE ${whereSql}
+       ORDER BY b.CapDo, t.MaBo, t.MaTV DESC
+       LIMIT $${params.length - 1} OFFSET $${params.length}`,
+      params
+    );
+
+    return {
+      items: rows.map((r) => ({ ...r, audio_url: resolveMediaUrl(r.audio_url) })),
+      pagination: {
+        page: safePage,
+        limit: safeLimit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / safeLimit)),
+      },
+    };
+  },
+
+  async logAdminAction(loaiDoiTuong, maDoiTuong, hanhDong, chiTiet, adminEmail = 'admin@linguago.vn', dbClient = pool) {
     const admin = await this.getAdminAccount(adminEmail);
     if (!admin) return null;
-    const { rows } = await pool.query(
+    const { rows } = await dbClient.query(
       `INSERT INTO NHAT_KY_NOI_DUNG (MaQTV, LoaiDoiTuong, MaDoiTuong, HanhDong, ChiTiet)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING MaNK AS id, LoaiDoiTuong, MaDoiTuong, HanhDong, ThoiDiem, ChiTiet`,
@@ -355,35 +410,70 @@ export const pgRepository = {
     return rows[0];
   },
 
-  async adminUpsertVocab({ id, deckId, word, ipa, meaning, example }, adminEmail = 'admin@linguago.vn') {
-    if (!word?.trim() || !meaning?.trim()) {
+  async adminUpsertVocab({ id, deckId, level, word, ipa, meaning, example }, adminEmail = 'admin@linguago.vn') {
+    const cleanWord = String(word || '').trim();
+    const cleanMeaning = String(meaning || '').trim();
+    if (!cleanWord || !cleanMeaning) {
       throw Object.assign(new Error('Từ gốc và nghĩa tiếng Việt là bắt buộc.'), { status: 400 });
     }
-    if (id) {
-      const { rows } = await pool.query(
-        `UPDATE TU_VUNG
-         SET TuGoc = $1, PhienAmIPA = $2, Nghia = $3, ViDu = $4
-         WHERE MaTV = $5
-         RETURNING MaTV AS id, MaBo AS deck_id, TuGoc AS word, PhienAmIPA AS ipa, Nghia AS meaning, ViDu AS example`,
-        [word.trim(), ipa || null, meaning.trim(), example || null, Number(id)]
-      );
-      if (!rows.length) throw Object.assign(new Error('Không tìm thấy từ vựng.'), { status: 404 });
-      await this.logAdminAction('TuVung', rows[0].id, 'Sua', `Cập nhật từ vựng "${word.trim()}"`, adminEmail);
-      return rows[0];
+
+    let resolvedDeckId = null;
+    if (deckId !== undefined && deckId !== null && deckId !== '') {
+      const numericDeck = Number(deckId);
+      if (!Number.isInteger(numericDeck) || numericDeck <= 0) {
+        throw Object.assign(new Error('Bộ từ vựng không hợp lệ.'), { status: 400 });
+      }
+      const { rows: deckCheck } = await pool.query(`SELECT MaBo FROM BO_TU_VUNG WHERE MaBo = $1`, [numericDeck]);
+      if (!deckCheck.length) {
+        throw Object.assign(new Error(`Không tìm thấy bộ từ vựng #${numericDeck}.`), { status: 400 });
+      }
+      resolvedDeckId = numericDeck;
     }
 
-    const targetDeckId = deckId
-      ? Number(deckId)
-      : (await pool.query(`SELECT MaBo FROM BO_TU_VUNG ORDER BY MaBo LIMIT 1`)).rows[0]?.mabo;
+    try {
+      if (id) {
+        const { rows } = await pool.query(
+          `UPDATE TU_VUNG
+           SET MaBo = COALESCE($1, MaBo), TuGoc = $2, PhienAmIPA = $3, Nghia = $4, ViDu = $5
+           WHERE MaTV = $6 AND DaXoaTam = FALSE
+           RETURNING MaTV AS id, MaBo AS deck_id, TuGoc AS word, PhienAmIPA AS ipa, Nghia AS meaning, ViDu AS example`,
+          [resolvedDeckId, cleanWord, ipa ? String(ipa).trim() : null, cleanMeaning, example ? String(example).trim() : null, Number(id)]
+        );
+        if (!rows.length) throw Object.assign(new Error('Không tìm thấy từ vựng.'), { status: 404 });
+        await this.logAdminAction('TuVung', rows[0].id, 'Sua', `Cập nhật từ vựng "${cleanWord}"`, adminEmail);
+        return rows[0];
+      }
 
-    const { rows } = await pool.query(
-      `INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING MaTV AS id, MaBo AS deck_id, TuGoc AS word, PhienAmIPA AS ipa, Nghia AS meaning, ViDu AS example`,
-      [targetDeckId, word.trim(), ipa || null, meaning.trim(), example || null]
-    );
-    await this.logAdminAction('TuVung', rows[0].id, 'Them', `Thêm từ vựng "${word.trim()}"`, adminEmail);
-    return rows[0];
+      if (!resolvedDeckId) {
+        const safeLv = level && ['A1', 'A2', 'B1', 'B2'].includes(String(level).toUpperCase())
+          ? String(level).toUpperCase()
+          : null;
+        const { rows: fallbackDeck } = safeLv
+          ? await pool.query(`SELECT MaBo FROM BO_TU_VUNG WHERE CapDo = $1 ORDER BY MaBo LIMIT 1`, [safeLv])
+          : await pool.query(`SELECT MaBo FROM BO_TU_VUNG ORDER BY MaBo LIMIT 1`);
+        resolvedDeckId = fallbackDeck[0]?.mabo;
+      }
+      if (!resolvedDeckId) {
+        throw Object.assign(new Error('Chưa có bộ từ vựng nào trong hệ thống.'), { status: 400 });
+      }
+
+      const { rows } = await pool.query(
+        `INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING MaTV AS id, MaBo AS deck_id, TuGoc AS word, PhienAmIPA AS ipa, Nghia AS meaning, ViDu AS example`,
+        [resolvedDeckId, cleanWord, ipa ? String(ipa).trim() : null, cleanMeaning, example ? String(example).trim() : null]
+      );
+      await this.logAdminAction('TuVung', rows[0].id, 'Them', `Thêm từ vựng "${cleanWord}"`, adminEmail);
+      return rows[0];
+    } catch (err) {
+      if (err?.code === '23505') {
+        throw Object.assign(new Error(`Từ "${cleanWord}" đã tồn tại trong bộ từ này.`), { status: 409 });
+      }
+      if (err?.code === '23503') {
+        throw Object.assign(new Error('Bộ từ vựng được chọn không tồn tại.'), { status: 400 });
+      }
+      throw err;
+    }
   },
 
   async adminSoftDeleteVocab(maTV, adminEmail = 'admin@linguago.vn') {
@@ -413,6 +503,7 @@ export const pgRepository = {
   },
 
   // Background timer: permanently delete items soft-deleted > 6 seconds ago (BR-06) across TU_VUNG, BAI_HOC & CAU_HOI
+  // Guards against FK RESTRICT violations so one referenced row never stalls the purge queue.
   async purgeExpiredSoftDeletes() {
     let totalPurged = 0;
     const { rows: vocabRows } = await pool.query(
@@ -426,9 +517,12 @@ export const pgRepository = {
     totalPurged += vocabRows.length;
 
     const { rows: lessonRows } = await pool.query(
-      `DELETE FROM BAI_HOC
-       WHERE DaXoaTam = TRUE AND ThoiDiemXoaTam <= CURRENT_TIMESTAMP - INTERVAL '6 seconds'
-       RETURNING MaBH AS id, TieuDe AS title`
+      `DELETE FROM BAI_HOC b
+       WHERE b.DaXoaTam = TRUE
+         AND b.ThoiDiemXoaTam <= CURRENT_TIMESTAMP - INTERVAL '6 seconds'
+         AND NOT EXISTS (SELECT 1 FROM BAI_VIET bv WHERE bv.MaBH = b.MaBH)
+         AND NOT EXISTS (SELECT 1 FROM LUOT_LUYEN_NOI ln WHERE ln.MaBH = b.MaBH)
+       RETURNING b.MaBH AS id, b.TieuDe AS title`
     );
     for (const r of lessonRows) {
       await this.logAdminAction('BaiHoc', r.id, 'XoaHan', `Xóa vĩnh viễn sau 6s bài học "${r.title}"`);
@@ -436,9 +530,12 @@ export const pgRepository = {
     totalPurged += lessonRows.length;
 
     const { rows: qRows } = await pool.query(
-      `DELETE FROM CAU_HOI
-       WHERE DaXoaTam = TRUE AND ThoiDiemXoaTam <= CURRENT_TIMESTAMP - INTERVAL '6 seconds'
-       RETURNING MaCH AS id, LEFT(NoiDungCH, 60) AS stem`
+      `DELETE FROM CAU_HOI ch
+       WHERE ch.DaXoaTam = TRUE
+         AND ch.ThoiDiemXoaTam <= CURRENT_TIMESTAMP - INTERVAL '6 seconds'
+         AND NOT EXISTS (SELECT 1 FROM BAI_KIEM_TRA_CAU_HOI bc WHERE bc.MaCH = ch.MaCH)
+         AND NOT EXISTS (SELECT 1 FROM CHI_TIET_TRA_LOI ct WHERE ct.MaCH = ch.MaCH)
+       RETURNING ch.MaCH AS id, LEFT(ch.NoiDungCH, 60) AS stem`
     );
     for (const r of qRows) {
       await this.logAdminAction('CauHoi', r.id, 'XoaHan', `Xóa vĩnh viễn sau 6s câu hỏi #${r.id} "${r.stem}"`);
@@ -564,7 +661,7 @@ export const pgRepository = {
     const { rows: lessonRows } = await pool.query(
       `SELECT b.MaBH AS id, k.CapDo AS level, b.TieuDe AS title, b.NoiDung AS raw_content
        FROM BAI_HOC b JOIN KHOA_HOC k ON k.MaKH = b.MaKH
-       WHERE b.MaBH = $1 AND b.LoaiKyNang = 'NguPhap'`,
+       WHERE b.MaBH = $1 AND b.LoaiKyNang = 'NguPhap' AND b.TrangThai = 'DaXuatBan' AND b.DaXoaTam = FALSE`,
       [Number(maBH)]
     );
     if (!lessonRows.length) throw Object.assign(new Error('Không tìm thấy bài ngữ pháp.'), { status: 404 });
@@ -603,7 +700,7 @@ export const pgRepository = {
          JOIN BAI_KIEM_TRA_CAU_HOI bc ON bc.MaBKT = bkt.MaBKT
          JOIN CAU_HOI ch ON ch.MaCH = bc.MaCH
          JOIN PHUONG_AN pa ON pa.MaCH = ch.MaCH
-         WHERE bkt.TieuDe ILIKE $1
+         WHERE bkt.TieuDe ILIKE $1 AND ch.DaXoaTam = FALSE
          GROUP BY ch.MaCH, bc.ThuTu
          ORDER BY (CASE WHEN ch.CapDo = $2 THEN 0 ELSE 1 END), bc.ThuTu
          LIMIT $3`,
@@ -622,7 +719,7 @@ export const pgRepository = {
                 ) AS options
          FROM CAU_HOI ch
          JOIN PHUONG_AN pa ON pa.MaCH = ch.MaCH
-         WHERE ch.CapDo = $1 AND NOT (ch.MaCH = ANY($2::int[]))
+         WHERE ch.CapDo = $1 AND ch.DaXoaTam = FALSE AND NOT (ch.MaCH = ANY($2::int[]))
          GROUP BY ch.MaCH
          ORDER BY ch.MaCH
          LIMIT $3`,
@@ -693,7 +790,7 @@ export const pgRepository = {
     if (!learner) throw Object.assign(new Error('Không tìm thấy học viên.'), { status: 404 });
 
     const { rows: exists } = await pool.query(
-      `SELECT MaBH FROM BAI_HOC WHERE MaBH = $1 AND LoaiKyNang = 'NguPhap'`,
+      `SELECT MaBH FROM BAI_HOC WHERE MaBH = $1 AND LoaiKyNang = 'NguPhap' AND TrangThai = 'DaXuatBan' AND DaXoaTam = FALSE`,
       [Number(maBH)]
     );
     if (!exists.length) throw Object.assign(new Error('Không tìm thấy bài ngữ pháp.'), { status: 404 });
@@ -733,14 +830,15 @@ export const pgRepository = {
     const { rows } = await pool.query(
       `SELECT bkt.MaBKT AS id, bkt.TieuDe AS title, bkt.CapDo AS level,
               bkt.LoaiKiemTra AS test_type, bkt.ThoiGianPhut AS duration_mins,
-              COUNT(DISTINCT bc.MaCH)::int AS question_count,
+              COUNT(DISTINCT ch.MaCH)::int AS question_count,
               (SELECT COUNT(*)::int FROM LUOT_LAM_BAI l WHERE l.MaBKT = bkt.MaBKT AND l.MaND = $1) AS attempts_count,
               (SELECT MAX(l.DiemSo)::float FROM LUOT_LAM_BAI l WHERE l.MaBKT = bkt.MaBKT AND l.MaND = $1) AS best_score
        FROM BAI_KIEM_TRA bkt
        LEFT JOIN BAI_KIEM_TRA_CAU_HOI bc ON bc.MaBKT = bkt.MaBKT
+       LEFT JOIN CAU_HOI ch ON ch.MaCH = bc.MaCH AND ch.DaXoaTam = FALSE
        WHERE bkt.TrangThai = 'DaXuatBan'
        GROUP BY bkt.MaBKT
-       HAVING COUNT(DISTINCT bc.MaCH) > 0
+       HAVING COUNT(DISTINCT ch.MaCH) > 0
        ORDER BY bkt.CapDo, bkt.MaBKT`,
       [maND]
     );
@@ -784,7 +882,7 @@ export const pgRepository = {
        FROM BAI_KIEM_TRA_CAU_HOI bc
        JOIN CAU_HOI ch ON ch.MaCH = bc.MaCH
        JOIN PHUONG_AN pa ON pa.MaCH = ch.MaCH
-       WHERE bc.MaBKT = $1
+       WHERE bc.MaBKT = $1 AND ch.DaXoaTam = FALSE
        GROUP BY ch.MaCH, bc.ThuTu
        ORDER BY bc.ThuTu`,
       [Number(maBKT)]
@@ -802,7 +900,7 @@ export const pgRepository = {
     if (!learner) throw Object.assign(new Error('Không tìm thấy học viên.'), { status: 404 });
 
     const { rows: tests } = await pool.query(
-      `SELECT MaBKT AS id, TieuDe AS title, CapDo AS level FROM BAI_KIEM_TRA WHERE MaBKT = $1`,
+      `SELECT MaBKT AS id, TieuDe AS title, CapDo AS level FROM BAI_KIEM_TRA WHERE MaBKT = $1 AND TrangThai = 'DaXuatBan'`,
       [Number(maBKT)]
     );
     if (!tests.length) throw Object.assign(new Error('Không tìm thấy đề kiểm tra.'), { status: 404 });
@@ -813,7 +911,7 @@ export const pgRepository = {
        FROM BAI_KIEM_TRA_CAU_HOI bc
        JOIN CAU_HOI ch ON ch.MaCH = bc.MaCH
        JOIN PHUONG_AN pa ON pa.MaCH = ch.MaCH AND pa.LaDapAnDung = TRUE
-       WHERE bc.MaBKT = $1
+       WHERE bc.MaBKT = $1 AND ch.DaXoaTam = FALSE
        ORDER BY bc.ThuTu`,
       [Number(maBKT)]
     );
@@ -902,7 +1000,7 @@ export const pgRepository = {
        FROM BAI_HOC b
        JOIN KHOA_HOC k ON k.MaKH = b.MaKH
        LEFT JOIN TIEN_DO_BAI_HOC td ON td.MaBH = b.MaBH AND td.MaND = $1
-       WHERE b.LoaiKyNang = 'DocHieu' AND b.TrangThai = 'DaXuatBan' AND b.NoiDung LIKE '{%'
+       WHERE b.LoaiKyNang = 'DocHieu' AND b.TrangThai = 'DaXuatBan' AND b.DaXoaTam = FALSE AND b.NoiDung LIKE '{%'
        GROUP BY k.CapDo, (b.NoiDung::jsonb ->> 'source')`,
       [maND]
     );
@@ -941,7 +1039,7 @@ export const pgRepository = {
     const safePage = Math.max(1, Number(page) || 1);
     const offset = (safePage - 1) * safeLimit;
 
-    const where = [`b.LoaiKyNang = 'DocHieu'`, `b.TrangThai = 'DaXuatBan'`, `b.NoiDung LIKE '{%'`];
+    const where = [`b.LoaiKyNang = 'DocHieu'`, `b.TrangThai = 'DaXuatBan'`, `b.DaXoaTam = FALSE`, `b.NoiDung LIKE '{%'`];
     const params = [maND];
 
     if (source && source !== 'ALL') {
@@ -1018,7 +1116,7 @@ export const pgRepository = {
        FROM BAI_HOC b
        JOIN KHOA_HOC k ON k.MaKH = b.MaKH
        LEFT JOIN TIEN_DO_BAI_HOC td ON td.MaBH = b.MaBH AND td.MaND = $1
-       WHERE b.MaBH = $2 AND b.LoaiKyNang = 'DocHieu'`,
+       WHERE b.MaBH = $2 AND b.LoaiKyNang = 'DocHieu' AND b.TrangThai = 'DaXuatBan' AND b.DaXoaTam = FALSE`,
       [maND, Number(maBH)]
     );
     if (!rows.length) throw Object.assign(new Error('Không tìm thấy bài đọc hiểu.'), { status: 404 });
@@ -1047,7 +1145,7 @@ export const pgRepository = {
     if (!learner) throw Object.assign(new Error('Không tìm thấy học viên.'), { status: 404 });
 
     const { rows: exists } = await pool.query(
-      `SELECT MaBH FROM BAI_HOC WHERE MaBH = $1 AND LoaiKyNang = 'DocHieu'`,
+      `SELECT MaBH FROM BAI_HOC WHERE MaBH = $1 AND LoaiKyNang = 'DocHieu' AND TrangThai = 'DaXuatBan' AND DaXoaTam = FALSE`,
       [Number(maBH)]
     );
     if (!exists.length) throw Object.assign(new Error('Không tìm thấy bài đọc hiểu.'), { status: 404 });
@@ -1096,7 +1194,7 @@ export const pgRepository = {
     }
 
     const { rows: bhRows } = await pool.query(
-      `SELECT MaBH FROM BAI_HOC WHERE LoaiKyNang = 'Viet' ORDER BY MaBH LIMIT 1`
+      `SELECT MaBH FROM BAI_HOC WHERE LoaiKyNang = 'Viet' AND DaXoaTam = FALSE ORDER BY MaBH LIMIT 1`
     );
     const maBH = bhRows[0]?.mabh || 1;
     const storedBody = title ? `[${title}]\n\n${cleanContent}` : cleanContent;

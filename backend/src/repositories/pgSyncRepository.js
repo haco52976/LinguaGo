@@ -97,7 +97,7 @@ async function lessonStats(maND) {
             COUNT(*) FILTER (WHERE td.TrangThai = 'HoanThanh')::int AS done
      FROM BAI_HOC b
      LEFT JOIN TIEN_DO_BAI_HOC td ON td.MaBH = b.MaBH AND td.MaND = $1
-     WHERE b.TrangThai = 'DaXuatBan' AND b.LoaiKyNang IN ('NguPhap', 'DocHieu')
+     WHERE b.TrangThai = 'DaXuatBan' AND b.DaXoaTam = FALSE AND b.LoaiKyNang IN ('NguPhap', 'DocHieu')
      GROUP BY b.LoaiKyNang`,
     [maND]
   );
@@ -126,7 +126,7 @@ async function buildPath(maND) {
        SELECT x.MaChang, CASE b.LoaiKyNang WHEN 'NguPhap' THEN 'grammar' ELSE 'reading' END,
               b.MaBH, b.TieuDe, 1, (COALESCE(td.TrangThai, '') = 'HoanThanh')::int
        FROM lotrinh.CHANG_BAI_HOC x
-       JOIN BAI_HOC b ON b.MaBH = x.MaBH AND b.TrangThai = 'DaXuatBan'
+       JOIN BAI_HOC b ON b.MaBH = x.MaBH AND b.TrangThai = 'DaXuatBan' AND b.DaXoaTam = FALSE
        LEFT JOIN TIEN_DO_BAI_HOC td ON td.MaBH = b.MaBH AND td.MaND = $1
        UNION ALL
        SELECT x.MaChang, 'exam', e.MaBKT, e.TieuDe, 1,
@@ -280,7 +280,7 @@ export const pgSyncRepository = {
       await client.query('BEGIN');
       // Đoạn Shadowing/Roleplay không nằm trong BAI_HOC nên gắn vào bài Nói mặc định
       const { rows: lesson } = await client.query(
-        `SELECT MaBH FROM BAI_HOC WHERE LoaiKyNang = 'Noi' ORDER BY (MaBH = $1) DESC, MaBH LIMIT 1`,
+        `SELECT MaBH FROM BAI_HOC WHERE LoaiKyNang = 'Noi' AND DaXoaTam = FALSE ORDER BY (MaBH = $1) DESC, MaBH LIMIT 1`,
         [Number(lessonId) || 0]
       );
       if (!lesson.length) throw Object.assign(new Error('Chưa có bài luyện nói trong BAI_HOC.'), { status: 409 });

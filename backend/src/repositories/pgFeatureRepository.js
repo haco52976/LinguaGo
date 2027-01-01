@@ -97,7 +97,7 @@ export const pgFeatureRepository = {
                  FROM PHUONG_AN pa WHERE pa.MaCH = ch.MaCH) AS options
        FROM summary s
        JOIN CAU_HOI ch ON ch.MaCH = s.MaCH
-       WHERE TRUE ${levelSql}
+       WHERE ch.DaXoaTam = FALSE ${levelSql}
        ORDER BY s.wrong_count DESC, s.last_wrong_at DESC
        LIMIT 200`,
       params
@@ -126,7 +126,7 @@ export const pgFeatureRepository = {
         `SELECT b.MaBH AS id, b.TieuDe AS title, k.TenKH AS subtitle, k.CapDo AS level
          FROM BAI_HOC b
          JOIN KHOA_HOC k ON k.MaKH = b.MaKH
-         WHERE b.LoaiKyNang = 'NguPhap' AND b.TrangThai = 'DaXuatBan' AND k.MaNN = 'en'
+         WHERE b.LoaiKyNang = 'NguPhap' AND b.TrangThai = 'DaXuatBan' AND b.DaXoaTam = FALSE AND k.MaNN = 'en'
            AND b.TieuDe ILIKE $1
          ORDER BY (b.TieuDe ILIKE $2) DESC, k.CapDo, b.ThuTu
          LIMIT $3`,
@@ -136,7 +136,7 @@ export const pgFeatureRepository = {
         `SELECT b.MaBH AS id, b.TieuDe AS title, k.TenKH AS subtitle, k.CapDo AS level
          FROM BAI_HOC b
          JOIN KHOA_HOC k ON k.MaKH = b.MaKH
-         WHERE b.LoaiKyNang = 'DocHieu' AND b.TrangThai = 'DaXuatBan' AND k.MaNN = 'en'
+         WHERE b.LoaiKyNang = 'DocHieu' AND b.TrangThai = 'DaXuatBan' AND b.DaXoaTam = FALSE AND k.MaNN = 'en'
            AND b.NoiDung LIKE '{%' AND b.TieuDe ILIKE $1
          ORDER BY (b.TieuDe ILIKE $2) DESC, k.CapDo, b.ThuTu
          LIMIT $3`,
@@ -144,10 +144,11 @@ export const pgFeatureRepository = {
       ),
       pool.query(
         `SELECT bkt.MaBKT AS id, bkt.TieuDe AS title,
-                (COUNT(bc.MaCH) || ' câu · ' || bkt.ThoiGianPhut || ' phút') AS subtitle,
+                (COUNT(ch.MaCH) || ' câu · ' || bkt.ThoiGianPhut || ' phút') AS subtitle,
                 bkt.CapDo AS level
          FROM BAI_KIEM_TRA bkt
          JOIN BAI_KIEM_TRA_CAU_HOI bc ON bc.MaBKT = bkt.MaBKT
+         JOIN CAU_HOI ch ON ch.MaCH = bc.MaCH AND ch.DaXoaTam = FALSE
          WHERE bkt.TrangThai = 'DaXuatBan' AND bkt.MaNN = 'en' AND bkt.TieuDe ILIKE $1
          GROUP BY bkt.MaBKT
          ORDER BY (bkt.TieuDe ILIKE $2) DESC, bkt.CapDo, bkt.MaBKT
@@ -166,7 +167,7 @@ export const pgFeatureRepository = {
          SELECT MaCH, CapDo, NoiDungCH,
                 ROW_NUMBER() OVER (PARTITION BY CapDo ORDER BY random()) AS rn
          FROM CAU_HOI ch
-         WHERE ch.MaNN = 'en'
+         WHERE ch.MaNN = 'en' AND ch.DaXoaTam = FALSE
            AND (SELECT COUNT(*) FROM PHUONG_AN p WHERE p.MaCH = ch.MaCH) = 4
            AND EXISTS (SELECT 1 FROM PHUONG_AN p WHERE p.MaCH = ch.MaCH AND p.LaDapAnDung)
        )

@@ -414,4 +414,156 @@ describe('LinguaGo P0/P1 Full-Stack API Integration Tests (Auth, RBAC, Multi-Ten
     assert.equal(ls.data.items.length, 12);
     assert.ok(ls.data.items.every((u) => u.id !== 4 && u.question_count > 0 && u.audio_url.includes('/media/listening/')));
   });
+
+  it('11. Admin Analytics (7d/30d/8w + excludeTest), CSV Export (UTF-8 BOM) & System Diagnostics', async () => {
+    const a7 = await api('/admin/pg/analytics?range=7d&excludeTest=false', { token: adminToken });
+    assert.equal(a7.status, 200);
+    assert.equal(a7.data.timeSeries.length, 7);
+    assert.equal(a7.data.contentMatrix.length, 4);
+
+    const a30 = await api('/admin/pg/analytics?range=30d&excludeTest=false', { token: adminToken });
+    assert.equal(a30.status, 200);
+    assert.equal(a30.data.timeSeries.length, 30);
+
+    const a8wReal = await api('/admin/pg/analytics?range=8w&excludeTest=true', { token: adminToken });
+    assert.equal(a8wReal.status, 200);
+    assert.equal(a8wReal.data.timeSeries.length, 8);
+    assert.equal(a8wReal.data.excludeTest, true);
+    assert.ok(
+      a8wReal.data.kpis.activeLearners.scopedLearners < a30.data.kpis.activeLearners.scopedLearners,
+      'excludeTest=true must filter out QA/test accounts'
+    );
+
+    // CSV Export with UTF-8 BOM (verify raw EF BB BF bytes because fetch().text() strips BOM per spec)
+    const csvRes = await fetch(`${BASE}/admin/pg/reports/export?type=overview&range=7d`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(csvRes.status, 200);
+    assert.ok((csvRes.headers.get('content-type') || '').includes('text/csv'));
+    const csvBytes = new Uint8Array(await csvRes.arrayBuffer());
+    assert.equal(csvBytes[0], 0xef, 'CSV export must start with UTF-8 BOM byte 0xEF');
+    assert.equal(csvBytes[1], 0xbb, 'CSV export must start with UTF-8 BOM byte 0xBB');
+    assert.equal(csvBytes[2], 0xbf, 'CSV export must start with UTF-8 BOM byte 0xBF');
+    const csvText = new TextDecoder('utf-8').decode(csvBytes);
+    assert.ok(csvText.includes('Phút học'));
+
+    // System diagnostics
+    const sys = await api('/admin/pg/system', { token: adminToken });
+    assert.equal(sys.status, 200);
+    assert.equal(sys.data.database.publicTables, 22, 'public schema must remain strictly 22 tables');
+  });
+
+  it('12. Admin P0/P1 Fixes: Courses 5-skill sum, toggleUserStatus + NguoiDung audit, in-place Question edit, Vocab 409, Dark Mode, Learner DaXoaTam', async () => {
+    // Courses 5-skill arithmetic matches lesson_count exactly
+    const courses = await api('/admin/pg/courses', { token: adminToken });
+    assert.equal(courses.status, 200);
+    assert.equal(courses.data.items.length, 4);
+    for (const c of courses.data.items) {
+      const sum5 = c.grammar_count + c.reading_count + c.listening_count + c.writing_count + c.speaking_count;
+      assert.equal(sum5, c.lesson_count, `Course ${c.level} 5-skill sum (${sum5}) must equal lesson_count (${c.lesson_count})`);
+      assert.equal(c.published_count + c.draft_count, c.lesson_count);
+    }
+
+    // Users list: live streak + lock/unlock with transaction & NguoiDung audit
+    const uList = await api(`/admin/pg/users?q=${encodeURIComponent(emailB)}`, { token: adminToken });
+    assert.equal(uList.status, 200);
+    const userB = uList.data.items.find((u) => u.email === emailB);
+    assert.ok(userB, 'User B must appear in admin user search');
+    assert.equal(userB.streak, 0, 'Live streak for Learner B (1m < 15m goal) must be 0');
+
+    const lockRes = await api(`/admin/pg/users/${userB.id}/toggle-status`, { method: 'POST', token: adminToken });
+    assert.equal(lockRes.status, 200, 'toggleUserStatus must return 200 with NguoiDung audit constraint');
+    assert.equal(lockRes.data.status, 'DaKhoa');
+    const unlockRes = await api(`/admin/pg/users/${userB.id}/toggle-status`, { method: 'POST', token: adminToken });
+    assert.equal(unlockRes.status, 200);
+    assert.equal(unlockRes.data.status, 'HoatDong');
+
+    const auditUser = await api('/admin/pg/audit?targetType=NguoiDung&limit=5', { token: adminToken });
+    assert.equal(auditUser.status, 200);
+    assert.ok(auditUser.data.items.some((a) => a.target_type === 'NguoiDung' && a.target_id === userB.id));
+
+    // Learner Summary drawer endpoint
+    const sumB = await api(`/admin/pg/users/${userB.id}/summary`, { token: adminToken });
+    assert.equal(sumB.status, 200);
+    assert.equal(sumB.data.recent14Days.length, 14);
+
+    // Edit an ALREADY-ANSWERED question from Exam #2 in-place (must NOT crash 500 FK 23503!)
+    const exam2Qs = await api('/pg-assessments/2/questions?mode=practice', { token: tokenA });
+    const answeredQ = exam2Qs.data.questions[0];
+    const editAnswered = await api('/admin/pg/questions', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        id: answeredQ.id,
+        level: answeredQ.level,
+        stem: answeredQ.stem,
+        explanation: answeredQ.explanation || '',
+        options: answeredQ.options.map((o) => ({
+          text: o.text,
+          isCorrect: o.id === answeredQ.correct_option_id,
+        })),
+      },
+    });
+    assert.equal(editAnswered.status, 200, 'Editing an answered question must succeed in-place without FK 23503 crash');
+
+    // Deleting a question belonging to an exam must return 409 Conflict (not silently stall purge queue)
+    const delRefQ = await api(`/admin/pg/questions/${answeredQ.id}`, { method: 'DELETE', token: adminToken });
+    assert.equal(delRefQ.status, 409);
+
+    // Exams management list (16 exams)
+    const exList = await api('/admin/pg/exams', { token: adminToken });
+    assert.equal(exList.status, 200);
+    assert.ok(exList.data.items.length >= 16);
+
+    // Vocab decks + create + duplicate 409 + soft-delete
+    const decksRes = await api('/admin/pg/decks', { token: adminToken });
+    assert.equal(decksRes.status, 200);
+    assert.ok(decksRes.data.items.length >= 80);
+    const firstDeckId = decksRes.data.items[0].id;
+    const qaWord = `qaword${stamp}`;
+
+    const vCreate = await api('/admin/pg/vocab', {
+      method: 'POST',
+      token: adminToken,
+      body: { deckId: firstDeckId, word: qaWord, ipa: '/test/', meaning: 'từ kiểm thử', example: 'Test example.' },
+    });
+    assert.equal(vCreate.status, 200);
+    const vDup = await api('/admin/pg/vocab', {
+      method: 'POST',
+      token: adminToken,
+      body: { deckId: firstDeckId, word: qaWord, meaning: 'trùng từ' },
+    });
+    assert.equal(vDup.status, 409, 'Duplicate (MaBo, TuGoc) must return 409 Conflict');
+    const vDel = await api(`/admin/pg/vocab/${vCreate.data.id}`, { method: 'DELETE', token: adminToken });
+    assert.equal(vDel.status, 200);
+
+    // Admin Dark Mode persistence in QUAN_TRI_NOI_DUNG.TuyChonUI
+    const darkOn = await api('/settings', { method: 'PATCH', token: adminToken, body: { theme: 'dark' } });
+    assert.equal(darkOn.status, 200);
+    assert.equal(darkOn.data.settings.theme, 'dark');
+    const admMe = await api('/auth/me', { token: adminToken });
+    assert.equal(admMe.status, 200);
+    assert.equal(admMe.data.state.settings.theme, 'dark', 'Admin Dark Mode must persist across /auth/me reload');
+    await api('/settings', { method: 'PATCH', token: adminToken, body: { theme: 'light' } });
+
+    // Reading lesson created from Admin -> auto-wrapped as JSON -> visible on Learner -> hidden immediately on soft-delete (DaXoaTam=FALSE)
+    const rCreate = await api('/admin/pg/lessons', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        level: 'A1',
+        title: `QA Reading Sync ${stamp}`,
+        skill: 'DocHieu',
+        content: 'Welcome to our office. Every meeting starts on time.',
+        status: 'DaXuatBan',
+      },
+    });
+    assert.equal(rCreate.status, 200);
+    const rId = rCreate.data.id;
+    const learnerReadBefore = await api(`/reading/articles/${rId}`, { token: tokenA });
+    assert.equal(learnerReadBefore.status, 200, 'New reading lesson created by Admin must be visible to Learner');
+    await api(`/admin/pg/lessons/${rId}`, { method: 'DELETE', token: adminToken });
+    const learnerReadAfter = await api(`/reading/articles/${rId}`, { token: tokenA });
+    assert.equal(learnerReadAfter.status, 404, 'Soft-deleted reading lesson must immediately be hidden from Learner (DaXoaTam=FALSE)');
+  });
 });

@@ -49,10 +49,12 @@ function mapUserRow(row) {
 async function fetchUserById(maND) {
   const { rows } = await pool.query(
     `SELECT nd.MaND, nd.HoTen, nd.Email, nd.VaiTro, nd.TrangThai, nd.AuthProvider,
-            nh.TrinhDo, nh.MucTieuPhut, nh.ChuoiNgay, nh.GioNhac, nh.BatNhacNho, nh.TuyChonUI,
+            nh.TrinhDo, nh.MucTieuPhut, nh.ChuoiNgay, nh.GioNhac, nh.BatNhacNho,
+            COALESCE(nh.TuyChonUI, qtv.TuyChonUI, '{}'::jsonb) AS tuychonui,
             COALESCE(hd.SoPhutHoc, 0)::int AS learned_today
      FROM public.NGUOI_DUNG nd
      LEFT JOIN public.NGUOI_HOC nh ON nh.MaND = nd.MaND
+     LEFT JOIN public.QUAN_TRI_NOI_DUNG qtv ON qtv.MaND = nd.MaND
      LEFT JOIN public.HOAT_DONG_NGAY hd ON hd.MaND = nd.MaND AND hd.NgayHoc = CURRENT_DATE
      WHERE nd.MaND = $1`,
     [Number(maND)]
@@ -345,7 +347,8 @@ export const authService = {
       throw Object.assign(new Error('Sai email hoặc mật khẩu Quản trị nội dung.'), { status: 401 });
     }
 
-    const user = mapUserRow(row);
+    const fullRow = await fetchUserById(row.mand);
+    const user = mapUserRow(fullRow || row);
     const accessToken = signAccessToken({ maND: user.maND, email: user.email, role: row.vaitro });
     const refreshToken = await createRefreshSession(user.maND, userAgent);
     return { accessToken, refreshToken, user, state: buildHydratedState(user) };
@@ -466,6 +469,15 @@ export const authService = {
       }
     }
 
+    if (Object.keys(uiPatch).length) {
+      await pool.query(
+        `UPDATE public.QUAN_TRI_NOI_DUNG
+         SET TuyChonUI = COALESCE(TuyChonUI, '{}'::jsonb) || $1::jsonb
+         WHERE MaND = $2`,
+        [JSON.stringify(uiPatch), uid]
+      );
+    }
+
     const row = await fetchUserById(uid);
     const custom = await fetchUserCustomContent(uid);
     const user = mapUserRow(row);
@@ -509,6 +521,15 @@ export const authService = {
       if (payload.dailyGoalMin !== undefined) {
         await recomputeAndSyncStreak(uid, pool);
       }
+    }
+
+    if (Object.keys(uiPatch).length) {
+      await pool.query(
+        `UPDATE public.QUAN_TRI_NOI_DUNG
+         SET TuyChonUI = COALESCE(TuyChonUI, '{}'::jsonb) || $1::jsonb
+         WHERE MaND = $2`,
+        [JSON.stringify(uiPatch), uid]
+      );
     }
 
     const row = await fetchUserById(uid);

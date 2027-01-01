@@ -4,7 +4,6 @@ import { checkDbHealth } from '../db/pool.js';
 import { authController } from '../controllers/authController.js';
 import { stateController } from '../controllers/stateController.js';
 import { learningController } from '../controllers/learningController.js';
-import { adminController } from '../controllers/adminController.js';
 import { pgAdminController } from '../controllers/pgAdminController.js';
 import { toeicController } from '../controllers/toeicController.js';
 import { syncController } from '../controllers/syncController.js';
@@ -108,21 +107,18 @@ router.post('/reminders/snooze', requireAuth, learningController.snoozeReminder)
 router.post('/reminders/demo', requireAuth, learningController.triggerReminderDemo);
 
 // Admin Portal Routes (Strict RBAC: requireAuth + requireAdmin -> NFR-04, BR-06, NFR-07)
-router.post('/admin/vocab', requireAuth, requireAdmin, adminController.upsertVocab);
-router.post('/admin/lessons', requireAuth, requireAdmin, adminController.upsertLesson);
-router.post('/admin/questions', requireAuth, requireAdmin, adminController.upsertQuestion);
-router.post('/admin/soft-delete', requireAuth, requireAdmin, adminController.softDelete);
-router.post('/admin/soft-delete/:deleteId/undo', requireAuth, requireAdmin, adminController.undoSoftDelete);
-router.post('/admin/soft-delete/:deleteId/commit', requireAuth, requireAdmin, adminController.commitSoftDelete);
-router.post('/admin/toggle-status', requireAuth, requireAdmin, adminController.toggleStatus);
-
 router.get('/admin/pg/vocab', requireAuth, requireAdmin, toeicController.adminListVocab);
 router.post('/admin/pg/vocab', requireAuth, requireAdmin, toeicController.adminUpsertVocab);
 router.delete('/admin/pg/vocab/:id', requireAuth, requireAdmin, toeicController.adminSoftDeleteVocab);
 router.post('/admin/pg/vocab/:id/undo', requireAuth, requireAdmin, toeicController.adminUndoSoftDeleteVocab);
-router.get('/admin/pg/audit', requireAuth, requireAdmin, toeicController.adminAuditLogs);
+router.get('/admin/pg/decks', requireAuth, requireAdmin, pgAdminController.listDecks);
+router.get('/admin/pg/audit', requireAuth, requireAdmin, pgAdminController.listAuditLogs);
 
 router.get('/admin/pg/stats', requireAuth, requireAdmin, pgAdminController.stats);
+router.get('/admin/pg/analytics', requireAuth, requireAdmin, pgAdminController.analytics);
+router.get('/admin/pg/reports/export', requireAuth, requireAdmin, pgAdminController.exportReport);
+router.get('/admin/pg/system', requireAuth, requireAdmin, pgAdminController.systemDiagnostics);
+
 router.get('/admin/pg/courses', requireAuth, requireAdmin, pgAdminController.listCourses);
 router.get('/admin/pg/lessons', requireAuth, requireAdmin, pgAdminController.listLessons);
 router.post('/admin/pg/lessons', requireAuth, requireAdmin, pgAdminController.upsertLesson);
@@ -135,7 +131,11 @@ router.post('/admin/pg/questions', requireAuth, requireAdmin, pgAdminController.
 router.delete('/admin/pg/questions/:id', requireAuth, requireAdmin, pgAdminController.softDeleteQuestion);
 router.post('/admin/pg/questions/:id/undo', requireAuth, requireAdmin, pgAdminController.undoSoftDeleteQuestion);
 
+router.get('/admin/pg/exams', requireAuth, requireAdmin, pgAdminController.listExams);
+router.post('/admin/pg/exams/:id/toggle-status', requireAuth, requireAdmin, pgAdminController.toggleExamStatus);
+
 router.get('/admin/pg/users', requireAuth, requireAdmin, pgAdminController.listUsers);
+router.get('/admin/pg/users/:id/summary', requireAuth, requireAdmin, pgAdminController.getUserSummary);
 router.post('/admin/pg/users/:id/toggle-status', requireAuth, requireAdmin, pgAdminController.toggleUserStatus);
 router.post('/admin/pg/reminders/sweep', requireAuth, requireAdmin, pgAdminController.runReminderSweep);
 

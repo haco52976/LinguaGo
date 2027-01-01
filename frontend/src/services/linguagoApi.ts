@@ -3,9 +3,6 @@ import type {
   AppSettings,
   AppState,
   BootstrapResponse,
-  LessonNode,
-  PendingDelete,
-  QuestionItem,
   ReadingArticle,
   UserProfile,
   VocabCard,
@@ -194,42 +191,6 @@ export const linguagoApi = {
     return data;
   },
 
-  // Admin Portal (NFR-04, BR-06, NFR-07)
-  async adminUpsertVocab(item: Partial<VocabCard>): Promise<{ state: AppState }> {
-    const { data } = await apiClient.post('/admin/vocab', item);
-    return data;
-  },
-
-  async adminUpsertLesson(payload: { unitId: string; lesson: Partial<LessonNode> }): Promise<{ state: AppState }> {
-    const { data } = await apiClient.post('/admin/lessons', payload);
-    return data;
-  },
-
-  async adminUpsertQuestion(item: Partial<QuestionItem>): Promise<{ state: AppState }> {
-    const { data } = await apiClient.post('/admin/questions', item);
-    return data;
-  },
-
-  async adminSoftDelete(payload: { collection: string; id: string; unitId?: string | null; label: string; traceCode?: string }): Promise<{ pending: PendingDelete; state: AppState }> {
-    const { data } = await apiClient.post('/admin/soft-delete', payload);
-    return data;
-  },
-
-  async adminUndoSoftDelete(deleteId: string): Promise<{ restored: boolean; label?: string; state: AppState }> {
-    const { data } = await apiClient.post(`/admin/soft-delete/${encodeURIComponent(deleteId)}/undo`);
-    return data;
-  },
-
-  async adminCommitSoftDelete(deleteId: string): Promise<{ committed: boolean; state: AppState }> {
-    const { data } = await apiClient.post(`/admin/soft-delete/${encodeURIComponent(deleteId)}/commit`);
-    return data;
-  },
-
-  async adminToggleStatus(payload: { collection: string; id: string }): Promise<{ state: AppState }> {
-    const { data } = await apiClient.post('/admin/toggle-status', payload);
-    return data;
-  },
-
   // PostgreSQL 22-Table Paginated TOEIC Bank APIs
   async getToeicSummary(): Promise<{
     totals: { decks: number; words: number; mastered: number; saved: number; due: number };
@@ -298,7 +259,7 @@ export const linguagoApi = {
   },
 
   // Admin PostgreSQL 22-Table CRUD & Audit Log
-  async adminPgListVocab(params: { level?: string; q?: string; page?: number; limit?: number }) {
+  async adminPgListVocab(params: { level?: string; deckId?: number | null; q?: string; page?: number; limit?: number }) {
     const { data } = await apiClient.get('/admin/pg/vocab', { params });
     return data as {
       items: Array<{
@@ -306,6 +267,7 @@ export const linguagoApi = {
         deck_id: number;
         deck_title: string;
         level: string;
+        topic?: string;
         word: string;
         ipa: string;
         meaning: string;
@@ -315,9 +277,24 @@ export const linguagoApi = {
     };
   },
 
+  async adminPgDecks(level = 'ALL') {
+    const { data } = await apiClient.get('/admin/pg/decks', { params: { level } });
+    return data as {
+      items: Array<{
+        id: number;
+        title: string;
+        level: string;
+        topic: string;
+        status: string;
+        word_count: number;
+      }>;
+    };
+  },
+
   async adminPgUpsertVocab(payload: {
     id?: number;
     deckId?: number;
+    level?: string;
     word: string;
     ipa?: string;
     meaning: string;
@@ -337,8 +314,8 @@ export const linguagoApi = {
     return data as { restored: boolean; item?: { id: number; word: string } };
   },
 
-  async adminPgAuditLogs(limit = 30) {
-    const { data } = await apiClient.get('/admin/pg/audit', { params: { limit } });
+  async adminPgAuditLogs(params: { targetType?: string; actionType?: string; q?: string; page?: number; limit?: number } = {}) {
+    const { data } = await apiClient.get('/admin/pg/audit', { params });
     return data as {
       items: Array<{
         id: number;
@@ -349,6 +326,7 @@ export const linguagoApi = {
         action: string;
         time: string;
       }>;
+      pagination: { page: number; limit: number; total: number; totalPages: number };
     };
   },
 
@@ -699,6 +677,7 @@ export const linguagoApi = {
         model: string;
         mode: string;
         ready: boolean;
+        isFallback?: boolean;
         availableProviders: Array<{ id: string; label: string; configured: boolean }>;
       };
       stt: {
@@ -707,6 +686,9 @@ export const linguagoApi = {
         model: string;
         mode: 'browser_native' | 'server_adapter';
         ready: boolean;
+        isFallback?: boolean;
+        reachable?: boolean | null;
+        statusDetail?: string;
         privacyNote: string;
         availableProviders: Array<{ id: string; label: string; configured: boolean }>;
       };
@@ -811,18 +793,50 @@ export const linguagoApi = {
     return data as { ok: boolean; message: string };
   },
 
-  // Admin PostgreSQL CMS APIs (UC-11, UC-12, UC-13, BR-06, NFR-07)
+  // Admin PostgreSQL CMS & Analytics APIs (UC-11, UC-12, UC-13, BR-06, NFR-07)
   async adminPgStats() {
     const { data } = await apiClient.get('/admin/pg/stats');
-    return data as {
-      vocabCount: number;
-      lessonCount: number;
-      questionCount: number;
-      examCount: number;
-      userCount: number;
-      auditCount: number;
-      reminderCount: number;
-    };
+    return data as AdminStats;
+  },
+
+  async adminPgAnalytics(params: { range?: '7d' | '30d' | '8w'; excludeTest?: boolean } = {}) {
+    const { data } = await apiClient.get('/admin/pg/analytics', {
+      params: { range: params.range || '30d', excludeTest: params.excludeTest ? 'true' : 'false' },
+    });
+    return data as AdminAnalyticsData;
+  },
+
+  async adminPgExportCsv(params: {
+    type: 'overview' | 'content' | 'users' | 'exams' | 'audit';
+    range?: '7d' | '30d' | '8w';
+    excludeTest?: boolean;
+  }) {
+    const resp = await apiClient.get('/admin/pg/reports/export', {
+      params: {
+        type: params.type,
+        range: params.range || '30d',
+        excludeTest: params.excludeTest ? 'true' : 'false',
+      },
+      responseType: 'blob',
+    });
+    const dispo = String(resp.headers?.['content-disposition'] || '');
+    const m = /filename="([^"]+)"/.exec(dispo);
+    const filename = m ? m[1] : `linguago-${params.type}.csv`;
+    const blob = new Blob([resp.data], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return filename;
+  },
+
+  async adminPgSystemDiagnostics() {
+    const { data } = await apiClient.get('/admin/pg/system');
+    return data as AdminSystemDiagnostics;
   },
 
   async adminPgCourses() {
@@ -835,9 +849,13 @@ export const linguagoApi = {
         description: string;
         status: string;
         lesson_count: number;
+        published_count: number;
+        draft_count: number;
         grammar_count: number;
         reading_count: number;
         listening_count: number;
+        writing_count: number;
+        speaking_count: number;
       }>;
     };
   },
@@ -854,13 +872,23 @@ export const linguagoApi = {
         skill: string;
         sort_order: number;
         status: 'DaXuatBan' | 'Nhap';
+        audio_url?: string | null;
+        is_structured_json?: boolean;
         preview: string;
       }>;
       pagination: { page: number; limit: number; total: number; totalPages: number };
     };
   },
 
-  async adminPgUpsertLesson(payload: { id?: number; level?: string; title: string; skill: string; content?: string; status?: string }) {
+  async adminPgUpsertLesson(payload: {
+    id?: number;
+    level?: string;
+    title: string;
+    skill: string;
+    content?: string;
+    status?: string;
+    audioUrl?: string | null;
+  }) {
     const { data } = await apiClient.post('/admin/pg/lessons', payload);
     return data;
   },
@@ -889,6 +917,9 @@ export const linguagoApi = {
         skill: string;
         stem: string;
         explanation: string | null;
+        audio_url?: string | null;
+        exam_count?: number;
+        answer_count?: number;
         options: Array<{ id: number; ord: number; text: string; is_correct: boolean }>;
       }>;
       pagination: { page: number; limit: number; total: number; totalPages: number };
@@ -917,7 +948,25 @@ export const linguagoApi = {
     return data;
   },
 
-  async adminPgListUsers(params: { q?: string; role?: string; page?: number; limit?: number }) {
+  async adminPgListExams(params: { level?: string; status?: string } = {}) {
+    const { data } = await apiClient.get('/admin/pg/exams', { params });
+    return data as { items: AdminExamItem[] };
+  },
+
+  async adminPgToggleExamStatus(id: number) {
+    const { data } = await apiClient.post(`/admin/pg/exams/${id}/toggle-status`);
+    return data as { id: number; title: string; status: 'DaXuatBan' | 'Nhap' };
+  },
+
+  async adminPgListUsers(params: {
+    q?: string;
+    role?: string;
+    status?: string;
+    level?: string;
+    excludeTest?: boolean;
+    page?: number;
+    limit?: number;
+  }) {
     const { data } = await apiClient.get('/admin/pg/users', { params });
     return data as {
       items: Array<{
@@ -929,11 +978,22 @@ export const linguagoApi = {
         auth_provider: string;
         level: string | null;
         daily_goal_min: number | null;
-        streak: number | null;
+        streak: number;
+        total_minutes: number;
+        total_cards: number;
+        exam_count: number;
+        avg_score: number | null;
+        last_active: string | null;
+        is_test_account: boolean;
         created_at: string;
       }>;
       pagination: { page: number; limit: number; total: number; totalPages: number };
     };
+  },
+
+  async adminPgUserSummary(id: number) {
+    const { data } = await apiClient.get(`/admin/pg/users/${id}/summary`);
+    return data as AdminUserSummary;
   },
 
   async adminPgToggleUserStatus(id: number) {
@@ -946,6 +1006,210 @@ export const linguagoApi = {
     return data as { checked: number; created: number; items: Array<{ id: number; message: string }> };
   },
 };
+
+export interface AdminStats {
+  vocabCount: number;
+  deckCount: number;
+  lessonCount: number;
+  publishedLessonCount: number;
+  draftLessonCount: number;
+  questionCount: number;
+  examCount: number;
+  publishedExamCount: number;
+  userCount: number;
+  learnerCount: number;
+  testAccountCount: number;
+  auditCount: number;
+  reminderCount: number;
+  reminderClickedCount: number;
+}
+
+export interface AdminExamItem {
+  id: number;
+  title: string;
+  level: string;
+  test_type: string;
+  duration_mins: number;
+  status: 'DaXuatBan' | 'Nhap';
+  question_count: number;
+  attempt_count: number;
+  avg_score: number | null;
+  pass_rate: number | null;
+}
+
+export interface AdminAnalyticsData {
+  range: '7d' | '30d' | '8w';
+  days: number;
+  excludeTest: boolean;
+  generatedAt: string;
+  kpis: {
+    activeLearners: {
+      current: number;
+      previous: number;
+      deltaPct: number;
+      newSignups: number;
+      prevSignups: number;
+      scopedLearners: number;
+      totalUsers: number;
+      testAccountCount: number;
+    };
+    studyEffort: {
+      totalMinutes: number;
+      previousMinutes: number;
+      deltaPct: number;
+      totalCards: number;
+      goalMetDays: number;
+      activeDays: number;
+      goalMetRate: number;
+    };
+    assessments: {
+      attempts: number;
+      previousAttempts: number;
+      deltaPct: number;
+      allTimeAttempts: number;
+      avgScore10: number | null;
+      passRate: number;
+      publishedExams: number;
+    };
+    contentHealth: {
+      publishedLessons: number;
+      draftLessons: number;
+      totalLessons: number;
+      vocabCount: number;
+      deckCount: number;
+      questionCount: number;
+      cmsActionsInRange: number;
+      totalCmsActions: number;
+      reminderSent: number;
+      reminderClicked: number;
+      reminderCtr: number;
+    };
+  };
+  timeSeries: Array<{
+    bucket: string;
+    label: string;
+    studyMinutes: number;
+    activeLearners: number;
+    cardsReviewed: number;
+    loginSessions: number;
+    newUsers: number;
+    cmsActions: number;
+    remindersSent: number;
+    remindersClicked: number;
+  }>;
+  contentMatrix: Array<{
+    level: string;
+    vocab: number;
+    decks: number;
+    grammar: number;
+    reading: number;
+    listening: number;
+    writing: number;
+    speaking: number;
+    drafts: number;
+    lessonsTotal: number;
+    questions: number;
+    exams: number;
+  }>;
+  learnerAndExam: {
+    learnersByLevel: Array<{ level: string; count: number }>;
+    examGradeDistribution: Array<{ grade: string; label: string; count: number }>;
+    examPerformance: Array<{
+      id: number;
+      title: string;
+      level: string;
+      test_type: string;
+      status: string;
+      question_count: number;
+      attempts: number;
+      avg_score: number | null;
+      pass_rate: number | null;
+    }>;
+  };
+  operations: {
+    reminderFunnel: { sent: number; clicked: number; ctr: number; learnersReminded: number };
+    qualityChecks: {
+      draftLessons: number;
+      brokenBr02Questions: number;
+      inactiveLearners: number;
+      testAccounts: number;
+      pendingSoftDeletes: number;
+    };
+    topLearners: Array<{
+      id: number;
+      name: string;
+      email: string;
+      level: string;
+      total_minutes: number;
+      total_cards: number;
+      streak: number;
+      exam_count: number;
+    }>;
+    recentAudits: Array<{
+      id: number;
+      actor: string;
+      target_type: string;
+      target_id: number;
+      action_type: string;
+      action: string;
+      time: string;
+    }>;
+  };
+}
+
+export interface AdminUserSummary {
+  user: {
+    id: number;
+    name: string;
+    email: string;
+    role: string;
+    status: string;
+    auth_provider: string;
+    created_at: string;
+    level: string | null;
+    daily_goal_min: number | null;
+    reminder_time: string | null;
+    reminder_enabled: boolean | null;
+    streak: number;
+  };
+  activity: { total_minutes: number; total_cards: number; active_days: number; goal_met_days: number };
+  vocab: { mastered: number; saved: number; touched: number };
+  lessons: { grammar: number; reading: number; listening: number };
+  writings: { total: number; submitted: number };
+  speaking: { attempts: number; avg_score: number | null };
+  reminders: { sent: number; clicked: number };
+  recentExams: Array<{
+    id: number;
+    title: string;
+    level: string;
+    correct_count: number;
+    score10: number;
+    grade: string;
+    submitted_at: string;
+  }>;
+  recent14Days: Array<{ label: string; minutes: number; cards: number; goal_met: boolean }>;
+}
+
+export interface AdminSystemDiagnostics {
+  database: { publicTables: number; poolTotal: number; poolIdle: number; poolWaiting: number };
+  sessions: { active_sessions: number; active_users: number };
+  softDeleteQueue: { vocab: number; lessons: number; questions: number; total: number };
+  reminders: {
+    sent: number;
+    clicked: number;
+    unique_learners: number;
+    ctr: number;
+    recent: Array<{
+      id: number;
+      email: string;
+      name: string;
+      message: string;
+      missing_minutes: number;
+      clicked: boolean;
+      sent_at: string;
+    }>;
+  };
+}
 
 export interface SyncOverview {
   level: 'A1' | 'A2' | 'B1' | 'B2';

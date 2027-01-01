@@ -29,6 +29,8 @@ const WritingPage = lazy(() => import('@/pages/learner/WritingPage').then(m => (
 function LearnerGuard({ children }: { children: React.ReactNode }) {
   const { state } = useApp();
   if (!state?.user.loggedIn) return <Navigate to="/login" replace />;
+  // NFR-04: Strict portal isolation — Admin accounts cannot enter Learner workspace
+  if (state.user.role === 'admin') return <Navigate to="/admin" replace />;
   return (
     <LearnerLayout>
       {children}
@@ -42,6 +44,7 @@ function LearnerGuard({ children }: { children: React.ReactNode }) {
 function ExamGuard({ children }: { children: React.ReactNode }) {
   const { state } = useApp();
   if (!state?.user.loggedIn) return <Navigate to="/login" replace />;
+  if (state.user.role === 'admin') return <Navigate to="/admin" replace />;
   return <>{children}</>;
 }
 
@@ -96,7 +99,9 @@ export function AppRouter() {
 
         {/* Isolated Admin Portal Routes (NFR-04) */}
         <Route path="/admin/login" element={<AdminLoginPage />} />
-        <Route path="/admin/*" element={<AdminGuard><AdminPortalPage /></AdminGuard>} />
+        <Route path="/admin" element={<AdminGuard><AdminPortalPage /></AdminGuard>} />
+        <Route path="/admin/:tab" element={<AdminGuard><AdminPortalPage /></AdminGuard>} />
+        <Route path="/admin/*" element={<AdminGuard><Navigate to="/admin" replace /></AdminGuard>} />
 
         {/* Learner Protected Routes */}
         <Route path="/app" element={<LearnerGuard><OverviewPage /></LearnerGuard>} />

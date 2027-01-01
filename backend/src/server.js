@@ -61,7 +61,9 @@ app.use((err, _req, res, _next) => {
 // Background scheduler 1: reconcile 6s soft-delete queue in both Memory & PostgreSQL (BR-06)
 const purgeTimer = setInterval(() => {
   memoryRepository.reconcileExpiredDeletes();
-  pgRepository.purgeExpiredSoftDeletes().catch(() => {});
+  pgRepository.purgeExpiredSoftDeletes().catch((err) => {
+    logger.warn('purge_expired_soft_deletes_error', { error: err?.message || String(err) });
+  });
 }, 2000);
 purgeTimer.unref?.();
 

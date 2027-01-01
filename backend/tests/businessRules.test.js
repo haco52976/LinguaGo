@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { escapeCsvCell } from '../src/repositories/pgAdminRepository.js';
 import { calcSM2Next, previewSM2Labels } from '../src/strategies/sm2Strategy.js';
 import {
   classifyScore,
@@ -110,5 +111,16 @@ describe('BR-04: Pronunciation Scorer (LCS 0–100)', () => {
     assert.equal(res.matched, 6);
     assert.equal(res.wrongCount, 0);
     assert.equal(res.missingCount, 0);
+  });
+});
+
+describe('Admin CSV Export: Formula Injection & RFC-4180 Escaping', () => {
+  it('prefixes formula-trigger characters (=, +, -, @) and quotes commas/newlines', () => {
+    assert.equal(escapeCsvCell('=CMD("calc")'), `"'=CMD(""calc"")"`);
+    assert.equal(escapeCsvCell('+1+1'), `'+1+1`);
+    assert.equal(escapeCsvCell('-5'), `'-5`);
+    assert.equal(escapeCsvCell('@SUM(A1:A2)'), `'@SUM(A1:A2)`);
+    assert.equal(escapeCsvCell('Hello, "World"'), `"Hello, ""World"""`);
+    assert.equal(escapeCsvCell('Bình thường'), 'Bình thường');
   });
 });

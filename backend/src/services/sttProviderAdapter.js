@@ -65,6 +65,7 @@ export function getSttProviderInfo(env = process.env) {
       model: env.WHISPER_MODEL_ID || 'Systran/faster-whisper-small.en',
       mode: 'server_adapter',
       ready: true,
+      isFallback: false,
       availableProviders,
       privacyNote: 'Âm thanh xử lý nội bộ trong RAM, không gửi ra ngoài (NFR-04).',
     };
@@ -77,6 +78,7 @@ export function getSttProviderInfo(env = process.env) {
       model: hfModel,
       mode: 'server_adapter',
       ready: true,
+      isFallback: false,
       availableProviders,
       privacyNote: 'Âm thanh xử lý tạm thời trong RAM, không lưu trữ (NFR-04).',
     };
@@ -89,6 +91,7 @@ export function getSttProviderInfo(env = process.env) {
       model: 'whisper-large-v3-turbo',
       mode: 'server_adapter',
       ready: true,
+      isFallback: false,
       availableProviders,
       privacyNote: 'Âm thanh xử lý tạm thời trong RAM, không lưu trữ (NFR-04).',
     };
@@ -100,6 +103,7 @@ export function getSttProviderInfo(env = process.env) {
     model: 'browser-native',
     mode: 'browser_native',
     ready: true,
+    isFallback: true,
     availableProviders,
     upgradeableTo: [
       'local_hf (Systran/faster-whisper-small.en)',
@@ -107,6 +111,71 @@ export function getSttProviderInfo(env = process.env) {
       'groq (whisper-large-v3-turbo)',
     ],
     privacyNote: 'Âm thanh xử lý trực tiếp trên trình duyệt, không lưu tệp ghi âm (NFR-04).',
+  };
+}
+
+let sttProbeCache = { url: '', checkedAt: 0, reachable: false, detail: '' };
+
+export async function getSttProviderLiveStatus(env = process.env, fetchImpl = fetch) {
+  const info = getSttProviderInfo(env);
+  if (info.provider !== 'local_hf') {
+    return {
+      ...info,
+      reachable: info.isFallback ? null : true,
+      statusDetail: info.isFallback
+        ? 'Đang dùng Web Speech API trên trình duyệt (chưa bật Whisper server).'
+        : 'Đang kết nối nhà cung cấp Cloud STT.',
+    };
+  }
+
+  const rawUrl = (env.HF_WHISPER_URL || '').trim();
+  let healthUrl = '';
+  try {
+    healthUrl = new URL('/health', rawUrl).toString();
+  } catch {
+    return {
+      ...info,
+      ready: false,
+      reachable: false,
+      statusDetail: 'URL HF_WHISPER_URL không hợp lệ.',
+    };
+  }
+
+  const now = Date.now();
+  if (sttProbeCache.url === healthUrl && now - sttProbeCache.checkedAt < 15_000) {
+    return {
+      ...info,
+      ready: sttProbeCache.reachable,
+      reachable: sttProbeCache.reachable,
+      statusDetail: sttProbeCache.detail,
+    };
+  }
+
+  try {
+    const resp = await fetchImpl(healthUrl, { method: 'GET', signal: AbortSignal.timeout(1000) });
+    const ok = Boolean(resp?.ok);
+    sttProbeCache = {
+      url: healthUrl,
+      checkedAt: now,
+      reachable: ok,
+      detail: ok
+        ? 'Dịch vụ Whisper cục bộ đang hoạt động.'
+        : `Whisper cục bộ trả HTTP ${resp?.status || 'ERR'} — tự động chuyển về Web Speech API.`,
+    };
+  } catch {
+    sttProbeCache = {
+      url: healthUrl,
+      checkedAt: now,
+      reachable: false,
+      detail: 'Dịch vụ Whisper cục bộ đang tắt hoặc không phản hồi — đang fallback sang Web Speech API.',
+    };
+  }
+
+  return {
+    ...info,
+    ready: sttProbeCache.reachable,
+    reachable: sttProbeCache.reachable,
+    statusDetail: sttProbeCache.detail,
   };
 }
 
