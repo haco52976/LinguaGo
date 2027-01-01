@@ -89,10 +89,9 @@ export const authController = {
       setRefreshCookie(req, res, refreshToken);
       res.json({ authenticated: true, accessToken, user, state });
     } catch (e) {
+      // BUG-T1-004: Always clear cookie & return 401 when a cookie WAS sent but is revoked/expired/invalid
+      // (even with ?silent=1), while keeping anonymous no-cookie visits returning 200 above.
       clearRefreshCookie(req, res);
-      if (req.query?.silent === '1') {
-        return res.json({ authenticated: false, accessToken: null });
-      }
       next(e);
     }
   },

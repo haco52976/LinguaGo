@@ -8,6 +8,39 @@
 
 import { linguagoApi } from './linguagoApi';
 
+/**
+ * BUG-T2-003: Map browser Microphone / SpeechRecognition errors into actionable Vietnamese guidance.
+ */
+export function mapMicErrorMessage(errOrCode: unknown): string {
+  const code =
+    typeof errOrCode === 'string'
+      ? errOrCode
+      : String((errOrCode as { name?: string; error?: string })?.name || (errOrCode as { error?: string })?.error || '');
+
+  const norm = code.toLowerCase();
+  if (norm.includes('notallowed') || norm === 'not-allowed' || norm === 'service-not-allowed' || norm.includes('permission')) {
+    return 'Bạn chưa cấp quyền Micro cho trình duyệt. Hãy bấm biểu tượng ổ khóa trên thanh địa chỉ để cho phép Micro, hoặc dùng ô nhập câu thủ công bên dưới.';
+  }
+  if (norm.includes('notfound') || norm === 'audio-capture' || norm.includes('devicesnotfound')) {
+    return 'Không tìm thấy thiết bị Micro trên máy của bạn. Hãy kiểm tra lại tai nghe/micro hoặc dùng ô nhập câu thủ công bên dưới.';
+  }
+  if (norm.includes('notreadable') || norm.includes('trackstart')) {
+    return 'Micro đang được sử dụng bởi ứng dụng khác. Hãy đóng ứng dụng đang giữ Micro rồi thử lại.';
+  }
+  if (norm === 'no-speech') {
+    return 'Không nghe thấy giọng nói — hãy kiểm tra Micro và thử đọc to, rõ hơn.';
+  }
+  if (norm === 'network') {
+    return 'Lỗi kết nối dịch vụ nhận dạng giọng nói. Hãy kiểm tra mạng hoặc dùng ô nhập câu thủ công bên dưới.';
+  }
+  if (norm === 'aborted' || norm === 'aborterror') {
+    return 'Phiên thu âm đã dừng. Bạn có thể bấm lại nút Micro để thử lại.';
+  }
+  return code
+    ? `Không thể truy cập Micro (${code}). Hãy kiểm tra quyền Micro trên trình duyệt hoặc nhập câu thủ công bên dưới.`
+    : 'Không thể truy cập Micro. Hãy kiểm tra quyền Micro trên trình duyệt hoặc nhập câu thủ công bên dưới.';
+}
+
 export interface STTCallbacks {
   onInterim?: (text: string) => void;
   onFinal: (text: string) => void;
@@ -62,14 +95,7 @@ export class WebSpeechSTTAdapter implements ISTTAdapter {
       };
 
       rec.onerror = (e: any) => {
-        const code = e?.error || 'unknown';
-        const msg =
-          code === 'not-allowed'
-            ? 'Bạn chưa cấp quyền Micro cho trình duyệt.'
-            : code === 'no-speech'
-              ? 'Không nghe thấy giọng nói — hãy thử nói to và rõ hơn.'
-              : `Lỗi nhận dạng giọng nói (${code}).`;
-        callbacks.onError?.(msg);
+        callbacks.onError?.(mapMicErrorMessage(e?.error || e));
       };
 
       rec.onend = () => {
@@ -158,8 +184,8 @@ export class RemoteWhisperSTTAdapter implements ISTTAdapter {
         this.recorder = rec;
         rec.start();
       })
-      .catch(() => {
-        callbacks.onError?.('Không thể truy cập Micro.');
+      .catch((err) => {
+        callbacks.onError?.(mapMicErrorMessage(err));
         callbacks.onEnd?.();
       });
   }

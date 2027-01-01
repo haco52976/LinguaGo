@@ -316,6 +316,7 @@ export const pgSyncRepository = {
       streak(learner.mand),
       pool.query(
         `SELECT MaTB AS id, NoiDung AS message, PhutConThieu AS missing_minutes,
+                DaBamHocNgay AS clicked,
                 TO_CHAR(ThoiDiemGui, 'YYYY-MM-DD HH24:MI') AS at
          FROM THONG_BAO_NHAC_NHO WHERE MaND = $1 ORDER BY MaTB DESC LIMIT 10`, [learner.mand]),
     ]);
@@ -357,5 +358,31 @@ export const pgSyncRepository = {
       [learner.mand, `Hoãn nhắc học ${delay} phút (còn thiếu ${missingMinutes} phút)`, missingMinutes, delay]
     );
     return { snoozed: true, ...rows[0] };
+  },
+
+  // TC-17 / UC-25: Mark latest reminder notification as clicked ("Học ngay" -> DaBamHocNgay = TRUE)
+  async markReminderStudyClicked(email, notificationId = null) {
+    const learner = await requireLearner(email);
+    const { rows } = notificationId
+      ? await pool.query(
+          `UPDATE THONG_BAO_NHAC_NHO
+           SET DaBamHocNgay = TRUE
+           WHERE MaTB = $1 AND MaND = $2
+           RETURNING MaTB AS id, DaBamHocNgay AS clicked`,
+          [Number(notificationId), learner.mand]
+        )
+      : await pool.query(
+          `UPDATE THONG_BAO_NHAC_NHO
+           SET DaBamHocNgay = TRUE
+           WHERE MaTB = (
+             SELECT MaTB FROM THONG_BAO_NHAC_NHO
+             WHERE MaND = $1
+             ORDER BY MaTB DESC
+             LIMIT 1
+           )
+           RETURNING MaTB AS id, DaBamHocNgay AS clicked`,
+          [learner.mand]
+        );
+    return { ok: true, updated: rows[0] || null };
   },
 };

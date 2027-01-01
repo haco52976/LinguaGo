@@ -82,6 +82,7 @@ export function ParagraphShadowingStudio({
   const [scores, setScores] = useState<Record<number, BR04Score>>({});
   const [scoring, setScoring] = useState(false);
   const [showManualInput, setShowManualInput] = useState(false);
+  const [micError, setMicError] = useState<string | null>(null);
 
   const adapterRef = useRef(createDefaultSTTAdapter());
 
@@ -212,16 +213,19 @@ export function ParagraphShadowingStudio({
       return;
     }
     setInterimText('');
+    setMicError(null);
     setRecording(true);
     adapter.start({
       onInterim: txt => setInterimText(txt),
       onFinal: txt => {
         setInterimText('');
+        setMicError(null);
         setSpokenInputs(prev => ({ ...prev, [activeIdx]: txt }));
         void runScore(txt);
       },
       onError: msg => {
         setRecording(false);
+        setMicError(msg);
         setShowManualInput(true);
         showToast(msg);
       },
@@ -440,6 +444,33 @@ export function ParagraphShadowingStudio({
                   {showManualInput ? 'Ẩn ô nhập tay' : 'Nhập tay dự phòng'}
                 </button>
 
+                {micError && (
+                  <div
+                    role="alert"
+                    className="row between"
+                    style={{
+                      gap: 10,
+                      padding: '10px 14px',
+                      borderRadius: 12,
+                      background: 'var(--color-status-warning-soft)',
+                      border: '1px solid var(--color-status-warning)',
+                      color: 'var(--color-status-warning-text)',
+                      fontSize: '0.84rem',
+                      fontWeight: 600,
+                    }}
+                  >
+                    <span>🎙️ {micError}</span>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      style={{ minHeight: 28, padding: '2px 8px' }}
+                      onClick={() => setMicError(null)}
+                    >
+                      Đóng
+                    </button>
+                  </div>
+                )}
+
                 {interimText && (
                   <div className="muted" style={{ fontSize: '0.84rem', fontStyle: 'italic' }}>
                     Đang nghe: &ldquo;{interimText}&rdquo;...
@@ -564,7 +595,7 @@ export function ParagraphShadowingStudio({
                         <div className="col" style={{ gap: 1 }}>
                           <span>
                             <strong>{g.word}</strong>{' '}
-                            <span className="muted" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }}>
+                            <span className="ipa-text muted" style={{ fontSize: '0.8rem' }}>
                               {g.ipa}
                             </span>
                           </span>

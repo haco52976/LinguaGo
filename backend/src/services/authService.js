@@ -63,11 +63,10 @@ async function fetchUserById(maND) {
 async function createRefreshSession(maND, userAgent = '') {
   const rawToken = generateRefreshToken();
   const tokenHash = hashToken(rawToken);
-  const expiresAt = new Date(Date.now() + REFRESH_DAYS * 24 * 60 * 60 * 1000);
   await pool.query(
     `INSERT INTO auth.PHIEN_DANG_NHAP (MaND, TokenHash, UserAgent, HetHanLuc)
-     VALUES ($1, $2, $3, $4)`,
-    [Number(maND), tokenHash, String(userAgent || '').slice(0, 250), expiresAt]
+     VALUES ($1, $2, $3, CURRENT_TIMESTAMP + make_interval(days => $4))`,
+    [Number(maND), tokenHash, String(userAgent || '').slice(0, 250), REFRESH_DAYS]
   );
   return rawToken;
 }
@@ -358,12 +357,13 @@ export const authService = {
     }
     const tokenHash = hashToken(rawRefreshToken);
     const { rows } = await pool.query(
-      `SELECT MaPhien, MaND, HetHanLuc, DaThuHoi
+      `SELECT MaPhien, MaND, HetHanLuc, DaThuHoi,
+              (HetHanLuc <= CURRENT_TIMESTAMP) AS expired
        FROM auth.PHIEN_DANG_NHAP
        WHERE TokenHash = $1`,
       [tokenHash]
     );
-    if (!rows.length || rows[0].dathuhoi || new Date(rows[0].hethanluc) <= new Date()) {
+    if (!rows.length || rows[0].dathuhoi || rows[0].expired) {
       throw Object.assign(new Error('Phiên đăng nhập đã hết hạn hoặc đã đăng xuất.'), { status: 401 });
     }
     const session = rows[0];
@@ -603,11 +603,11 @@ export const authService = {
     const uid = Number(rows[0].mand);
     const rawToken = crypto.randomBytes(24).toString('hex');
     const tokenHash = hashToken(rawToken);
-    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
     await pool.query(`UPDATE auth.DAT_LAI_MAT_KHAU SET DaSuDung = TRUE WHERE MaND = $1 AND DaSuDung = FALSE`, [uid]);
     await pool.query(
-      `INSERT INTO auth.DAT_LAI_MAT_KHAU (MaND, TokenHash, HetHanLuc) VALUES ($1, $2, $3)`,
-      [uid, tokenHash, expiresAt]
+      `INSERT INTO auth.DAT_LAI_MAT_KHAU (MaND, TokenHash, HetHanLuc)
+       VALUES ($1, $2, CURRENT_TIMESTAMP + INTERVAL '15 minutes')`,
+      [uid, tokenHash]
     );
     const isProd = process.env.NODE_ENV === 'production';
     return {
@@ -620,12 +620,13 @@ export const authService = {
   async resetPassword({ token, newPassword }) {
     const tokenHash = hashToken(String(token || '').trim());
     const { rows } = await pool.query(
-      `SELECT MaToken, MaND, HetHanLuc, DaSuDung
+      `SELECT MaToken, MaND, HetHanLuc, DaSuDung,
+              (HetHanLuc <= CURRENT_TIMESTAMP) AS expired
        FROM auth.DAT_LAI_MAT_KHAU
        WHERE TokenHash = $1`,
       [tokenHash]
     );
-    if (!rows.length || rows[0].dasudung || new Date(rows[0].hethanluc) <= new Date()) {
+    if (!rows.length || rows[0].dasudung || rows[0].expired) {
       throw Object.assign(new Error('Mã đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.'), { status: 400 });
     }
     const rec = rows[0];

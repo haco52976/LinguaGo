@@ -399,7 +399,7 @@ export function VocabPage() {
                               {isFrontEn ? cur.word : cur.meaning}
                             </div>
                             {isFrontEn && s.settings.showIPA && (
-                              <div className="mono" style={{ color: '#93C5FD', fontSize: '1.05rem', marginTop: 6 }}>
+                              <div className="ipa-text" style={{ color: '#93C5FD', fontSize: '1.08rem', marginTop: 6 }}>
                                 {cur.ipa}
                               </div>
                             )}
@@ -429,7 +429,7 @@ export function VocabPage() {
                       <div className="flip3d-face flip3d-back">
                         <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#fff' }}>{cur.word}</div>
                         {s.settings.showIPA && (
-                          <div className="mono" style={{ color: '#93C5FD', fontSize: '0.95rem', marginTop: 2 }}>
+                          <div className="ipa-text" style={{ color: '#93C5FD', fontSize: '0.98rem', marginTop: 2 }}>
                             {cur.ipa} · {cur.pos}
                           </div>
                         )}
@@ -717,7 +717,7 @@ export function VocabPage() {
                   <div className="col" style={{ gap: 3 }}>
                     <div className="row wrap" style={{ gap: 6 }}>
                       <strong style={{ fontSize: '1.05rem' }}>{v.word}</strong>
-                      {v.ipa && <span className="mono muted" style={{ fontSize: '0.82rem' }}>{v.ipa}</span>}
+                      {v.ipa && <span className="ipa-text muted" style={{ fontSize: '0.82rem' }}>{v.ipa}</span>}
                       <span className="badge neutral">{v.level}</span>
                     </div>
                     <div style={{ fontWeight: 600, color: 'var(--color-brand-primary)' }}>{v.meaning}</div>

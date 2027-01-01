@@ -947,7 +947,7 @@ export function ListenSpeakPage() {
 
           <div className="card navy col" style={{ gap: 10, padding: 22 }}>
             <div style={{ fontSize: '1.35rem', fontWeight: 800 }}>&quot;{spSent.text}&quot;</div>
-            {s.settings.showIPA && <div className="mono" style={{ color: '#93C5FD' }}>{spSent.ipa}</div>}
+            {s.settings.showIPA && <div className="ipa-text" style={{ color: '#93C5FD' }}>{spSent.ipa}</div>}
             <div style={{ color: '#CBD5E1', fontSize: '0.9rem' }}>{spSent.vi}</div>
             <div className="row" style={{ marginTop: 6 }}>
               <button className="btn btn-primary btn-sm" onClick={() => speakText(spSent.text, s.settings)}>
@@ -1065,7 +1065,7 @@ export function ListenSpeakPage() {
                       </button>
                     </div>
                     <div style={{ fontWeight: 600 }}>{m.text}</div>
-                    {m.ipa && rpToggles.ipa && <div className="mono muted" style={{ fontSize: '0.78rem', marginTop: 4 }}>{m.ipa}</div>}
+                    {m.ipa && rpToggles.ipa && <div className="ipa-text muted" style={{ fontSize: '0.8rem', marginTop: 4 }}>{m.ipa}</div>}
                     {m.vi && rpToggles.vi && <div className="muted" style={{ fontSize: '0.82rem', marginTop: 2 }}>{m.vi}</div>}
                   </div>
                 ))}

@@ -15,4 +15,5 @@ export const syncController = {
   speakingLog: handle((email, req) => repo.logSpeaking(email, req.body)),
   reminders: handle((email) => repo.getReminders(email)),
   snooze: handle((email, req) => repo.snoozeReminder(email, req.body?.minutes)),
+  clickStudy: handle((email, req) => repo.markReminderStudyClicked(email, req.body?.notificationId)),
 };

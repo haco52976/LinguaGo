@@ -73,7 +73,9 @@ function cleanToken(w) {
 }
 
 function expandSpokenTokens(text) {
-  const raw = String(text || '').trim().split(/\s+/).filter(Boolean);
+  // HID-T2-04: Replace punctuation with spaces BEFORE splitting so glued tokens like "Next,he" split cleanly into ["next", "he"]
+  const separated = String(text || '').replace(/[“”".,!?;:()\[\]{}—–/]+/g, ' ');
+  const raw = separated.trim().split(/\s+/).filter(Boolean);
   const out = [];
   for (const r of raw) {
     const c = cleanToken(r);
@@ -90,7 +92,12 @@ function expandSpokenTokens(text) {
 }
 
 function normalizeTargetTokens(targetText) {
-  const displayWords = String(targetText || '').trim().split(/\s+/).filter(Boolean);
+  // Split glued punctuation like "Next,he" into ["Next,", "he"] while preserving contractions & hyphenated words
+  const displayWords = String(targetText || '')
+    .trim()
+    .replace(/([,.;:!?])(?=[A-Za-z])/g, '$1 ')
+    .split(/\s+/)
+    .filter(Boolean);
   const normList = [];
   for (const disp of displayWords) {
     const c = cleanToken(disp);

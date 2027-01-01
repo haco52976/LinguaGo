@@ -248,6 +248,12 @@ export const toeicController = {
     } catch (e) { next(e); }
   },
 
+  async applyWritingSuggestion(req, res, next) {
+    try {
+      res.json(await pgRepository.markWritingSuggestionApplied(req.params.id, learnerEmailOf(req)));
+    } catch (e) { next(e); }
+  },
+
   // TOEIC Listening Part 1-4 PostgreSQL Bank APIs
   async listListeningLessons(req, res, next) {
     try {

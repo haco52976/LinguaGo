@@ -46,6 +46,7 @@ export const refreshRateLimiter = rateLimit({
 export const adminLoginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: isProd ? 5 : 40,
+  skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Tài khoản quản trị tạm khóa do nhập sai nhiều lần. Vui lòng thử lại sau 15 phút.' },

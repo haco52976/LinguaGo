@@ -46,11 +46,15 @@ export function RoleplayStudio({
   showToast,
 }: RoleplayStudioProps) {
   const [levelFilter, setLevelFilter] = useState(initialLevel || 'ALL');
-  const [scenarioId, setScenarioId] = useState(ROLEPLAY_SCENARIOS[2].id); // Default A2 weekly report
+  const [scenarioId, setScenarioId] = useState(() => {
+    const match = ROLEPLAY_SCENARIOS.find(s => !initialLevel || initialLevel === 'ALL' || s.level === initialLevel);
+    return match ? match.id : ROLEPLAY_SCENARIOS[0].id;
+  });
   const [turnIdx, setTurnIdx] = useState(0);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [recording, setRecording] = useState(false);
+  const [micError, setMicError] = useState<string | null>(null);
   const [showOpts, setShowOpts] = useState(false);
   const optsRef = useRef<HTMLDivElement | null>(null);
   const closeOpts = useCallback(() => setShowOpts(false), []);
@@ -167,14 +171,17 @@ export function RoleplayStudio({
       setRecording(false);
       return;
     }
+    setMicError(null);
     setRecording(true);
     adapter.start({
       onInterim: txt => setDraft(txt),
       onFinal: txt => {
+        setMicError(null);
         setDraft(txt);
       },
       onError: msg => {
         setRecording(false);
+        setMicError(msg);
         showToast(msg);
       },
       onEnd: () => setRecording(false),
@@ -200,7 +207,13 @@ export function RoleplayStudio({
                 <button
                   key={lv}
                   className={`pill-opt ${levelFilter === lv ? 'active' : ''}`}
-                  onClick={() => setLevelFilter(lv)}
+                  onClick={() => {
+                    setLevelFilter(lv);
+                    if (lv !== 'ALL' && scenario.level !== lv) {
+                      const firstInLv = ROLEPLAY_SCENARIOS.find(s => s.level === lv);
+                      if (firstInLv) setScenarioId(firstInLv.id);
+                    }
+                  }}
                 >
                   {lv === 'ALL' ? 'Tất cả' : lv}
                 </button>
@@ -309,7 +322,7 @@ export function RoleplayStudio({
                 )}
 
                 {m.who === 'partner' && opts.ipa && m.ipa && (
-                  <div className="muted" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem' }}>
+                  <div className="ipa-text muted" style={{ fontSize: '0.82rem' }}>
                     {m.ipa}
                   </div>
                 )}
@@ -340,6 +353,33 @@ export function RoleplayStudio({
                       </button>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {micError && (
+                <div
+                  role="alert"
+                  className="row between"
+                  style={{
+                    gap: 10,
+                    padding: '10px 14px',
+                    borderRadius: 12,
+                    background: 'var(--color-status-warning-soft)',
+                    border: '1px solid var(--color-status-warning)',
+                    color: 'var(--color-status-warning-text)',
+                    fontSize: '0.84rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  <span>🎙️ {micError}</span>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    style={{ minHeight: 28, padding: '2px 8px' }}
+                    onClick={() => setMicError(null)}
+                  >
+                    Đóng
+                  </button>
                 </div>
               )}
 

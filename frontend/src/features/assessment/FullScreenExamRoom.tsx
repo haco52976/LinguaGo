@@ -829,35 +829,43 @@ export function FullScreenExamRoom() {
         </div>
       )}
 
-      {/* SUBMIT CONFIRM MODAL */}
-      {showSubmitModal && (
-        <div className="as-modal-backdrop" role="dialog" aria-modal="true" onClick={() => setShowSubmitModal(false)}>
-          <div className="as-modal-card sm" onClick={e => e.stopPropagation()}>
-            <h3 style={{ margin: 0 }}>Xác nhận nộp bài thi</h3>
-            <div className="col" style={{ gap: 6, fontSize: '0.9rem' }}>
-              <div>• Đã trả lời: <strong>{answeredCount} / {questions.length} câu</strong></div>
-              {questions.length - answeredCount > 0 && (
-                <div style={{ color: '#D97706', fontWeight: 600 }}>
-                  • Còn {questions.length - answeredCount} câu chưa chọn đáp án.
-                </div>
-              )}
-              {flaggedCount > 0 && (
-                <div style={{ color: '#EA580C', fontWeight: 600 }}>
-                  • Có {flaggedCount} câu đang đánh dấu cờ xem lại.
-                </div>
-              )}
-            </div>
-            <div className="as-modal-foot">
-              <button className="btn btn-secondary" onClick={() => setShowSubmitModal(false)}>
-                Kiểm tra lại
-              </button>
-              <button className="btn btn-primary" onClick={() => void handleConfirmSubmit(false)}>
-                <Icon name="check" size={15} /> Xác nhận nộp bài
-              </button>
+      {/* SUBMIT CONFIRM MODAL (TC-11: explicitly list unanswered question numbers) */}
+      {showSubmitModal && (() => {
+        const unansweredNums = questions
+          .map((q, idx) => (answers[String(q.id)] === undefined ? idx + 1 : null))
+          .filter((n): n is number => n !== null);
+        const previewNums = unansweredNums.slice(0, 10).map(n => `Câu ${n}`).join(', ');
+        const extraCount = unansweredNums.length - 10;
+        return (
+          <div className="as-modal-backdrop" role="dialog" aria-modal="true" onClick={() => setShowSubmitModal(false)}>
+            <div className="as-modal-card sm" onClick={e => e.stopPropagation()}>
+              <h3 style={{ margin: 0 }}>Xác nhận nộp bài thi</h3>
+              <div className="col" style={{ gap: 6, fontSize: '0.9rem' }}>
+                <div>• Đã trả lời: <strong>{answeredCount} / {questions.length} câu</strong></div>
+                {unansweredNums.length > 0 && (
+                  <div style={{ color: '#D97706', fontWeight: 600 }}>
+                    • Còn {unansweredNums.length} câu chưa trả lời: {previewNums}
+                    {extraCount > 0 ? ` và ${extraCount} câu khác` : ''}.
+                  </div>
+                )}
+                {flaggedCount > 0 && (
+                  <div style={{ color: '#EA580C', fontWeight: 600 }}>
+                    • Có {flaggedCount} câu đang đánh dấu cờ xem lại.
+                  </div>
+                )}
+              </div>
+              <div className="as-modal-foot">
+                <button className="btn btn-secondary" onClick={() => setShowSubmitModal(false)}>
+                  Kiểm tra lại
+                </button>
+                <button className="btn btn-primary" onClick={() => void handleConfirmSubmit(false)}>
+                  <Icon name="check" size={15} /> Xác nhận nộp bài
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

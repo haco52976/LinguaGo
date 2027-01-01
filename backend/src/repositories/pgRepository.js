@@ -1114,7 +1114,23 @@ export const pgRepository = {
                      TO_CHAR(ThoiDiemCapNhat, 'DD/MM/YYYY HH24:MI') AS updated_at`,
           [storedBody, wordCount, safeStatus, Number(draftId), learner.mand]
         );
-        if (upd.length) savedRow = upd[0];
+        if (upd.length) {
+          savedRow = upd[0];
+        } else if (safeStatus === 'BanNhap') {
+          // BUG-T1-001 guard: if draftId was already submitted (DaNop), never spawn duplicate BanNhap rows
+          const { rows: existingSubmitted } = await client.query(
+            `SELECT MaBV AS id, SoTu AS word_count, TrangThai AS status,
+                    TO_CHAR(ThoiDiemCapNhat, 'DD/MM/YYYY HH24:MI') AS updated_at
+             FROM BAI_VIET
+             WHERE MaBV = $1 AND MaND = $2 AND TrangThai = 'DaNop'
+             LIMIT 1`,
+            [Number(draftId), learner.mand]
+          );
+          if (existingSubmitted.length) {
+            await client.query('COMMIT');
+            return { ...existingSubmitted[0], skipped: true, savedSuggestions: [] };
+          }
+        }
       }
 
       if (!savedRow) {
@@ -1129,13 +1145,15 @@ export const pgRepository = {
       }
       const maBV = savedRow.id;
 
+      const savedSuggestions = [];
       if (suggestions && suggestions.length) {
         await client.query(`DELETE FROM GOI_Y_SUA_LOI WHERE MaBV = $1`, [maBV]);
         for (const sug of suggestions.slice(0, 10)) {
           const loai = ['ChinhTa', 'NguPhap', 'TuVung'].includes(sug.type) ? sug.type : 'NguPhap';
-          await client.query(
+          const { rows: gyRows } = await client.query(
             `INSERT INTO GOI_Y_SUA_LOI (MaBV, ViTriBatDau, DoanGoc, DeXuatSua, LoaiLoi, DaApDung)
-             VALUES ($1, $2, $3, $4, $5, FALSE)`,
+             VALUES ($1, $2, $3, $4, $5, FALSE)
+             RETURNING MaGoiY AS id, DoanGoc AS original, DeXuatSua AS fix, LoaiLoi AS type, DaApDung AS applied`,
             [
               maBV,
               Math.max(0, Number(sug.pos) || 0),
@@ -1144,6 +1162,7 @@ export const pgRepository = {
               loai,
             ]
           );
+          if (gyRows[0]) savedSuggestions.push(gyRows[0]);
         }
       }
 
@@ -1159,13 +1178,29 @@ export const pgRepository = {
         await syncLearnerStreak(learner.mand, client);
       }
       await client.query('COMMIT');
-      return savedRow;
+      return { ...savedRow, savedSuggestions };
     } catch (err) {
       await client.query('ROLLBACK');
       throw err;
     } finally {
       client.release();
     }
+  },
+
+  // TC-04 / UC-08: Persist GOI_Y_SUA_LOI.DaApDung = TRUE (scoped to learner ownership)
+  async markWritingSuggestionApplied(maGoiY, learnerEmail = 'minhanh@gmail.com') {
+    const learner = await this.getLearnerAccount(learnerEmail);
+    if (!learner) throw Object.assign(new Error('Không tìm thấy học viên.'), { status: 404 });
+    const { rows } = await pool.query(
+      `UPDATE GOI_Y_SUA_LOI gy
+       SET DaApDung = TRUE
+       FROM BAI_VIET bv
+       WHERE gy.MaBV = bv.MaBV AND gy.MaGoiY = $1 AND bv.MaND = $2
+       RETURNING gy.MaGoiY AS id, gy.MaBV AS essay_id, gy.DaApDung AS applied`,
+      [Number(maGoiY), learner.mand]
+    );
+    if (!rows.length) throw Object.assign(new Error('Không tìm thấy gợi ý sửa lỗi.'), { status: 404 });
+    return rows[0];
   },
 
   async listPgWritingHistory(limit = 15, learnerEmail = 'minhanh@gmail.com') {
@@ -1191,7 +1226,12 @@ export const pgRepository = {
   // TOEIC LISTENING PART 1-4 LESSONS (BAI_HOC LoaiKyNang='Nghe')
   // =========================================================================
   async listListeningLessons({ level = 'ALL', part = 'ALL' } = {}) {
-    const conds = ["b.LoaiKyNang = 'Nghe'", "b.TrangThai = 'DaXuatBan'"];
+    const conds = [
+      "b.LoaiKyNang = 'Nghe'",
+      "b.TrangThai = 'DaXuatBan'",
+      'b.DaXoaTam = FALSE',
+      "b.NoiDung LIKE '{%'",
+    ];
     const params = [];
     if (level && level !== 'ALL') {
       params.push(String(level).toUpperCase());
@@ -1227,7 +1267,11 @@ export const pgRepository = {
           question_count: Array.isArray(parsed?.questions) ? parsed.questions.length : 0,
         };
       })
-      .filter((it) => !part || part === 'ALL' || it.part.toLowerCase() === String(part).toLowerCase());
+      .filter(
+        (it) =>
+          it.question_count > 0 &&
+          (!part || part === 'ALL' || it.part.toLowerCase() === String(part).toLowerCase())
+      );
 
     return { items, total: items.length };
   },
@@ -1238,7 +1282,11 @@ export const pgRepository = {
               b.NoiDung AS raw_content, b.LoiThoai AS dialogue
        FROM BAI_HOC b
        JOIN KHOA_HOC k ON k.MaKH = b.MaKH
-       WHERE b.MaBH = $1 AND b.LoaiKyNang = 'Nghe'`,
+       WHERE b.MaBH = $1
+         AND b.LoaiKyNang = 'Nghe'
+         AND b.DaXoaTam = FALSE
+         AND b.TrangThai = 'DaXuatBan'
+         AND b.NoiDung LIKE '{%'`,
       [Number(maBH)]
     );
     if (!rows.length) throw Object.assign(new Error('Không tìm thấy bài nghe hiểu.'), { status: 404 });

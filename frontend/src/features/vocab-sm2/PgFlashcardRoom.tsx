@@ -360,7 +360,7 @@ export function PgFlashcardRoom({
                 <div className="row between">
                   <div className="row wrap" style={{ gap: 6 }}>
                     <strong style={{ fontSize: '1.05rem' }}>{w.word}</strong>
-                    {w.ipa && <span className="mono muted" style={{ fontSize: '0.82rem' }}>{w.ipa}</span>}
+                    {w.ipa && <span className="ipa-text muted" style={{ fontSize: '0.82rem' }}>{w.ipa}</span>}
                     {w.mastered ? (
                       <span className="badge success">Đã thuộc</span>
                     ) : (
@@ -513,7 +513,7 @@ export function PgFlashcardRoom({
                               {isFrontEn ? cur.word : cur.meaning}
                             </div>
                             {isFrontEn && s.settings.showIPA && cur.ipa && (
-                              <div className="mono" style={{ color: '#93C5FD', fontSize: '1.05rem', marginTop: 6 }}>
+                              <div className="ipa-text" style={{ color: '#93C5FD', fontSize: '1.08rem', marginTop: 6 }}>
                                 {cur.ipa}
                               </div>
                             )}
@@ -543,7 +543,7 @@ export function PgFlashcardRoom({
                       <div className="flip3d-face flip3d-back">
                         <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#fff' }}>{cur.word}</div>
                         {s.settings.showIPA && cur.ipa && (
-                          <div className="mono" style={{ color: '#93C5FD', fontSize: '0.95rem', marginTop: 2 }}>
+                          <div className="ipa-text" style={{ color: '#93C5FD', fontSize: '0.98rem', marginTop: 2 }}>
                             {cur.ipa}
                           </div>
                         )}

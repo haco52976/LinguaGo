@@ -7,6 +7,7 @@ import {
   analyzeWritingLocal,
   scorePronunciation,
 } from '../src/strategies/gradingStrategy.js';
+import { scorePronunciationBR04 } from '../src/services/pronunciationScorer.js';
 
 describe('BR-01: SuperMemo-2 Spaced Repetition Strategy', () => {
   it('resets repetitions and returns < 1 phút when q < 3 (Quên)', () => {
@@ -98,5 +99,16 @@ describe('BR-04: Pronunciation Scorer (LCS 0–100)', () => {
     assert.equal(res.score, 0);
     assert.equal(res.matched, 0);
     assert.equal(res.total, 3);
+  });
+
+  it('HID-T2-04: splits glued punctuation ("Next,he") before token comparison in BR-04 scorer', () => {
+    const res = scorePronunciationBR04({
+      targetText: 'Next, he walked to the office.',
+      spokenText: 'Next,he walked to the office',
+    });
+    assert.equal(res.score, 100);
+    assert.equal(res.matched, 6);
+    assert.equal(res.wrongCount, 0);
+    assert.equal(res.missingCount, 0);
   });
 });

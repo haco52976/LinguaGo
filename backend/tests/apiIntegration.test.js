@@ -210,16 +210,32 @@ describe('LinguaGo P0/P1 Full-Stack API Integration Tests (Auth, RBAC, Multi-Ten
     });
     assert.equal(badSubmit.status, 400);
 
-    // Submit >=50 words -> 200 and upgrades draft row to DaNop
-    const longEssay = Array.from({ length: 55 }, (_, i) => `word${i + 1}`).join(' ');
+    // Submit >=50 words with suggestion -> 200, upgrades draft to DaNop, and persists DaApDung=TRUE (TC-04)
+    const longEssay = 'I am agree that ' + Array.from({ length: 52 }, (_, i) => `word${i + 1}`).join(' ');
     const goodSubmit = await api('/pg-writing/save', {
       method: 'POST',
       token: tokenA,
-      body: { draftId, title: 'A1 · Valid Essay', content: longEssay, status: 'DaNop' },
+      body: {
+        draftId,
+        title: 'A1 · Valid Essay',
+        content: longEssay,
+        status: 'DaNop',
+        suggestions: [{ pos: 0, type: 'NguPhap', original: 'I am agree', fix: 'I agree' }],
+      },
     });
     assert.equal(goodSubmit.status, 200);
     assert.equal(goodSubmit.data.id, draftId);
     assert.equal(goodSubmit.data.status, 'DaNop');
+    assert.ok(goodSubmit.data.savedSuggestions?.length >= 1);
+
+    const sugId = goodSubmit.data.savedSuggestions[0].id;
+    const applyRes = await api(`/pg-writing/suggestions/${sugId}/apply`, { method: 'POST', token: tokenA });
+    assert.equal(applyRes.status, 200);
+    assert.equal(applyRes.data.applied, true, 'TC-04: GOI_Y_SUA_LOI.DaApDung must persist as TRUE');
+
+    // Ownership guard: Learner B cannot apply Learner A's suggestion
+    const hijackedApply = await api(`/pg-writing/suggestions/${sugId}/apply`, { method: 'POST', token: tokenB });
+    assert.equal(hijackedApply.status, 404);
   });
 
   it('8. Admin PG CMS (UC-11/12/13, BR-02, BR-06 6s Undo, NFR-07 Audit) & UC-25 Reminder Cap (<= 2/day)', async () => {
@@ -319,6 +335,11 @@ describe('LinguaGo P0/P1 Full-Stack API Integration Tests (Auth, RBAC, Multi-Ten
     assert.equal(sn2.status, 200);
     assert.equal(sn2.data.snoozed, false);
     assert.equal(sn2.data.limitReached, true);
+
+    // TC-17: Click "Học ngay" marks THONG_BAO_NHAC_NHO.DaBamHocNgay = TRUE
+    const clickStudy = await api('/sync/reminders/click-study', { method: 'POST', token: tokenB });
+    assert.equal(clickStudy.status, 200);
+    assert.equal(clickStudy.data.updated?.clicked, true, 'TC-17: THONG_BAO_NHAC_NHO.DaBamHocNgay must persist as TRUE');
   });
 
   it('9. Auth Lifecycle: Change Password -> Forgot/Reset Password -> Login with reset password', async () => {
@@ -351,5 +372,46 @@ describe('LinguaGo P0/P1 Full-Stack API Integration Tests (Auth, RBAC, Multi-Ten
       assert.equal(afterReset.status, 200);
       tokenA = afterReset.data.accessToken;
     }
+  });
+
+  it('10. QA Bugfix Regressions: BUG-T1-001 (No post-submit BanNhap), BUG-T1-004 (Replay 401), BUG-T2-002 (12 Listening)', async () => {
+    // BUG-T1-001: Saving BanNhap with an already-submitted DaNop draftId must NOT create a duplicate BanNhap row
+    const longText = Array.from({ length: 58 }, (_, i) => `word${i}`).join(' ');
+    const sub = await api('/pg-writing/save', {
+      method: 'POST',
+      token: tokenA,
+      body: { title: 'QA Bug T1-001 Essay', content: longText, status: 'DaNop' },
+    });
+    assert.equal(sub.status, 200);
+    const submittedId = sub.data.id;
+    assert.equal(sub.data.status, 'DaNop');
+
+    const strayAutoSave = await api('/pg-writing/save', {
+      method: 'POST',
+      token: tokenA,
+      body: { draftId: submittedId, title: 'QA Bug T1-001 Essay', content: longText, status: 'BanNhap' },
+    });
+    assert.equal(strayAutoSave.status, 200);
+    assert.equal(strayAutoSave.data.id, submittedId, 'BUG-T1-001: must not insert duplicate BanNhap row');
+    assert.equal(strayAutoSave.data.status, 'DaNop');
+    assert.equal(strayAutoSave.data.skipped, true);
+
+    // BUG-T1-004: Silent refresh without cookie -> 200; silent refresh WITH invalid/revoked cookie -> 401
+    const anonSilent = await fetch(`${BASE}/auth/refresh?silent=1`, { method: 'POST' });
+    assert.equal(anonSilent.status, 200);
+    const anonBody = await anonSilent.json();
+    assert.equal(anonBody.authenticated, false);
+
+    const replaySilent = await fetch(`${BASE}/auth/refresh?silent=1`, {
+      method: 'POST',
+      headers: { Cookie: 'lg_refresh=revoked_or_forged_cookie_value_12345' },
+    });
+    assert.equal(replaySilent.status, 401, 'BUG-T1-004: invalid/revoked cookie with ?silent=1 must return 401');
+
+    // BUG-T2-002: Listening API returns exactly 12 valid units with questions & never returns legacy stub id=4
+    const ls = await api('/listening/lessons', { token: tokenA });
+    assert.equal(ls.status, 200);
+    assert.equal(ls.data.items.length, 12);
+    assert.ok(ls.data.items.every((u) => u.id !== 4 && u.question_count > 0 && u.audio_url.includes('/media/listening/')));
   });
 });

@@ -10,6 +10,7 @@ import {
   getSttProviderInfo,
   transcribeAudioAdapter,
   MAX_AUDIO_BYTES,
+  STT_TIMEOUT_MS,
 } from '../src/services/sttProviderAdapter.js';
 import {
   getLlmProviderInfo,
@@ -282,4 +283,8 @@ test('extractJsonObject parses raw JSON, markdown-fenced JSON, and rejects garba
   assert.deepEqual(extractJsonObject('{"a": 1}'), { a: 1 });
   assert.deepEqual(extractJsonObject('Here you go:\n```json\n{"score10": 8}\n```'), { score10: 8 });
   assert.equal(extractJsonObject('not json at all'), null);
+});
+
+test('HID-T2-03: STT_TIMEOUT_MS enforces NFR-01 (<= 3000ms) for graceful fallback', () => {
+  assert.ok(STT_TIMEOUT_MS <= 3000, `Expected STT_TIMEOUT_MS <= 3000ms, got ${STT_TIMEOUT_MS}`);
 });

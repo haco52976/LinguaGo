@@ -210,7 +210,7 @@ export function LandingPage() {
                 <span className="ld-flip-face ld-flip-front">
                   <img src="/assets/illustrations/gogo-welcome.webp" alt="" aria-hidden="true" className="ld-flip-mascot" />
                   <strong className="ld-flip-word">confident</strong>
-                  <span className="mono muted">/ˈkɒnfɪdənt/ · adjective</span>
+                  <span className="ipa-text muted">/ˈkɒnfɪdənt/ · adjective</span>
                   <span className="ld-flip-hint">Chạm để lật thẻ</span>
                 </span>
                 <span className="ld-flip-face ld-flip-back">

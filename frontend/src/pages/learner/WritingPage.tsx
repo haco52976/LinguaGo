@@ -1,5 +1,5 @@
 import { activatable } from '@/components/common/a11y';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isAxiosError } from 'axios';
 import { apiClient } from '@/services/apiClient';
@@ -20,6 +20,32 @@ function countWords(text: string): number {
   return clean ? clean.split(/\s+/).length : 0;
 }
 
+/**
+ * BUG-T1-002a: Word-boundary-safe, case-aware suggestion replacement.
+ * Prevents single-letter fixes like `i -> I` from corrupting words like `this -> thIs`,
+ * and uses a replacer callback `() => fix` so `$` characters in `fix` are never interpreted.
+ */
+function applySafeSuggestionFix(text: string, original: string, fix: string): { next: string; changed: boolean } {
+  const orig = String(original || '');
+  if (!orig) return { next: text, changed: false };
+  const escaped = orig.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const startBoundary = /^[A-Za-z0-9_]/.test(orig) ? '\\b' : '';
+  const endBoundary = /[A-Za-z0-9_]$/.test(orig) ? '\\b' : '';
+  const pattern = `${startBoundary}${escaped}${endBoundary}`;
+
+  const exactRe = new RegExp(pattern);
+  if (exactRe.test(text)) {
+    const next = text.replace(exactRe, () => fix);
+    return { next, changed: next !== text };
+  }
+  const ciRe = new RegExp(pattern, 'i');
+  if (ciRe.test(text)) {
+    const next = text.replace(ciRe, () => fix);
+    return { next, changed: next !== text };
+  }
+  return { next: text, changed: false };
+}
+
 const SAMPLE_CUSTOM_VI = `Vàng thuộc giống chó ta nên dáng người gọn gàng, săn chắc mà vẫn nhanh nhẹn. Bộ lông vàng óng như mật trải đều khắp thân, sờ vào êm và hơi ấm dưới nắng sớm. Đôi mắt nâu đen lúc nào cũng long lanh, vừa tò mò vừa biết dỗ dành. Buổi sáng, chỉ cần nghe tiếng dép lẹp xẹp là chú đã vươn vai, nhảy cẫng lên đòi ra sân. Với mình, Vàng không chỉ là con vật nuôi mà là một người bạn nhỏ đúng nghĩa.`;
 
 type CefrLv = 'A1' | 'A2' | 'B1' | 'B2';
@@ -37,6 +63,7 @@ interface WritingDetail {
     fix: string;
     type: 'ChinhTa' | 'NguPhap' | 'TuVung';
     explanation: string | null;
+    applied?: boolean;
   }>;
 }
 
@@ -176,7 +203,10 @@ function WritingHistoryDrawer({
             {essay.suggestions.length === 0 && <span className="muted">Bài này không có gợi ý sửa lỗi nào được lưu.</span>}
             {essay.suggestions.map(sg => (
               <div key={sg.id} className="card subtle col" style={{ gap: 6, padding: 12 }}>
-                <span className="badge neutral">{ERROR_TYPE_LABEL[sg.type]}</span>
+                <div className="row between">
+                  <span className="badge neutral">{ERROR_TYPE_LABEL[sg.type]}</span>
+                  {sg.applied && <span className="badge success">Đã áp dụng ✓</span>}
+                </div>
                 <div><strong>Câu gốc:</strong> {sg.original}</div>
                 <div><strong>Đề xuất sửa:</strong> {sg.fix}</div>
                 <div className="muted">
@@ -240,11 +270,13 @@ export function WritingPage() {
   const [draftText, setDraftText] = useState('');
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [pgSavedId, setPgSavedId] = useState<number | null>(null);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const lastSavedContentRef = useRef('');
   const [feedback, setFeedback] = useState<{
     promptId: string;
     words: number;
     scorePct: number;
-    suggestions: Array<{ type: string; original: string; fix: string; note: string }>;
+    suggestions: Array<{ id?: number; applied?: boolean; type: string; original: string; fix: string; note: string }>;
   } | null>(null);
 
   // PostgreSQL BAI_VIET History
@@ -282,9 +314,12 @@ export function WritingPage() {
       apiClient
         .get<WritingDetail>(`/features/writing/${resumeId}`)
         .then(res => {
-          setDraftText(res.data.content || '');
+          const loaded = res.data.content || '';
+          setDraftText(loaded);
+          lastSavedContentRef.current = loaded;
           setSavedAt(res.data.updated_at || null);
           setPgSavedId(res.data.status === 'BanNhap' ? res.data.id : null);
+          setIsSubmitted(res.data.status === 'DaNop');
           setFeedback(null);
         })
         .catch(() => undefined);
@@ -292,20 +327,25 @@ export function WritingPage() {
     }
     const sp = getSpace(state);
     const d = sp.progress.writingDrafts?.[promptId];
-    setDraftText(d?.content ?? d?.text ?? '');
+    const initial = d?.content ?? d?.text ?? '';
+    setDraftText(initial);
+    lastSavedContentRef.current = initial;
     setSavedAt(d?.updatedAt ?? d?.savedAt ?? null);
     setPgSavedId(null);
+    setIsSubmitted(false);
     setFeedback(null);
   }, [promptId]);
 
   // 30s Auto-save directly to PostgreSQL BAI_VIET (NFR-05 — BanNhap, upsert by draftId)
+  // BUG-T1-001: Stops immediately once submitted (`isSubmitted`) and skips unchanged content.
   useEffect(() => {
-    if (!promptId || !draftText.trim() || !state) return;
+    if (!promptId || !draftText.trim() || !state || isSubmitted) return;
     const pubCur = getPublishedSpace(state);
     const pr = [...pubCur.writingPrompts, ...pubCur.customWritingPrompts].find(p => p.id === promptId);
     const titleStr = pr ? `${pr.level} · ${pr.title}` : `Bài luyện viết ${promptId}`;
     const levelStr = pr?.level || state.user.level || 'A2';
     const iv = window.setInterval(async () => {
+      if (draftText.trim() === lastSavedContentRef.current.trim()) return;
       try {
         const pgRes = await linguagoApi.savePgWriting({
           draftId: pgSavedId,
@@ -314,6 +354,7 @@ export function WritingPage() {
           level: levelStr,
           status: 'BanNhap',
         });
+        lastSavedContentRef.current = draftText;
         setPgSavedId(pgRes.id);
         setSavedAt(pgRes.updated_at);
         void loadPgHistory();
@@ -322,7 +363,7 @@ export function WritingPage() {
       }
     }, 30000);
     return () => window.clearInterval(iv);
-  }, [promptId, draftText, pgSavedId, state]);
+  }, [promptId, draftText, pgSavedId, isSubmitted, state]);
 
   if (!state) return null;
   const s = state;
@@ -367,13 +408,6 @@ export function WritingPage() {
         }));
         const scorePct = Math.round((Number(aiRes.score10) || 6.5) * 10);
 
-        setFeedback({
-          promptId: prompt.id,
-          words: aiRes.wordCount || words,
-          scorePct,
-          suggestions: mappedSuggestions,
-        });
-
         // Persist to PostgreSQL BAI_VIET + GOI_Y_SUA_LOI (BR-03 enforced at DB & API)
         const pgRes = await linguagoApi.savePgWriting({
           draftId: pgSavedId,
@@ -388,8 +422,21 @@ export function WritingPage() {
             fix: sg.fix || '',
           })),
         });
+        const savedMap = pgRes.savedSuggestions || [];
+        setFeedback({
+          promptId: prompt.id,
+          words: aiRes.wordCount || words,
+          scorePct,
+          suggestions: mappedSuggestions.map((sg, idx) => ({
+            ...sg,
+            id: savedMap[idx]?.id,
+            applied: Boolean(savedMap[idx]?.applied),
+          })),
+        });
         setPgSavedId(pgRes.id);
         setSavedAt(pgRes.updated_at);
+        setIsSubmitted(true);
+        lastSavedContentRef.current = draftText;
         void loadPgHistory();
 
         if (lessonParam) {
@@ -415,6 +462,8 @@ export function WritingPage() {
         });
         setPgSavedId(pgRes.id);
         setSavedAt(pgRes.updated_at);
+        setIsSubmitted(false);
+        lastSavedContentRef.current = draftText;
         void loadPgHistory();
         showToast(`Đã lưu bản nháp bài #${pgRes.id} (${pgRes.word_count} từ).`);
       } catch (err) {
@@ -473,7 +522,13 @@ export function WritingPage() {
                 className="textarea"
                 style={{ minHeight: 230 }}
                 value={draftText}
-                onChange={e => setDraftText(e.target.value)}
+                onChange={e => {
+                  setDraftText(e.target.value);
+                  if (isSubmitted) {
+                    setIsSubmitted(false);
+                    setPgSavedId(null);
+                  }
+                }}
                 placeholder="Nhập bài viết tiếng Anh của bạn tại đây (tối thiểu 50 từ)... Bạn có thể bấm '+ Chèn mẫu' ở cột phải để dựng khung nhanh."
               />
               <div className="row between" style={{ flexWrap: 'wrap', gap: 10 }}>
@@ -481,7 +536,16 @@ export function WritingPage() {
                   {enough ? '✅ Đã đạt tối thiểu 50 từ — sẵn sàng nộp bài!' : `⚠️ Cần thêm ${50 - words} từ nữa để đủ yêu cầu tối thiểu 50 từ.`}
                 </span>
                 <div className="row" style={{ gap: 8 }}>
-                  <button className="btn btn-ghost btn-sm" onClick={() => { setDraftText(''); setFeedback(null); }}>
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    onClick={() => {
+                      setDraftText('');
+                      lastSavedContentRef.current = '';
+                      setPgSavedId(null);
+                      setIsSubmitted(false);
+                      setFeedback(null);
+                    }}
+                  >
                     Xóa nháp
                   </button>
                   <button className="btn btn-secondary btn-sm" disabled={!draftText.trim()} onClick={handleSavePgDraft}>
@@ -521,14 +585,35 @@ export function WritingPage() {
                         <div className="muted" style={{ fontSize: '0.84rem', marginTop: 4 }}>{sg.note}</div>
                       </div>
                       <button
-                        className="btn btn-primary btn-sm"
-                        onClick={() => {
-                          const escaped = sg.original.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                          setDraftText(t => t.replace(new RegExp(escaped, 'i'), sg.fix));
-                          showToast(`Đã áp dụng sửa: "${sg.fix}"`);
+                        className={`btn ${sg.applied ? 'btn-secondary' : 'btn-primary'} btn-sm`}
+                        disabled={Boolean(sg.applied)}
+                        onClick={async () => {
+                          const { next, changed } = applySafeSuggestionFix(draftText, sg.original, sg.fix);
+                          if (changed) {
+                            setDraftText(next);
+                            lastSavedContentRef.current = next;
+                          }
+                          if (sg.id) {
+                            await linguagoApi.applyWritingSuggestion(sg.id).catch(() => undefined);
+                          }
+                          setFeedback(prev =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  suggestions: prev.suggestions.map((item, idx) =>
+                                    idx === i ? { ...item, applied: true } : item
+                                  ),
+                                }
+                              : prev
+                          );
+                          showToast(
+                            changed
+                              ? `Đã áp dụng sửa: "${sg.fix}"`
+                              : `Đã ghi nhận áp dụng gợi ý ("${sg.original}" không còn xuất hiện trong văn bản).`
+                          );
                         }}
                       >
-                        Áp dụng sửa
+                        {sg.applied ? 'Đã áp dụng ✓' : 'Áp dụng sửa'}
                       </button>
                     </div>
                   ))

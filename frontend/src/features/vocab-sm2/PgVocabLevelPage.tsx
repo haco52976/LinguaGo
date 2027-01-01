@@ -271,7 +271,7 @@ export function PgVocabLevelPage({ level }: { level: string }) {
                   <div className="row between" style={{ gap: 8 }}>
                     <div className="row wrap" style={{ gap: 6 }}>
                       <strong style={{ fontSize: '1.08rem' }}>{w.word}</strong>
-                      {w.ipa && <span className="mono muted" style={{ fontSize: '0.82rem' }}>{w.ipa}</span>}
+                      {w.ipa && <span className="ipa-text muted" style={{ fontSize: '0.82rem' }}>{w.ipa}</span>}
                       {w.mastered ? (
                         <span className="badge success">Đã thuộc</span>
                       ) : (

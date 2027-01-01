@@ -101,13 +101,18 @@ export function ReminderBell() {
 
   const handleSnooze = async () => {
     try {
-      await linguagoApi.snoozeSyncReminder(15);
+      const pgSnooze = await linguagoApi.snoozeSyncReminder(30);
+      if (!pgSnooze.snoozed) {
+        showToast(pgSnooze.reason || 'Không thể hoãn nhắc nhở thêm hôm nay.');
+        setOpen(false);
+        return;
+      }
       const res = await linguagoApi.snoozeReminder();
       setState(res.state);
       reloadRem();
       setUnread(false);
       setOpen(false);
-      showToast('Đã hoãn nhắc nhở thêm 15 phút.');
+      showToast('Đã hoãn nhắc nhở thêm 30 phút.');
     } catch {
       showToast('Không thể hoãn nhắc nhở.');
     }
@@ -166,14 +171,15 @@ export function ReminderBell() {
               className="btn btn-primary btn-sm"
               style={{ flex: 1 }}
               onClick={() => {
+                void linguagoApi.markReminderStudyClicked().catch(() => undefined);
                 setOpen(false);
                 navigate(`/app/vocab/review/pg-due?level=${state.user.level || 'A1'}`);
               }}
             >
-              Ôn tập ngay →
+              Học ngay →
             </button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => void handleSnooze()}>
-              Hoãn 15p
+              Hoãn 30p
             </button>
           </div>
 

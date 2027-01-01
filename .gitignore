@@ -16,7 +16,9 @@ qa-visual/captures/
 # Raw downloaded datasets & Silver staging (keep ETL scripts & clean seeds in git)
 database/datasets/
 database/staging/
-database/media/
+database/media/*
+!database/media/listening/
+!database/media/reading-covers/
 database/backups/
 *.sqlite
 *.db

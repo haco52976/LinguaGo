@@ -128,7 +128,7 @@ function WordPopover({
           <Icon name="volume" size={15} />
         </button>
       </div>
-      {pop.info?.ipa && <span className="mono muted">{pop.info.ipa}</span>}
+      {pop.info?.ipa && <span className="ipa-text muted">{pop.info.ipa}</span>}
       {pop.loading ? (
         <span className="muted">Đang tra từ...</span>
       ) : (
@@ -504,7 +504,7 @@ export function PgReadingReaderView({ articleId }: { articleId: number }) {
                     <div>
                       <div className="row" style={{ gap: 6 }}>
                         <strong>{g.word}</strong>
-                        {g.ipa && <span className="mono muted" style={{ fontSize: '0.78rem' }}>{g.ipa}</span>}
+                        {g.ipa && <span className="ipa-text muted" style={{ fontSize: '0.8rem' }}>{g.ipa}</span>}
                       </div>
                       <div className="muted" style={{ fontSize: '0.8rem' }}>{g.meaning}</div>
                     </div>

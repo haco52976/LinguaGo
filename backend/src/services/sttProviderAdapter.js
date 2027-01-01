@@ -11,7 +11,7 @@
  */
 
 export const MAX_AUDIO_BYTES = 2 * 1024 * 1024; // 2 MB (~15-20s speech)
-export const STT_TIMEOUT_MS = 8000;
+export const STT_TIMEOUT_MS = Number(process.env.STT_TIMEOUT_MS) || 3000; // NFR-01: <= 3s before graceful fallback
 
 export const ALLOWED_AUDIO_MIMES = new Set([
   'audio/webm',

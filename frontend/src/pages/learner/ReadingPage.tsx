@@ -263,7 +263,7 @@ export function ReadingPage() {
                               <strong style={{ fontSize: '1.15rem', color: 'var(--color-brand-primary)' }}>
                                 {selectedWord.word}
                               </strong>
-                              {selectedWord.ipa && <span className="mono muted">{selectedWord.ipa}</span>}
+                              {selectedWord.ipa && <span className="ipa-text muted">{selectedWord.ipa}</span>}
                               {selectedWord.pos && <span className="badge neutral">{selectedWord.pos}</span>}
                             </div>
                             <button className="btn btn-ghost btn-icon" onClick={() => setSelectedWord(null)}>
@@ -425,7 +425,7 @@ export function ReadingPage() {
                       <div>
                         <div className="row" style={{ gap: 6 }}>
                           <strong>{v.word}</strong>
-                          <span className="mono muted" style={{ fontSize: '0.76rem' }}>{v.ipa || ''}</span>
+                          <span className="ipa-text muted" style={{ fontSize: '0.78rem' }}>{v.ipa || ''}</span>
                         </div>
                         <div className="muted" style={{ fontSize: '0.82rem' }}>{v.meaning}</div>
                       </div>

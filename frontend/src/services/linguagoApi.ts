@@ -604,7 +604,13 @@ export const linguagoApi = {
       word_count: number;
       status: 'BanNhap' | 'DaNop';
       updated_at: string;
+      savedSuggestions?: Array<{ id: number; original: string; fix: string; type: string; applied: boolean }>;
     };
+  },
+
+  async applyWritingSuggestion(suggestionId: number) {
+    const { data } = await apiClient.post(`/pg-writing/suggestions/${suggestionId}/apply`);
+    return data as { id: number; essay_id: number; applied: boolean };
   },
 
   async listPgWritingHistory(limit = 12) {
@@ -776,6 +782,11 @@ export const linguagoApi = {
   async snoozeSyncReminder(minutes: number) {
     const { data } = await apiClient.post('/sync/reminders/snooze', { minutes });
     return data as { snoozed: boolean; limitReached?: boolean; reason?: string; remind_at?: string };
+  },
+
+  async markReminderStudyClicked(notificationId?: number) {
+    const { data } = await apiClient.post('/sync/reminders/click-study', notificationId ? { notificationId } : {});
+    return data as { ok: boolean; updated: { id: number; clicked: boolean } | null };
   },
 
   // Auth Lifecycle (Change Password, Forgot/Reset Password, Delete Account)

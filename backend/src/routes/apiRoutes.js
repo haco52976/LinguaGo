@@ -165,6 +165,7 @@ router.post('/writing/evaluate-sentence', requireAuth, toeicController.evaluateT
 router.post('/writing/analyze', requireAuth, toeicController.analyzeWritingEssay);
 router.post('/pg-writing/save', requireAuth, toeicController.savePgWriting);
 router.get('/pg-writing/history', requireAuth, toeicController.listPgWritingHistory);
+router.post('/pg-writing/suggestions/:id/apply', requireAuth, toeicController.applyWritingSuggestion);
 
 router.get('/listening/lessons', requireAuth, toeicController.listListeningLessons);
 router.get('/listening/lessons/:id', requireAuth, toeicController.getListeningLesson);
@@ -181,6 +182,7 @@ router.get('/sync/progress', requireAuth, syncController.progress);
 router.post('/sync/speaking-log', requireAuth, syncController.speakingLog);
 router.get('/sync/reminders', requireAuth, syncController.reminders);
 router.post('/sync/reminders/snooze', requireAuth, syncController.snooze);
+router.post('/sync/reminders/click-study', requireAuth, syncController.clickStudy);
 
 // EdTech Core Features (Part V — Protected by requireAuth for multi-tenant isolation)
 router.get('/features/writing/:id', requireAuth, featureController.getWritingDetail);

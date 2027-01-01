@@ -120,7 +120,7 @@ export function AdminPgToeicPanel() {
           </div>
           <div className="field">
             <label>Phiên âm IPA</label>
-            <input name="ipa" className="input mono" defaultValue={editItem?.ipa || ''} placeholder="/.../" />
+            <input name="ipa" className="input ipa-text" defaultValue={editItem?.ipa || ''} placeholder="/.../" />
           </div>
         </div>
         <div className="field">
@@ -228,7 +228,7 @@ export function AdminPgToeicPanel() {
                   <td className="mono muted">#{w.id}</td>
                   <td>
                     <strong>{w.word}</strong>
-                    {w.ipa && <div className="mono muted" style={{ fontSize: '0.78rem' }}>{w.ipa}</div>}
+                    {w.ipa && <div className="ipa-text muted" style={{ fontSize: '0.8rem' }}>{w.ipa}</div>}
                   </td>
                   <td>{w.meaning}</td>
                   <td style={{ fontSize: '0.84rem' }}>{w.deck_title}</td>

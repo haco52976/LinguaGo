@@ -4,6 +4,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import apiRoutes from './routes/apiRoutes.js';
 import { checkDbHealth, pool } from './db/pool.js';
+import { runPendingMigrations } from './db/runMigrations.js';
 import { memoryRepository } from './repositories/memoryRepository.js';
 import { pgRepository } from './repositories/pgRepository.js';
 import { runStudyReminderSweep } from './services/reminderScheduler.js';
@@ -72,8 +73,14 @@ reminderTimer.unref?.();
 
 const server = app.listen(PORT, async () => {
   try {
+    const mig = await runPendingMigrations();
     const db = await checkDbHealth();
-    logger.info('server_started', { port: PORT, mediaDir: MEDIA_DIR, pgTables: db.tableCount });
+    logger.info('server_started', {
+      port: PORT,
+      mediaDir: MEDIA_DIR,
+      pgTables: db.tableCount,
+      migrationsApplied: mig.applied,
+    });
   } catch (err) {
     logger.warn('server_started_without_db', { port: PORT, error: err.message });
   }
