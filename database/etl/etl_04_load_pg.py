@@ -52,10 +52,6 @@ def main():
     if norm_script.exists():
         run_cmd([sys.executable, str(norm_script)])
         print("[PG-LOAD] Applied normalize_vocab_reading_titles.py cleanly.")
-    ipa_script = ROOT / "scripts" / "normalize_ipa_data.py"
-    if ipa_script.exists():
-        run_cmd([sys.executable, str(ipa_script)])
-        print("[PG-LOAD] Applied normalize_ipa_data.py cleanly.")
     mig_008 = ROOT / "migrations" / "008_data_hygiene_and_media.sql"
     if mig_008.exists():
         remote_008 = "/tmp/008_data_hygiene_and_media.sql"
@@ -67,6 +63,10 @@ def main():
             "-f", remote_008,
         ])
         print("[PG-LOAD] Applied 008_data_hygiene_and_media.sql cleanly.")
+    ipa_script = ROOT / "scripts" / "normalize_ipa_data.py"
+    if ipa_script.exists():
+        run_cmd([sys.executable, str(ipa_script)])
+        print("[PG-LOAD] Applied normalize_ipa_data.py cleanly.")
     print("[PG-LOAD] All Gold seeds applied cleanly.")
 
 

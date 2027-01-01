@@ -79,8 +79,8 @@ export async function runPendingMigrations() {
     for (const file of sqlFiles) {
       if (applied.has(file)) continue;
 
-      // For data hygiene migration 008, only record it as applied once core courses exist
-      if (file.startsWith('008_')) {
+      // For data hygiene migrations (008, 010), only record once core courses exist
+      if (file.startsWith('008_') || file.startsWith('010_')) {
         const { rows: khRows } = await client.query('SELECT COUNT(*)::int AS cnt FROM public.KHOA_HOC;');
         if (!khRows[0]?.cnt) {
           logger.info('migration_deferred_until_seeded', { file });

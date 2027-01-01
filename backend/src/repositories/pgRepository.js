@@ -416,6 +416,28 @@ export const pgRepository = {
     if (!cleanWord || !cleanMeaning) {
       throw Object.assign(new Error('Từ gốc và nghĩa tiếng Việt là bắt buộc.'), { status: 400 });
     }
+    const cleanIpa = (() => {
+      const raw = String(ipa || '').trim();
+      if (!raw) return null;
+      let s = raw
+        .replace(/^\/+|\/+$/g, '')
+        .trim()
+        .replace(/ɳ|η/g, 'ŋ')
+        .replace(/∫/g, 'ʃ')
+        .replace(/Λ/g, 'ʌ')
+        .replace(/Ʊ/g, 'ʊ')
+        .replace(/['’´ˊ′]/g, 'ˈ')
+        .replace(/[¸,`]/g, 'ˌ')
+        .replace(/:/g, 'ː')
+        .replace(/·/g, '.')
+        .replace(/g/g, 'ɡ')
+        .replace(/ʧ/g, 'tʃ')
+        .replace(/ʤ/g, 'dʒ')
+        .replace(/ʌɪ/g, 'aɪ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return s ? `/${s}/` : null;
+    })();
 
     let resolvedDeckId = null;
     if (deckId !== undefined && deckId !== null && deckId !== '') {
@@ -437,7 +459,7 @@ export const pgRepository = {
            SET MaBo = COALESCE($1, MaBo), TuGoc = $2, PhienAmIPA = $3, Nghia = $4, ViDu = $5
            WHERE MaTV = $6 AND DaXoaTam = FALSE
            RETURNING MaTV AS id, MaBo AS deck_id, TuGoc AS word, PhienAmIPA AS ipa, Nghia AS meaning, ViDu AS example`,
-          [resolvedDeckId, cleanWord, ipa ? String(ipa).trim() : null, cleanMeaning, example ? String(example).trim() : null, Number(id)]
+          [resolvedDeckId, cleanWord, cleanIpa, cleanMeaning, example ? String(example).trim() : null, Number(id)]
         );
         if (!rows.length) throw Object.assign(new Error('Không tìm thấy từ vựng.'), { status: 404 });
         await this.logAdminAction('TuVung', rows[0].id, 'Sua', `Cập nhật từ vựng "${cleanWord}"`, adminEmail);
@@ -461,7 +483,7 @@ export const pgRepository = {
         `INSERT INTO TU_VUNG (MaBo, TuGoc, PhienAmIPA, Nghia, ViDu)
          VALUES ($1, $2, $3, $4, $5)
          RETURNING MaTV AS id, MaBo AS deck_id, TuGoc AS word, PhienAmIPA AS ipa, Nghia AS meaning, ViDu AS example`,
-        [resolvedDeckId, cleanWord, ipa ? String(ipa).trim() : null, cleanMeaning, example ? String(example).trim() : null]
+        [resolvedDeckId, cleanWord, cleanIpa, cleanMeaning, example ? String(example).trim() : null]
       );
       await this.logAdminAction('TuVung', rows[0].id, 'Them', `Thêm từ vựng "${cleanWord}"`, adminEmail);
       return rows[0];

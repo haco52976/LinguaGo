@@ -267,7 +267,67 @@ EXACT_IPA_OVERRIDES: dict[str, str] = {
     "bookmark": "/ˈbʊkmɑːrk/",
     "checkmate": "/ˈtʃekmeɪt/",
     "postmark": "/ˈpoʊstmɑːrk/",
+    # Strict Oxford/CMU overrides for previously VDict-corrupted entries
+    "apron": "/ˈeɪprən/",
+    "light": "/laɪt/",
+    "sign": "/saɪn/",
+    "arrive": "/əˈraɪv/",
+    "hold": "/hoʊld/",
+    "skill": "/skɪl/",
+    "goal": "/ɡoʊl/",
+    "put": "/pʊt/",
+    "full": "/fʊl/",
+    "wheel": "/wiːl/",
+    "ship": "/ʃɪp/",
+    "dining room": "/ˈdaɪnɪŋ ruːm/",
+    "alongside": "/əˌlɔŋˈsaɪd/",
+    "funding": "/ˈfʌndɪŋ/",
+    "brochure": "/broʊˈʃʊr/",
+    "proximity": "/prɒkˈsɪməti/",
+    "product": "/ˈprɒdʌkt/",
+    "production": "/prəˈdʌkʃn/",
+    "production cost": "/prəˈdʌkʃn kɒst/",
+    "property": "/ˈprɒpərti/",
+    "medical history": "/ˈmedɪkl ˈhɪstəri/",
+    "custom- made": "/ˌkʌstəmˈmeɪd/",
+    "custom-made": "/ˌkʌstəmˈmeɪd/",
+    "security pass": "/sɪˈkjʊrəti pæs/",
+    "deluxe": "/dɪˈlʌks/",
+    "notice": "/ˈnoʊtɪs/",
+    "on such short notice": "/ɒn sʌtʃ ʃɔːrt ˈnoʊtɪs/",
+    "branch": "/brɑːntʃ/",
+    "convention": "/kənˈvenʃn/",
+    "search through": "/sɜːrtʃ θruː/",
+    "close up": "/kloʊz ʌp/",
+    "fold up": "/foʊld ʌp/",
+    "finish up": "/ˈfɪnɪʃ ʌp/",
+    "magazine": "/ˌmæɡəˈziːn/",
+    "renovation": "/ˌrenəˈveɪʃn/",
+    "cafeteria": "/ˌkæfəˈtɪəriə/",
+    "organize": "/ˈɔːrɡənaɪz/",
+    "turn on": "/tɜːrn ɒn/",
+    "hanger": "/ˈhæŋər/",
+    "suggestion": "/səˈdʒestʃən/",
+    "address": "/əˈdres/",
+    "shelf": "/ʃelf/",
+    "row": "/roʊ/",
 }
+
+# Strict English IPA character whitelist (forbids c, q, x, y, commas, acute ´, cedilla ¸, Greek η/Λ, integral ∫, uppercase, digits)
+STRICT_IPA_ALLOWED = set("abdefhijklmnoprstuvwzɑæɒɔəɚɛɜɝɪʊʌŋʃʒθðɡˈˌː.()-/ ")
+LEGACY_VDICT_RE = re.compile(
+    r"ʌɪ|(?:ai|au|ei|oi|ou)|(?<![aeoɔ])i(?=[pbtdkɡfvθðszʃʒmnŋlr])|(?<![aoə])u(?=[pbtdkɡfvθðszʃʒmnŋlr])"
+)
+
+
+def is_strict_ipa(ipa_str: str | None) -> bool:
+    if not ipa_str or not ipa_str.startswith("/") or not ipa_str.endswith("/") or len(ipa_str) < 3:
+        return False
+    if any(ch not in STRICT_IPA_ALLOWED for ch in ipa_str):
+        return False
+    if LEGACY_VDICT_RE.search(ipa_str):
+        return False
+    return True
 
 
 def clean_ipa_string(raw: str | None) -> str | None:
@@ -277,33 +337,59 @@ def clean_ipa_string(raw: str | None) -> str | None:
     if not s:
         return None
 
-    # If multiple comma-separated variants exist like "/a/, /b/", keep the first clean variant
-    if re.search(r"/\s*,\s*/", s):
-        s = re.split(r"/\s*,\s*/", s)[0]
+    # If multiple comma- or semicolon-separated variants exist like "/a/, /b/" or "/a ; b/", keep the first clean variant
+    if re.search(r"/\s*[,;]\s*/", s):
+        s = re.split(r"/\s*[,;]\s*/", s)[0]
+    if ";" in s:
+        s = s.split(";", 1)[0]
 
     # Strip outer slashes/brackets and inner whitespace next to slashes
     s = s.strip().strip("/[]").strip()
-    if not s or len(s) <= 1 and s.isupper():
+    if not s or (len(s) <= 1 and s.isupper()):
         return None
     if re.fullmatch(r"[A-Z0-9\s\-_./]+", s):
         return None
 
     # Normalize non-standard characters to strict Unicode IPA
-    s = s.replace("ɳ", "ŋ")        # wrong retroflex n -> velar nasal ŋ
+    s = s.replace("ɳ", "ŋ")        # retroflex n -> velar nasal ŋ
+    s = s.replace("η", "ŋ")        # Greek eta -> velar nasal ŋ
+    s = s.replace("∫", "ʃ")        # math integral -> IPA esh ʃ
+    s = s.replace("Λ", "ʌ")        # Greek lambda -> IPA turned v ʌ
+    s = s.replace("Ʊ", "ʊ")        # capital upsilon -> IPA upsilon ʊ
     s = s.replace("'", "ˈ")        # ASCII apostrophe -> IPA primary stress ˈ
     s = s.replace("’", "ˈ")        # smart quote -> IPA primary stress ˈ
+    s = s.replace("´", "ˈ")        # acute accent -> IPA primary stress ˈ
+    s = s.replace("ˊ", "ˈ")        # modifier acute -> IPA primary stress ˈ
+    s = s.replace("′", "ˈ")        # prime -> IPA primary stress ˈ
+    s = s.replace("¸", "ˌ")        # cedilla -> IPA secondary stress ˌ
+    s = s.replace(",", "ˌ")        # ASCII comma -> IPA secondary stress ˌ
+    s = s.replace("`", "ˌ")        # backtick -> IPA secondary stress ˌ
     s = s.replace(":", "ː")        # ASCII colon -> IPA length mark ː
     s = s.replace("·", ".")        # middle dot -> syllable dot
     s = s.replace("g", "ɡ")        # standard IPA ɡ
     s = s.replace("ʧ", "tʃ")       # ligature -> standard digraph
     s = s.replace("ʤ", "dʒ")       # ligature -> standard digraph
+    s = s.replace("ʌɪ", "aɪ")      # archaic Oxford ʌɪ -> standard aɪ
+    s = s.replace("̬", "")          # stray combining caron
     s = s.replace("*", "")         # remove eng_to_ipa unknown marker if any
     s = re.sub(r"\s+", " ", s).strip()
 
-    # Reject corrupted uppercase letters (valid IPA has no ASCII A-Z)
-    if re.search(r"[A-Z0-9]", s):
+    # Reject corrupted uppercase letters, digits, or non-IPA symbols (c, q, x, y, macrons, breves)
+    if re.search(r"[A-Z0-9cqxy]", s):
+        return None
+    if any(ch not in STRICT_IPA_ALLOWED for ch in s):
         return None
 
+    return f"/{s}/"
+
+
+def upgrade_legacy_vdict_vowels(ipa_str: str) -> str:
+    """Fallback deterministic upgrade when a rare word is not in CMU dict."""
+    s = ipa_str.strip("/")
+    s = s.replace("ʌɪ", "aɪ")
+    s = s.replace("ai", "aɪ").replace("au", "aʊ").replace("ei", "eɪ").replace("oi", "ɔɪ").replace("ou", "oʊ")
+    s = re.sub(r"(?<![aeoɔ])i(?=[pbtdkɡfvθðszʃʒmnŋlr])", "ɪ", s)
+    s = re.sub(r"(?<![aoə])u(?=[pbtdkɡfvθðszʃʒmnŋlr])", "ʊ", s)
     return f"/{s}/"
 
 
@@ -334,16 +420,17 @@ def fallback_phonetic_token(token: str) -> str:
             if cl and cr and "*" not in cl and "*" not in cr:
                 return f"{cl}{cr}"
 
-    # Minimal clean grapheme-to-IPA approximation (strictly lowercase IPA chars, no A-Z/0-9)
+    # Minimal clean grapheme-to-IPA approximation (strictly lowercase IPA chars, no A-Z/0-9/c/q/x/y)
     g = w
     for pat, rep in [
         ("tion", "ʃn"), ("sion", "ʒn"), ("ch", "tʃ"), ("sh", "ʃ"), ("th", "θ"),
         ("ph", "f"), ("ng", "ŋ"), ("ck", "k"), ("qu", "kw"), ("ee", "iː"),
         ("oo", "uː"), ("ea", "iː"), ("ou", "aʊ"), ("ai", "eɪ"), ("ay", "eɪ"),
-        ("c", "k"), ("y", "i"), ("x", "ks"), ("q", "k"),
+        ("c", "k"), ("y", "ɪ"), ("x", "ks"), ("q", "k"), ("g", "ɡ"),
     ]:
         g = g.replace(pat, rep)
-    g = re.sub(r"[^a-zɑæɒɔəɛɜɪʊʌŋʃʒθðɡˈˌː.]", "", g)
+    g = upgrade_legacy_vdict_vowels(g).strip("/")
+    g = "".join(ch for ch in g if ch in STRICT_IPA_ALLOWED and ch not in "/")
     return g or "ə"
 
 
@@ -390,13 +477,13 @@ def main() -> int:
             cur.execute("SELECT MaTV, TuGoc, PhienAmIPA FROM TU_VUNG WHERE DaXoaTam = FALSE ORDER BY MaTV")
             rows = cur.fetchall()
 
-            # Build lookup dictionary of already-valid single-word IPAs from our own DB
+            # Build lookup dictionary of already-strict single-word IPAs from our own DB
             known_dict: dict[str, str] = {}
             for _, word, raw_ipa in rows:
                 low = word.strip().lower()
                 if " " not in low and "-" not in low and low not in EXACT_IPA_OVERRIDES:
                     c = clean_ipa_string(raw_ipa)
-                    if c:
+                    if c and is_strict_ipa(c):
                         known_dict[low] = c
 
             vocab_updated = 0
@@ -407,10 +494,22 @@ def main() -> int:
                     new_ipa = EXACT_IPA_OVERRIDES[low]
                 else:
                     cleaned = clean_ipa_string(raw_ipa)
-                    if cleaned:
+                    if cleaned and is_strict_ipa(cleaned):
                         new_ipa = cleaned
                     else:
-                        new_ipa = synthesize_ipa(word, known_dict)
+                        # Re-synthesize via CMU eng_to_ipa (preferred over legacy VDict ASCII vowels)
+                        synth = synthesize_ipa(word, known_dict)
+                        if synth and is_strict_ipa(synth):
+                            # Preserve primary stress from cleaned legacy string if CMU omitted stress on a 2+ syllable word
+                            if cleaned and "ˈ" not in synth and "ˈ" in cleaned:
+                                upgraded = upgrade_legacy_vdict_vowels(cleaned)
+                                new_ipa = upgraded if is_strict_ipa(upgraded) else synth
+                            else:
+                                new_ipa = synth
+                        elif cleaned:
+                            new_ipa = upgrade_legacy_vdict_vowels(cleaned)
+                        else:
+                            new_ipa = "/ə/"
                         vocab_backfilled += 1
 
                 if new_ipa != raw_ipa:
@@ -433,7 +532,11 @@ def main() -> int:
                         new_ipa = EXACT_IPA_OVERRIDES[low]
                     else:
                         c = clean_ipa_string(old_ipa)
-                        new_ipa = c if c else synthesize_ipa(w, known_dict)
+                        if c and is_strict_ipa(c):
+                            new_ipa = c
+                        else:
+                            synth = synthesize_ipa(w, known_dict)
+                            new_ipa = synth if is_strict_ipa(synth) else (upgrade_legacy_vdict_vowels(c) if c else "/ə/")
                     if new_ipa != old_ipa:
                         g["ipa"] = new_ipa
                         changed = True
